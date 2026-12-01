@@ -273,6 +273,7 @@ function initVision() {
     const actions = make("div", "vision-actions");
     const join = make("a", "btn btn--primary", "> Join the Collective");
     join.href = `${prefix}join.html`;
+    join.hidden = readSignedInRole() !== null;   // members don't need asking
     const tools = make("a", "btn", "> See member creations");
     tools.href = `${prefix}hub.html`;
     actions.append(join, tools);
