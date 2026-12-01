@@ -42,7 +42,11 @@ concurrency:
 jobs:
   draft:
     runs-on: ubuntu-latest
-    # The drafts App's ID and key live in this environment, which only main may use.
+    # The drafts App's ID and key live in this environment, which only main
+    # may use (set in its settings). So this job runs only from main: a run
+    # started by hand on another branch is refused before it starts, as it
+    # should be, since its draft would carry that branch's own commits
+    # (Codex's review of cddd5d8).
     environment: drafts
     # The branch this run pushed, for the site-checks job below
     outputs:
@@ -104,7 +108,13 @@ jobs:
           DRAFTS_APP_ID: ${{ secrets.DRAFTS_APP_ID }}
           DRAFTS_APP_PRIVATE_KEY: ${{ secrets.DRAFTS_APP_PRIVATE_KEY }}
         run: |
-          if [ -n "$DRAFTS_APP_ID" ] && [ -n "$DRAFTS_APP_PRIVATE_KEY" ]; then
+          # A second guard behind the environment's own rule: the App's token
+          # only for exactly main. The shell compares exactly; GitHub's own
+          # expressions ignore case (Codex's review of a2840a1).
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::notice::Not a run on main; the drafts App's token is made only on main."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          elif [ -n "$DRAFTS_APP_ID" ] && [ -n "$DRAFTS_APP_PRIVATE_KEY" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::The drafts App isn't set up yet; opening the pull request with the default token."
@@ -113,10 +123,11 @@ jobs:
 
       - name: Token for the drafts App
         id: app
-        # Only for a run on main, whatever the drafts environment's own
-        # branch rule says. Pinned to an exact commit, as the digest's is:
-        # this action receives the App's private key.
-        if: steps.has_app.outputs.ok == 'true' && github.ref == 'refs/heads/main'
+        # Only for a run on exactly main (checked in the step above),
+        # whatever the drafts environment's own branch rule says. Pinned to an
+        # exact commit, as the digest's is: this action receives the App's
+        # private key.
+        if: steps.has_app.outputs.ok == 'true'
         uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
         with:
           app-id: ${{ secrets.DRAFTS_APP_ID }}
