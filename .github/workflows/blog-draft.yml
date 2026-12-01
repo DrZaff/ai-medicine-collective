@@ -40,9 +40,12 @@ concurrency:
 jobs:
   draft:
     runs-on: ubuntu-latest
+    # The drafts App's ID and key live in this environment, which only main may use.
+    environment: drafts
     # The branch this run pushed, for the site-checks job below
     outputs:
       pushed_branch: ${{ steps.pr.outputs.branch }}
+      opened_by_app: ${{ steps.app.outputs.token != '' }}
     timeout-minutes: 20
     steps:
       - name: Check for API key
@@ -126,16 +129,49 @@ jobs:
             python scripts/blog_agent/instagram.py --date "$date"
           fi
 
+      # Pushed and opened as the drafts App (AMC Drafts), the pull request
+      # starts Site checks itself as a pull_request run, which GitHub counts
+      # for the required checks; one opened with the default token starts no
+      # workflows. Until the App's secrets exist, the default token is used
+      # and the site-checks job below starts the checks by hand, as before.
+      - name: Check for the drafts App
+        id: has_app
+        if: steps.draft.outputs.post_created == 'true'
+        env:
+          DRAFTS_APP_ID: ${{ secrets.DRAFTS_APP_ID }}
+        run: |
+          if [ -n "$DRAFTS_APP_ID" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::The drafts App isn't set up yet; opening the pull request with the default token."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Token for the drafts App
+        id: app
+        if: steps.has_app.outputs.ok == 'true'
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
+        with:
+          app-id: ${{ secrets.DRAFTS_APP_ID }}
+          private-key: ${{ secrets.DRAFTS_APP_PRIVATE_KEY }}
+
       - name: Open pull request
         id: pr
         if: steps.draft.outputs.post_created == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
           DATE: ${{ steps.draft.outputs.date }}
         run: |
           branch="blog/$DATE"
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$APP_TOKEN" ]; then
+            # Push as the App too, so a later push to an open draft also
+            # starts its checks: drop the default token checkout left behind.
+            git config --local --unset-all "http.https://github.com/.extraheader" || true
+            git remote set-url origin "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          fi
           if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
             # The draft already has a branch: the agent topped it up. Put the
             # new file on that branch and refresh the description.
@@ -224,16 +260,16 @@ jobs:
           } > "$RUNNER_TEMP/email.txt"
           python scripts/blog_agent/notify.py --subject "Action needed: the blog draft run failed" --body-file "$RUNNER_TEMP/email.txt"
 
-  # Pull requests opened with the default token don't start other workflows,
-  # so Site checks would never run on this one. The default token may start
-  # a workflow by hand (workflow_dispatch), so this job asks for a run on the
-  # branch just pushed; its checks land on the pull request's latest commit.
+  # Only when the drafts App isn't set up: a pull request opened with the
+  # default token starts no workflows, so this job asks for a Site checks run
+  # on the branch by hand (workflow_dispatch). Its checks show on the pull
+  # request but don't count for the required checks; the App's do.
   # It checks out no code, uses no secrets and is the only job here allowed
   # to start workflows.
   site-checks:
     name: Start Site checks on the pull request
     needs: draft
-    if: always() && needs.draft.outputs.pushed_branch != ''
+    if: always() && needs.draft.outputs.pushed_branch != '' && needs.draft.outputs.opened_by_app != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
