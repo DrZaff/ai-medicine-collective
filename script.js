@@ -256,7 +256,7 @@ function initVision() {
       return node;
     };
     // Links to other pages: relative to where this page sits
-    const prefix = /\/member\/[^/]*$/.test(window.location.pathname) ? "../" : "";
+    const prefix = /\/(member|features)\/[^/]*$/.test(window.location.pathname) ? "../" : "";
     dialog = make("dialog", "vision-dialog");
     dialog.setAttribute("aria-labelledby", "vision-title");
     const close = make("button", "vision-close", "\u00d7");
@@ -269,6 +269,7 @@ function initVision() {
     body.append(make("p", "vision-kicker", "// AI Medicine Collective"), title);
     VISION.paragraphs.forEach((text) => body.append(make("p", "vision-text", text)));
     body.append(make("p", "vision-signoff", VISION.signoff));
+    body.tabIndex = 0;   // the text scrolls on its own; arrow keys work in it
     const actions = make("div", "vision-actions");
     const join = make("a", "btn btn--primary", "> Join the Collective");
     join.href = `${prefix}join.html`;
@@ -276,8 +277,8 @@ function initVision() {
     const tools = make("a", "btn", "> See member creations");
     tools.href = `${prefix}hub.html`;
     actions.append(join, tools);
-    body.append(actions);
-    dialog.append(close, body);
+    // Outside the scrolling text, so the x and the buttons are always in view
+    dialog.append(close, body, actions);
     // a click on the backdrop (outside the box) closes it
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
