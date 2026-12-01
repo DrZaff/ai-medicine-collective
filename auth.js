@@ -396,7 +396,48 @@ function initAccountPage() {
 
   const show = (...nodes) => app.replaceChildren(...nodes);
 
+  // What the person has changed but not saved, by field id. The page redraws
+  // itself (the library repeats "SIGNED_IN" when someone comes back to the
+  // tab, and sending one form redraws the other), and must not lose it.
+  // Passwords are never copied here; a typed one only holds off the redraw.
+  const unsaved = new Map();
+  let shownUserId = null;
+  let drawing = 0;   // only the newest redraw may reach the page
+  let asked = 0;     // redraws in progress that someone did ask for
+  const valueOf = (field) => (field.type === "checkbox" ? field.checked : field.value);
+
+  app.addEventListener("input", (e) => {
+    if (shownUserId && e.target.id && e.target.type !== "password") unsaved.set(e.target.id, valueOf(e.target));
+  });
+
+  const passwordTyped = () => [...app.querySelectorAll('input[type="password"]')].some((field) => field.value);
+  const hasUnsaved = () => unsaved.size > 0 || passwordTyped();
+
+  // Remembers what a form held when it was sent; call the result once saved.
+  // Anything typed while it was saving stays marked as unsaved.
+  function markSaved(form) {
+    const sent = [...form.querySelectorAll("[id]")].filter((f) => "value" in f).map((f) => [f.id, valueOf(f)]);
+    return () => sent.forEach(([id, value]) => {
+      if (unsaved.get(id) === value) unsaved.delete(id);
+    });
+  }
+
+  function restoreUnsaved() {
+    for (const [id, value] of [...unsaved]) {
+      const field = document.getElementById(id);
+      if (!field || !app.contains(field)) continue;
+      if (field.type === "checkbox") field.checked = value;
+      else field.value = value;
+      const fold = field.closest("details");
+      if (fold) fold.open = true;
+      field.dispatchEvent(new Event("input", { bubbles: true }));   // the character count
+    }
+  }
+
   function renderSignedOut(message) {
+    drawing += 1;
+    shownUserId = null;
+    unsaved.clear();
     const panel = el("div", "account-panel");
     if (message) panel.append(el("p", "account-status is-error", message));
     if (blogAlertsWanted()) {
@@ -726,7 +767,7 @@ function initAccountPage() {
     return wrap;
   }
 
-  async function renderSignedIn(session, profile, details) {
+  async function renderSignedIn(session, profile, details, current) {
     const panel = el("div", "account-panel");
 
     if (!profile) {
@@ -790,7 +831,7 @@ function initAccountPage() {
 
       if (profile.role !== "rejected") {
         if (details !== undefined) panel.append(detailsForm(profile, details));
-        panel.append(await profileForm(profile, details));
+        panel.append(await profileForm(profile));
       }
     }
 
@@ -804,7 +845,11 @@ function initAccountPage() {
         renderSignedOut();
       })
     );
+    if (!current()) return;   // a newer redraw started, or someone began typing
+    if (shownUserId !== session.user.id) unsaved.clear();
     show(panel);
+    shownUserId = session.user.id;
+    restoreUnsaved();
     // Arriving from "EDIT MY PROFILE": the form didn't exist when the page loaded
     if (window.location.hash === "#profile" || window.location.hash === "#blog-alerts") {
       const target = document.getElementById(window.location.hash.slice(1)) || document.getElementById("profile");
@@ -1069,7 +1114,7 @@ function initAccountPage() {
     program.id = "details-program";
     program.type = "text";
     program.maxLength = 120;
-    program.placeholder = "e.g. UC Internal Medicine";
+    program.placeholder = "e.g. Internal Medicine residency";
     program.value = (details && details.program) || "";
 
     const interests = el("fieldset", "join-interests");
@@ -1078,6 +1123,7 @@ function initAccountPage() {
       const chip = el("label", "interest-chip");
       const box = el("input");
       box.type = "checkbox";
+      box.id = `details-interest-${value.toLowerCase().replace(/\W+/g, "-")}`;
       box.value = value;
       box.checked = !!details && (details.interests || []).includes(value);
       chip.append(box, ` ${label}`);
@@ -1099,6 +1145,7 @@ function initAccountPage() {
     if (isNew) {
       digestChip = el("label", "interest-chip profile-alerts");
       digestBox = el("input");
+      digestBox.id = "details-digest";
       digestBox.type = "checkbox";
       digestBox.checked = true;
       digestChip.append(digestBox, " Email me the weekly digest once I'm a member (briefings and new projects)");
@@ -1133,6 +1180,7 @@ function initAccountPage() {
       save.disabled = true;
       status.textContent = "> SAVING...";
       status.classList.remove("is-error");
+      const saved = markSaved(form);
 
       const { error } = isNew
         ? await db.from("join_details").insert({ user_id: profile.id, ...row })
@@ -1150,6 +1198,7 @@ function initAccountPage() {
       if (digestBox) {
         await db.from("profiles").update({ email_digest: digestBox.checked }).eq("id", profile.id);
       }
+      saved();
       if (isRequest) notifyOrganizers(profile, row);
       await refresh();
     });
@@ -1178,7 +1227,7 @@ function initAccountPage() {
   // "Your profile": what other members see in the directory. The extra
   // fields come from migration 008; if they can't be read yet, only the
   // display name is offered.
-  async function profileForm(profile, details) {
+  async function profileForm(profile) {
     const { data: extra, error: extraError } = await db
       .from("profiles")
       .select("program, training_level, focus_areas, bio, contact_email, link_url")
@@ -1218,7 +1267,9 @@ function initAccountPage() {
 
     let program, level, focus, bio, contact, link;
     if (full) {
-      program = textInput("profile-program", current.program || (details && details.program), 120, "e.g. UC Internal Medicine");
+      // Never filled in from the membership request: that program is private
+      // to the person and the moderators, and this one is shown to members.
+      program = textInput("profile-program", current.program, 120, "e.g. Internal Medicine residency");
       level = textInput("profile-level", current.training_level, 40, "e.g. PGY-2, MS3, Faculty");
       focus = textInput("profile-focus", current.focus_areas, 300, "e.g. clinical workflows, medical education");
       // "About me": a few short paragraphs, shown on the member's profile page.
@@ -1264,7 +1315,7 @@ function initAccountPage() {
     const { data: place, error: placeError } = await db
       .from("profiles").select("institution").eq("id", profile.id).maybeSingle();
     if (!placeError && place) {
-      institution = textInput("profile-institution", place.institution, 120, "e.g. University of Cincinnati");
+      institution = textInput("profile-institution", place.institution, 120, "your hospital or school");
       form.append(field("Institution", institution));
     }
     const { data: listed, error: listedError } = await db
@@ -1272,6 +1323,7 @@ function initAccountPage() {
     if (!listedError && listed && typeof listed.directory_listing === "boolean") {
       const chip = el("label", "interest-chip profile-alerts");
       listing = el("input");
+      listing.id = "profile-listing";
       listing.type = "checkbox";
       listing.checked = listed.directory_listing;
       chip.append(listing, " Show me in the member list (members only)");
@@ -1286,6 +1338,7 @@ function initAccountPage() {
     if (!prefsError && prefs && typeof prefs.email_alerts === "boolean") {
       const chip = el("label", "interest-chip profile-alerts");
       alerts = el("input");
+      alerts.id = "profile-message-alerts";
       alerts.type = "checkbox";
       alerts.checked = prefs.email_alerts;
       chip.append(alerts, " Email me when I get a private message");
@@ -1299,6 +1352,7 @@ function initAccountPage() {
     if (!digestError && digestPref && typeof digestPref.email_digest === "boolean") {
       const chip = el("label", "interest-chip profile-alerts");
       digest = el("input");
+      digest.id = "profile-digest";
       digest.type = "checkbox";
       digest.checked = digestPref.email_digest;
       chip.append(digest, " Email me the weekly digest");
@@ -1317,6 +1371,7 @@ function initAccountPage() {
       const chip = el("label", "interest-chip profile-alerts");
       chip.id = "blog-alerts";
       blogAlerts = el("input");
+      blogAlerts.id = "profile-blog-alerts";
       blogAlerts.type = "checkbox";
       blogAlerts.checked = blogPref.blog_alerts;
       chip.append(blogAlerts, " Email me new blog posts");
@@ -1381,6 +1436,7 @@ function initAccountPage() {
       save.disabled = true;
       status.classList.remove("is-error");
       status.textContent = "> SAVING...";
+      const saved = markSaved(form);
       const { error } = await db.from("profiles").update(changes).eq("id", profile.id);
       save.disabled = false;
       if (error) {
@@ -1394,6 +1450,7 @@ function initAccountPage() {
         status.classList.add("is-error");
         return;
       }
+      saved();
       if (blogAlerts) rememberBlogAlerts(blogAlerts.checked);
       if (blogAlertsDone) blogAlertsDone.remove();
       status.textContent = "> SAVED";
@@ -1412,9 +1469,15 @@ function initAccountPage() {
     return wrap;
   }
 
-  async function refresh() {
+  // quiet: a redraw nobody asked for, so it gives way to unsaved typing
+  async function refresh({ quiet = false } = {}) {
+    if (quiet && asked) return;   // a newer picture is already on its way
+    const run = ++drawing;
+    if (!quiet) asked += 1;
+    const current = () => run === drawing && !(quiet && hasUnsaved());
     try {
       const { session, profile, details } = await getSessionAndProfile();
+      if (run !== drawing) return;
       if (session) {
         // Just signed in, and already a member: on to the home page.
         // (People still waiting for approval stay here to see their status.)
@@ -1423,13 +1486,16 @@ function initAccountPage() {
           window.location.replace("index.html");
           return;
         }
-        await renderSignedIn(session, profile, details);
+        await renderSignedIn(session, profile, details, current);
       } else {
         renderSignedOut();
       }
     } catch (err) {
       console.error(err);
+      if (!current()) return;
       show(el("p", "account-status is-error", "> COULD NOT LOAD YOUR ACCOUNT. Please refresh the page."));
+    } finally {
+      if (!quiet) asked -= 1;
     }
   }
 
@@ -1452,8 +1518,14 @@ function initAccountPage() {
   refresh();
 
   // Re-render when sign-in completes or the session ends in another tab
-  db.auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_IN" || event === "SIGNED_OUT") setTimeout(refresh, 0);
+  // (SIGNED_IN also repeats when someone comes back to this tab.)
+  db.auth.onAuthStateChange((event, session) => {
+    if (event !== "SIGNED_IN" && event !== "SIGNED_OUT") return;
+    setTimeout(() => {
+      const samePerson = event === "SIGNED_IN" && !!shownUserId && !!session && session.user.id === shownUserId;
+      if (samePerson && hasUnsaved()) return;
+      refresh({ quiet: samePerson });
+    }, 0);
   });
 }
 
