@@ -4921,3 +4921,32 @@ html.terminal::view-transition-new(root) {
     padding: 36px 20px;
   }
 }
+
+/* === JOINING IN THREE STEPS (2026-12-01) ===================== */
+
+.modern .account-heading {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.modern .join-progress .is-done {
+  color: var(--brand);
+}
+
+.modern .join-progress .is-now {
+  color: var(--ink);
+}
+
+.modern .join-progress .is-now .join-progress-mark {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+
+.modern .profile-more-summary {
+  color: var(--brand);
+  font-weight: 600;
+}
