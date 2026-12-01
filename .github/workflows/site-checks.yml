@@ -11,10 +11,12 @@
 #
 # The drafting workflows (the blog drafts, the living review, the deep sweep,
 # the FAQ draft and audit) open their pull requests as the AMC Drafts App, so
-# this runs on them as an ordinary pull_request run. Until that App's secrets
-# exist they use the default token, whose pull requests start no workflows,
-# and start this one by hand (workflow_dispatch) on the branch instead. A run
-# started that way shows its checks on the pull request, but GitHub doesn't
+# this runs on them as an ordinary pull_request run, which GitHub counts for
+# the required checks. Until that App's secrets exist they use the default
+# token: a pull request opened with it gets its pull_request run only once
+# someone approves it ("action required" on the pull request), so they also
+# start this one by hand (workflow_dispatch) on the branch. A run started by
+# hand shows its results on the pull request's commit, but GitHub doesn't
 # count them for the required checks.
 
 name: Site checks

@@ -93,16 +93,18 @@ jobs:
 
       # Pushed and opened as the drafts App (AMC Drafts), the pull request
       # starts Site checks itself as a pull_request run, which GitHub counts
-      # for the required checks; one opened with the default token starts no
-      # workflows. Until the App's secrets exist, the default token is used
-      # and the site-checks job below starts the checks by hand, as before.
+      # for the required checks. One opened with the default token gets a
+      # pull_request run only once someone approves it ("action required").
+      # Until both App secrets exist, the default token is used and the
+      # site-checks job below also starts the checks by hand, as before.
       - name: Check for the drafts App
         id: has_app
         if: steps.draft.outputs.created == 'true' || steps.draft.outputs.created == 'sweep'
         env:
           DRAFTS_APP_ID: ${{ secrets.DRAFTS_APP_ID }}
+          DRAFTS_APP_PRIVATE_KEY: ${{ secrets.DRAFTS_APP_PRIVATE_KEY }}
         run: |
-          if [ -n "$DRAFTS_APP_ID" ]; then
+          if [ -n "$DRAFTS_APP_ID" ] && [ -n "$DRAFTS_APP_PRIVATE_KEY" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::The drafts App isn't set up yet; opening the pull request with the default token."
@@ -111,11 +113,17 @@ jobs:
 
       - name: Token for the drafts App
         id: app
-        if: steps.has_app.outputs.ok == 'true'
+        # Only for a run on main, whatever the drafts environment's own
+        # branch rule says. Pinned to an exact commit, as the digest's is:
+        # this action receives the App's private key.
+        if: steps.has_app.outputs.ok == 'true' && github.ref == 'refs/heads/main'
         uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
         with:
           app-id: ${{ secrets.DRAFTS_APP_ID }}
           private-key: ${{ secrets.DRAFTS_APP_PRIVATE_KEY }}
+          repositories: ai-medicine-collective
+          permission-contents: write
+          permission-pull-requests: write
 
       - name: Open pull request
         id: pr
@@ -134,11 +142,17 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          # Push as the App too, so a later push to an open draft also starts
+          # its checks. Its token is handed to each push alone, as the digest
+          # does, never written into .git/config; the default token checkout
+          # left there is dropped, so only one is sent (the repository is
+          # public, so fetching needs none).
+          push() { git push "$@"; }
           if [ -n "$APP_TOKEN" ]; then
-            # Push as the App too, so a later push to an open draft also
-            # starts its checks: drop the default token checkout left behind.
             git config --local --unset-all "http.https://github.com/.extraheader" || true
-            git remote set-url origin "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+            auth=$(printf 'x-access-token:%s' "$APP_TOKEN" | base64 -w0)
+            echo "::add-mask::$auth"
+            push() { git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push "$@"; }
           fi
           git switch -c "$branch"
           # The paper, plus the deep sweep's shortlist and its record of what was read
@@ -150,15 +164,16 @@ jobs:
             title="AI vs Physician: edition $EDITION ($DATE)"
           fi
           git commit -m "$title"
-          git push -u origin "$branch"
+          push -u origin "$branch"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
           gh pr create --base main --head "$branch" --title "$title" \
             --body-file "$RUNNER_TEMP/pr-body.md"
 
-  # Only when the drafts App isn't set up: a pull request opened with the
-  # default token starts no workflows, so this job asks for a Site checks run
-  # on the branch by hand (workflow_dispatch). Its checks show on the pull
-  # request but don't count for the required checks; the App's do.
+  # Only when the drafts App didn't open the pull request: one opened with
+  # the default token gets a pull_request run only once someone approves it,
+  # so this job also starts Site checks on the branch by hand
+  # (workflow_dispatch). Its results show on the pull request's commit but
+  # don't count for the required checks; the App's pull_request run does.
   # It checks out no code, uses no secrets and is the only job here allowed
   # to start workflows.
   site-checks:
