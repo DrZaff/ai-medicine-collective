@@ -3295,8 +3295,9 @@ html.terminal::view-transition-new(root) {
 .modern .vision-close {
   top: 14px;
   right: 14px;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  border: 0;
   padding: 0;
   border-radius: 50%;
   background: #f1f5f9;
@@ -3342,6 +3343,12 @@ html.terminal::view-transition-new(root) {
   font-style: italic;
 }
 
+.modern .vision-actions {
+  padding: 16px 48px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+
 .modern .vision-actions .btn {
   font-size: 0.875rem;
 }
@@ -3353,6 +3360,10 @@ html.terminal::view-transition-new(root) {
 @media (max-width: 600px) {
   .modern .vision-body {
     padding: 36px 22px 26px;
+  }
+
+  .modern .vision-actions {
+    padding: 12px 22px;
   }
 }
 
