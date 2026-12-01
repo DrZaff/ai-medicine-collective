@@ -7285,3 +7285,96 @@ button.meeting-undo {
     padding: 18px 16px;
   }
 }
+
+/* === JOINING IN THREE STEPS (2026-12-01) ===================== */
+
+.account-heading {
+  margin: 14px 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--text);
+}
+
+.account-heading:focus {
+  outline: none;
+}
+
+.section .join-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.join-progress li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.join-progress-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.join-progress .is-now {
+  color: var(--text);
+  font-weight: bold;
+}
+
+.request-next {
+  margin: 6px 0 18px;
+}
+
+.account-request .interest-chip {
+  min-height: 36px;
+}
+
+.profile-more {
+  margin: 4px 0 14px;
+}
+
+.profile-more-summary {
+  margin-bottom: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  color: var(--text);
+}
+
+.profile-preview {
+  max-width: 460px;
+  margin: 0 0 14px;
+}
+
+.profile-preview .roster-card {
+  margin-top: 6px;
+  cursor: default;
+}
+
+.profile-preview .roster-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* one switch per line, and the button under them */
+.account-request .profile-alerts,
+.account-details-form .profile-alerts {
+  display: flex;
+  width: fit-content;
+}
+
+/* arriving at #profile: clear of the header that stays in view */
+#account-app .account-details {
+  scroll-margin-top: 130px;
+}

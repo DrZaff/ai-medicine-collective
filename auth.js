@@ -422,23 +422,50 @@ function initAccountPage() {
     });
   }
 
+  function openFolds(field) {
+    for (let fold = field.closest("details"); fold; fold = fold.parentElement.closest("details")) fold.open = true;
+  }
+  // A folded-away field that isn't valid couldn't say so: open it first
+  app.addEventListener("invalid", (e) => openFolds(e.target), true);
+
   function restoreUnsaved() {
     for (const [id, value] of [...unsaved]) {
       const field = document.getElementById(id);
       if (!field || !app.contains(field)) continue;
       if (field.type === "checkbox") field.checked = value;
       else field.value = value;
-      const fold = field.closest("details");
-      if (fold) fold.open = true;
+      openFolds(field);
       field.dispatchEvent(new Event("input", { bubbles: true }));   // the character count
     }
   }
+
+  // Joining is three short moments; this says which one the person is in
+  function joinSteps(at) {
+    const list = el("ol", "join-progress");
+    list.setAttribute("aria-label", "Joining, step by step");
+    ["Sign in", "About you", "Approval"].forEach((label, i) => {
+      const li = el("li", i < at ? "is-done" : i === at ? "is-now" : null);
+      if (i === at) li.setAttribute("aria-current", "step");
+      const mark = el("span", "join-progress-mark", i < at ? "\u2713" : String(i + 1));
+      mark.setAttribute("aria-hidden", "true");
+      li.append(mark, el("span", null, label));
+      list.append(li);
+    });
+    return list;
+  }
+
+  // The line under the page heading is for people who haven't signed in
+  const pageNote = document.querySelector(".section > .note");
+  // Came from a "Join" button (or wants blog alerts): start on "create account"
+  let joining = new URLSearchParams(window.location.search).has("join") || blogAlertsWanted();
 
   function renderSignedOut(message) {
     drawing += 1;
     shownUserId = null;
     unsaved.clear();
+    if (pageNote) pageNote.hidden = joining;
     const panel = el("div", "account-panel");
+    if (joining) panel.append(joinSteps(0));
     if (message) panel.append(el("p", "account-status is-error", message));
     if (blogAlertsWanted()) {
       const wish = el("div", "blog-alerts-wish");
@@ -449,8 +476,11 @@ function initAccountPage() {
       panel.append(wish);
     }
     panel.append(
-      el("p", null, "Sign in with your Google account, or with your email and a password."),
-      button("> SIGN IN WITH GOOGLE", "signin-btn", async (e) => {
+      el("h3", "account-heading", joining ? "Join the Collective" : "Sign in"),
+      el("p", null, joining
+        ? "Free, and about a minute. Start with Google, or use your email."
+        : "Use Google, or your email and a password."),
+      button(joining ? "> CONTINUE WITH GOOGLE" : "> SIGN IN WITH GOOGLE", "signin-btn", async (e) => {
         e.currentTarget.disabled = true;
         const { error } = await signInWithGoogle();
         if (error) renderSignedOut("> SIGN-IN FAILED. Please try again.");
@@ -460,7 +490,7 @@ function initAccountPage() {
     );
     const note = el("p", "note");
     note.append(
-      "// First time here? Signing in sends a membership request to our moderators. " +
+      "// First time here? After you sign in, a short form sends your request to our moderators. " +
       "With Google we receive only your name, email and profile picture; with a password, only your email. See the "
     );
     const link = el("a", null, "privacy policy");
@@ -555,7 +585,15 @@ function initAccountPage() {
     const hint = el("p", "join-hint signin-hint");
     const submit = el("button", "join-submit");
     submit.type = "submit";
-    const swapMode = button("", "hub-tab", () => setMode(mode === "signin" ? "create" : "signin"));
+    const swapMode = button("", "hub-tab", () => {
+      // Redraw the panel: its heading and steps change with the choice
+      const typed = email.value;
+      joining = mode === "signin";
+      renderSignedOut();
+      const again = document.getElementById("signin-email");
+      again.value = typed;
+      again.focus();
+    });
     const forgot = button("Forgot password? Email me a code", "hub-tab", () => sendCode());
     const choices = el("div", "signin-choices");
     choices.append(swapMode, forgot);
@@ -714,7 +752,7 @@ function initAccountPage() {
       await refresh();
     });
 
-    setMode("signin");
+    setMode(joining ? "create" : "signin");
     wrap.append(passForm, codeForm, status);
     return wrap;
   }
@@ -786,33 +824,28 @@ function initAccountPage() {
       panel.append(head);
 
       if (profile.role === "pending" && details === null) {
+        panel.prepend(joinSteps(1));
         panel.append(
-          el("p", "account-status", "> ONE MORE STEP"),
-          el("p", null, "You're signed in. Tell us a little about yourself below so a moderator can review your request.")
+          el("h3", "account-heading", "Tell us about you"),
+          el("p", null, "This is all a moderator needs. You can fill in a profile later, if you like.")
         );
       } else if (profile.role === "pending") {
-        // What happens next, and a few open things to do while waiting
-        const meanwhile = el("ul", "pending-meanwhile");
-        [
-          ["Read AI vs Physician", "ai-vs-physician.html", ": what the studies say when AI and clinicians are compared."],
-          ["Try JungleCards", "https://junglecards.aimedicinecollective.com", ": a member-built flashcard app."],
-          ["Browse Member Creations", "hub.html", ": the tools members have built."],
-        ].forEach(([text, href, rest]) => {
-          const li = el("li");
-          const a = el("a", null, text);
-          a.href = href;
-          if (href.startsWith("https://")) {
-            a.target = "_blank";
-            a.rel = "noopener noreferrer";
-          }
-          li.append(a, rest);
-          meanwhile.append(li);
-        });
+        panel.prepend(joinSteps(2));
+        const heading = el("h3", "account-heading", "Request sent");
+        heading.id = "request-sent";
+        heading.tabIndex = -1;
+        const next = el("p", "request-next");
+        const tryIt = el("a", "btn btn--primary", "> Try JungleCards");
+        tryIt.href = "https://junglecards.aimedicinecollective.com";
+        tryIt.target = "_blank";
+        tryIt.rel = "noopener noreferrer";
+        next.append(tryIt);
         panel.append(
-          el("p", "account-status", "> ACCESS PENDING"),
-          el("p", null, "Your request is with our moderators. We'll email you when you're approved, and member features unlock then."),
-          el("p", "pending-meanwhile-title", "// While you wait:"),
-          meanwhile
+          heading,
+          el("p", null, "Thank you. A moderator will look at it, usually within about two days. " +
+            "Come back to this page to check; member features open here once you're approved."),
+          el("p", null, "While you wait, try something a member built:"),
+          next
         );
       } else if (profile.role === "rejected") {
         panel.append(
@@ -823,15 +856,19 @@ function initAccountPage() {
         panel.classList.add("account-panel--wide");
         const firstName = (profile.full_name || "").trim().split(/\s+/)[0];
         panel.append(
-          el("p", "account-status", firstName ? `> WELCOME BACK, ${firstName.toUpperCase()}` : "> WELCOME BACK"),
+          el("p", "account-status", firstName ? `> WELCOME, ${firstName.toUpperCase()}` : "> WELCOME"),
           gettingStarted(profile),
           dashboard(profile)
         );
       }
 
-      if (profile.role !== "rejected") {
-        if (details !== undefined) panel.append(detailsForm(profile, details));
+      if (profile.role === "pending" && details === null) {
+        // One form, one button: the profile waits until the request is in
+        panel.append(detailsForm(profile, details));
+      } else if (profile.role !== "rejected") {
         panel.append(await profileForm(profile));
+        if (details !== undefined) panel.append(detailsForm(profile, details));
+        panel.append(await settingsForm(profile));
       }
     }
 
@@ -847,17 +884,21 @@ function initAccountPage() {
     );
     if (!current()) return;   // a newer redraw started, or someone began typing
     if (shownUserId !== session.user.id) unsaved.clear();
+    if (pageNote) pageNote.hidden = true;
     show(panel);
     shownUserId = session.user.id;
     restoreUnsaved();
     // Arriving from "EDIT MY PROFILE": the form didn't exist when the page loaded
     if (window.location.hash === "#profile" || window.location.hash === "#blog-alerts") {
-      const target = document.getElementById(window.location.hash.slice(1)) || document.getElementById("profile");
-      if (target) target.scrollIntoView({ block: target.id === "profile" ? "start" : "center" });
+      const target = document.getElementById(window.location.hash.slice(1)) || document.getElementById("settings");
+      if (target) {
+        openFolds(target);
+        target.scrollIntoView({ block: target.id === "profile" ? "start" : "center" });
+      }
     }
   }
 
-  // "Getting started": four small first steps. Shown until they're all done
+  // "Getting started": three small first steps. Shown until they're all done
   // or the member hides it (remembered on this device only).
   function gettingStarted(profile) {
     const HIDE_KEY = "amc-onboarding-hidden";
@@ -879,16 +920,13 @@ function initAccountPage() {
       return !error && n > 0;
     };
     const steps = [
-      ["Fill in your profile", "#profile", async () => {
+      ["Add one line about yourself", "#profile", async () => {
         const { data } = await db.from("profiles").select("bio, focus_areas").eq("id", profile.id).maybeSingle();
         return !!data && !!(data.bio || data.focus_areas);
       }],
-      ["Try a tool", "hub.html", async () => !!read(TOOL_USED_KEY)],
+      ["Try a creation", "hub.html", async () => !!read(TOOL_USED_KEY)],
       ["Say hello in chat", "chat.html", () => has(
         db.from("chat_messages").select("id", { count: "exact", head: true }).eq("author_id", profile.id))],
-      ["Vote on a tool request, or post your own", "requests.html", async () =>
-        (await has(db.from("tool_request_votes").select("request_id", { count: "exact", head: true }).eq("user_id", profile.id)))
-        || (await has(db.from("tool_requests").select("id", { count: "exact", head: true }).eq("author_id", profile.id)))],
     ];
 
     (async () => {
@@ -903,8 +941,10 @@ function initAccountPage() {
         link.href = href;
         if (href === "#profile") {
           link.addEventListener("click", () => {
-            const target = document.getElementById("profile");
-            if (target) target.open = true;
+            const target = document.getElementById("profile-focus") || document.getElementById("account-name-input");
+            if (!target) return;
+            openFolds(target);
+            setTimeout(() => target.focus(), 0);
           });
         }
         li.append(el("span", "onboard-box", done[i] ? "[x]" : "[ ]"), link);
@@ -912,7 +952,7 @@ function initAccountPage() {
       });
 
       wrap.append(
-        el("h3", "subsection-title", `// Getting started (${finished} of ${steps.length})`),
+        el("h3", "subsection-title", `// Three good first steps (${finished} of ${steps.length})`),
         list,
         button("Hide this", "hub-tab onboard-hide", () => {
           try {
@@ -1082,10 +1122,9 @@ function initAccountPage() {
   // "About you": role, program, interests, message. Folded away once filled in.
   function detailsForm(profile, details) {
     const isNew = details === null;
-    const wrap = el("details", "account-details");
-    wrap.open = isNew;
-    wrap.append(el("summary", "account-details-summary",
-      isNew ? "// About you" : "// About you (edit)"));
+    const isRequest = isNew && profile.role === "pending";
+    const wrap = el(isRequest ? "div" : "details", isRequest ? "account-request" : "account-details");
+    if (!isRequest) wrap.append(el("summary", "account-details-summary", "// Your request (you and moderators only)"));
 
     const form = el("form", "account-details-form");
     const field = (labelText, control, stacked) => {
@@ -1095,6 +1134,18 @@ function initAccountPage() {
       row.append(label, control);
       return row;
     };
+
+    // Email sign-ups arrive without a name; moderators need one
+    let name = null;
+    if (isRequest) {
+      name = el("input", "join-input");
+      name.id = "details-name";
+      name.type = "text";
+      name.required = true;
+      name.maxLength = 80;
+      name.autocomplete = "name";
+      name.value = profile.full_name || "";
+    }
 
     const role = el("select", "join-input");
     role.id = "details-role";
@@ -1114,11 +1165,11 @@ function initAccountPage() {
     program.id = "details-program";
     program.type = "text";
     program.maxLength = 120;
-    program.placeholder = "e.g. Internal Medicine residency";
+    program.placeholder = "optional, only moderators see it";
     program.value = (details && details.program) || "";
 
     const interests = el("fieldset", "join-interests");
-    interests.append(el("legend", "join-label", "Interests"));
+    interests.append(el("legend", "join-label", "Interests (pick any)"));
     const boxes = INTERESTS.map(([value, label]) => {
       const chip = el("label", "interest-chip");
       const box = el("input");
@@ -1135,37 +1186,39 @@ function initAccountPage() {
     message.id = "details-message";
     message.rows = 3;
     message.maxLength = 1000;
-    message.placeholder = "What would you like to build or learn? (optional)";
+    message.placeholder = "optional";
     message.value = (details && details.message) || "";
 
-    // Offered once, when the person first fills this in; afterwards the
-    // switch lives under "Your profile". The digest goes to approved members.
+    // Offered once, unticked, with the request; afterwards the switch lives
+    // under Settings. The column starts as true (013), so the answer is always
+    // written, and before the request, so nobody is signed up by a failed save.
     let digestBox = null;
     let digestChip = null;
-    if (isNew) {
+    if (isRequest) {
       digestChip = el("label", "interest-chip profile-alerts");
       digestBox = el("input");
       digestBox.id = "details-digest";
       digestBox.type = "checkbox";
-      digestBox.checked = true;
-      digestChip.append(digestBox, " Email me the weekly digest once I'm a member (briefings and new projects)");
+      digestChip.append(digestBox, " Email me the weekly digest once I'm a member");
     }
 
-    const isRequest = isNew && profile.role === "pending";
     const save = el("button", "join-submit", isRequest ? "> Send request" : "> Save");
     save.type = "submit";
     const status = el("p", "join-status");
     status.setAttribute("role", "status");
 
     form.append(
+      ...(name ? [field("Name", name)] : []),
       field("Role", role),
       field("Program", program),
       interests,
-      field("Message", message, true),
+      field("What would you like to build or learn?", message, true),
       ...(digestChip ? [digestChip] : []),
       save,
       status,
-      el("p", "join-hint", "// Visible only to you and our moderators. Please don't include any patient information.")
+      el("p", "join-hint", isRequest
+        ? "// Members see your name once you join; the rest is only for you and our moderators. No patient information, please."
+        : "// Visible only to you and our moderators. Please don't include any patient information.")
     );
 
     form.addEventListener("submit", async (e) => {
@@ -1182,6 +1235,23 @@ function initAccountPage() {
       status.classList.remove("is-error");
       const saved = markSaved(form);
 
+      if (isRequest) {
+        const fullName = name.value.trim();
+        const { error: nameError } = fullName
+          ? await db.from("profiles").update({ full_name: fullName, email_digest: digestBox.checked }).eq("id", profile.id)
+          : { error: { code: "empty" } };
+        if (nameError) {
+          console.error(nameError);
+          save.disabled = false;
+          status.textContent = nameError.code === "empty" ? "> PLEASE ADD YOUR NAME."
+            : nameError.code === "23514" && /Display names/.test(nameError.message || "") ? `> ${nameError.message}`
+              : "> COULD NOT SAVE. Please try again.";
+          status.classList.add("is-error");
+          return;
+        }
+        profile.full_name = fullName;
+      }
+
       const { error } = isNew
         ? await db.from("join_details").insert({ user_id: profile.id, ...row })
         : await db.from("join_details").update(row).eq("user_id", profile.id);
@@ -1194,13 +1264,14 @@ function initAccountPage() {
         return;
       }
 
-      // Best effort: before migration 013 the column isn't there, and that's fine
-      if (digestBox) {
-        await db.from("profiles").update({ email_digest: digestBox.checked }).eq("id", profile.id);
-      }
       saved();
       if (isRequest) notifyOrganizers(profile, row);
       await refresh();
+      const sent = document.getElementById("request-sent");
+      if (isRequest && sent) {
+        sent.focus({ preventScroll: true });
+        sent.scrollIntoView({ block: "center" });
+      }
     });
 
     wrap.append(form);
@@ -1224,9 +1295,40 @@ function initAccountPage() {
       .catch(() => {});
   }
 
-  // "Your profile": what other members see in the directory. The extra
-  // fields come from migration 008; if they can't be read yet, only the
-  // display name is offered.
+  // One account form inside a fold. Both save parts of the same profile row.
+  function foldForm(id, title) {
+    const wrap = el("details", "account-details");
+    wrap.id = id;
+    wrap.append(el("summary", "account-details-summary", title));
+    const form = el("form", "account-details-form");
+    wrap.append(form);
+    return { wrap, form };
+  }
+
+  const formField = (labelText, control, stacked) => {
+    const row = el("div", stacked ? "join-row join-row--stacked" : "join-row");
+    const label = el("label", "join-label", labelText);
+    label.htmlFor = control.id;
+    row.append(label, control);
+    return row;
+  };
+
+  function saveRow(label) {
+    const save = el("button", "join-submit", label);
+    save.type = "submit";
+    const status = el("p", "join-status");
+    status.setAttribute("role", "status");
+    const say = (text, isError) => {
+      status.textContent = text;
+      status.classList.toggle("is-error", !!isError);
+    };
+    return { save, status, say };
+  }
+
+  // "Your profile": what other members see in the directory. Two things up
+  // front (name and one line), a live preview, and the rest under "Add more".
+  // The extra fields come from migration 008; if they can't be read yet, only
+  // the display name is offered.
   async function profileForm(profile) {
     const { data: extra, error: extraError } = await db
       .from("profiles")
@@ -1235,22 +1337,13 @@ function initAccountPage() {
       .maybeSingle();
     const full = !extraError && !!extra;
     const current = extra || {};
-    const empty = full && !current.bio && !current.focus_areas;
+    const approved = APPROVED_ROLES.includes(profile.role);
 
-    const wrap = el("details", "account-details");
-    wrap.id = "profile";
-    wrap.open = empty || !profile.full_name || window.location.hash === "#profile"
-      || window.location.hash === "#blog-alerts" || blogAlertsWanted();
-    wrap.append(el("summary", "account-details-summary", "// Your profile (visible to members)"));
+    const { wrap, form } = foldForm("profile", approved
+      ? "// Your profile (visible to members)"
+      : "// Get a head start on your profile (optional)");
+    wrap.open = !profile.full_name || window.location.hash === "#profile";
 
-    const form = el("form", "account-details-form");
-    const field = (labelText, control, stacked) => {
-      const row = el("div", stacked ? "join-row join-row--stacked" : "join-row");
-      const label = el("label", "join-label", labelText);
-      label.htmlFor = control.id;
-      row.append(label, control);
-      return row;
-    };
     const textInput = (id, value, max, placeholder, type) => {
       const input = el("input", "join-input");
       input.id = id;
@@ -1263,15 +1356,23 @@ function initAccountPage() {
 
     const name = textInput("account-name-input", profile.full_name, 80);
     name.required = true;
-    form.append(field("Name", name));
+    form.append(formField("Name", name));
+
+    // Institution (migration 012), asked for on its own so the form still
+    // works before that column exists.
+    const { data: place, error: placeError } = await db
+      .from("profiles").select("institution").eq("id", profile.id).maybeSingle();
+    const institution = !placeError && place
+      ? textInput("profile-institution", place.institution, 120, "your hospital or school")
+      : null;
 
     let program, level, focus, bio, contact, link;
     if (full) {
+      focus = textInput("profile-focus", current.focus_areas, 300, "e.g. resident building triage tools");
       // Never filled in from the membership request: that program is private
       // to the person and the moderators, and this one is shown to members.
       program = textInput("profile-program", current.program, 120, "e.g. Internal Medicine residency");
       level = textInput("profile-level", current.training_level, 40, "e.g. PGY-2, MS3, Faculty");
-      focus = textInput("profile-focus", current.focus_areas, 300, "e.g. clinical workflows, medical education");
       // "About me": a few short paragraphs, shown on the member's profile page.
       // The column is still called bio; 026 raised its limit to 1500.
       bio = el("textarea", "join-input about-me-input");
@@ -1292,126 +1393,58 @@ function initAccountPage() {
       count();
       const rule = el("p", "join-hint", "// No patient information, ever: no names, dates, places or case details that could identify anyone.");
       rule.id = "profile-bio-rule";
-      const aboutRow = field("About me", bio, true);
+      const aboutRow = formField("About me", bio, true);
       aboutRow.classList.add("about-me-row");
       aboutRow.append(counter, rule);
       contact = textInput("profile-contact", current.contact_email, 120, "optional: an email to show other members", "email");
       link = textInput("profile-link", current.link_url, 300, "optional: https://…", "url");
       link.pattern = "https://.+";
-      form.append(
-        field("Program", program),
-        field("Level", level),
-        field("Focus", focus),
+
+      const more = el("details", "profile-more");
+      more.append(
+        el("summary", "profile-more-summary", "+ Add more"),
+        formField("Program", program),
+        formField("Level", level),
+        ...(institution ? [formField("Institution", institution)] : []),
         aboutRow,
-        field("Contact", contact),
-        field("Link", link)
+        formField("Contact", contact),
+        formField("Link", link)
       );
+      form.append(formField("One line", focus), more);
+    } else if (institution) {
+      form.append(formField("Institution", institution));
     }
 
-    // Institution (migration 012) and the member-list switch (014). Each is
-    // asked for on its own so the form still works before those columns exist.
-    let institution = null;
-    let listing = null;
-    const { data: place, error: placeError } = await db
-      .from("profiles").select("institution").eq("id", profile.id).maybeSingle();
-    if (!placeError && place) {
-      institution = textInput("profile-institution", place.institution, 120, "your hospital or school");
-      form.append(field("Institution", institution));
-    }
-    const { data: listed, error: listedError } = await db
-      .from("profiles").select("directory_listing").eq("id", profile.id).maybeSingle();
-    if (!listedError && listed && typeof listed.directory_listing === "boolean") {
-      const chip = el("label", "interest-chip profile-alerts");
-      listing = el("input");
-      listing.id = "profile-listing";
-      listing.type = "checkbox";
-      listing.checked = listed.directory_listing;
-      chip.append(listing, " Show me in the member list (members only)");
-      form.append(chip);
-    }
-
-    // Email alerts for private messages (migration 011). Asked for on its
-    // own so the rest of the form still works before that column exists.
-    let alerts = null;
-    const { data: prefs, error: prefsError } = await db
-      .from("profiles").select("email_alerts").eq("id", profile.id).maybeSingle();
-    if (!prefsError && prefs && typeof prefs.email_alerts === "boolean") {
-      const chip = el("label", "interest-chip profile-alerts");
-      alerts = el("input");
-      alerts.id = "profile-message-alerts";
-      alerts.type = "checkbox";
-      alerts.checked = prefs.email_alerts;
-      chip.append(alerts, " Email me when I get a private message");
-      form.append(chip);
-    }
-
-    // Weekly digest by email (migration 013); same pattern as the alerts box
-    let digest = null;
-    const { data: digestPref, error: digestError } = await db
-      .from("profiles").select("email_digest").eq("id", profile.id).maybeSingle();
-    if (!digestError && digestPref && typeof digestPref.email_digest === "boolean") {
-      const chip = el("label", "interest-chip profile-alerts");
-      digest = el("input");
-      digest.id = "profile-digest";
-      digest.type = "checkbox";
-      digest.checked = digestPref.email_digest;
-      chip.append(digest, " Email me the weekly digest");
-      form.append(chip);
-    }
-
-    // New blog posts by email (migration 026). Approved members only; the
-    // database sends only to them, whatever the column says.
-    let blogAlerts = null;
-    let blogAlertsDone = null;
-    const wantsBlogAlerts = blogAlertsWanted();
-    const { data: blogPref, error: blogError } = await db
-      .from("profiles").select("blog_alerts").eq("id", profile.id).maybeSingle();
-    const blogReady = !blogError && blogPref && typeof blogPref.blog_alerts === "boolean";
-    if (blogReady && APPROVED_ROLES.includes(profile.role)) {
-      const chip = el("label", "interest-chip profile-alerts");
-      chip.id = "blog-alerts";
-      blogAlerts = el("input");
-      blogAlerts.id = "profile-blog-alerts";
-      blogAlerts.type = "checkbox";
-      blogAlerts.checked = blogPref.blog_alerts;
-      chip.append(blogAlerts, " Email me new blog posts");
-      form.append(chip);
-      rememberBlogAlerts(blogPref.blog_alerts);
-
-      // Arrived from "Email me new blog posts": switch it on now and say so
-      if (wantsBlogAlerts) {
-        forgetBlogAlertsWish();
-        let ok = blogPref.blog_alerts;
-        if (!ok) {
-          const { error } = await db.from("profiles").update({ blog_alerts: true }).eq("id", profile.id);
-          ok = !error;
-          if (error) console.error(error);
-        }
-        blogAlertsDone = el("p", ok ? "account-status blog-alerts-done" : "account-status is-error",
-          ok ? "> DONE: you'll get an email when a new blog post goes up. Untick the box below to stop."
-             : "> COULD NOT SWITCH ON BLOG ALERTS. Tick the box below and save.");
-        blogAlertsDone.setAttribute("role", "status");
-        if (ok) {
-          blogAlerts.checked = true;
-          rememberBlogAlerts(true);
-        }
-        form.prepend(blogAlertsDone);
+    // The same card as the member directory (profiles.js), filled in as they
+    // type. It is a picture of the card, so screen readers skip it.
+    const preview = el("div", "profile-preview");
+    preview.setAttribute("aria-hidden", "true");
+    const card = el("div", "roster-card");
+    preview.append(el("p", "join-label", "How members will see you"), card);
+    const draw = () => {
+      const value = (field) => (field ? field.value.trim() : "");
+      const text = el("span", "roster-text");
+      text.append(el("span", "roster-name", value(name) || "Your name"));
+      const about = [value(program), value(level)].filter(Boolean).join(" · ");
+      if (about) text.append(el("span", "roster-meta", about));
+      if (value(institution)) text.append(el("span", "roster-meta", value(institution)));
+      const line = value(focus);
+      if (full) {
+        text.append(el("span", "roster-focus",
+          `// ${line ? (line.length > 70 ? `${line.slice(0, 70).trimEnd()}…` : line) : "One line about you goes here"}`));
       }
-    } else if (wantsBlogAlerts && blogReady && profile.role === "pending") {
-      const wait = el("p", "account-status blog-alerts-wish",
-        "> BLOG ALERTS: these switch on once a moderator approves you. Come back to this page after that.");
-      wait.id = "blog-alerts";
-      form.append(wait);
-    }
+      const teaser = value(bio).replace(/\s*\n\s*/g, " ").slice(0, 240);
+      if (teaser) text.append(el("span", "roster-about member-profile-text", teaser));
+      card.replaceChildren(avatar({ ...profile, full_name: value(name) }), text);
+    };
+    form.addEventListener("input", draw);
+    draw();
 
-    const save = el("button", "join-submit", "> Save profile");
-    save.type = "submit";
-    const status = el("p", "join-status");
-    status.setAttribute("role", "status");
-    form.append(save, status);
+    const { save, status, say } = saveRow("> Save profile");
+    form.append(preview, save, status);
     if (full) {
       form.append(el("p", "join-hint",
-        "// Shown to approved members in the directory. Your sign-in email stays private unless you add a contact address here. No patient information."));
+        "// Shown to approved members. Your sign-in email stays private unless you add a contact address. No patient information."));
     }
 
     form.addEventListener("submit", async (e) => {
@@ -1428,38 +1461,28 @@ function initAccountPage() {
           link_url: link.value.trim() || null,
         });
       }
-      if (alerts) changes.email_alerts = alerts.checked;
-      if (digest) changes.email_digest = digest.checked;
-      if (blogAlerts) changes.blog_alerts = blogAlerts.checked;
       if (institution) changes.institution = institution.value.trim() || null;
-      if (listing) changes.directory_listing = listing.checked;
       save.disabled = true;
-      status.classList.remove("is-error");
-      status.textContent = "> SAVING...";
+      say("> SAVING...");
       const saved = markSaved(form);
       const { error } = await db.from("profiles").update(changes).eq("id", profile.id);
       save.disabled = false;
       if (error) {
         console.error(error);
         // The database explains a refused display name (migration 021)
-        status.textContent = error.code === "23514" && /Display names/.test(error.message || "")
+        return say(error.code === "23514" && /Display names/.test(error.message || "")
           ? `> ${error.message}`
           : error.code === "23514" && /bio/.test(error.message || "")
             ? "> COULD NOT SAVE. About me is too long; please shorten it."
-            : "> COULD NOT SAVE. Check the contact email and link, then try again.";
-        status.classList.add("is-error");
-        return;
+            : "> COULD NOT SAVE. Check the contact email and link, then try again.", true);
       }
       saved();
-      if (blogAlerts) rememberBlogAlerts(blogAlerts.checked);
-      if (blogAlertsDone) blogAlertsDone.remove();
-      status.textContent = "> SAVED";
+      say("> SAVED");
       const shown = document.querySelector(".account-name");
       if (shown) shown.textContent = changes.full_name;
     });
 
-    wrap.append(form);
-    if (full && APPROVED_ROLES.includes(profile.role)) {
+    if (full && approved) {
       const view = el("p");
       const viewLink = el("a", "account-mod-link", "> VIEW MY PROFILE");
       viewLink.href = `profile.html?id=${encodeURIComponent(profile.id)}`;
@@ -1467,6 +1490,109 @@ function initAccountPage() {
       wrap.append(view);
     }
     return wrap;
+  }
+
+  // "Settings": email and privacy, apart from the profile. Each switch is
+  // asked for on its own, so the others work before its column exists.
+  async function settingsForm(profile) {
+    const approved = APPROVED_ROLES.includes(profile.role);
+    const { wrap, form } = foldForm("settings", "// Email and privacy settings");
+    wrap.open = window.location.hash === "#blog-alerts" || blogAlertsWanted();
+
+    const switches = new Map(); // column -> checkbox
+    const addSwitch = async (column, id, label) => {
+      const { data, error } = await db.from("profiles").select(column).eq("id", profile.id).maybeSingle();
+      if (error || !data || typeof data[column] !== "boolean") return null;
+      const chip = el("label", "interest-chip profile-alerts");
+      const box = el("input");
+      box.id = id;
+      box.type = "checkbox";
+      box.checked = data[column];
+      chip.append(box, ` ${label}`);
+      form.append(chip);
+      switches.set(column, box);
+      return box;
+    };
+
+    await addSwitch("directory_listing", "profile-listing", "Show me in the member list (members only)"); // 014
+    await addSwitch("email_alerts", "profile-message-alerts", "Email me when I get a private message");   // 011
+    await addSwitch("email_digest", "profile-digest", "Email me the weekly digest");                      // 013
+
+    // New blog posts by email (migration 026). Approved members only; the
+    // database sends only to them, whatever the column says.
+    const wantsBlogAlerts = blogAlertsWanted();
+    let blogAlertsDone = null;
+    const blogAlerts = approved
+      ? await addSwitch("blog_alerts", "profile-blog-alerts", "Email me new blog posts")
+      : null;
+    if (blogAlerts) {
+      blogAlerts.closest("label").id = "blog-alerts";
+      rememberBlogAlerts(blogAlerts.checked);
+      // Arrived from "Email me new blog posts": switch it on now and say so
+      if (wantsBlogAlerts) {
+        forgetBlogAlertsWish();
+        let ok = blogAlerts.checked;
+        if (!ok) {
+          const { error } = await db.from("profiles").update({ blog_alerts: true }).eq("id", profile.id);
+          ok = !error;
+          if (error) console.error(error);
+        }
+        blogAlertsDone = el("p", ok ? "account-status blog-alerts-done" : "account-status is-error",
+          ok ? "> DONE: you'll get an email when a new blog post goes up. Untick the box below to stop."
+             : "> COULD NOT SWITCH ON BLOG ALERTS. Tick the box below and save.");
+        blogAlertsDone.setAttribute("role", "status");
+        if (ok) {
+          blogAlerts.checked = true;
+          rememberBlogAlerts(true);
+        }
+        form.prepend(blogAlertsDone);
+      }
+    } else if (wantsBlogAlerts && profile.role === "pending") {
+      const wait = el("p", "account-status blog-alerts-wish",
+        "> BLOG ALERTS: these switch on once a moderator approves you. Come back to this page after that.");
+      wait.id = "blog-alerts";
+      form.append(wait);
+    }
+    if (!switches.size) {
+      wrap.hidden = !wantsBlogAlerts;
+      return wrap;
+    }
+
+    const { save, status, say } = saveRow("> Save settings");
+    form.append(save, status);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const changes = {};
+      switches.forEach((box, column) => { changes[column] = box.checked; });
+      save.disabled = true;
+      say("> SAVING...");
+      const saved = markSaved(form);
+      const { error } = await db.from("profiles").update(changes).eq("id", profile.id);
+      save.disabled = false;
+      if (error) {
+        console.error(error);
+        return say("> COULD NOT SAVE. Please try again.", true);
+      }
+      saved();
+      if (blogAlerts) rememberBlogAlerts(changes.blog_alerts);
+      if (blogAlertsDone) blogAlertsDone.remove();
+      say("> SAVED");
+    });
+    return wrap;
+  }
+
+  // The first time a newly approved member signs in on this device, they stay
+  // here for their first steps; after that, signing in goes to the home page.
+  async function needsWelcome(profile) {
+    const key = `amc-welcomed-${profile.id}`;
+    try {
+      if (localStorage.getItem(key)) return false;
+      const { data, error } = await db.from("profiles").select("bio, focus_areas").eq("id", profile.id).maybeSingle();
+      localStorage.setItem(key, "1");
+      return !error && !!data && !data.bio && !data.focus_areas;
+    } catch {
+      return false;
+    }
   }
 
   // quiet: a redraw nobody asked for, so it gives way to unsaved typing
@@ -1482,7 +1608,8 @@ function initAccountPage() {
         // Just signed in, and already a member: on to the home page.
         // (People still waiting for approval stay here to see their status.)
         // (Except someone who came to switch on blog alerts: they stay to see it done.)
-        if (takeSigningInMark() && profile && APPROVED_ROLES.includes(profile.role) && !blogAlertsWanted()) {
+        if (takeSigningInMark() && profile && APPROVED_ROLES.includes(profile.role) && !blogAlertsWanted()
+          && !(await needsWelcome(profile))) {
           window.location.replace("index.html");
           return;
         }
