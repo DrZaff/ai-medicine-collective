@@ -41,13 +41,11 @@ jobs:
   draft:
     runs-on: ubuntu-latest
     # The drafts App's ID and key live in this environment, which only main
-    # may use, so only a run on main takes it. A run started by hand on any
-    # other branch takes none: it isn't refused before it starts, has no App
-    # secrets, and falls back to the default token (Codex's review of 1242e5e).
-    # This comparison ignores case, so the environment's own rule (main only,
-    # set in its settings) is what refuses a branch named MAIN; the token step
-    # also checks for exactly main.
-    environment: ${{ github.ref == 'refs/heads/main' && 'drafts' || '' }}
+    # may use (set in its settings). So this job runs only from main: a run
+    # started by hand on another branch is refused before it starts, as it
+    # should be, since its draft would carry that branch's own commits
+    # (Codex's review of cddd5d8).
+    environment: drafts
     # The branch this run pushed, for the site-checks job below
     outputs:
       pushed_branch: ${{ steps.pr.outputs.branch }}
@@ -148,11 +146,11 @@ jobs:
           DRAFTS_APP_ID: ${{ secrets.DRAFTS_APP_ID }}
           DRAFTS_APP_PRIVATE_KEY: ${{ secrets.DRAFTS_APP_PRIVATE_KEY }}
         run: |
-          # Exactly main: GitHub's own expressions compare without regard to
-          # case, so a branch named MAIN would pass them (Codex's review of
-          # a2840a1); the shell compares exactly.
+          # A second guard behind the environment's own rule: the App's token
+          # only for exactly main. The shell compares exactly; GitHub's own
+          # expressions ignore case (Codex's review of a2840a1).
           if [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            echo "::notice::Not a run on main; opening the pull request with the default token."
+            echo "::notice::Not a run on main; the drafts App's token is made only on main."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           elif [ -n "$DRAFTS_APP_ID" ] && [ -n "$DRAFTS_APP_PRIVATE_KEY" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
