@@ -1,0 +1,41 @@
+:: AI MEDICINE COLLECTIVE ::
+Weekly digest, Nov 21 - Nov 27, 2026
+
+[[AMC:NOTE]]
+// THE ONE THING
+How Medical Students Use AI for Learning: Cross-Sectional, Survey-Based Quality Improvement Evaluation
+AI use is now almost universal among early learners, so the practical gap is verification, not access. Educators can make checking AI output an explicit, assessed skill in the curriculum and in faculty development.
+https://mededu.jmir.org/2026/1/e109763
+
+// AI VS PHYSICIAN
+This week: AI outperformed physicians
+Human vs Artificial Intelligence in Detecting Coronary Occlusions in ST-Elevation Myocardial Infarction: Retrospective Study
+Subtle occlusion MIs that don't meet STEMI criteria are a known blind spot, and this suggests AI ECG tools could serve as a safety net. But the AI's 60% specificity means false alarms, and a study of 33 ECGs cannot settle the question, so learners should treat it as a reason to sharpen their own OMI pattern recognition, not to hand over the decision.
+https://cardio.jmir.org/2026/1/e88399
+
+// ALSO THIS WEEK
+> Making AI a key physician tool in residency training (American Medical Association (AMA))
+  https://www.ama-assn.org/medical-residents/residency-life/making-ai-key-physician-tool-residency-training
+> Evaluating Human and AI-Based Triage Performance in the Emergency Department: Real-World Cohort Study (Journal of Medical Internet Research)
+  https://www.jmir.org/2026/1/e91442
+> Effects of AI-assisted case discussion and virtual patient consultation on medical students' learning outcomes (BMC Medical Education)
+  https://link.springer.com/article/10.1186/s12909-026-10901-8
+> Influence of artificial intelligence on the performance of endosonographers in detection of solid pancreatic tumors: a tandem randomized video study (Endoscopy)
+  https://pubmed.ncbi.nlm.nih.gov/42617651/
+
+// TOOL OF THE WEEK
+Acid-Base Calculator
+Clinical micro-app for acid-base interpretation, built with ClinicalToolsDEV. Opens in the browser on phone or computer.
+https://www.aimedicinecollective.com/hub.html?project=d6b518f8-89ab-44fa-a6c1-00690319d01a
+
+// FROM THE COLLECTIVE
+[[AMC:COLLECTIVE]]
+
+// ONE ASK
+[[AMC:ASK]]Open one tool this week and tell its author what you think. https://www.aimedicinecollective.com/hub.html[[/AMC:ASK]]
+
+Every briefing: https://www.aimedicinecollective.com/blog.html
+Summaries are AI-drafted and reviewed by the Collective before publishing; always check the original source.
+
+On Instagram: @aimedicinecollective (https://www.instagram.com/aimedicinecollective/)
+You get this as a member. Reply to this email to reach us. To stop it, untick "Email me the weekly digest" under Your profile on your account page: https://www.aimedicinecollective.com/account.html#profile

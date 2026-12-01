@@ -1,0 +1,14 @@
+How GP residents use generative AI, and whether an AI tool helps radiologists with kidney cysts
+
+One review hears from GP residents about using generative AI in their training. The other is a Chinese study testing whether an AI risk tool helped radiologists read cystic kidney masses on CT and cut down surgery for lesions that turned out to be benign.
+
+Med-ed: Exploring the use of generative AI in postgraduate GP training: a qualitative study of resident doctors' experiences and perceptions (BMC Medical Education)
+AI vs physician: CT-based AI risk support for cystic renal masses: multicenter validation, reader study, and a randomized implementation study (eClinicalMedicine)
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-11-30 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #AiAssistedDiagnosis #ComputedTomography #DeepLearning #GeneralPractice #GenerativeAi #PostgraduateTraining
