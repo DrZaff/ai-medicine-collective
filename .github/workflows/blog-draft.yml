@@ -40,8 +40,11 @@ concurrency:
 jobs:
   draft:
     runs-on: ubuntu-latest
-    # The drafts App's ID and key live in this environment, which only main may use.
-    environment: drafts
+    # The drafts App's ID and key live in this environment, which only main
+    # may use, so only a run on main takes it. A run started by hand on any
+    # other branch takes none: it isn't refused before it starts, has no App
+    # secrets, and falls back to the default token (Codex's review of 1242e5e).
+    environment: ${{ github.ref == 'refs/heads/main' && 'drafts' || '' }}
     # The branch this run pushed, for the site-checks job below
     outputs:
       pushed_branch: ${{ steps.pr.outputs.branch }}
