@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-02",
+  "headline": "AI-simulated patients for hard conversations; an LLM's diagnosis lifts vestibular specialists' accuracy",
+  "intro": "This week's med-ed review looks at how 110 Uppsala medical students rated practising emotionally difficult consultations with AI-simulated patients. Our AI-vs-physician study shows that seeing a large language model's diagnosis made vestibular subspecialists more accurate, and also made some of them drop answers that were already right.",
+  "items": [
+    {
+      "title": "Medical students' experiences of AI-based patient simulations for communication skills training in emotionally challenging consultations",
+      "source": "BMC Medical Education (via PubMed)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43104461",
+      "published": "2026-11-26",
+      "category": "education",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "In this mixed-methods study, 110 medical students in Uppsala, Sweden, did a text-based exercise with two AI-simulated patients, one with alcohol-related concerns and one with obesity-related problems. Both patients were designed to show resistance, ambivalence and strong emotion. Students reported high satisfaction and found the exercise helpful and relevant, and they especially valued the AI's feedback. They asked for a voice-based format, more scenarios and harder cases; the study measured students' views, not whether their skills improved.",
+      "why_it_matters": "Practising emotionally difficult conversations usually depends on scarce actors and faculty time, so this offers a practical, low-stakes option that students accept. Educators should still look for evidence that it improves real communication before relying on it.",
+      "teaser": "110 students practised tough, emotional consultations with AI patients and especially valued the feedback."
+    },
+    {
+      "title": "Effects of large language model assistance on subspecialist accuracy and confidence in vestibular diagnosis",
+      "source": "medRxiv (preprint)",
+      "url": "https://www.medrxiv.org/content/10.64898/2026.11.29.26369233v1",
+      "published": "2026-11-30",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_help_improved",
+      "summary": "Task: diagnosing vestibular (balance) disorders from 61 written casebook histories. AI: the top-performing large language model from a benchmark of 34 LLM configurations. Humans: four vestibular subspecialists gave a diagnosis for each case, then reconsidered after seeing the model's diagnosis. Their top-1 accuracy rose from 48% to 71% (difference, 23 percentage points; 95% CI, 17-29). When the model was wrong, overall accuracy did not change, but the clinicians abandoned 4 of 8 correct answers, and their confidence rose for correct and incorrect answers alike. In a separate comparison, the best LLM configuration was correct in 80% of cases versus 47% on average for five subspecialists. Main limitation: this is a preprint that has not been peer reviewed, with a small number of clinicians working from written casebook cases rather than real patients, in a before-and-after design rather than a randomised trial.",
+      "why_it_matters": "Seeing the AI's answer helped specialists overall but also led some to drop correct answers and feel more confident whether they were right or wrong. Trainees should treat an LLM's diagnosis as a prompt to check their reasoning, not as a tiebreaker.",
+      "teaser": "An LLM's diagnosis raised vestibular specialists' accuracy from 48% to 71%, but some dropped correct answers."
+    }
+  ],
+  "tags": [
+    "automation bias",
+    "communication skills",
+    "diagnostic accuracy",
+    "large language models",
+    "neurotology",
+    "preprint",
+    "simulated patients",
+    "undergraduate medical education"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
