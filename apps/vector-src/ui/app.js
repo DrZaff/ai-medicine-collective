@@ -193,7 +193,8 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     G.LEADS.forEach(function (k) { chips[k] = el('button', { class: 'chip', type: 'button', 'aria-pressed': 'false', onclick: function () { selectLead(k); }, text: k }); });
     const readout = el('p', { class: 'vv-readout' });
     const traceCanvas = el('canvas', { class: 'vv-trace', role: 'img' });
-    let vvMain = null;
+    let vvMain = null, keyP = null, keyT = null;
+    const gainNote = el('p', { class: 'vv-note vv-gain-note', text: 'The P and T loops are much smaller than the QRS loop, so they are drawn magnified by the factor shown, and the arrow grows by the same factor while it traces them. Voltages in the readout are true.' });
     const key = function (cls, text) { return el('span', { class: 'vv-key ' + cls }, [el('i', { 'aria-hidden': 'true' }), text]); };
     main.appendChild(el('section', { class: 'card vv-card', 'aria-labelledby': 'vv-title' }, [
       el('div', { class: 'vv-head' }, [
@@ -204,7 +205,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
         vvMain = el('div', { class: 'vv-main' }, [
           el('div', { class: 'vv-3d-wrap' }, [vvCanvas]),
           el('div', { class: 'row vv-views', role: 'group', 'aria-label': 'Viewpoint' }, Object.keys(viewBtns).map(function (k) { return viewBtns[k]; })),
-          el('p', { class: 'vv-legend' }, [key('p', 'P loop'), key('qrs', 'QRS loop'), key('t', 'T loop'), key('h', 'Vector now'), key('mean', 'Mean QRS axis'), key('st', 'ST vector')])
+          el('p', { class: 'vv-legend' }, [keyP = key('p', 'P loop'), key('qrs', 'QRS loop'), keyT = key('t', 'T loop'), key('h', 'Vector now'), key('mean', 'Mean QRS axis'), key('st', 'ST vector')])
         ]),
         el('div', { class: 'vv-side' }, [
           el('figure', { class: 'vv-plane' }, [
@@ -216,8 +217,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
             horizWrap, horizNote
           ])
         ])
-      ]),
-      el('div', { class: 'vv-trace-wrap' }, [traceCanvas])
+      ])
     ]));
     const vvControls = [
       el('div', { class: 'vv-transport' }, [
@@ -229,7 +229,9 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
         timeOut
       ]),
       el('div', { class: 'vv-leads', role: 'group', 'aria-label': 'Lead to follow' }, [el('span', { class: 'small', text: 'Follow a lead:' })].concat(G.LEADS.map(function (k) { return chips[k]; }))),
-      readout
+      readout,
+      el('div', { class: 'vv-trace-wrap' }, [traceCanvas]),
+      gainNote
     ];
     vvControls.forEach(function (n) { vvMain.appendChild(n); });
 
@@ -521,6 +523,10 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
         VM.path(strip, b.qrsOn, b.qrsOff).forEach(function (p) { R = Math.max(R, G.norm(p.v)); });
       });
       S.R = R * 1.08;
+      S.gains = VM.loopGains(strip, S.R);
+      keyP.lastChild.textContent = S.gains.p > 1 ? 'P loop ×' + S.gains.p : 'P loop';
+      keyT.lastChild.textContent = S.gains.t > 1 ? 'T loop ×' + S.gains.t : 'T loop';
+      gainNote.hidden = S.gains.p === 1 && S.gains.t === 1;
       frontNote.textContent = S.targets.frontal ? 'Drag the arrow’s round handle, or focus it and use the arrow keys, to set the axis.' : S.targets.frontalWhy;
       horizNote.textContent = S.targets.horizontal ? 'Drag the handle to move the transition earlier (toward V1) or later (toward V6).' : S.targets.horizontalWhy;
       scrub.max = strip.duration;
@@ -575,7 +581,9 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       const loops = VM.loopsFor(strip, c, t);
       const H = VM.sampleAt(strip, t);
       const mean = loops.qrs ? VM.meanOf(loops.qrs.pts, strip.fs) : null;
-      const common = { theme: theme, R: S.R, k: 1, loops: loops, H: H, now: t, mean: mean, st: loops.st, lead: S.lead, leadVectors: S.LV };
+      // P and T loops are drawn magnified (labelled); the live arrow takes the gain of the loop it traces.
+      const g = VM.gainAt(loops, S.gains, t);
+      const common = { theme: theme, R: S.R, k: 1, loops: VM.magnify(loops, S.gains), H: G.scale(H, g), hGain: g, now: t, mean: mean, st: loops.st, lead: S.lead, leadVectors: S.LV };
       view3.update(common);
       const tg = S.targets;
       const fdeg = mean ? Math.round(VM.frontalDeg(mean)) : null;

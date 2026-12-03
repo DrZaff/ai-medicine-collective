@@ -173,11 +173,48 @@ Vector.define('vectorview/math', ['model/geometry', 'model/kernels', 'model/phys
     return best.transition;
   }
 
+  /* P and T loops are much smaller than the QRS loop (P about a tenth of it),
+     so, as vectorcardiograph displays do, they are drawn magnified by a
+     labelled whole-number gain chosen once per strip so their largest loop
+     reaches about 60% of the QRS scale. Gains only change the drawing: every
+     voltage read out stays true. */
+  const GAIN_STEPS = [1, 2, 3, 4, 5, 6, 8, 10];
+  function loopGains(strip, R) {
+    function peak(windows) {
+      let m = 0;
+      windows.forEach(function (w) { path(strip, w[0], w[1]).forEach(function (p) { m = Math.max(m, G.norm(p.v)); }); });
+      return m;
+    }
+    function pick(m) {
+      if (!(m > 0)) return 1;
+      let g = 1;
+      GAIN_STEPS.forEach(function (k) { if (m * k <= 0.6 * R) g = k; });
+      return g;
+    }
+    const pw = strip.fib || strip.flutter ? [] : strip.atrial.map(function (a) { return [a.t, a.t + a.dur]; });
+    const tw = strip.beats.map(function (b) { return [b.tOn, b.tOff]; });
+    return { p: pick(peak(pw)), t: pick(peak(tw)) };
+  }
+  function scaled(lp, g) {
+    if (!lp || g === 1) return lp;
+    return Object.assign({}, lp, { gain: g, pts: lp.pts.map(function (p) { return { t: p.t, v: G.scale(p.v, g) }; }) });
+  }
+  function magnify(loops, gains) {
+    return Object.assign({}, loops, { p: scaled(loops.p, gains.p), t: scaled(loops.t, gains.t) });
+  }
+  // The gain for the live arrow at time t: that of the loop it is tracing.
+  function gainAt(loops, gains, t) {
+    if (loops.p && t >= loops.p.t0 && t < loops.p.t1) return gains.p;
+    if (loops.t && t >= loops.t.t0 && t < loops.t.t1) return gains.t;
+    return 1;
+  }
+
   return {
     effectiveLeadVectors: effectiveLeadVectors, sampleAt: sampleAt, path: path,
     cycles: cycles, cycleAt: cycleAt, loopsFor: loopsFor, meanOf: meanOf,
     frontalDeg: frontalDeg, horizontalDeg: horizontalDeg, phaseAt: phaseAt,
     dominantKind: dominantKind, dragTargets: dragTargets,
-    transitionTable: transitionTable, transitionForAngle: transitionForAngle
+    transitionTable: transitionTable, transitionForAngle: transitionForAngle,
+    loopGains: loopGains, magnify: magnify, gainAt: gainAt
   };
 });

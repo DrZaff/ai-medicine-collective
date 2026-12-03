@@ -93,6 +93,7 @@ Vector.define('vectorview/planes', ['vectorview/draw', 'model/geometry'], functi
       // H(t).
       const t = XY(data.H);
       D.arrow(ctx, cx, cy, t[0], t[1], th.h, 2.4, 10);
+      if (data.hGain > 1) D.label(ctx, '×' + data.hGain, t[0] + 9, t[1] - 9, th.h, { size: 12, weight: 700, halo: th.bg, align: 'left' });
       ctx.fillStyle = th.h; ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, 6.2832); ctx.fill();
       canvas.setAttribute('aria-label', opts.describe ? opts.describe(data) : '');
     }

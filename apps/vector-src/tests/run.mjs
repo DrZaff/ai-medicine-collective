@@ -289,5 +289,26 @@ test('Heart: every Purkinje branch hangs from a real bundle, and each block sile
   assert(silenced({ lafb: true }) === AN.PURKINJE.filter((p) => p.feed === 'laf').length, 'LAFB: anterior branches only');
 });
 
+test('Vector view: P and T loops are magnified by a labelled gain, and readouts stay true', () => {
+  const VMm = V.require('vectorview/math');
+  ['normal', 'lvh', 'hyperk-peaked', 'af', 'chb'].forEach((id) => {
+    const s = S.synthesize(PRE.BY_ID[id].params);
+    let R = 0.4;
+    s.beats.forEach((b) => VMm.path(s, b.qrsOn, b.qrsOff).forEach((p) => { R = Math.max(R, G.norm(p.v)); }));
+    R *= 1.08;
+    const g = VMm.loopGains(s, R);
+    assert(Number.isInteger(g.p) && g.p >= 1 && g.p <= 10 && Number.isInteger(g.t) && g.t >= 1 && g.t <= 10, id + ' gains ' + JSON.stringify(g));
+    const cyc = VMm.cycles(s)[2];
+    const raw = VMm.loopsFor(s, cyc, cyc.beat.tOn + 0.05), big = VMm.magnify(raw, g);
+    const peak = (lp) => lp ? Math.max(...lp.pts.map((p) => G.norm(p.v))) : 0;
+    assert(peak(big.t) <= 0.6 * R + 1e-9, id + ' T within scale');
+    assert(Math.abs(peak(big.t) - g.t * peak(raw.t)) < 1e-9, id + ' T scaled exactly by its gain');
+    assert(big.qrs === raw.qrs, id + ' QRS never magnified');
+    assert(VMm.gainAt(raw, g, cyc.beat.qrsOn + 0.02) === 1, id + ' arrow true size in the QRS');
+    if (id === 'normal') assert(g.p >= 3, 'normal P loop magnified (gain ' + g.p + ')');
+    if (id === 'af') assert(g.p === 1, 'no P loop gain in AF');
+  });
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

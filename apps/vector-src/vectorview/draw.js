@@ -59,6 +59,14 @@ Vector.define('vectorview/draw', [], function () {
       stroke(ctx, lp.pts, toXY, now);
     }
     ctx.restore();
+    // A magnified loop says so, beside its farthest point.
+    if (lp.gain > 1 && !opts.faint && th.halo !== false) {
+      let far = lp.pts[0];
+      lp.pts.forEach(function (p) { if (p.v[0] * p.v[0] + p.v[1] * p.v[1] + p.v[2] * p.v[2] > far.v[0] * far.v[0] + far.v[1] * far.v[1] + far.v[2] * far.v[2]) far = p; });
+      const q = toXY(far.v), o = toXY([0, 0, 0]);
+      const dx = q[0] - o[0], dy = q[1] - o[1], d = Math.hypot(dx, dy) || 1;
+      label(ctx, (which === 'p' ? 'P' : 'T') + ' ×' + lp.gain, q[0] + dx / d * 16, q[1] + dy / d * 12, col, { size: 12, weight: 700, halo: th.bg });
+    }
   }
   function stroke(ctx, pts, toXY, until) {
     ctx.beginPath();

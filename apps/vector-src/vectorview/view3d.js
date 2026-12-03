@@ -106,6 +106,7 @@ Vector.define('vectorview/view3d', ['vectorview/draw', 'model/geometry'], functi
       // H(t).
       const o = P([0, 0, 0]), tip = P(G.scale(data.H, data.k));
       D.arrow(ctx, o[0], o[1], tip[0], tip[1], th.h, 2.6, 11);
+      if (data.hGain > 1) D.label(ctx, '×' + data.hGain, tip[0] + 10, tip[1] - 10, th.h, { size: 12, weight: 700, halo: th.bg, align: 'left' });
       ctx.fillStyle = th.h; ctx.beginPath(); ctx.arc(o[0], o[1], 2.5, 0, 6.2832); ctx.fill();
     }
 
