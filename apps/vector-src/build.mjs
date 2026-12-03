@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(SRC, '..', 'vector.html');
@@ -11,7 +12,14 @@ const order = JSON.parse(fs.readFileSync(path.join(SRC, 'modules.json'), 'utf8')
 const read = (f) => fs.readFileSync(path.join(SRC, f), 'utf8').trimEnd();
 const scriptSafe = (s) => s.replace(/<\/script/gi, '<\\/script');
 
-const js = [read('loader.js')].concat(order.map((f) => `// ---- ${f} ----\n${read(f)}`)).join('\n\n');
+// Three.js is a pinned local copy (MIT; licence beside it), loaded only when the
+// 3D heart comes into view. Its hash is checked so a changed file is noticed.
+const THREE_FILE = 'vector-lib/three-0.170.0.module.min.js';
+const THREE_SHA256 = '08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7';
+const threeHash = crypto.createHash('sha256').update(fs.readFileSync(path.resolve(SRC, '..', THREE_FILE))).digest('hex');
+if (threeHash !== THREE_SHA256) { console.error(`${THREE_FILE} does not match its pinned hash`); process.exit(1); }
+
+const js = [read('loader.js'), `Vector.THREE_URL = './${THREE_FILE}';`].concat(order.map((f) => `// ---- ${f} ----\n${read(f)}`)).join('\n\n');
 const css = read('styles.css');
 const html = `<!DOCTYPE html>
 <html lang="en" data-theme="modern">

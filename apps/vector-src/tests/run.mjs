@@ -194,5 +194,100 @@ test('Vector view: every beat has a cycle, and the playhead names the wave under
   assert(VM.cycleAt(cyc, b.qrsOn) === cyc[2], 'cycleAt');
 });
 
+// ---------- 3D heart ----------
+const AN = V.require('heart/anatomy');
+const AC = V.require('heart/activation');
+function wallPoints(ids) {
+  const pts = [], ch = [];
+  for (const id of ids) {
+    const c = AN.chamber(id);
+    for (let i = 0; i < 24; i++) for (let j = 1; j < 24; j++) {
+      const th = (i / 24) * 2 * Math.PI, ph = (j / 24) * Math.PI;
+      const u = [Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)];
+      pts.push(AN.toModel(AN.surface(c, u))); ch.push(id);
+    }
+  }
+  return { pts, ch };
+}
+// Direction activation travels: from the centroid of the first fifth to the centroid of the last fifth.
+function spread(pattern) {
+  const { pts } = wallPoints(['lv', 'rv']);
+  const f = AC.fractions(pts, pattern.sources, wallPoints(['lv', 'rv']).ch);
+  const c = (lo, hi) => { const s = [0, 0, 0]; let n = 0; pts.forEach((p, i) => { if (f[i] >= lo && f[i] <= hi) { s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; n++; } }); return s.map((x) => x / n); };
+  const a = c(0, 0.2), b = c(0.8, 1);
+  return [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+}
+const meanFrac = (pattern, id) => { const { pts, ch } = wallPoints(['lv', 'rv']); const f = AC.fractions(pts, pattern.sources, ch); let s = 0, n = 0; ch.forEach((c, i) => { if (c === id) { s += f[i]; n++; } }); return s / n; };
+test('Heart: the long axis points to the apex: leftward, inferior and anterior', () => {
+  const apex = AN.toModel(AN.SITES.lvApex), base = AN.toModel(AN.SITES.avn);
+  const d = G.unit([apex[0] - base[0], apex[1] - base[1], apex[2] - base[2]]);
+  assert(d[0] > 0.3 && d[1] > 0.3 && d[2] > 0, 'apex direction ' + d.map((x) => x.toFixed(2)));
+  const rv = AN.toModel(AN.chamber('rv').center), lv = AN.toModel(AN.chamber('lv').center);
+  assert(rv[2] > lv[2] && rv[0] < lv[0], 'RV lies in front of and to the right of the LV');
+});
+test('Heart: bundle branch blocks activate the blocked side late, as the QRS loops do', () => {
+  const r = PH.resolve({});
+  const rb = AC.patternFor(PH.resolve({ conduction: { rbbb: true } }), 'conducted');
+  assert(meanFrac(rb, 'rv') > meanFrac(rb, 'lv') + 0.15, 'RBBB: RV late');
+  const sR = spread(rb);
+  assert(sR[0] < 0, 'RBBB: activation ends rightward, like the terminal rightward forces');
+  const lb = AC.patternFor(PH.resolve({ conduction: { lbbb: true } }), 'conducted');
+  assert(meanFrac(lb, 'lv') > meanFrac(lb, 'rv') + 0.15, 'LBBB: LV late');
+  assert(spread(lb)[0] > 0, 'LBBB: activation travels leftward');
+  const nl = AC.patternFor(r, 'conducted');
+  assert(Math.abs(meanFrac(nl, 'lv') - meanFrac(nl, 'rv')) < 0.2, 'normal: the two ventricles activate together');
+  assert(nl.reverse && !lb.reverse, 'repolarisation reverses only for normal conduction');
+});
+test('Heart: fascicular blocks delay their own territory', () => {
+  const { pts } = wallPoints(['lv']);
+  const sup = (p) => p[1] < AN.toModel(AN.chamber('lv').center)[1] - 0.3;   // superior LV
+  const inf = (p) => p[1] > AN.toModel(AN.chamber('lv').center)[1] + 0.3;
+  const avg = (pat, sel) => { const f = AC.fractions(pts, pat.sources); let s = 0, n = 0; pts.forEach((p, i) => { if (sel(p)) { s += f[i]; n++; } }); return s / n; };
+  const la = AC.patternFor(PH.resolve({ conduction: { lafb: true } }), 'conducted');
+  const lp = AC.patternFor(PH.resolve({ conduction: { lpfb: true } }), 'conducted');
+  assert(avg(la, sup) > avg(lp, sup), 'LAFB: superior LV later than in LPFB');
+  assert(avg(lp, inf) > avg(la, inf), 'LPFB: inferior LV later than in LAFB');
+  assert(spread(la)[1] < spread(lp)[1], 'activation ends more superiorly in LAFB than in LPFB');
+});
+test('Heart: ventricular and paced beats spread the way their QRS axes point', () => {
+  const vt = spread(AC.patternFor(PH.resolve({}), 'vent'));
+  assert(vt[1] < 0 && vt[0] < 0, 'VT from the inferolateral LV spreads superior and rightward (northwest axis)');
+  const pc = spread(AC.patternFor(PH.resolve({}), 'paced'));
+  assert(pc[1] < 0 && pc[2] < 0, 'RV apical pacing spreads from the apex up to the base: superior (the superior axis) and backward');
+});
+test('Heart: atria activate from the SA node, the left atrium after the right', () => {
+  const { pts, ch } = wallPoints(['ra', 'la']);
+  const f = AC.atrialFractions(pts, ch, 'sinus');
+  let ra = 0, la = 0, nr = 0, nl = 0;
+  ch.forEach((c, i) => { if (c === 'ra') { ra += f[i]; nr++; } else { la += f[i]; nl++; } });
+  assert(la / nl > ra / nr, 'LA later than RA');
+  const fr = AC.atrialFractions(pts, ch, 'retro');
+  const sa = AN.toModel(AN.SITES.sa);
+  let iNear = 0, dBest = 1e9; pts.forEach((p, i) => { const d = Math.hypot(p[0] - sa[0], p[1] - sa[1], p[2] - sa[2]); if (d < dBest) { dBest = d; iNear = i; } });
+  assert(f[iNear] < 0.15 && fr[iNear] > 0.4, 'the SA region is first in sinus rhythm and late in a retrograde P');
+});
+test('Heart: the words under the heart follow the playhead', () => {
+  const { s } = run({ rate: 70 });
+  const b = s.beats[2];
+  assert(/QRS/.test(AC.describe(s, b.qrsOn + 0.02)), 'QRS');
+  assert(/T wave/.test(AC.describe(s, (b.tOn + b.tOff) / 2)), 'T');
+  assert(/His/.test(AC.describe(s, b.qrsOn - 0.02)), 'His');
+  const a = s.atrial.find((x) => x.t > b.qrsOn);
+  assert(/P wave/.test(AC.describe(s, a.t + 0.03)), 'P');
+  const m2 = S.synthesize(PRE.BY_ID.mobitz2.params);
+  const blockedP = m2.atrial.find((x) => { const n = m2.beats.find((y) => y.qrsOn > x.t); return x.t > 1 && (!n || n.qrsOn - x.t > 0.45); });
+  assert(/blocked/.test(AC.describe(m2, blockedP.t + blockedP.dur + 0.05)), 'blocked P named');
+});
+
+test('Heart: every Purkinje branch hangs from a real bundle, and each block silences only its own branches', () => {
+  const ids = AN.PATHS.map((p) => p.id);
+  AN.PURKINJE.forEach((p) => assert(ids.includes(p.feed), p.id + ' feed ' + p.feed));
+  const silenced = (c) => { const bl = AC.patternFor({ conduction: c }, 'conducted').blocked; return AN.PURKINJE.filter((p) => bl.includes(p.feed)).length; };
+  assert(silenced({}) === 0, 'normal: none silenced');
+  assert(silenced({ rbbb: true }) === AN.PURKINJE.filter((p) => p.feed === 'rb').length, 'RBBB: RV branches only');
+  assert(silenced({ lbbb: true }) === AN.PURKINJE.filter((p) => p.feed !== 'rb').length, 'LBBB: every LV branch');
+  assert(silenced({ lafb: true }) === AN.PURKINJE.filter((p) => p.feed === 'laf').length, 'LAFB: anterior branches only');
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -4,8 +4,9 @@
    the paper share one playhead. */
 Vector.define('ui/app', ['model/physiology', 'model/synth', 'model/measure', 'model/geometry', 'criteria', 'curriculum/presets',
   'ecgpaper/paper', 'ecgpaper/calipers', 'game/challenges', 'storage/store', 'model/rhythm',
-  'vectorview/math', 'vectorview/view3d', 'vectorview/planes', 'vectorview/trace', 'vectorview/draw'],
-function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD) {
+  'vectorview/math', 'vectorview/view3d', 'vectorview/planes', 'vectorview/trace', 'vectorview/draw',
+  'heart/scene', 'heart/activation'],
+function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC) {
   'use strict';
 
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -144,6 +145,34 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD)
       el('button', { class: 'btn', type: 'button', onclick: function () { S.seed = 1 + Math.floor(Math.random() * 9999); store.set('seed', S.seed); regen(); }, text: 'New strip' })
     ]);
     main.appendChild(toolbar);
+
+    // ---------- the 3D heart ----------
+    let heart = null, heartState = 'idle', heartPhaseText = '', c3 = -1;
+    const heartStage = el('div', { class: 'heart-stage' }, [el('p', { class: 'heart-wait', text: 'The 3D heart loads when you scroll to it.' })]);
+    const heartPhase = el('p', { class: 'heart-phase', 'aria-live': 'off' });
+    const heartPattern = el('p', { class: 'heart-pattern small' });
+    const heartViews = {};
+    Object.keys(HS.VIEWS).forEach(function (k) {
+      heartViews[k] = el('button', { class: 'chip', type: 'button', 'aria-pressed': k === 'angled' ? 'true' : 'false', disabled: true, onclick: function () { heartView(k); }, text: HS.VIEWS[k].label });
+    });
+    const labelsBox = el('input', { type: 'checkbox', id: 'heart-labels', checked: store.get('heartLabels', true), onchange: function () { store.set('heartLabels', labelsBox.checked); if (heart) heart.setLabels(labelsBox.checked); } });
+    const arrowBox = el('input', { type: 'checkbox', id: 'heart-arrow', checked: store.get('heartArrow', true), onchange: function () { store.set('heartArrow', arrowBox.checked); if (heart) heart.setVector(arrowBox.checked); } });
+    const hk = function (cls, text) { return el('span', { class: 'heart-key ' + cls }, [el('i', { 'aria-hidden': 'true' }), text]); };
+    main.appendChild(el('section', { class: 'card heart-card', 'aria-labelledby': 'heart-title' }, [
+      el('div', { class: 'vv-head' }, [
+        el('h2', { id: 'heart-title', text: 'The heart' }),
+        el('p', { class: 'vv-intro', text: 'The same beat, in the heart itself. Tissue lights up as it depolarises and fades as it repolarises; the conduction system glows as the signal travels through it. The arrow inside is the heart vector, the sum of every activation front at that instant, so it is the same arrow as in the vector view below. Drag to turn the heart; play, pause and scrub with the controls under the vector view.' })
+      ]),
+      heartStage,
+      el('div', { class: 'row vv-views', role: 'group', 'aria-label': 'Heart viewpoint' }, Object.keys(heartViews).map(function (k) { return heartViews[k]; })),
+      el('div', { class: 'row heart-opts' }, [
+        el('label', { class: 'check', for: 'heart-labels' }, [labelsBox, ' Labels']),
+        el('label', { class: 'check', for: 'heart-arrow' }, [arrowBox, ' Heart vector'])
+      ]),
+      heartPhase, heartPattern,
+      el('p', { class: 'vv-legend' }, [hk('rest', 'Resting'), hk('active', 'Depolarised'), hk('front', 'Activation front'), hk('cond', 'Conduction system'), hk('block', 'Block'), hk('inj', 'Injury current (ST)')]),
+      el('p', { class: 'small heart-note', text: 'A schematic heart, not a scan: chambers are idealised shapes and activation spreads at simplified speeds. Atrial repolarisation is shown but is hidden inside the QRS on a real tracing.' })
+    ]));
 
     // ---------- the heart vector ----------
     const vvCanvas = el('canvas', { class: 'vv-3d', tabindex: '0', role: 'img' });
@@ -461,6 +490,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD)
       STORE.setTheme(theme);
       document.documentElement.setAttribute('data-theme', theme);
       setThemeLabel();
+      if (heart) heart.setTheme(theme);
       redraw();
     }
 
@@ -557,6 +587,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD)
       if (document.activeElement !== scrub) scrub.value = t;
       timeOut.textContent = t.toFixed(2) + ' s';
       placePlayhead();
+      renderHeart(t);
       if (c !== lastCycle) { lastCycle = c; describe3d(); }
     }
 
@@ -641,9 +672,64 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD)
       if (now - savedAt > 2000) { savedAt = now; store.set('vvTime', Math.round(S.t * 1000) / 1000); }
       raf = requestAnimationFrame(tick);
     }
+    // The loop runs while the vector card or the heart is on screen.
+    const seen = { vv: true, heart: false };
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; run(); }).observe(vvCanvas);
+      new IntersectionObserver(function (es) { seen.vv = es[es.length - 1].isIntersecting; onScreen = seen.vv || seen.heart; run(); }).observe(vvCanvas);
+      new IntersectionObserver(function (es) { seen.heart = es[es.length - 1].isIntersecting; onScreen = seen.vv || seen.heart; run(); }).observe(heartStage);
     }
+
+    // ---------- the 3D heart: Three.js loads only when the card nears the screen ----------
+    function renderHeart(t) {
+      if (!heart || !S.strip) return;
+      heart.update(S.strip, t);
+      const ph = AC.describe(S.strip, t);
+      if (ph !== heartPhaseText) { heartPhaseText = ph; heartPhase.textContent = ph; }
+      const pat = heart.pattern(S.strip, t).label;
+      if (heartPattern.textContent !== pat) heartPattern.textContent = pat;
+      const lab = 'Three-dimensional heart at ' + t.toFixed(2) + ' seconds. ' + ph + '. ' + pat + '.';
+      if (c3 !== Math.round(t * 10)) { c3 = Math.round(t * 10); heart.canvas.setAttribute('aria-label', lab); }
+    }
+    function heartView(k) {
+      if (!heart) return;
+      heart.setView(k);
+      Object.keys(heartViews).forEach(function (c) { heartViews[c].setAttribute('aria-pressed', c === k ? 'true' : 'false'); });
+    }
+    function heartFail(msg) {
+      heartState = 'failed';
+      heartStage.textContent = '';
+      heartStage.appendChild(el('p', { class: 'heart-wait', text: msg }));
+    }
+    function loadHeart() {
+      if (heartState !== 'idle') return;
+      heartState = 'loading';
+      heartStage.firstChild.textContent = 'Loading the 3D heart…';
+      const probe = document.createElement('canvas');
+      const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+      if (!gl) { heartFail('This browser cannot draw 3D graphics (WebGL is off or unavailable), so the heart is not shown. Everything else on the page works.'); return; }
+      import(Vector.THREE_URL).then(function (THREE) {
+        heartStage.textContent = '';
+        try {
+          heart = HS.create(heartStage, THREE, {
+            vector: function (t) {
+              const H = VM.sampleAt(S.strip, t);
+              const l = VM.loopsFor(S.strip, VM.cycleAt(S.cyc, t), t);
+              return { H: H, mean: l.qrs ? VM.meanOf(l.qrs.pts, S.strip.fs) : null };
+            }
+          });
+        } catch (e) { heartFail('The 3D heart could not start on this device (' + (e && e.message ? e.message : 'WebGL error') + '). Everything else on the page works.'); return; }
+        heartState = 'ready';
+        heart.setTheme(theme);
+        heart.setLabels(labelsBox.checked);
+        heart.setVector(arrowBox.checked);
+        Object.keys(heartViews).forEach(function (k) { heartViews[k].disabled = false; });
+        renderHeart(S.t);
+      }).catch(function () { heartFail('The 3D heart’s graphics library did not load. Everything else on the page works.'); });
+    }
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); loadHeart(); } }, { rootMargin: '300px' });
+      io.observe(heartStage);
+    } else loadHeart();
     function setThemeLabel() { $('#theme-btn').textContent = theme === 'terminal' ? 'Light mode' : 'Dark mode'; }
 
     // ---------- challenges ----------

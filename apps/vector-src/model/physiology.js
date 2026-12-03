@@ -244,14 +244,15 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     return tv;
   }
 
+  // Injury current points toward the injured territory. CLINICIAN REVIEW: directions are idealised.
+  const INJURY_DIRS = {
+    lad: G.unit([0.35, -0.15, 0.92]),        // anterior (V1-V4, I, aVL); reciprocal inferior
+    lcx: G.unit([0.75, 0.15, -0.55]),        // lateral and posterior (I, aVL, V5-V6); reciprocal V1-V3
+    rca: G.unit([-0.30, 0.95, -0.05]),       // inferior, rightward (III > II); reciprocal aVL
+    posterior: G.unit([0, 0.10, -1])         // posterior: ST depression V1-V3
+  };
   function injuryVector(r) {
-    // Injury current points toward the injured territory. CLINICIAN REVIEW: directions are idealised.
-    const D = {
-      lad: G.unit([0.35, -0.15, 0.92]),        // anterior (V1-V4, I, aVL); reciprocal inferior
-      lcx: G.unit([0.75, 0.15, -0.55]),        // lateral and posterior (I, aVL, V5-V6); reciprocal V1-V3
-      rca: G.unit([-0.30, 0.95, -0.05]),       // inferior, rightward (III > II); reciprocal aVL
-      posterior: G.unit([0, 0.10, -1])         // posterior: ST depression V1-V3
-    };
+    const D = INJURY_DIRS;
     let s = [0, 0, 0];
     Object.keys(D).forEach(function (name) { if (r.st[name]) s = G.add(s, G.scale(D[name], r.st[name])); });
     return s;
@@ -329,6 +330,6 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     conductedQRS: conductedQRS, ventricularQRS: ventricularQRS, escapeQRS: escapeQRS,
     tVectorFor: tVectorFor, injuryVector: injuryVector, repolarisation: repolarisation,
     pWave: pWave, flutterWave: flutterWave, tangentFraction: tangentFraction,
-    transitionOf: transitionOf, precordialAreas: precordialAreas
+    transitionOf: transitionOf, precordialAreas: precordialAreas, INJURY_DIRS: INJURY_DIRS
   };
 });

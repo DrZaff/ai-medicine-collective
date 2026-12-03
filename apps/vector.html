@@ -31,6 +31,7 @@
   --font-head: "Fraunces", Georgia, serif; --head-case: none; --head-track: -0.01em;
   --radius: 14px; --shadow: 0 1px 2px rgb(16 32 24 / 0.06), 0 6px 20px rgb(16 32 24 / 0.06);
   --vv-p: #b45309; --vv-qrs: #0b5d3b; --vv-t: #7c3aed; --vv-h: #15201a; --vv-mean: #1463ff; --vv-st: #b3261e; --ph: #1463ff;
+  --hk-rest: #d47878; --hk-active: #ffbd2e; --hk-front: #fff2b8; --hk-cond: #5c3d66; --hk-block: #cc1f1a; --hk-inj: #bf0d14; --heart-bg: radial-gradient(ellipse at 50% 40%, #ffffff 0%, #f1f5f2 70%);
   color-scheme: light;
 }
 [data-theme="terminal"] {
@@ -41,6 +42,7 @@
   --font-head: "Courier New", ui-monospace, monospace; --head-case: uppercase; --head-track: 0.08em;
   --radius: 2px; --shadow: 0 0 0 1px rgb(0 255 102 / 0.25), 0 0 14px rgb(0 255 102 / 0.08);
   --vv-p: #ffe600; --vv-qrs: #00ff66; --vv-t: #ff4da6; --vv-h: #e9f1eb; --vv-mean: #00e5ff; --vv-st: #ff5555; --ph: #00e5ff;
+  --hk-rest: #0d6b33; --hk-active: #8cff59; --hk-front: #f2ffbf; --hk-cond: #739e80; --hk-block: #ff5555; --hk-inj: #ff4d4d; --heart-bg: radial-gradient(ellipse at 50% 40%, #051505 0%, #000 75%);
   color-scheme: dark;
 }
 
@@ -215,6 +217,28 @@ input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--brand);
 .vv-readout { margin: 12px 0 8px; font: 600 15px/1.4 ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--ink); white-space: pre-wrap; }
 .vv-trace-wrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .vv-trace { display: block; }
+/* === 3D HEART === */
+.heart-stage { position: relative; min-height: 280px; border: 1px solid var(--line); border-radius: 12px; background: var(--heart-bg); overflow: hidden; }
+.heart-canvas { display: block; width: 100%; cursor: grab; touch-action: pan-y; }
+.heart-canvas:active { cursor: grabbing; }
+.heart-wait { margin: 0; padding: 110px 16px; text-align: center; color: var(--muted); }
+.heart-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.heart-label { position: absolute; left: 0; top: 0; padding: 1px 6px; border-radius: 6px; background: var(--hl-bg); color: var(--hl-ink); font: 600 12px/1.4 var(--font); white-space: nowrap; }
+.heart-label.chamber { font-size: 14px; background: transparent; text-shadow: 0 0 3px var(--card), 0 0 6px var(--card); }
+.heart-opts { margin-top: 6px; gap: 6px 18px; }
+.heart-phase { margin: 10px 0 2px; font-weight: 600; min-height: 1.5em; }
+[data-theme="terminal"] .heart-phase { color: var(--brand); }
+.heart-pattern { margin: 0; min-height: 1.4em; color: var(--muted); }
+.heart-note { margin: 8px 0 0; color: var(--muted); }
+.heart-key { display: inline-flex; align-items: center; gap: 6px; }
+.heart-key i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); }
+.heart-key.rest i { background: var(--hk-rest); }
+.heart-key.active i { background: var(--hk-active); }
+.heart-key.front i { background: var(--hk-front); }
+.heart-key.cond i { background: var(--hk-cond); }
+.heart-key.block i { background: var(--hk-block); }
+.heart-key.inj i { background: var(--hk-inj); }
+
 .ph-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .ph-line { position: absolute; left: 0; top: 0; width: 0; border-left: 2px solid var(--ph); margin-left: -1px; opacity: 0.8; }
 .ph-handle { position: absolute; left: 0; top: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: var(--ph); pointer-events: auto; touch-action: none; cursor: ew-resize; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
@@ -262,6 +286,8 @@ var Vector = (function () {
   }
   return { define: define, require: require, modules: function () { return Object.keys(defs); } };
 })();
+
+Vector.THREE_URL = './vector-lib/three-0.170.0.module.min.js';
 
 // ---- model/geometry.js ----
 /* model/geometry: how the heart's dipole H(t) becomes 12 leads.
@@ -769,14 +795,15 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     return tv;
   }
 
+  // Injury current points toward the injured territory. CLINICIAN REVIEW: directions are idealised.
+  const INJURY_DIRS = {
+    lad: G.unit([0.35, -0.15, 0.92]),        // anterior (V1-V4, I, aVL); reciprocal inferior
+    lcx: G.unit([0.75, 0.15, -0.55]),        // lateral and posterior (I, aVL, V5-V6); reciprocal V1-V3
+    rca: G.unit([-0.30, 0.95, -0.05]),       // inferior, rightward (III > II); reciprocal aVL
+    posterior: G.unit([0, 0.10, -1])         // posterior: ST depression V1-V3
+  };
   function injuryVector(r) {
-    // Injury current points toward the injured territory. CLINICIAN REVIEW: directions are idealised.
-    const D = {
-      lad: G.unit([0.35, -0.15, 0.92]),        // anterior (V1-V4, I, aVL); reciprocal inferior
-      lcx: G.unit([0.75, 0.15, -0.55]),        // lateral and posterior (I, aVL, V5-V6); reciprocal V1-V3
-      rca: G.unit([-0.30, 0.95, -0.05]),       // inferior, rightward (III > II); reciprocal aVL
-      posterior: G.unit([0, 0.10, -1])         // posterior: ST depression V1-V3
-    };
+    const D = INJURY_DIRS;
     let s = [0, 0, 0];
     Object.keys(D).forEach(function (name) { if (r.st[name]) s = G.add(s, G.scale(D[name], r.st[name])); });
     return s;
@@ -854,7 +881,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     conductedQRS: conductedQRS, ventricularQRS: ventricularQRS, escapeQRS: escapeQRS,
     tVectorFor: tVectorFor, injuryVector: injuryVector, repolarisation: repolarisation,
     pWave: pWave, flutterWave: flutterWave, tangentFraction: tangentFraction,
-    transitionOf: transitionOf, precordialAreas: precordialAreas
+    transitionOf: transitionOf, precordialAreas: precordialAreas, INJURY_DIRS: INJURY_DIRS
   };
 });
 
@@ -2637,6 +2664,787 @@ Vector.define('vectorview/trace', ['vectorview/draw'], function (D) {
   return { draw: draw, BEFORE: BEFORE, AFTER: AFTER };
 });
 
+// ---- heart/anatomy.js ----
+/* heart/anatomy: a schematic heart, its conduction system and the sites that
+   start each activation pattern. Pure numbers, no drawing, so the tests can
+   check them.
+
+   Everything is built in an "upright" frame (x to the patient's left, y up
+   toward the head, z toward the front of the chest, apex pointing down), then
+   turned into the model's body frame (x left, y toward the feet, z front) so
+   the long axis points to the apex: leftward, inferior and anterior. That puts
+   the heart in the same coordinates as the heart vector H(t), so the arrow
+   drawn inside it is the same arrow as in the vector view.
+
+   The shapes are teaching idealisations (egg-shaped ventricles, spherical
+   atria), not a scanned anatomy. CLINICIAN REVIEW: positions of the nodes,
+   bundles and fascicles, and of the pacing, VT and escape sites. */
+Vector.define('heart/anatomy', ['model/geometry'], function (G) {
+  'use strict';
+
+  // The long axis, base to apex, in body coordinates. CLINICIAN REVIEW
+  const APEX = G.unit([0.62, 0.62, 0.48]);
+  // Rodrigues rotation taking body "down" (0, 1, 0) onto APEX.
+  const ROT = (function () {
+    const a = [0, 1, 0], b = APEX;
+    const v = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const s = G.norm(v), c = G.dot(a, b), k = G.unit(v);
+    const K = [[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]];
+    const R = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    const KK = [0, 1, 2].map(function (i) { return [0, 1, 2].map(function (j) { return K[i][0] * K[0][j] + K[i][1] * K[1][j] + K[i][2] * K[2][j]; }); });
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) R[i][j] += s * K[i][j] + (1 - c) * KK[i][j];
+    return R;
+  })();
+  // Upright frame (x left, y up, z front) -> body frame (x left, y feet, z front).
+  function toModel(p) {
+    const b = [p[0], -p[1], p[2]];
+    return [0, 1, 2].map(function (i) { return ROT[i][0] * b[0] + ROT[i][1] * b[1] + ROT[i][2] * b[2]; });
+  }
+
+  /* Chambers: ellipsoids with an optional taper toward the bottom (the apex).
+     scale: which hypertrophy or enlargement parameter enlarges it. */
+  const CHAMBERS = [
+    { id: 'lv', name: 'Left ventricle', center: [0.55, -0.35, -0.25], radii: [1.15, 1.85, 1.15], taper: 0.55, scale: 'lvh' },
+    { id: 'rv', name: 'Right ventricle', center: [-0.5, -0.1, 0.55], radii: [1.0, 1.45, 0.78], taper: 0.5, scale: 'rvh' },
+    { id: 'ra', name: 'Right atrium', center: [-1.05, 1.45, 0.1], radii: [0.85, 0.78, 0.8], taper: 0, scale: 'rae' },
+    { id: 'la', name: 'Left atrium', center: [0.5, 1.5, -0.8], radii: [0.88, 0.68, 0.72], taper: 0, scale: 'lae' }
+  ];
+  function chamber(id) { return CHAMBERS.filter(function (c) { return c.id === id; })[0]; }
+
+  // A point on a chamber's surface from a unit-sphere direction u (upright frame).
+  function surface(ch, u, params) {
+    const g = 1 + (params ? ((params[ch.scale] || 0) * (ch.id === 'lv' || ch.id === 'rv' ? 0.16 : 0.22)) : 0);
+    const k = u[1] < 0 ? 1 - ch.taper * u[1] * u[1] : 1;
+    return [ch.center[0] + ch.radii[0] * g * u[0] * k, ch.center[1] + ch.radii[1] * g * u[1], ch.center[2] + ch.radii[2] * g * u[2] * k];
+  }
+
+  // Named sites, upright frame. CLINICIAN REVIEW
+  const SITES = {
+    sa: [-1.0, 2.05, 0.45],            // sinoatrial node: high right atrium, at the superior vena cava
+    avn: [-0.25, 0.95, -0.05],         // atrioventricular node: low interatrial septum
+    hisEnd: [-0.05, 0.5, 0.05],        // His bundle bifurcates at the top of the muscular septum
+    lbStart: [0.12, 0.38, 0.0],
+    leftSeptal: [0.15, -0.3, 0.1],     // first ventricular breakthrough: mid left septum
+    lafEnd: [0.95, -0.35, 0.55],       // left anterior fascicle: anterosuperior LV
+    lpfEnd: [0.75, -0.8, -0.75],       // left posterior fascicle: inferoposterior LV
+    rvMod: [-0.85, -0.9, 0.85],        // right bundle via the moderator band: RV anterior papillary
+    rightSeptal: [-0.2, -0.3, 0.3],
+    rvApex: [-0.35, -1.4, 0.6],        // right-ventricular pacing lead tip
+    lvApex: [0.6, -2.15, -0.15],
+    vtFocus: [1.1, -1.35, -0.5],       // ventricular focus: inferolateral LV near the apex
+    escapeFocus: [-0.15, -0.6, 0.3],   // ventricular escape: low septum
+    bachmannLA: [0.2, 1.85, -0.35],    // Bachmann's bundle enters the left atrium
+    ectopicA: [-0.6, 0.75, -0.35],     // low atrial focus near the coronary sinus
+    tvCenter: [-0.55, 0.75, 0.45]      // tricuspid annulus: the flutter circuit turns round it
+  };
+
+  // The conduction system as polylines (upright frame), drawn as tubes.
+  const PATHS = [
+    { id: 'internodal-a', role: 'atrial', pts: [SITES.sa, [-0.95, 1.6, 0.6], [-0.6, 1.2, 0.35], SITES.avn] },
+    { id: 'internodal-p', role: 'atrial', pts: [SITES.sa, [-1.4, 1.5, -0.1], [-0.8, 1.0, -0.3], SITES.avn] },
+    { id: 'bachmann', role: 'atrial', pts: [SITES.sa, [-0.4, 2.05, 0.25], SITES.bachmannLA, [0.75, 1.8, -0.7]] },
+    { id: 'his', role: 'his', pts: [SITES.avn, [-0.15, 0.75, 0.0], SITES.hisEnd] },
+    { id: 'rb', role: 'rb', pts: [SITES.hisEnd, [-0.2, 0.1, 0.25], SITES.rightSeptal, [-0.45, -0.75, 0.55], SITES.rvMod] },
+    { id: 'lb', role: 'lb', pts: [SITES.hisEnd, SITES.lbStart, [0.2, 0.1, 0.05]] },
+    { id: 'laf', role: 'laf', pts: [[0.2, 0.1, 0.05], [0.55, -0.05, 0.35], SITES.lafEnd] },
+    { id: 'lpf', role: 'lpf', pts: [[0.2, 0.1, 0.05], [0.45, -0.4, -0.4], SITES.lpfEnd] },
+    { id: 'lsf', role: 'lb', pts: [[0.2, 0.1, 0.05], SITES.leftSeptal] }
+  ];
+  // Purkinje fibres: short branches from the bundle ends toward the apex.
+  // feed: the bundle or fascicle each branch hangs from (a block there silences it).
+  const FEEDS = ['laf', 'lpf', 'lsf', 'rb', 'rb', 'laf', 'lpf'];
+  const PURKINJE = [
+    [SITES.lafEnd, [1.05, -1.0, 0.45], [0.85, -1.7, 0.1]],
+    [SITES.lpfEnd, [1.0, -1.3, -0.55], [0.75, -1.9, -0.3]],
+    [SITES.leftSeptal, [0.35, -1.1, 0.0], [0.55, -1.95, -0.1]],
+    [SITES.rvMod, [-0.75, -1.25, 0.7], [-0.4, -1.45, 0.65]],
+    [SITES.rvMod, [-1.25, -0.5, 0.55]],
+    [SITES.lafEnd, [1.45, -0.6, 0.0]],
+    [SITES.lpfEnd, [1.35, -0.6, -0.65]]
+  ].map(function (pts, i) { return { id: 'purkinje-' + i, role: 'purkinje', feed: FEEDS[i], pts: pts }; });
+
+  // Great vessels, for orientation only (never coloured by activation).
+  const VESSELS = [
+    { id: 'aorta', r: 0.3, pts: [[0.05, 0.9, 0.05], [-0.05, 2.4, 0.15], [0.45, 3.2, -0.2], [1.15, 3.0, -0.85], [1.3, 2.0, -1.25]] },
+    { id: 'pulmonary', r: 0.28, pts: [[-0.15, 0.8, 0.85], [0.15, 2.2, 0.85], [0.75, 2.7, 0.3], [1.35, 2.6, -0.2]] },
+    { id: 'svc', r: 0.24, pts: [[-1.05, 2.05, 0.15], [-1.05, 3.3, 0.05]] },
+    { id: 'ivc', r: 0.26, pts: [[-1.0, 0.85, -0.1], [-1.0, -0.2, -0.3]] }
+  ];
+  // The pacing lead: through the superior vena cava and right atrium to the RV apex.
+  const LEAD = [[-1.0, 3.6, 0.1], [-1.05, 2.4, 0.15], [-1.0, 1.4, 0.3], [-0.55, 0.6, 0.5], [-0.4, -0.5, 0.65], SITES.rvApex];
+
+  const LABELS = [
+    { id: 'sa', text: 'SA node', at: SITES.sa },
+    { id: 'avn', text: 'AV node', at: SITES.avn },
+    { id: 'his', text: 'His bundle', at: [-0.15, 0.72, 0.0] },
+    { id: 'rb', text: 'Right bundle', at: [-0.45, -0.75, 0.55] },
+    { id: 'lb', text: 'Left bundle', at: SITES.lbStart },
+    { id: 'laf', text: 'Anterior fascicle', at: SITES.lafEnd },
+    { id: 'lpf', text: 'Posterior fascicle', at: SITES.lpfEnd },
+    { id: 'ra', text: 'RA', at: [-1.7, 1.55, 0.3] },
+    { id: 'la', text: 'LA', at: [1.25, 1.65, -0.9] },
+    { id: 'rv', text: 'RV', at: [-1.35, -0.6, 0.9] },
+    { id: 'lv', text: 'LV', at: [1.55, -0.9, -0.5] }
+  ];
+
+  return {
+    APEX: APEX, toModel: toModel, CHAMBERS: CHAMBERS, chamber: chamber, surface: surface,
+    SITES: SITES, PATHS: PATHS, PURKINJE: PURKINJE, VESSELS: VESSELS, LEAD: LEAD, LABELS: LABELS
+  };
+});
+
+// ---- heart/activation.js ----
+/* heart/activation: when each part of the heart activates, for the strip on
+   screen. Pure arithmetic over points, so the tests can check it.
+
+   Ventricles: activation starts at the sites the conduction pattern allows
+   (the left septum and the fascicle ends, plus the RV moderator band when the
+   right bundle conducts) and spreads outward; each point's time is its
+   distance to the nearest start site plus that site's delay, scaled so the
+   last point activates at the end of the QRS. A blocked bundle removes its
+   sites; a ventricular focus, a pacing lead or an escape focus replaces them
+   all. Repolarisation runs in roughly the reverse order for normally
+   conducted beats (which is why the T wave follows the QRS) and in the same
+   order when activation was abnormal (secondary T-wave change).
+   CLINICIAN REVIEW: the site delays and the repolarisation rule are teaching
+   simplifications.
+
+   Atria: from the SA node, the right atrium first and the left atrium through
+   Bachmann's bundle; from the AV junction for retrograde P waves; from a low
+   atrial focus for ectopic P waves. */
+Vector.define('heart/activation', ['heart/anatomy', 'model/geometry'], function (A, G) {
+  'use strict';
+  const site = function (k) { return A.toModel(A.SITES[k]); };
+
+  // Start sites with their delay, in distance units (so a delay of 0.5 is
+  // "as late as a point 0.5 units away").
+  function patternFor(r, kind) {
+    if (kind === 'paced') return { id: 'paced', sources: [{ at: site('rvApex'), delay: 0, home: 'rv' }], reverse: false, blocked: [], label: 'Paced from the right-ventricular apex' };
+    if (kind === 'vent') return { id: 'vent', sources: [{ at: site('vtFocus'), delay: 0, home: 'lv' }], reverse: false, blocked: [], label: 'Ventricular focus in the inferolateral left ventricle' };
+    if (kind === 'escape') return { id: 'escape', sources: [{ at: site('escapeFocus'), delay: 0, home: 'both' }], reverse: false, blocked: [], label: 'Ventricular escape focus in the low septum' };
+    const c = r.conduction || {};
+    const S = [];
+    const blocked = [];
+    if (c.lbbb) blocked.push('lb', 'laf', 'lpf', 'lsf');
+    if (c.rbbb) blocked.push('rb');
+    if (c.lafb) blocked.push('laf');
+    if (c.lpfb) blocked.push('lpf');
+    if (!c.lbbb) {
+      S.push({ at: site('leftSeptal'), delay: 0, home: 'lv' });
+      if (!c.lafb) S.push({ at: site('lafEnd'), delay: 0.3, home: 'lv' });
+      if (!c.lpfb) S.push({ at: site('lpfEnd'), delay: 0.3, home: 'lv' });
+    }
+    if (!c.rbbb) S.push({ at: site('rvMod'), delay: c.lbbb ? 0 : 0.5, home: 'rv' });
+    if (c.lbbb && !c.rbbb) S.push({ at: site('rightSeptal'), delay: 0, home: 'rv' });
+    if (!S.length) S.push({ at: site('escapeFocus'), delay: 0, home: 'both' });   // both bundles blocked: escape
+    const id = c.lbbb ? 'lbbb' : c.rbbb ? (c.lafb ? 'rbbb+lafb' : c.lpfb ? 'rbbb+lpfb' : 'rbbb') : c.lafb ? 'lafb' : c.lpfb ? 'lpfb' : 'normal';
+    const LABEL = {
+      normal: 'Normal conduction: septum left to right, then both ventricles from inside out',
+      rbbb: 'Right bundle blocked: the left ventricle first, the right ventricle late, through muscle',
+      lbbb: 'Left bundle blocked: the right ventricle first, the left ventricle late, through muscle',
+      lafb: 'Anterior fascicle blocked: the anterosuperior left ventricle activates late',
+      lpfb: 'Posterior fascicle blocked: the inferoposterior left ventricle activates late',
+      'rbbb+lafb': 'Right bundle and anterior fascicle blocked (bifascicular)',
+      'rbbb+lpfb': 'Right bundle and posterior fascicle blocked (bifascicular)'
+    };
+    return { id: id, sources: S, reverse: id === 'normal' || id === 'lafb' || id === 'lpfb', blocked: blocked, label: LABEL[id] };
+  }
+
+  /* Activation fraction (0 = first, 1 = last) for each point (body frame).
+     chambers[i] ('lv' or 'rv') says which ventricle point i belongs to: a
+     start site reaches its own ventricle through the fast Purkinje network,
+     and the other ventricle only through muscle, about 2.5 times slower
+     (cell-to-cell conduction is roughly 0.3-1 m/s against 2-4 m/s in
+     Purkinje fibres). CLINICIAN REVIEW */
+  const MUSCLE = 2.5;
+  function fractions(points, sources, chambers) {
+    const n = points.length, out = new Float32Array(n);
+    let mx = 0;
+    for (let i = 0; i < n; i++) {
+      const p = points[i];
+      let best = Infinity;
+      for (let j = 0; j < sources.length; j++) {
+        const s = sources[j];
+        const slow = chambers && s.home && s.home !== 'both' && chambers[i] !== s.home ? MUSCLE : 1;
+        const d = Math.hypot(p[0] - s.at[0], p[1] - s.at[1], p[2] - s.at[2]) * slow + s.delay;
+        if (d < best) best = d;
+      }
+      out[i] = best;
+      if (best > mx) mx = best;
+    }
+    const mn = out.reduce(function (a, x) { return Math.min(a, x); }, Infinity);
+    for (let i = 0; i < n; i++) out[i] = mx > mn ? (out[i] - mn) / (mx - mn) : 0;
+    return out;
+  }
+
+  /* Atrial fractions. chambers[i] is 'ra' or 'la'. kind: sinus, ectopic or retro. */
+  function atrialFractions(points, chambers, kind) {
+    const origin = kind === 'retro' ? site('avn') : kind === 'ectopic' ? site('ectopicA') : site('sa');
+    const entry = site('bachmannLA');
+    const toEntry = Math.hypot(entry[0] - origin[0], entry[1] - origin[1], entry[2] - origin[2]) * 0.6;   // Bachmann's bundle conducts fast
+    const ra = [{ at: origin, delay: 0 }];
+    const la = kind === 'sinus' ? [{ at: entry, delay: toEntry }] : [{ at: origin, delay: 0 }];
+    const raw = new Float32Array(points.length);
+    let mx = 0;
+    points.forEach(function (p, i) {
+      const S = chambers[i] === 'la' ? la.concat([{ at: origin, delay: 0.4 }]) : ra;
+      let best = Infinity;
+      S.forEach(function (s) { best = Math.min(best, Math.hypot(p[0] - s.at[0], p[1] - s.at[1], p[2] - s.at[2]) + s.delay); });
+      raw[i] = best; if (best > mx) mx = best;
+    });
+    for (let i = 0; i < raw.length; i++) raw[i] = mx ? raw[i] / mx : 0;
+    return raw;
+  }
+
+  /* Where activation is at time t, in words, for the line under the heart. */
+  function describe(strip, t) {
+    let b = null;
+    strip.beats.forEach(function (x) { if (x.qrsOn - 0.05 <= t) b = x; });
+    let a = null;
+    strip.atrial.forEach(function (x) { if (x.t <= t) a = x; });
+    const r = strip.params;
+    if (b && t < b.qrsOn) {
+      return b.kind === 'conducted' ? 'His bundle and bundle branches: the signal races down the septum (still flat on the ECG)' : 'About to fire: ' + (b.kind === 'paced' ? 'pacing spike' : 'ventricular focus');
+    }
+    if (b && t < b.qrsOff) return 'Ventricles depolarising: the QRS';
+    if (b && t < b.tOn) return 'Ventricles fully depolarised, in their plateau: the ST segment';
+    if (b && t < b.tOff) return 'Ventricles repolarising: the T wave';
+    if (a && t < a.t + a.dur) return a.kind === 'retro' ? 'Atria activated backward from the AV junction: a retrograde P wave' : a.kind === 'ectopic' ? 'Atria activated from an ectopic focus: an abnormal P wave' : 'Atria depolarising from the SA node: the P wave';
+    if (a && b && a.t > b.qrsOn && r.av && r.av.mode !== '1:1' && r.av.mode !== 'chb') {
+      const next = strip.beats.filter(function (x) { return x.qrsOn > a.t; })[0];
+      if (!next || next.qrsOn - a.t > 0.45) return 'P wave blocked: nothing gets through to the ventricles';
+    }
+    if (strip.flutter) return 'Flutter: a circuit turns round the tricuspid valve about 300 times a minute';
+    if (strip.fib) return 'Fibrillation: many wavelets in the atria, no organised P waves';
+    if (a && t < a.t + a.dur + 0.3 && b && a.t > b.qrsOn && r.av && r.av.mode === 'chb') return 'Complete block: the atria fire, but nothing crosses to the ventricles';
+    if (a && t < a.t + a.dur + 0.3 && (!b || a.t > b.qrsOn)) return 'AV node: the signal is held up for a moment (the PR segment)';
+    return 'Electrical diastole: waiting for the next beat (baseline)';
+  }
+
+  return { patternFor: patternFor, fractions: fractions, atrialFractions: atrialFractions, describe: describe, site: site };
+});
+
+// ---- heart/scene.js ----
+/* heart/scene: the 3D heart, drawn with Three.js (r170, a pinned local copy
+   passed in by ui/app once it has loaded).
+
+   The walls are see-through so the conduction system shows inside. Every
+   colour is recomputed for the playhead time t from the strip on screen:
+   which atrial event and which beat are under way, and how far activation
+   has spread (heart/activation). The heart sits in the same body coordinates
+   as the heart vector, so the arrow inside it is H(t) itself.
+
+   Three.js is y-up; the model is y-down (toward the feet). m2t converts. */
+Vector.define('heart/scene', ['heart/anatomy', 'heart/activation', 'model/geometry', 'model/physiology'], function (A, AC, G, PH) {
+  'use strict';
+  const m2t = function (p) { return [p[0], -p[1], p[2]]; };
+  const DEG = Math.PI / 180;
+
+  const PALETTE = {
+    modern: {
+      ventricle: [0.83, 0.47, 0.47], atrium: [0.86, 0.58, 0.55], active: [1.0, 0.74, 0.18], front: [1.0, 0.95, 0.72],
+      conduction: [0.36, 0.24, 0.40], condActive: [1.0, 0.45, 0.0], block: [0.80, 0.12, 0.10], vessel: [0.62, 0.66, 0.74],
+      injury: [0.75, 0.05, 0.08], lead: [0.25, 0.27, 0.30], spike: [0.10, 0.40, 1.0], h: 0x15201a, mean: 0x1463ff,
+      wall: 0.40, atrialWall: 0.34, vesselWall: 0.22, label: '#15201a', labelBg: 'rgb(255 255 255 / 0.82)'
+    },
+    terminal: {
+      ventricle: [0.05, 0.42, 0.20], atrium: [0.05, 0.36, 0.18], active: [0.55, 1.0, 0.35], front: [0.95, 1.0, 0.75],
+      conduction: [0.45, 0.62, 0.50], condActive: [1.0, 0.90, 0.0], block: [1.0, 0.33, 0.33], vessel: [0.20, 0.36, 0.28],
+      injury: [1.0, 0.30, 0.30], lead: [0.6, 0.7, 0.65], spike: [0.0, 0.9, 1.0], h: 0xe9f1eb, mean: 0x00e5ff,
+      wall: 0.42, atrialWall: 0.36, vesselWall: 0.25, label: '#e9f1eb', labelBg: 'rgb(0 0 0 / 0.72)'
+    }
+  };
+  const VIEWS = {
+    angled: { yaw: 24, pitch: 12, label: '3D' },
+    front: { yaw: 0, pitch: 0, label: 'Front' },
+    lao: { yaw: 45, pitch: 0, label: 'LAO 45°' },
+    feet: { yaw: 0, pitch: -89, label: 'From the feet' },
+    side: { yaw: 90, pitch: 0, label: 'Left side' }
+  };
+
+  const clamp01 = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+  const mix3 = function (a, b, k, out, o) { out[o] = a[0] + (b[0] - a[0]) * k; out[o + 1] = a[1] + (b[1] - a[1]) * k; out[o + 2] = a[2] + (b[2] - a[2]) * k; };
+
+  function create(container, THREE, opts) {
+    opts = opts || {};
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    const canvas = renderer.domElement;
+    canvas.className = 'heart-canvas';
+    canvas.setAttribute('role', 'img');
+    canvas.tabIndex = 0;
+    container.appendChild(canvas);
+    const labelLayer = document.createElement('div');
+    labelLayer.className = 'heart-labels';
+    labelLayer.setAttribute('aria-hidden', 'true');
+    container.appendChild(labelLayer);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    const DIST = 9.8;
+    let yaw = VIEWS.angled.yaw, pitch = VIEWS.angled.pitch, tween = 0;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const LOOK = (function () {
+      const c = [0, 0, 0];
+      A.CHAMBERS.forEach(function (ch) { const m = m2t(A.toModel(ch.center)); c[0] += m[0] / 4; c[1] += m[1] / 4; c[2] += m[2] / 4; });
+      return c;
+    })();
+    const LIGHT = new THREE.Vector3(-0.35, 0.65, 0.68).normalize();
+
+    let theme = 'modern', pal = PALETTE.modern;
+    let params = null, built = null, strip = null, showLabels = true, showVector = true;
+
+    // ---------- geometry ----------
+    function shadeOf(geo) {
+      const n = geo.attributes.normal, out = new Float32Array(n.count);
+      for (let i = 0; i < n.count; i++) {
+        const d = n.getX(i) * LIGHT.x + n.getY(i) * LIGHT.y + n.getZ(i) * LIGHT.z;
+        out[i] = 0.62 + 0.38 * Math.abs(d);     // both faces lit: the walls are see-through
+      }
+      return out;
+    }
+    function wall(ch, opacity) {
+      const geo = new THREE.SphereGeometry(1, 56, 36);
+      const pos = geo.attributes.position, model = [];
+      for (let i = 0; i < pos.count; i++) {
+        const u = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+        const m = A.toModel(A.surface(ch, u, params));
+        model.push(m);
+        const t = m2t(m);
+        pos.setXYZ(i, t[0], t[1], t[2]);
+      }
+      geo.computeVertexNormals();
+      geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3));
+      const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: opacity, depthWrite: false, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.renderOrder = 2;
+      return { id: ch.id, mesh: mesh, model: model, shade: shadeOf(geo) };
+    }
+    function tube(pts, r, segs) {
+      const curve = new THREE.CatmullRomCurve3(pts.map(function (p) { const t = m2t(A.toModel(p)); return new THREE.Vector3(t[0], t[1], t[2]); }));
+      const geo = new THREE.TubeGeometry(curve, segs || 40, r, 8, false);
+      geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3));
+      return geo;
+    }
+    function ball(p, r) {
+      const geo = new THREE.SphereGeometry(r, 16, 12);
+      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }));
+      mesh.renderOrder = 4;
+      const t = m2t(A.toModel(p));
+      mesh.position.set(t[0], t[1], t[2]);
+      return mesh;
+    }
+    function arrowMesh(color, opacity) {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({ color: color, transparent: opacity < 1, opacity: opacity, depthTest: false });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 12), mat);
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.42, 16), mat);
+      g.add(shaft); g.add(head);
+      g.renderOrder = 5;
+      shaft.renderOrder = head.renderOrder = 5;
+      g.userData = { shaft: shaft, head: head, mat: mat };
+      return g;
+    }
+    function setArrow(g, v, k) {
+      const len = G.norm(v) * k;
+      g.visible = len > 0.05;
+      if (!g.visible) return;
+      const t = m2t(G.unit(v));
+      const dir = new THREE.Vector3(t[0], t[1], t[2]);
+      g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      const head = Math.min(0.42, len * 0.45);
+      g.userData.shaft.scale.set(1, Math.max(0.001, len - head), 1);
+      g.userData.shaft.position.set(0, (len - head) / 2, 0);
+      g.userData.head.scale.set(1, head / 0.42, 1);
+      g.userData.head.position.set(0, len - head / 2, 0);
+    }
+
+    function build() {
+      if (built) { scene.remove(built.root); built.root.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+      const root = new THREE.Group();
+      const walls = {};
+      A.CHAMBERS.forEach(function (ch) {
+        const w = wall(ch, ch.id === 'lv' || ch.id === 'rv' ? pal.wall : pal.atrialWall);
+        walls[ch.id] = w; root.add(w.mesh);
+      });
+      const vessels = A.VESSELS.map(function (v) {
+        const geo = tube(v.pts, v.r, 30);
+        const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: pal.vesselWall, depthWrite: false }));
+        mesh.renderOrder = 1;
+        const c = geo.attributes.color, sh = shadeOf(geo);
+        for (let i = 0; i < c.count; i++) c.setXYZ(i, pal.vessel[0] * sh[i], pal.vessel[1] * sh[i], pal.vessel[2] * sh[i]);
+        root.add(mesh);
+        return mesh;
+      });
+      const paths = A.PATHS.concat(A.PURKINJE).map(function (p) {
+        const geo = tube(p.pts, p.role === 'purkinje' ? 0.03 : 0.055, p.role === 'purkinje' ? 20 : 40);
+        const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, depthTest: false }));
+        mesh.renderOrder = 3;      // drawn over the see-through walls, like an X-ray
+        root.add(mesh);
+        return { id: p.id, role: p.role, feed: p.feed, mesh: mesh, rings: geo.parameters.tubularSegments + 1, per: geo.parameters.radialSegments + 1 };
+      });
+      const sa = ball(A.SITES.sa, 0.14), avn = ball(A.SITES.avn, 0.13);
+      root.add(sa); root.add(avn);
+      const leadGeo = tube(A.LEAD, 0.035, 50);
+      const lead = new THREE.Mesh(leadGeo, new THREE.MeshBasicMaterial({ vertexColors: true, depthTest: false }));
+      lead.renderOrder = 3;
+      const tip = ball(A.SITES.rvApex, 0.09);
+      root.add(lead); root.add(tip);
+      const focus = ball(A.SITES.vtFocus, 0.11), escape = ball(A.SITES.escapeFocus, 0.1);
+      root.add(focus); root.add(escape);
+      const hArrow = arrowMesh(pal.h, 1), meanArrow = arrowMesh(pal.mean, 0.45);
+      root.add(meanArrow); root.add(hArrow);
+      scene.add(root);
+      // Activation order, ventricles and atria.
+      const vPts = walls.lv.model.concat(walls.rv.model);
+      const vCh = walls.lv.model.map(function () { return 'lv'; }).concat(walls.rv.model.map(function () { return 'rv'; }));
+      const aPts = walls.ra.model.concat(walls.la.model);
+      const aCh = walls.ra.model.map(function () { return 'ra'; }).concat(walls.la.model.map(function () { return 'la'; }));
+      // Injury weights per ventricular point: how squarely it faces each territory's injury direction.
+      const injury = {};
+      Object.keys(PH.INJURY_DIRS).forEach(function (k) {
+        const d = PH.INJURY_DIRS[k];
+        injury[k] = new Float32Array(vPts.length);
+        vPts.forEach(function (p, i) { const c = Math.max(0, G.dot(G.unit(p), d)); injury[k][i] = c * c * c; });
+      });
+      // Flutter: each atrial point's angle round the tricuspid annulus.
+      const tv = A.toModel(A.SITES.tvCenter), rvC = A.toModel(A.chamber('rv').center);
+      const ax = G.unit([rvC[0] - tv[0], rvC[1] - tv[1], rvC[2] - tv[2]]);
+      const e1 = G.unit([ax[1], -ax[0], 0]), e2 = [ax[1] * e1[2] - ax[2] * e1[1], ax[2] * e1[0] - ax[0] * e1[2], ax[0] * e1[1] - ax[1] * e1[0]];
+      const angle = new Float32Array(aPts.length);
+      aPts.forEach(function (p, i) {
+        const d = [p[0] - tv[0], p[1] - tv[1], p[2] - tv[2]];
+        angle[i] = (Math.atan2(G.dot(d, e2), G.dot(d, e1)) / (2 * Math.PI) + 1) % 1;
+      });
+      built = {
+        root: root, walls: walls, vessels: vessels, paths: paths, sa: sa, avn: avn, lead: lead, tip: tip, focus: focus, escape: escape,
+        hArrow: hArrow, meanArrow: meanArrow, vPts: vPts, vCh: vCh, aPts: aPts, aCh: aCh, injury: injury, angle: angle,
+        vFrac: {}, aFrac: {}, key: anatomyKey(params)
+      };
+      buildLabels();
+    }
+    function anatomyKey(p) { return p ? [p.lvh, p.rvh, p.rae, p.lae].map(function (x) { return Math.round((x || 0) * 10); }).join(',') : ''; }
+    function vFrac(pattern) {
+      if (!built.vFrac[pattern.id]) built.vFrac[pattern.id] = AC.fractions(built.vPts, pattern.sources, built.vCh);
+      return built.vFrac[pattern.id];
+    }
+    function aFrac(kind) {
+      if (!built.aFrac[kind]) built.aFrac[kind] = AC.atrialFractions(built.aPts, built.aCh, kind);
+      return built.aFrac[kind];
+    }
+
+    // ---------- labels ----------
+    let labelEls = [];
+    function buildLabels() {
+      labelLayer.textContent = '';
+      const order = A.LABELS.filter(function (l) { return l.id.length === 2; }).concat(A.LABELS.filter(function (l) { return l.id.length !== 2; }));
+      labelEls = order.map(function (l) {
+        const e = document.createElement('span');
+        e.className = 'heart-label' + (l.id.length === 2 ? ' chamber' : '');
+        e.textContent = l.text;
+        labelLayer.appendChild(e);
+        const t = m2t(A.toModel(l.at));
+        return { el: e, v: new THREE.Vector3(t[0], t[1], t[2]) };
+      });
+    }
+    function placeLabels(w, h) {
+      labelLayer.hidden = !showLabels;
+      if (!showLabels) return;
+      // Chamber names first, then the conduction labels; a label that would
+      // overlap one already placed is hidden for this view.
+      const v = new THREE.Vector3(), boxes = [];
+      labelEls.forEach(function (l) {
+        v.copy(l.v).project(camera);
+        const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h;
+        if (!l.w) { l.w = l.el.offsetWidth || 60; l.h = l.el.offsetHeight || 18; }
+        const b = [x - l.w / 2 - 2, y - l.h / 2 - 1, x + l.w / 2 + 2, y + l.h / 2 + 1];
+        const hit = boxes.some(function (o) { return b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]; });
+        l.el.style.visibility = hit ? 'hidden' : 'visible';
+        if (!hit) boxes.push(b);
+        l.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%, -50%)';
+      });
+    }
+
+    // ---------- colouring for time t ----------
+    function latest(list, key, t, lead) { let x = null; for (let i = 0; i < list.length; i++) if (list[i][key] - (lead || 0) <= t) x = list[i]; return x; }
+
+    function paint(t) {
+      if (!built || !strip) return;
+      const r = strip.params;
+      const P = pal;
+      // Beats that can still be showing (activation or repolarisation) at t.
+      const beats = strip.beats.filter(function (b) { return b.qrsOn - 0.06 <= t && t <= b.tOff + 0.1; });
+      // ----- ventricles -----
+      const nL = built.walls.lv.model.length;
+      const vIntensity = new Float32Array(built.vPts.length), vFront = new Float32Array(built.vPts.length);
+      beats.forEach(function (b) {
+        const pat = AC.patternFor(r, b.kind);
+        const f = vFrac(pat), dur = b.qrsOff - b.qrsOn, td = b.tOff - b.tOn;
+        for (let i = 0; i < f.length; i++) {
+          const ta = b.qrsOn + f[i] * dur * 0.92;
+          const on = clamp01((t - ta) / 0.010);
+          if (on <= 0) continue;
+          const rf = pat.reverse ? 1 - f[i] : f[i];
+          const tr = b.tOn + (0.15 + 0.7 * rf) * td;
+          const off = clamp01((t - tr) / (0.25 * td));
+          const v = on * (1 - off);
+          if (v > vIntensity[i]) vIntensity[i] = v;
+          const fr = Math.exp(-Math.max(0, t - ta) / 0.018) * on;
+          if (fr > vFront[i]) vFront[i] = fr;
+        }
+      });
+      // Injury tint: strong during the ST segment and T wave, faint otherwise.
+      const inST = beats.some(function (b) { return t >= b.qrsOff && t <= b.tEnd; });
+      const inj = new Float32Array(built.vPts.length);
+      Object.keys(built.injury).forEach(function (k) {
+        const amt = (r.st && r.st[k]) || 0;
+        if (amt <= 0.04) return;
+        const w = built.injury[k], s = Math.min(1, amt * 3) * (inST ? 0.85 : 0.35);
+        for (let i = 0; i < inj.length; i++) inj[i] = Math.max(inj[i], w[i] * s);
+      });
+      ['lv', 'rv'].forEach(function (id, wi) {
+        const w = built.walls[id], c = w.mesh.geometry.attributes.color, off = wi ? nL : 0, out = c.array;
+        const tmp = [0, 0, 0];
+        for (let i = 0; i < w.model.length; i++) {
+          const j = off + i, sh = w.shade[i];
+          mix3(P.ventricle, P.active, vIntensity[j], tmp, 0);
+          if (vFront[j] > 0) mix3(tmp, P.front, vFront[j] * 0.8, tmp, 0);
+          if (inj[j] > 0) mix3(tmp, P.injury, inj[j], tmp, 0);
+          const lit = 1 - 0.38 * (1 - sh) * (1 - vIntensity[j]);
+          out[i * 3] = tmp[0] * lit; out[i * 3 + 1] = tmp[1] * lit; out[i * 3 + 2] = tmp[2] * lit;
+        }
+        c.needsUpdate = true;
+      });
+      // ----- atria -----
+      const nRA = built.walls.ra.model.length;
+      const aI = new Float32Array(built.aPts.length), aF = new Float32Array(built.aPts.length);
+      if (strip.flutter) {
+        const fl = strip.flutter, ph = ((t - fl.t0) / fl.cycle % 1 + 1) % 1;
+        for (let i = 0; i < aI.length; i++) {
+          const lag = built.aCh[i] === 'la' ? 0.25 : 0;
+          let d = ((built.angle[i] + lag - ph) % 1 + 1) % 1;        // 0 just behind the front
+          d = 1 - d;
+          aI[i] = d < 0.45 ? 1 - d / 0.45 : 0;
+          aF[i] = d < 0.06 ? 1 - d / 0.06 : 0;
+        }
+      } else if (strip.fib) {
+        for (let i = 0; i < aI.length; i++) {
+          const p = built.aPts[i];
+          const ph = Math.sin(p[0] * 3.1 + t * 2.3) + Math.sin(p[1] * 2.7 - t * 1.7) + Math.sin(p[2] * 3.7 + t * 2.9);
+          const x = ((t * 7.5 + ph * 0.6) % 1 + 1) % 1;
+          aI[i] = x < 0.35 ? 1 - x / 0.35 : 0;
+        }
+      } else {
+        strip.atrial.forEach(function (a) {
+          if (t < a.t || t > a.t + a.dur + 0.45) return;
+          const f = aFrac(a.kind);
+          for (let i = 0; i < f.length; i++) {
+            const ta = a.t + f[i] * a.dur * 0.9;
+            const on = clamp01((t - ta) / 0.012);
+            if (on <= 0) continue;
+            const off = clamp01((t - (a.t + a.dur + 0.08 + f[i] * 0.1)) / 0.2);   // atrial repolarisation, hidden in the QRS on paper
+            const v = on * (1 - off);
+            if (v > aI[i]) aI[i] = v;
+            const fr = Math.exp(-(t - ta) / 0.02) * on;
+            if (fr > aF[i]) aF[i] = fr;
+          }
+        });
+      }
+      ['ra', 'la'].forEach(function (id, wi) {
+        const w = built.walls[id], c = w.mesh.geometry.attributes.color, off = wi ? nRA : 0, out = c.array;
+        const tmp = [0, 0, 0];
+        for (let i = 0; i < w.model.length; i++) {
+          const j = off + i, sh = w.shade[i];
+          mix3(P.atrium, P.active, aI[j], tmp, 0);
+          if (aF[j] > 0) mix3(tmp, P.front, aF[j] * 0.8, tmp, 0);
+          const lit = 1 - 0.38 * (1 - sh) * (1 - aI[j]);
+          out[i * 3] = tmp[0] * lit; out[i * 3 + 1] = tmp[1] * lit; out[i * 3 + 2] = tmp[2] * lit;
+        }
+        c.needsUpdate = true;
+      });
+      // ----- conduction system -----
+      const b = latest(strip.beats, 'qrsOn', t, 0.06);
+      const live = b && t <= b.tOff ? b : null;
+      const conducted = live && live.kind === 'conducted';
+      const pat = live ? AC.patternFor(r, live.kind) : AC.patternFor(r, 'conducted');
+      const blockedPaths = {};
+      pat.blocked.forEach(function (id) { blockedPaths[id] = true; });
+      const a = latest(strip.atrial, 't', t);
+      const aLive = a && t <= a.t + a.dur + 0.5 ? a : null;
+      // Was this P wave conducted? (the next QRS follows it within a PR interval)
+      let pBlocked = false;
+      if (aLive && !strip.flutter && !strip.fib && aLive.kind !== 'retro') {
+        const nxt = strip.beats.filter(function (x) { return x.qrsOn > aLive.t; })[0];
+        pBlocked = !nxt || nxt.qrsOn - aLive.t > 0.45 || nxt.kind !== 'conducted' || (r.av && r.av.mode === 'chb');
+      }
+      const blockAtHis = r.av && r.av.mode === 'mobitz2';
+      const W = {
+        'internodal-a': aLive && aLive.kind === 'sinus' ? [aLive.t, aLive.t + 0.6 * aLive.dur, aLive.t + aLive.dur + 0.3] : null,
+        'internodal-p': aLive && aLive.kind === 'sinus' ? [aLive.t, aLive.t + 0.6 * aLive.dur, aLive.t + aLive.dur + 0.3] : null,
+        bachmann: aLive && aLive.kind === 'sinus' ? [aLive.t, aLive.t + 0.35 * aLive.dur, aLive.t + aLive.dur + 0.3] : null
+      };
+      const hisT = conducted ? [live.qrsOn - 0.045, live.qrsOn - 0.03, live.tOn] : null;
+      const bbT = conducted ? [live.qrsOn - 0.03, live.qrsOn - 0.008, live.tOn] : null;
+      const fasT = conducted ? [live.qrsOn - 0.012, live.qrsOn + 0.006, live.tOn] : null;
+      const pkT = conducted ? [live.qrsOn - 0.004, live.qrsOn + 0.014, live.tOn] : null;
+      // A blocked P stops in the AV node (or below the His bundle in Mobitz II).
+      let hisStop = 1;
+      let hisW = hisT;
+      if (!conducted && pBlocked && blockAtHis && aLive) { hisW = [aLive.t + aLive.dur + 0.06, aLive.t + aLive.dur + 0.075, aLive.t + aLive.dur + 0.35]; hisStop = 0.45; }
+      built.paths.forEach(function (p) {
+        let w = W[p.id] || null, stop = 1;
+        if (p.role === 'his') { w = hisW; stop = hisStop; }
+        else if (p.role === 'rb' || p.role === 'lb') w = bbT;
+        else if (p.role === 'laf' || p.role === 'lpf') w = fasT;
+        else if (p.role === 'purkinje') w = blockedPaths[p.feed] ? null : pkT;   // fed by a blocked fascicle: reached late, through muscle
+        const blocked = !!blockedPaths[p.id] && (!live || live.kind === 'conducted');
+        if (blocked) stop = 0.25;
+        paintPath(p, w, t, stop, blocked);
+      });
+      // Nodes.
+      const saOn = aLive && aLive.kind === 'sinus' && !strip.flutter && !strip.fib ? Math.exp(-Math.max(0, t - aLive.t) / 0.06) * (t >= aLive.t ? 1 : 0) : 0;
+      setColor(built.sa, mixC(P.conduction, P.condActive, Math.max(saOn, 0.15)));
+      let avOn = 0, avBlock = 0;
+      if (aLive && !strip.flutter && !strip.fib) {
+        const tIn = aLive.kind === 'retro' ? aLive.t - 0.03 : aLive.t + 0.6 * aLive.dur;
+        const tOut = conducted && live.qrsOn > aLive.t ? live.qrsOn - 0.045 : aLive.t + aLive.dur + 0.06;
+        if (t >= tIn && t <= tOut + 0.03) avOn = 0.6 + 0.4 * Math.sin((t - tIn) * 40);
+        if (pBlocked && !blockAtHis && t > aLive.t + aLive.dur + 0.02 && t < aLive.t + aLive.dur + 0.3) avBlock = 1;
+      }
+      if (live && live.kind === 'conducted' && strip.params.rhythm === 'junctional' && t >= live.qrsOn - 0.06 && t < live.qrsOn) avOn = 1;
+      if (strip.fib || strip.flutter) avOn = Math.max(avOn, 0.35 + 0.35 * Math.max(0, Math.sin(t * 37)));
+      setColor(built.avn, avBlock ? P.block : mixC(P.conduction, P.condActive, avOn));
+      // Pacing lead, foci.
+      const paced = strip.beats.some(function (x) { return x.kind === 'paced'; });
+      built.lead.visible = built.tip.visible = paced;
+      if (paced) {
+        const sp = strip.spikes.some(function (s) { return Math.abs(t - s.t) < 0.02; });
+        const lc = built.lead.geometry.attributes.color;
+        for (let i = 0; i < lc.count; i++) lc.setXYZ(i, P.lead[0], P.lead[1], P.lead[2]);
+        lc.needsUpdate = true;
+        setColor(built.tip, sp ? P.spike : P.lead);
+        built.tip.scale.setScalar(sp ? 1.8 : 1);
+      }
+      const vtOn = strip.beats.some(function (x) { return x.kind === 'vent'; });
+      built.focus.visible = vtOn;
+      if (vtOn) { const fx = live && live.kind === 'vent' ? Math.exp(-Math.max(0, t - live.qrsOn) / 0.05) * (t >= live.qrsOn - 0.005 ? 1 : 0) : 0; setColor(built.focus, mixC(P.block, P.front, fx)); built.focus.scale.setScalar(1 + fx); }
+      const escOn = strip.beats.some(function (x) { return x.kind === 'escape'; });
+      built.escape.visible = escOn;
+      if (escOn) { const fx = live && live.kind === 'escape' ? Math.exp(-Math.max(0, t - live.qrsOn) / 0.05) * (t >= live.qrsOn - 0.005 ? 1 : 0) : 0; setColor(built.escape, mixC(P.block, P.front, fx)); built.escape.scale.setScalar(1 + fx); }
+      // The heart vector.
+      built.hArrow.visible = built.meanArrow.visible = showVector;
+      if (showVector && opts.vector) {
+        const v = opts.vector(t);
+        setArrow(built.hArrow, v.H, 1.25);
+        if (v.mean) setArrow(built.meanArrow, G.scale(G.unit(v.mean), 2.2), 1);
+        else built.meanArrow.visible = false;
+      }
+    }
+    function mixC(a, b, k) { const o = [0, 0, 0]; mix3(a, b, clamp01(k), o, 0); return o; }
+    function setColor(mesh, c) { mesh.material.color.setRGB(c[0], c[1], c[2]); }
+    function paintPath(p, w, t, stop, blocked) {
+      const c = p.mesh.geometry.attributes.color, out = c.array, P = pal;
+      const base = blocked ? P.block : P.conduction;
+      for (let ring = 0; ring < p.rings; ring++) {
+        const s = ring / (p.rings - 1);
+        let k = 0;
+        if (w && s <= stop) {
+          const ts = w[0] + s * (w[1] - w[0]);
+          if (t >= ts && t <= w[2]) k = Math.max(0.55, Math.exp(-(t - ts) / 0.03));
+          else if (t > w[2] && t <= w[2] + 0.15) k = 0.55 * (1 - (t - w[2]) / 0.15);
+        }
+        const col = blocked && s > stop ? P.block : null;
+        const r = col ? col : [base[0] + (P.condActive[0] - base[0]) * k, base[1] + (P.condActive[1] - base[1]) * k, base[2] + (P.condActive[2] - base[2]) * k];
+        for (let j = 0; j < p.per; j++) { const i = (ring * p.per + j) * 3; out[i] = r[0]; out[i + 1] = r[1]; out[i + 2] = r[2]; }
+      }
+      c.needsUpdate = true;
+    }
+
+    // ---------- camera ----------
+    function placeCamera() {
+      const cp = Math.cos(pitch * DEG), sp = Math.sin(pitch * DEG);
+      camera.position.set(DIST * cp * Math.sin(yaw * DEG), DIST * sp, DIST * cp * Math.cos(yaw * DEG));
+      camera.up.set(0, 1, 0);
+      camera.lookAt(LOOK[0], LOOK[1], LOOK[2]);
+    }
+    let w = 0, h = 0;
+    function resize() {
+      const nw = Math.max(240, container.clientWidth), nh = Math.round(Math.max(280, Math.min(520, nw * 0.78)));
+      if (nw === w && nh === h) return;
+      w = nw; h = nh;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    let lastT = 0;
+    function render(t) {
+      if (t != null) lastT = t;
+      resize();
+      placeCamera();
+      paint(lastT);
+      renderer.render(scene, camera);
+      placeLabels(w, h);
+    }
+
+    function update(s, t) {
+      strip = s;
+      const key = anatomyKey(s.params);
+      if (!built || built.key !== key) { params = s.params; build(); }
+      render(t);
+    }
+    function setTheme(name) {
+      theme = PALETTE[name] ? name : 'modern';
+      pal = PALETTE[theme];
+      if (built) build();
+      labelLayer.style.setProperty('--hl-ink', pal.label);
+      labelLayer.style.setProperty('--hl-bg', pal.labelBg);
+      render();
+    }
+    function setView(name) {
+      const v = VIEWS[name];
+      if (!v) return;
+      cancelAnimationFrame(tween);
+      if (reduced) { yaw = v.yaw; pitch = v.pitch; render(); return; }
+      const y0 = yaw, p0 = pitch, dy = G.wrapDeg(v.yaw - y0), t0 = performance.now();
+      const step = function (now) {
+        const f = Math.min(1, (now - t0) / 420), e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+        yaw = y0 + dy * e; pitch = p0 + (v.pitch - p0) * e;
+        render();
+        if (f < 1) tween = requestAnimationFrame(step);
+      };
+      tween = requestAnimationFrame(step);
+    }
+    // Orbit: sideways drags turn the heart; on touch screens an up-and-down drag scrolls the page.
+    let drag = null;
+    canvas.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); cancelAnimationFrame(tween); });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      yaw = drag.yaw - (e.clientX - drag.x) * 0.5;
+      pitch = Math.max(-89, Math.min(89, drag.pitch + (e.clientY - drag.y) * 0.5));
+      render();
+    });
+    const end = function () { drag = null; };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('keydown', function (e) {
+      const s = e.shiftKey ? 2 : 8;
+      if (e.key === 'ArrowLeft') yaw += s; else if (e.key === 'ArrowRight') yaw -= s;
+      else if (e.key === 'ArrowUp') pitch = Math.min(89, pitch + s); else if (e.key === 'ArrowDown') pitch = Math.max(-89, pitch - s);
+      else return;
+      e.preventDefault(); render();
+    });
+
+    return {
+      update: update, render: render, setTheme: setTheme, setView: setView, canvas: canvas,
+      setLabels: function (on) { showLabels = on; render(); },
+      setVector: function (on) { showVector = on; render(); },
+      pattern: function (s, t) { const b = latest(s.beats, 'qrsOn', t, 0.06); return AC.patternFor(s.params, b ? b.kind : 'conducted'); }
+    };
+  }
+
+  return { create: create, VIEWS: VIEWS, PALETTE: PALETTE };
+});
+
 // ---- ecgpaper/paper.js ----
 /* ecgpaper/paper: the 12-lead on real ECG paper, drawn on a canvas.
    Grid: 1 mm minor and 5 mm major squares. At 25 mm/s one small square is
@@ -3107,8 +3915,9 @@ Vector.define('storage/store', [], function () {
    the paper share one playhead. */
 Vector.define('ui/app', ['model/physiology', 'model/synth', 'model/measure', 'model/geometry', 'criteria', 'curriculum/presets',
   'ecgpaper/paper', 'ecgpaper/calipers', 'game/challenges', 'storage/store', 'model/rhythm',
-  'vectorview/math', 'vectorview/view3d', 'vectorview/planes', 'vectorview/trace', 'vectorview/draw'],
-function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD) {
+  'vectorview/math', 'vectorview/view3d', 'vectorview/planes', 'vectorview/trace', 'vectorview/draw',
+  'heart/scene', 'heart/activation'],
+function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC) {
   'use strict';
 
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -3247,6 +4056,34 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD)
       el('button', { class: 'btn', type: 'button', onclick: function () { S.seed = 1 + Math.floor(Math.random() * 9999); store.set('seed', S.seed); regen(); }, text: 'New strip' })
     ]);
     main.appendChild(toolbar);
+
+    // ---------- the 3D heart ----------
+    let heart = null, heartState = 'idle', heartPhaseText = '', c3 = -1;
+    const heartStage = el('div', { class: 'heart-stage' }, [el('p', { class: 'heart-wait', text: 'The 3D heart loads when you scroll to it.' })]);
+    const heartPhase = el('p', { class: 'heart-phase', 'aria-live': 'off' });
+    const heartPattern = el('p', { class: 'heart-pattern small' });
+    const heartViews = {};
+    Object.keys(HS.VIEWS).forEach(function (k) {
+      heartViews[k] = el('button', { class: 'chip', type: 'button', 'aria-pressed': k === 'angled' ? 'true' : 'false', disabled: true, onclick: function () { heartView(k); }, text: HS.VIEWS[k].label });
+    });
+    const labelsBox = el('input', { type: 'checkbox', id: 'heart-labels', checked: store.get('heartLabels', true), onchange: function () { store.set('heartLabels', labelsBox.checked); if (heart) heart.setLabels(labelsBox.checked); } });
+    const arrowBox = el('input', { type: 'checkbox', id: 'heart-arrow', checked: store.get('heartArrow', true), onchange: function () { store.set('heartArrow', arrowBox.checked); if (heart) heart.setVector(arrowBox.checked); } });
+    const hk = function (cls, text) { return el('span', { class: 'heart-key ' + cls }, [el('i', { 'aria-hidden': 'true' }), text]); };
+    main.appendChild(el('section', { class: 'card heart-card', 'aria-labelledby': 'heart-title' }, [
+      el('div', { class: 'vv-head' }, [
+        el('h2', { id: 'heart-title', text: 'The heart' }),
+        el('p', { class: 'vv-intro', text: 'The same beat, in the heart itself. Tissue lights up as it depolarises and fades as it repolarises; the conduction system glows as the signal travels through it. The arrow inside is the heart vector, the sum of every activation front at that instant, so it is the same arrow as in the vector view below. Drag to turn the heart; play, pause and scrub with the controls under the vector view.' })
+      ]),
+      heartStage,
+      el('div', { class: 'row vv-views', role: 'group', 'aria-label': 'Heart viewpoint' }, Object.keys(heartViews).map(function (k) { return heartViews[k]; })),
+      el('div', { class: 'row heart-opts' }, [
+        el('label', { class: 'check', for: 'heart-labels' }, [labelsBox, ' Labels']),
+        el('label', { class: 'check', for: 'heart-arrow' }, [arrowBox, ' Heart vector'])
+      ]),
+      heartPhase, heartPattern,
+      el('p', { class: 'vv-legend' }, [hk('rest', 'Resting'), hk('active', 'Depolarised'), hk('front', 'Activation front'), hk('cond', 'Conduction system'), hk('block', 'Block'), hk('inj', 'Injury current (ST)')]),
+      el('p', { class: 'small heart-note', text: 'A schematic heart, not a scan: chambers are idealised shapes and activation spreads at simplified speeds. Atrial repolarisation is shown but is hidden inside the QRS on a real tracing.' })
+    ]));
 
     // ---------- the heart vector ----------
     const vvCanvas = el('canvas', { class: 'vv-3d', tabindex: '0', role: 'img' });
@@ -3564,6 +4401,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD)
       STORE.setTheme(theme);
       document.documentElement.setAttribute('data-theme', theme);
       setThemeLabel();
+      if (heart) heart.setTheme(theme);
       redraw();
     }
 
@@ -3660,6 +4498,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD)
       if (document.activeElement !== scrub) scrub.value = t;
       timeOut.textContent = t.toFixed(2) + ' s';
       placePlayhead();
+      renderHeart(t);
       if (c !== lastCycle) { lastCycle = c; describe3d(); }
     }
 
@@ -3744,9 +4583,64 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD)
       if (now - savedAt > 2000) { savedAt = now; store.set('vvTime', Math.round(S.t * 1000) / 1000); }
       raf = requestAnimationFrame(tick);
     }
+    // The loop runs while the vector card or the heart is on screen.
+    const seen = { vv: true, heart: false };
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; run(); }).observe(vvCanvas);
+      new IntersectionObserver(function (es) { seen.vv = es[es.length - 1].isIntersecting; onScreen = seen.vv || seen.heart; run(); }).observe(vvCanvas);
+      new IntersectionObserver(function (es) { seen.heart = es[es.length - 1].isIntersecting; onScreen = seen.vv || seen.heart; run(); }).observe(heartStage);
     }
+
+    // ---------- the 3D heart: Three.js loads only when the card nears the screen ----------
+    function renderHeart(t) {
+      if (!heart || !S.strip) return;
+      heart.update(S.strip, t);
+      const ph = AC.describe(S.strip, t);
+      if (ph !== heartPhaseText) { heartPhaseText = ph; heartPhase.textContent = ph; }
+      const pat = heart.pattern(S.strip, t).label;
+      if (heartPattern.textContent !== pat) heartPattern.textContent = pat;
+      const lab = 'Three-dimensional heart at ' + t.toFixed(2) + ' seconds. ' + ph + '. ' + pat + '.';
+      if (c3 !== Math.round(t * 10)) { c3 = Math.round(t * 10); heart.canvas.setAttribute('aria-label', lab); }
+    }
+    function heartView(k) {
+      if (!heart) return;
+      heart.setView(k);
+      Object.keys(heartViews).forEach(function (c) { heartViews[c].setAttribute('aria-pressed', c === k ? 'true' : 'false'); });
+    }
+    function heartFail(msg) {
+      heartState = 'failed';
+      heartStage.textContent = '';
+      heartStage.appendChild(el('p', { class: 'heart-wait', text: msg }));
+    }
+    function loadHeart() {
+      if (heartState !== 'idle') return;
+      heartState = 'loading';
+      heartStage.firstChild.textContent = 'Loading the 3D heart…';
+      const probe = document.createElement('canvas');
+      const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+      if (!gl) { heartFail('This browser cannot draw 3D graphics (WebGL is off or unavailable), so the heart is not shown. Everything else on the page works.'); return; }
+      import(Vector.THREE_URL).then(function (THREE) {
+        heartStage.textContent = '';
+        try {
+          heart = HS.create(heartStage, THREE, {
+            vector: function (t) {
+              const H = VM.sampleAt(S.strip, t);
+              const l = VM.loopsFor(S.strip, VM.cycleAt(S.cyc, t), t);
+              return { H: H, mean: l.qrs ? VM.meanOf(l.qrs.pts, S.strip.fs) : null };
+            }
+          });
+        } catch (e) { heartFail('The 3D heart could not start on this device (' + (e && e.message ? e.message : 'WebGL error') + '). Everything else on the page works.'); return; }
+        heartState = 'ready';
+        heart.setTheme(theme);
+        heart.setLabels(labelsBox.checked);
+        heart.setVector(arrowBox.checked);
+        Object.keys(heartViews).forEach(function (k) { heartViews[k].disabled = false; });
+        renderHeart(S.t);
+      }).catch(function () { heartFail('The 3D heart’s graphics library did not load. Everything else on the page works.'); });
+    }
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); loadHeart(); } }, { rootMargin: '300px' });
+      io.observe(heartStage);
+    } else loadHeart();
     function setThemeLabel() { $('#theme-btn').textContent = theme === 'terminal' ? 'Light mode' : 'Dark mode'; }
 
     // ---------- challenges ----------
