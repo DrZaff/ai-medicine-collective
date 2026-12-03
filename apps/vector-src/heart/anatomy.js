@@ -66,6 +66,7 @@ Vector.define('heart/anatomy', ['model/geometry'], function (G) {
     lvApex: [0.6, -2.15, -0.15],
     vtFocus: [1.1, -1.35, -0.5],       // ventricular focus: inferolateral LV near the apex
     escapeFocus: [-0.15, -0.6, 0.3],   // ventricular escape: low septum
+    rvot: [-0.05, 0.3, 0.85],          // right-ventricular outflow tract: the commonest PVC origin. CLINICIAN REVIEW
     bachmannLA: [0.2, 1.85, -0.35],    // Bachmann's bundle enters the left atrium
     ectopicA: [-0.6, 0.75, -0.35],     // low atrial focus near the coronary sinus
     tvCenter: [-0.55, 0.75, 0.45]      // tricuspid annulus: the flutter circuit turns round it

@@ -36,21 +36,31 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
       }
     }
     if (sched.fib) addFibrillation(buf, rand);
+    if (sched.vf) addVF(buf, rand);
 
     // Ventricular beats.
     const loops = {
       conducted: P.conductedQRS(r),
       vent: P.ventricularQRS(r, 'vent'),
       paced: P.ventricularQRS(r, 'paced'),
-      escape: P.escapeQRS(r)
+      escape: P.escapeQRS(r),
+      pvc: P.ventricularQRS(r, 'pvc')
     };
     const injury = P.injuryVector(r);
     const beats = [];
     let prevT = null;
     sched.vent.forEach(function (v, i) {
-      const qrs = loops[v.kind];
       const rr = prevT == null ? r._rrNominal : v.t - prevT;
       prevT = v.t;
+      if (v.kind === 'tdp') {
+        // Torsades: one sinusoidal complex per cycle, its axis turning about once every 2.4 s.
+        const nextV = sched.vent[i + 1];
+        const q = P.torsadesQRS(r, Math.PI * (v.t + 2.5) / 2.4, nextV ? nextV.t - v.t : rr);
+        K.addWave(buf, q, v.t);
+        beats.push({ qrsOn: v.t, qrsOff: v.t + q.dur, tOn: v.t + q.dur, tEnd: v.t + q.dur, tOff: v.t + q.dur, kind: v.kind, pr: null, rr: rr });
+        return;
+      }
+      const qrs = loops[v.kind];
       K.addWave(buf, qrs, v.t);
       const qt = (r.qtcEff / 1000) * Math.cbrt(rr);       // Fridericia: QT = QTc x RR^(1/3)
       const rep = P.repolarisation(r, qrs.dur, qt, v.kind);
@@ -63,6 +73,7 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
       let st = injury.slice();
       if (r.fx.stDep) st = G.add(st, G.scale(G.unit(tv), -r.fx.stDep));
       if (v.kind !== 'conducted' || r.conduction.lbbb) st = G.add(st, G.scale(G.unit(K.meanVector(qrs.kernels)), -0.12));
+      if (r.er > 0 && v.kind === 'conducted') st = G.add(st, G.scale(P.ER_J, 0.2 * r.er));   // early repolarisation: J-point and ST elevation. CLINICIAN REVIEW
       if (r.strain > 0 && v.kind === 'conducted') st = G.add(st, G.scale(G.unit(K.meanVector(qrs.kernels)), -0.10 * r.strain));
       if (G.norm(st) > 1e-6) addPlateau(buf, st, v.t + 0.55 * qrs.dur, v.t + qrs.dur, v.t + rep.tOn + 0.5 * rep.tDur, v.t + rep.tOn + rep.tDur);
       const uAmp = r.uAmp + r.fx.uAmp;
@@ -110,7 +121,7 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
         return { t: a.t, kind: a.kind, dur: pCache[a.kind] ? pCache[a.kind].dur : 0 };
       }),
       spikes: sched.spikes.filter(function (s) { return s.t >= 0 && s.t < duration; }),
-      flutter: sched.flutter, fib: sched.fib
+      flutter: sched.flutter, fib: sched.fib, vf: sched.vf
     };
   }
 
@@ -140,6 +151,28 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
         const q = comps[c];
         const env = 0.6 + 0.4 * Math.sin(2 * Math.PI * 0.4 * t + q.dph);
         const s = env * Math.sin(2 * Math.PI * q.f * t + q.ph + 2 * Math.sin(2 * Math.PI * q.drift * t));
+        buf.x[i] += q.v[0] * s; buf.y[i] += q.v[1] * s; buf.z[i] += q.v[2] * s;
+      }
+    }
+  }
+
+  /* Coarse ventricular fibrillation: several drifting oscillators at about 4.5-7 Hz
+     (270-420 per minute) whose amplitudes and directions wander, so the waveform has
+     no repeating shape and no flat baseline. CLINICIAN REVIEW */
+  function addVF(buf, rand) {
+    const comps = [];
+    for (let c = 0; c < 7; c++) {
+      comps.push({
+        f: 4 + rand() * 3.5, ph: rand() * 6.283, drift: 0.25 + rand() * 0.6, dph: rand() * 6.283, am: 0.2 + rand() * 0.5,
+        v: G.scale(G.unit([rand() - 0.3, rand() - 0.2, rand() - 0.5]), 0.14 + rand() * 0.16)
+      });
+    }
+    for (let i = 0; i < buf.n; i++) {
+      const t = buf.start + i / buf.fs;
+      for (let c = 0; c < comps.length; c++) {
+        const q = comps[c];
+        const env = 0.55 + 0.45 * Math.sin(2 * Math.PI * q.am * t + q.dph);
+        const s = env * Math.sin(2 * Math.PI * q.f * t + q.ph + 4 * Math.sin(2 * Math.PI * q.drift * t));
         buf.x[i] += q.v[0] * s; buf.y[i] += q.v[1] * s; buf.z[i] += q.v[2] * s;
       }
     }

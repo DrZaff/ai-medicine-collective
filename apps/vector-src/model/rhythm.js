@@ -26,10 +26,10 @@ Vector.define('model/rhythm', [], function () {
   }
 
   /* Returns { atrial: [{t, kind}], vent: [{t, kind, pr, atrialIndex}],
-     spikes: [{t, chamber}], flutter: {t0, cycle} | null, fib: bool }.
+     spikes: [{t, chamber}], flutter: {t0, cycle} | null, fib: bool, vf: bool }.
      Times in seconds; ventricular t is QRS onset. */
   function schedule(r, t0, t1, rand) {
-    const out = { atrial: [], vent: [], spikes: [], flutter: null, fib: false };
+    const out = { atrial: [], vent: [], spikes: [], flutter: null, fib: false, vf: false };
     const rhythm = r.rhythm;
     const av = r.av;
     const pr = r.prEff / 1000;
@@ -57,6 +57,10 @@ Vector.define('model/rhythm', [], function () {
       return out;
     }
 
+    if ((rhythm === 'sinus' || rhythm === 'atrial') && r.ectopy && r.ectopy.kind !== 'none' && av.mode === '1:1') {
+      ectopicBeats(rhythm === 'sinus' ? 'sinus' : 'ectopic');
+      return out;
+    }
     if (rhythm === 'sinus' || rhythm === 'atrial') {
       const kind = rhythm === 'sinus' ? 'sinus' : 'ectopic';
       out.atrial = sinusTrain(r.rate, kind);
@@ -80,6 +84,80 @@ Vector.define('model/rhythm', [], function () {
         }
         if (conducted) out.vent.push({ t: a.t + p, kind: 'conducted', pr: p, atrialIndex: i });
       });
+      return out;
+    }
+
+    /* Premature beats in sinus rhythm, every nth beat (2: bigeminy, 3: trigeminy).
+       A PVC does not reset the sinus node: the next sinus P still comes on time but
+       finds the ventricles refractory, so the pause makes up exactly two sinus cycles
+       (a full compensatory pause). A PAC does reset it: the next sinus P comes one
+       cycle after the PAC, so the pause is shorter than compensatory. CLINICIAN REVIEW */
+    function ectopicBeats(kind) {
+      const base = 60 / r.rate, ec = r.ectopy, n = Math.max(2, ec.every | 0), cpl = ec.coupling || 0.62;
+      let t = t0 + rand() * base, i = 0, lastV = -Infinity;
+      while (t < t1) {
+        const premature = i % n === n - 1;
+        if (premature && ec.kind === 'pvc') {
+          const tv = lastV + cpl * base;
+          out.vent.push({ t: tv, kind: 'pvc' });
+          lastV = tv;
+          out.atrial.push({ t: t, kind: kind });                                   // on time, not conducted
+          if (t + pr - tv >= 0.45) { out.vent.push({ t: t + pr, kind: 'conducted', pr: pr }); lastV = t + pr; }
+          t += base;
+        } else if (premature && ec.kind === 'pac') {
+          const tp = (lastV - pr) + cpl * base;
+          out.atrial.push({ t: tp, kind: 'pac' });
+          out.vent.push({ t: tp + pr + 0.02, kind: 'conducted', pr: pr + 0.02 });  // a premature P conducts a little slower
+          lastV = tp + pr + 0.02;
+          t = tp + base;                                                          // the sinus node is reset
+        } else {
+          out.atrial.push({ t: t, kind: kind });
+          out.vent.push({ t: t + pr, kind: 'conducted', pr: pr });
+          lastV = t + pr;
+          t += base;
+        }
+        i++;
+      }
+    }
+
+    // Multifocal atrial tachycardia: three or more P-wave shapes from competing foci,
+    // irregular P-P and varying PR. CLINICIAN REVIEW
+    if (rhythm === 'mat') {
+      const base = 60 / r.rate, kinds = ['mat1', 'mat2', 'mat3', 'sinus'];
+      let t = t0 + rand() * base, i = 0, last = null;
+      while (t < t1) {
+        let kk = kinds[Math.floor(rand() * kinds.length)];
+        if (kk === last) kk = kinds[(kinds.indexOf(kk) + 1 + (i % 3)) % kinds.length];
+        last = kk;
+        const p = pr + (kk === 'sinus' ? 0 : (kinds.indexOf(kk) - 1) * 0.02);
+        out.atrial.push({ t: t, kind: kk });
+        out.vent.push({ t: t + p, kind: 'conducted', pr: p });
+        t += base * (0.78 + 0.44 * rand());
+        i++;
+      }
+      return out;
+    }
+
+    // Narrow regular re-entry through the AV node (AVNRT) or an accessory pathway (orthodromic AVRT).
+    if (rhythm === 'svt') {
+      escapeTrain(r.rate, 'conducted');
+      // Typical AVNRT: atria and ventricles activate together, the retrograde P hides in the QRS.
+      // Orthodromic AVRT: the circuit runs through the ventricles first, so the P comes after
+      // the QRS, in the ST segment (RP over 70 ms). CLINICIAN REVIEW
+      const off = r.svt === 'avrt' ? 0.15 : 0.01;
+      out.vent.forEach(function (v) { out.atrial.push({ t: v.t + off, kind: 'retro' }); });
+      return out;
+    }
+
+    if (rhythm === 'torsades') {
+      const base = 60 / r.rate;
+      let t = t0 + rand() * base;
+      while (t < t1) { out.vent.push({ t: t, kind: 'tdp' }); t += base * (0.92 + 0.16 * rand()); }
+      return out;
+    }
+    if (rhythm === 'vf') { out.vf = true; return out; }
+    if (rhythm === 'asystole') {
+      if (r.atrialAsystole) out.atrial = sinusTrain(r.atrialRate || 60, 'sinus');
       return out;
     }
 

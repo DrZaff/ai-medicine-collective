@@ -565,7 +565,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
 
   const DEFAULTS = {
     rate: 72,              // ventricular rate for sinus/junctional/ventricular/paced rhythms (bpm)
-    rhythm: 'sinus',       // sinus | atrial | flutter | af | junctional | ventricular | paced
+    rhythm: 'sinus',       // sinus | atrial | flutter | af | mat | svt | junctional | ventricular | torsades | vf | asystole | paced
     pr: 160,               // ms, P onset to QRS onset
     pDur: 100,             // ms
     qrs: 90,               // ms
@@ -586,6 +586,13 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     afCV: 0.2,
     retroP: 'after',       // junctional: before | hidden | after
     ventAxis: -120,        // ventricular focus (VT) frontal axis
+    svt: 'avnrt',          // svt: avnrt (retrograde P hidden in the QRS) | avrt (orthodromic: retrograde P in the ST segment)
+    wpw: 0,                // ventricular pre-excitation (0 none, 1 full): short PR, delta wave
+    er: 0,                 // early repolarisation pattern (0 none, 1 marked): J-point notch, concave ST elevation
+    juvenileT: 0,          // persistent juvenile T pattern (0 none, 1 full): T inverted in V1-V3 in a child or adolescent
+    ectopy: { kind: 'none', every: 4, coupling: 0.62 },   // premature beats in sinus rhythm: none | pvc | pac
+    pvcAxis: 90,           // premature ventricular beats: frontal axis (90: inferior, from the RV outflow tract)
+    atrialAsystole: false, // asystole: P waves without QRS (true) or a flat line
     paced: { mode: 'VVI', axis: -70 },
     noise: { wander: false, hum: false, muscle: false },
     reversal: 'none',
@@ -650,6 +657,10 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     if (r.conduction.rbbb || r.conduction.lbbb) qrs = Math.max(qrs, r.conduction.lbbb ? 130 : 125);
     r.qrsEff = qrs * r.fx.qrsMult;
     r.prEff = r.pr + r.fx.prAdd;
+    // Pre-excitation: the accessory pathway starts ventricular activation before the AV node
+    // has finished, so the PR shortens by the delta wave's length. CLINICIAN REVIEW
+    r.deltaMs = r.wpw > 0 ? 30 + 30 * Math.min(1, r.wpw) : 0;
+    r.prEff -= r.deltaMs;
     r.pDurEff = r.pDur + r.fx.pDurAdd + 35 * r.lae;   // left atrial abnormality lengthens the P
     r.qtcEff = r.qtc + r.fx.qtcAdd;
     return r;
@@ -754,14 +765,44 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
       fitAxis(ks, r.axis);
     }
     if (r.fx.sine > 0) ks.forEach(function (kk) { kk.w = Math.min(kk.w * 1.35, Math.min(kk.t, 1 - kk.t) / 3); });
-    return { dur: r.qrsEff / 1000, kernels: ks };
+    // Early repolarisation: a small terminal notch (J wave) in the inferolateral leads. CLINICIAN REVIEW
+    if (r.er > 0) ks.push(k(0.9, 0.05, G.scale(ER_J, 0.35 * r.er), 'j'));
+    let dur = r.qrsEff / 1000;
+    if (r.deltaMs > 0) {
+      // Delta wave: slow muscle-to-muscle activation from the pathway, then the normal
+      // activation fuses with it and finishes slightly earlier than it would alone.
+      const d = r.deltaMs / 1000, base = dur * 0.88, total = d + base;
+      ks.forEach(function (kk) { kk.t = (d + kk.t * base) / total; kk.w = kk.w * base / total; });
+      ks.unshift(k(0.75 * d / total, 0.75 * d / total / 3, G.scale(DELTA_DIR, 0.55 * Math.min(1, r.wpw)), 'delta'));
+      dur = total;
+    }
+    return { dur: dur, kernels: ks };
   }
+  // Direction of the delta wave for a left lateral accessory pathway: activation starts at
+  // the lateral mitral annulus and runs rightward and forward, so the delta wave is
+  // positive in V1 ("type A") and negative or flat in I and aVL. CLINICIAN REVIEW
+  const DELTA_DIR = G.unit([-0.45, 0.45, 0.75]);
+  const ER_J = G.unit([0.55, 0.65, 0.5]);
 
   function ventricularQRS(r, kind) {
-    const ks = kind === 'paced' ? LOOPS.paced() : LOOPS.ventricular();
-    fitAxis(ks, kind === 'paced' ? r.paced.axis : r.ventAxis);
-    const dur = (kind === 'paced' ? Math.max(140, r.qrs + 60) : Math.max(150, r.qrs + 70)) * r.fx.qrsMult;
+    // A PVC from the right-ventricular outflow tract activates like pacing from the right
+    // ventricle (LBBB-like) but from above, so its axis is inferior. CLINICIAN REVIEW
+    const ks = kind === 'paced' || kind === 'pvc' ? LOOPS.paced() : LOOPS.ventricular();
+    fitAxis(ks, kind === 'paced' ? r.paced.axis : kind === 'pvc' ? r.pvcAxis : r.ventAxis);
+    if (kind === 'pvc') ks.forEach(function (kk) { kk.v = G.scale(kk.v, 1.35); });
+    const dur = (kind === 'paced' ? Math.max(140, r.qrs + 60) : kind === 'pvc' ? Math.max(140, r.qrs + 55) : Math.max(150, r.qrs + 70)) * r.fx.qrsMult;
     return { dur: dur / 1000, kernels: ks };
+  }
+  /* Torsades de pointes: wide complexes with no separate T wave, whose axis turns
+     through 180 deg every few seconds, so in any one lead they swell, shrink through
+     a node and come back with the opposite polarity. phase in radians. CLINICIAN REVIEW */
+  function torsadesQRS(r, phase, cycle) {
+    // One biphasic, sine-like complex filling the whole cycle (no isoelectric gap, no separate T).
+    const base = [0, 1.1, 0.45];
+    const ks = [k(0.27, 0.12, base.slice(), 'main'), k(0.72, 0.14, G.scale(base, -0.75), 'main')];
+    const ang = (phase * 180 / Math.PI) % 360;
+    ks.forEach(function (kk) { kk.v = G.rotFrontal(kk.v, ang - 90); kk.v = G.scale(kk.v, 0.4 + 0.6 * Math.abs(Math.cos(phase))); });
+    return { dur: Math.min(0.32, Math.max(0.2, cycle || 0.26)), kernels: ks };
   }
   function escapeQRS(r) {
     // Ventricular escape: wide, LBBB-like with a leftward axis. CLINICIAN REVIEW
@@ -777,7 +818,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     let tv;
     const c = r.conduction;
     if (r.tVector) tv = r.tVector.slice();
-    else if (kind === 'vent' || kind === 'paced' || kind === 'escape' || c.lbbb) {
+    else if (kind === 'vent' || kind === 'paced' || kind === 'escape' || kind === 'pvc' || c.lbbb) {
       tv = G.scale(mean, -0.55);                     // secondary: opposite the QRS
     } else {
       tv = G.rotFrontal(NORMAL_T, clamp(0.4 * (r.axis - 60), -40, 30));
@@ -790,6 +831,9 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
         tv = G.add(G.scale(tv, 1 - r.strain), G.scale(G.unit(main.v), -0.45 * r.strain));
       }
       if (r.rvh > 0) tv = G.add(tv, G.scale([-0.3, 0.1, 0.9], -0.25 * r.rvh));
+      if (r.wpw > 0) tv = G.add(G.scale(tv, 1 - 0.4 * Math.min(1, r.wpw)), G.scale(DELTA_DIR, -0.18 * Math.min(1, r.wpw)));   // secondary: away from the delta wave
+      if (r.er > 0) tv = G.scale(tv, 1 + 0.35 * r.er);   // early repolarisation: prominent T waves
+      if (r.juvenileT > 0) tv = G.add(tv, [0.05 * r.juvenileT, 0, -0.5 * r.juvenileT]);   // T turned posterior: inverted right precordial T. CLINICIAN REVIEW
     }
     tv = G.scale(tv, r.tScale * r.fx.tAmp);
     return tv;
@@ -851,6 +895,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     const dur = r.pDurEff / 1000;
     let ks;
     if (kind === 'ectopic') ks = [k(0.5, 0.1667, [0.06, -0.12, 0.03])];          // low atrial: superior P
+    else if (MAT_P[kind]) ks = [k(0.5, 0.1667, MAT_P[kind].slice())];
     else if (kind === 'retro') ks = [k(0.5, 0.1667, [-0.02, -0.13, 0.04])];     // retrograde: negative in II, III, aVF
     else {
       const ra = 1 + 1.6 * r.rae, la = 1 + 0.6 * r.lae;
@@ -861,8 +906,16 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     }
     const scale = r.fx.pScale;
     ks.forEach(function (kk) { kk.v = G.scale(kk.v, scale); });
-    return { dur: kind === 'retro' ? 0.08 : (kind === 'ectopic' ? 0.09 : dur), kernels: ks };
+    return { dur: kind === 'retro' ? 0.08 : (kind === 'ectopic' || MAT_P[kind] ? 0.09 : dur), kernels: ks };
   }
+  /* Ectopic atrial foci, each with its own P direction: a premature atrial beat (pac)
+     and the competing foci of multifocal atrial tachycardia (mat1-3). CLINICIAN REVIEW */
+  const MAT_P = {
+    pac: [0.11, 0.03, -0.05],      // high left atrium: upright in I, flat inferiorly
+    mat1: [0.13, 0.03, 0.04],      // axis about +15 deg
+    mat2: [-0.03, 0.15, 0.02],     // axis about +100 deg: negative in I
+    mat3: [0.08, -0.10, 0.05]      // axis about -50 deg: negative inferiorly
+  };
 
   function flutterWave(r) {
     // Typical (counter-clockwise) flutter: slow superior downslope, quick upstroke:
@@ -879,8 +932,8 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
   return {
     DEFAULTS: DEFAULTS, resolve: resolve, merge: merge,
     conductedQRS: conductedQRS, ventricularQRS: ventricularQRS, escapeQRS: escapeQRS,
-    tVectorFor: tVectorFor, injuryVector: injuryVector, repolarisation: repolarisation,
-    pWave: pWave, flutterWave: flutterWave, tangentFraction: tangentFraction,
+    tVectorFor: tVectorFor, ER_J: ER_J, injuryVector: injuryVector, repolarisation: repolarisation,
+    pWave: pWave, flutterWave: flutterWave, torsadesQRS: torsadesQRS, MAT_P: MAT_P, tangentFraction: tangentFraction,
     transitionOf: transitionOf, precordialAreas: precordialAreas, INJURY_DIRS: INJURY_DIRS
   };
 });
@@ -914,10 +967,10 @@ Vector.define('model/rhythm', [], function () {
   }
 
   /* Returns { atrial: [{t, kind}], vent: [{t, kind, pr, atrialIndex}],
-     spikes: [{t, chamber}], flutter: {t0, cycle} | null, fib: bool }.
+     spikes: [{t, chamber}], flutter: {t0, cycle} | null, fib: bool, vf: bool }.
      Times in seconds; ventricular t is QRS onset. */
   function schedule(r, t0, t1, rand) {
-    const out = { atrial: [], vent: [], spikes: [], flutter: null, fib: false };
+    const out = { atrial: [], vent: [], spikes: [], flutter: null, fib: false, vf: false };
     const rhythm = r.rhythm;
     const av = r.av;
     const pr = r.prEff / 1000;
@@ -945,6 +998,10 @@ Vector.define('model/rhythm', [], function () {
       return out;
     }
 
+    if ((rhythm === 'sinus' || rhythm === 'atrial') && r.ectopy && r.ectopy.kind !== 'none' && av.mode === '1:1') {
+      ectopicBeats(rhythm === 'sinus' ? 'sinus' : 'ectopic');
+      return out;
+    }
     if (rhythm === 'sinus' || rhythm === 'atrial') {
       const kind = rhythm === 'sinus' ? 'sinus' : 'ectopic';
       out.atrial = sinusTrain(r.rate, kind);
@@ -968,6 +1025,80 @@ Vector.define('model/rhythm', [], function () {
         }
         if (conducted) out.vent.push({ t: a.t + p, kind: 'conducted', pr: p, atrialIndex: i });
       });
+      return out;
+    }
+
+    /* Premature beats in sinus rhythm, every nth beat (2: bigeminy, 3: trigeminy).
+       A PVC does not reset the sinus node: the next sinus P still comes on time but
+       finds the ventricles refractory, so the pause makes up exactly two sinus cycles
+       (a full compensatory pause). A PAC does reset it: the next sinus P comes one
+       cycle after the PAC, so the pause is shorter than compensatory. CLINICIAN REVIEW */
+    function ectopicBeats(kind) {
+      const base = 60 / r.rate, ec = r.ectopy, n = Math.max(2, ec.every | 0), cpl = ec.coupling || 0.62;
+      let t = t0 + rand() * base, i = 0, lastV = -Infinity;
+      while (t < t1) {
+        const premature = i % n === n - 1;
+        if (premature && ec.kind === 'pvc') {
+          const tv = lastV + cpl * base;
+          out.vent.push({ t: tv, kind: 'pvc' });
+          lastV = tv;
+          out.atrial.push({ t: t, kind: kind });                                   // on time, not conducted
+          if (t + pr - tv >= 0.45) { out.vent.push({ t: t + pr, kind: 'conducted', pr: pr }); lastV = t + pr; }
+          t += base;
+        } else if (premature && ec.kind === 'pac') {
+          const tp = (lastV - pr) + cpl * base;
+          out.atrial.push({ t: tp, kind: 'pac' });
+          out.vent.push({ t: tp + pr + 0.02, kind: 'conducted', pr: pr + 0.02 });  // a premature P conducts a little slower
+          lastV = tp + pr + 0.02;
+          t = tp + base;                                                          // the sinus node is reset
+        } else {
+          out.atrial.push({ t: t, kind: kind });
+          out.vent.push({ t: t + pr, kind: 'conducted', pr: pr });
+          lastV = t + pr;
+          t += base;
+        }
+        i++;
+      }
+    }
+
+    // Multifocal atrial tachycardia: three or more P-wave shapes from competing foci,
+    // irregular P-P and varying PR. CLINICIAN REVIEW
+    if (rhythm === 'mat') {
+      const base = 60 / r.rate, kinds = ['mat1', 'mat2', 'mat3', 'sinus'];
+      let t = t0 + rand() * base, i = 0, last = null;
+      while (t < t1) {
+        let kk = kinds[Math.floor(rand() * kinds.length)];
+        if (kk === last) kk = kinds[(kinds.indexOf(kk) + 1 + (i % 3)) % kinds.length];
+        last = kk;
+        const p = pr + (kk === 'sinus' ? 0 : (kinds.indexOf(kk) - 1) * 0.02);
+        out.atrial.push({ t: t, kind: kk });
+        out.vent.push({ t: t + p, kind: 'conducted', pr: p });
+        t += base * (0.78 + 0.44 * rand());
+        i++;
+      }
+      return out;
+    }
+
+    // Narrow regular re-entry through the AV node (AVNRT) or an accessory pathway (orthodromic AVRT).
+    if (rhythm === 'svt') {
+      escapeTrain(r.rate, 'conducted');
+      // Typical AVNRT: atria and ventricles activate together, the retrograde P hides in the QRS.
+      // Orthodromic AVRT: the circuit runs through the ventricles first, so the P comes after
+      // the QRS, in the ST segment (RP over 70 ms). CLINICIAN REVIEW
+      const off = r.svt === 'avrt' ? 0.15 : 0.01;
+      out.vent.forEach(function (v) { out.atrial.push({ t: v.t + off, kind: 'retro' }); });
+      return out;
+    }
+
+    if (rhythm === 'torsades') {
+      const base = 60 / r.rate;
+      let t = t0 + rand() * base;
+      while (t < t1) { out.vent.push({ t: t, kind: 'tdp' }); t += base * (0.92 + 0.16 * rand()); }
+      return out;
+    }
+    if (rhythm === 'vf') { out.vf = true; return out; }
+    if (rhythm === 'asystole') {
+      if (r.atrialAsystole) out.atrial = sinusTrain(r.atrialRate || 60, 'sinus');
       return out;
     }
 
@@ -1078,21 +1209,31 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
       }
     }
     if (sched.fib) addFibrillation(buf, rand);
+    if (sched.vf) addVF(buf, rand);
 
     // Ventricular beats.
     const loops = {
       conducted: P.conductedQRS(r),
       vent: P.ventricularQRS(r, 'vent'),
       paced: P.ventricularQRS(r, 'paced'),
-      escape: P.escapeQRS(r)
+      escape: P.escapeQRS(r),
+      pvc: P.ventricularQRS(r, 'pvc')
     };
     const injury = P.injuryVector(r);
     const beats = [];
     let prevT = null;
     sched.vent.forEach(function (v, i) {
-      const qrs = loops[v.kind];
       const rr = prevT == null ? r._rrNominal : v.t - prevT;
       prevT = v.t;
+      if (v.kind === 'tdp') {
+        // Torsades: one sinusoidal complex per cycle, its axis turning about once every 2.4 s.
+        const nextV = sched.vent[i + 1];
+        const q = P.torsadesQRS(r, Math.PI * (v.t + 2.5) / 2.4, nextV ? nextV.t - v.t : rr);
+        K.addWave(buf, q, v.t);
+        beats.push({ qrsOn: v.t, qrsOff: v.t + q.dur, tOn: v.t + q.dur, tEnd: v.t + q.dur, tOff: v.t + q.dur, kind: v.kind, pr: null, rr: rr });
+        return;
+      }
+      const qrs = loops[v.kind];
       K.addWave(buf, qrs, v.t);
       const qt = (r.qtcEff / 1000) * Math.cbrt(rr);       // Fridericia: QT = QTc x RR^(1/3)
       const rep = P.repolarisation(r, qrs.dur, qt, v.kind);
@@ -1105,6 +1246,7 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
       let st = injury.slice();
       if (r.fx.stDep) st = G.add(st, G.scale(G.unit(tv), -r.fx.stDep));
       if (v.kind !== 'conducted' || r.conduction.lbbb) st = G.add(st, G.scale(G.unit(K.meanVector(qrs.kernels)), -0.12));
+      if (r.er > 0 && v.kind === 'conducted') st = G.add(st, G.scale(P.ER_J, 0.2 * r.er));   // early repolarisation: J-point and ST elevation. CLINICIAN REVIEW
       if (r.strain > 0 && v.kind === 'conducted') st = G.add(st, G.scale(G.unit(K.meanVector(qrs.kernels)), -0.10 * r.strain));
       if (G.norm(st) > 1e-6) addPlateau(buf, st, v.t + 0.55 * qrs.dur, v.t + qrs.dur, v.t + rep.tOn + 0.5 * rep.tDur, v.t + rep.tOn + rep.tDur);
       const uAmp = r.uAmp + r.fx.uAmp;
@@ -1152,7 +1294,7 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
         return { t: a.t, kind: a.kind, dur: pCache[a.kind] ? pCache[a.kind].dur : 0 };
       }),
       spikes: sched.spikes.filter(function (s) { return s.t >= 0 && s.t < duration; }),
-      flutter: sched.flutter, fib: sched.fib
+      flutter: sched.flutter, fib: sched.fib, vf: sched.vf
     };
   }
 
@@ -1182,6 +1324,28 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
         const q = comps[c];
         const env = 0.6 + 0.4 * Math.sin(2 * Math.PI * 0.4 * t + q.dph);
         const s = env * Math.sin(2 * Math.PI * q.f * t + q.ph + 2 * Math.sin(2 * Math.PI * q.drift * t));
+        buf.x[i] += q.v[0] * s; buf.y[i] += q.v[1] * s; buf.z[i] += q.v[2] * s;
+      }
+    }
+  }
+
+  /* Coarse ventricular fibrillation: several drifting oscillators at about 4.5-7 Hz
+     (270-420 per minute) whose amplitudes and directions wander, so the waveform has
+     no repeating shape and no flat baseline. CLINICIAN REVIEW */
+  function addVF(buf, rand) {
+    const comps = [];
+    for (let c = 0; c < 7; c++) {
+      comps.push({
+        f: 4 + rand() * 3.5, ph: rand() * 6.283, drift: 0.25 + rand() * 0.6, dph: rand() * 6.283, am: 0.2 + rand() * 0.5,
+        v: G.scale(G.unit([rand() - 0.3, rand() - 0.2, rand() - 0.5]), 0.14 + rand() * 0.16)
+      });
+    }
+    for (let i = 0; i < buf.n; i++) {
+      const t = buf.start + i / buf.fs;
+      for (let c = 0; c < comps.length; c++) {
+        const q = comps[c];
+        const env = 0.55 + 0.45 * Math.sin(2 * Math.PI * q.am * t + q.dph);
+        const s = env * Math.sin(2 * Math.PI * q.f * t + q.ph + 4 * Math.sin(2 * Math.PI * q.drift * t));
         buf.x[i] += q.v[0] * s; buf.y[i] += q.v[1] * s; buf.z[i] += q.v[2] * s;
       }
     }
@@ -1316,6 +1480,9 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
     const thrHigh = 0.25 * amax;
     const thrLow = Math.max(1.2, 3 * floor);
     const regions = [];
+    // Nothing sharper than a P wave anywhere (asystole, P-wave asystole): no QRS. P waves
+    // reach a few hundred to about 1500 mV/s^2; even the bluntest sine-wave QRS is far above.
+    if (amax < 2500) return { qrs: [], thrLow: thrLow };
     let i = 0;
     while (i < n) {
       if (acc[i] > thrHigh) {
@@ -1501,8 +1668,9 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
       const cands = pList.filter(function (p) { return p.off <= q.on + 2 && p.on > prevOn && (q.on - p.on) / fs <= 0.5; });
       q.p = cands.length ? cands[cands.length - 1] : null;
     });
+    // A P wave in the last 450 ms may conduct after the record ends: not counted as blocked.
     const blockedP = pList.filter(function (p) {
-      return !qrsList.some(function (q) { return q.p === p; });
+      return n - p.on > Math.round(0.45 * fs) && !qrsList.some(function (q) { return q.p === p; });
     });
 
     const complete = qrsList.filter(function (q) { return q.complete; });
@@ -1536,6 +1704,7 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
     }
 
     const leads = {};
+    let initialSlur = null, vereckei = null;
     let axis = null, pAxis = null, tAxis = null, transition = null, stSegment = null, jtPeak = null, tPeakToEnd = null;
     if (rep) {
       const b = rep.base;
@@ -1578,6 +1747,25 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
         leads[name] = lead;
       });
       axis = Math.atan2(leads.aVF.area / G.R32, leads.I.area) / G.DEG;
+      // Initial slur (delta wave): time from QRS onset until the spatial velocity first
+      // reaches half its peak. A normal QRS gets there within about 20 ms.
+      let vpk = 0;
+      for (let i = rep.on; i <= rep.off; i++) vpk = Math.max(vpk, vel[i]);
+      let i50 = rep.on;
+      while (i50 < rep.off && vel[i50] < 0.5 * vpk) i50++;
+      initialSlur = ms(i50 - rep.on);
+      // Brugada step 2: R onset to S nadir in each precordial lead with an RS complex.
+      G.PRECORDIAL.forEach(function (name) {
+        const lead = leads[name];
+        if (!/R|r/.test(lead.pattern || '') || !/S|s/.test(lead.pattern || '')) return;
+        let lo = 0, at = null;
+        for (let i = rep.on; i <= rep.off; i++) { const v = L[name][i] - rep.base[name]; if (v < lo) { lo = v; at = i; } }
+        if (at != null) lead.rsInterval = ms(at - rep.on);
+      });
+      // Vereckei aVR: voltage travelled in the first 40 ms (vi) and the last 40 ms (vt).
+      const w40 = Math.round(0.04 * fs), xr = L.aVR;
+      const travel = function (a, b) { let t = 0; for (let i = a + 1; i <= b; i++) t += Math.abs(xr[i] - xr[i - 1]); return t; };
+      vereckei = { vi: travel(rep.on, rep.on + w40), vt: travel(rep.off - w40, rep.off) };
       if (rep.p) pAxis = Math.atan2(leads.aVF.pArea / G.R32, leads.I.pArea) / G.DEG;
       if (rep.t) {
         tAxis = Math.atan2(leads.aVF.tArea / G.R32, leads.I.tArea) / G.DEG;
@@ -1588,6 +1776,33 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
       for (let i = 0; i < 6; i++) if (pre[i] >= 0) { transition = 'V' + (i + 1); break; }
       if (!transition) transition = 'beyond V6';
     }
+
+    // P axis of every P wave (multifocal atrial rhythms), and how many distinct shapes.
+    const pAxes = pList.map(function (p) {
+      const b0 = baselineAt(L, p.on - Math.round(0.012 * fs), p.on - 1);
+      return Math.atan2(areaOf(L.aVF, p.on, p.off, b0.aVF, fs) / G.R32, areaOf(L.I, p.on, p.off, b0.I, fs)) / G.DEG;
+    });
+    const pShapes = [];
+    pAxes.forEach(function (a) {
+      if (!pShapes.some(function (c) { return Math.abs(((a - c + 540) % 360) - 180) < 25; })) pShapes.push(a);
+    });
+
+    // Per beat: width and prematurity against the median RR.
+    const beatInfo = qrsList.map(function (q, i) {
+      const pre = i > 0 ? ms(q.on - qrsList[i - 1].on) : null;
+      const post = i + 1 < qrsList.length ? ms(qrsList[i + 1].on - q.on) : null;
+      return { qrs: ms(q.off - q.on), pre: pre, post: post, hasP: !!q.p,
+        premature: pre != null && rrMed != null && pre < 0.85 * rrMed, complete: q.complete };
+    });
+
+    // Chaotic or sinusoidal rhythms (VF, torsades): how often the baseline is quiet,
+    // the dominant frequency, and how much the complexes' size swings.
+    const chaos = chaosStats(L, vel, fs, found.thrLow);
+    // No flat baseline anywhere and no separable complexes: VF or torsades. Beat-by-beat
+    // intervals mean nothing there, so they are left unmeasured and the rate comes from
+    // the dominant cycle.
+    const chaotic = chaos.quietFrac < 0.05 && chaos.contrast != null && chaos.contrast < CHAOS_CONTRAST &&
+      ((chaos.swing != null && chaos.swing > 2) || chaos.regularity < 0.5);
 
     // Masked autocorrelation of II for an atrial cycle (flutter waves).
     const atrialCycle = maskedCycle(L.II, blocked, fs);
@@ -1611,8 +1826,18 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
       return { before: before ? ms(before.on - before.p.on) : null, after: after ? ms(after.on - after.p.on) : null };
     }).filter(function (x) { return x.before != null && x.after != null; });
 
+    if (chaotic) {
+      return {
+        fs: fs, chaotic: true, rate: chaos.cycleMs && chaos.regularity >= 0.5 ? 60000 / chaos.cycleMs : null, rrMedian: null, rr: [],
+        atrialRate: null, atrialCycle: null, pr: null, prs: [], pDur: null, qrs: null, qt: null, qtcB: null, qtcF: null,
+        axis: null, pAxis: null, tAxis: null, transition: null, jtPeak: null, tPeakToEnd: null, leads: {},
+        rhythm: { rrCV: 0, prSD: 0, pCount: 0, qrsCount: 0, blockedP: 0, spikes: spikeIdx.length, pacedFraction: 0 },
+        mobitz: [], beats: [], pWaves: [], pAxes: [], pShapes: 0, beatInfo: [], chaos: chaos,
+        initialSlur: null, vereckei: null, rep: null, spikeTimes: spikeIdx.map(ms)
+      };
+    }
     return {
-      fs: fs,
+      fs: fs, chaotic: false,
       rate: rrMed ? 60000 / mean(rr) : null,
       rrMedian: rrMed, rr: rr,
       atrialRate: ppMed ? 60000 / ppMed : null,
@@ -1629,8 +1854,65 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
           pOn: q.p ? ms(q.p.on) : null, pOff: q.p ? ms(q.p.off) : null, complete: q.complete };
       }),
       pWaves: pList.map(function (p) { return { on: ms(p.on), off: ms(p.off) }; }),
+      pAxes: pAxes, pShapes: pShapes.length, beatInfo: beatInfo, chaos: chaos,
+      initialSlur: initialSlur, vereckei: vereckei,
       rep: rep ? qrsList.indexOf(rep) : null,
       spikeTimes: spikeIdx.map(ms)
+    };
+  }
+
+  const CHAOS_CONTRAST = 7;
+  function chaosStats(L, vel, fs, thr) {
+    const n = vel.length;
+    // Dominant frequency: the strongest autocorrelation peak (100-400 ms lag) of the
+    // lead with the most energy; its height says how regular the rhythm is.
+    let bestLead = 'II', bestE = 0;
+    G.LEADS.forEach(function (k) { let e = 0; const x = L[k]; for (let i = 0; i < n; i++) e += x[i] * x[i]; if (e > bestE) { bestE = e; bestLead = k; } });
+    const x = L[bestLead];
+    let m = 0;
+    for (let i = 0; i < n; i++) m += x[i];
+    m /= n;
+    let lagBest = null, rBest = -1, r0 = 0;
+    for (let i = 0; i < n; i++) r0 += (x[i] - m) * (x[i] - m);
+    let prev = 1, rising = false;
+    for (let lag = Math.round(0.1 * fs); lag <= Math.round(0.4 * fs); lag++) {
+      let s = 0;
+      for (let i = 0; i + lag < n; i++) s += (x[i] - m) * (x[i + lag] - m);
+      const r = r0 > 0 ? s / r0 : 0;
+      if (r > prev) rising = true;
+      if (rising && r > rBest) { rBest = r; lagBest = lag; }
+      prev = r;
+    }
+    // Size swing: peak-to-peak in 0.5 s windows of the same lead; the ratio of the 90th to the 10th percentile.
+    const win = Math.round(0.5 * fs), amps = [];
+    for (let a = 0; a + win <= n; a += Math.round(win / 2)) {
+      let lo = Infinity, hi = -Infinity;
+      for (let i = a; i < a + win; i++) { lo = Math.min(lo, x[i]); hi = Math.max(hi, x[i]); }
+      amps.push(hi - lo);
+    }
+    const p10 = amps.length ? percentile(amps, 0.1) : 0, p90 = amps.length ? percentile(amps, 0.9) : 0;
+    let pk = 0;
+    for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(x[i] - m));
+    // Quiet baseline: the share of 40 ms stretches where no lead moves by 0.05 mV.
+    const w = Math.round(0.04 * fs);
+    let quiet = 0, total = 0;
+    for (let a = 0; a + w <= n; a += w) {
+      total++;
+      const still = G.LEADS.every(function (k) {
+        let lo = Infinity, hi = -Infinity; const y = L[k];
+        for (let i = a; i < a + w; i++) { if (y[i] < lo) lo = y[i]; if (y[i] > hi) hi = y[i]; }
+        return hi - lo < 0.05;
+      });
+      if (still) quiet++;
+    }
+    // Contrast: sharp complexes over a slow baseline give a high ratio; a continuous
+    // sine-like signal (VF, torsades) gives a low one.
+    const v99 = percentile(vel, 0.99), v50 = percentile(vel, 0.5);
+    return {
+      contrast: v50 > 1e-9 ? v99 / v50 : null,
+      quietFrac: total ? quiet / total : 1, lead: bestLead, peakMv: pk,
+      cycleMs: lagBest ? lagBest * 1000 / fs : null, regularity: rBest,
+      swing: p10 > 1e-6 ? p90 / p10 : null
     };
   }
 
@@ -1688,6 +1970,12 @@ Vector.define('criteria', [], function () {
     batchvarov2007: 'Batchvarov VN, Malik M, Camm AJ. Incorrect electrode cable connection during electrocardiographic recording. Europace 2007;9:1081-90.',
     bazett1920: 'Bazett HC. An analysis of the time-relations of electrocardiograms. Heart 1920;7:353-70.',
     fridericia1920: 'Fridericia LS. Die Systolendauer im Elektrokardiogramm bei normalen Menschen und bei Herzkranken. Acta Med Scand 1920;53:469-86.',
+    panchal2020: 'Panchal AR, Bartos JA, Cabanas JG, et al. Part 3: adult basic and advanced life support. 2020 American Heart Association guidelines for cardiopulmonary resuscitation and emergency cardiovascular care. Circulation 2020;142(suppl 2):S366-S468.',
+    topjian2020: 'Topjian AA, Raymond TT, Atkins D, et al. Part 4: pediatric basic and advanced life support. 2020 American Heart Association guidelines for cardiopulmonary resuscitation and emergency cardiovascular care. Circulation 2020;142(suppl 2):S469-S523.',
+    drezner2017: 'Drezner JA, Sharma S, Baggish A, et al. International criteria for electrocardiographic interpretation in athletes: consensus statement. Br J Sports Med 2017;51:704-31.',
+    macfarlane2015: 'Macfarlane PW, Antzelevitch C, Haissaguerre M, et al. The early repolarization pattern: a consensus paper. J Am Coll Cardiol 2015;66:470-7.',
+    brugada1991: 'Brugada P, Brugada J, Mont L, Smeets J, Andries EW. A new approach to the differential diagnosis of a regular tachycardia with a wide QRS complex. Circulation 1991;83:1649-59.',
+    rijnbeek2001: 'Rijnbeek PR, Witsenburg M, Schrama E, Hess J, Kors JA. New normal limits for the paediatric electrocardiogram. Eur Heart J 2001;22:702-11.',
     vector: 'Vector teaching threshold: no single guideline number exists for this feature. CLINICIAN REVIEW'
   };
 
@@ -1695,6 +1983,18 @@ Vector.define('criteria', [], function () {
   const res = function (pass, value) { return { pass: !!pass, value: value }; };
   const fmt = function (x, d) { return x == null ? 'n/a' : (Math.round(x * Math.pow(10, d || 0)) / Math.pow(10, d || 0)).toString(); };
   const startsR = function (p) { return /^[rR]/.test(p || ''); };
+  const CONTIG = [['II', 'aVF'], ['aVF', 'III'], ['I', 'aVL'], ['V4', 'V5'], ['V5', 'V6']];
+  const ER_LEADS = ['I', 'II', 'III', 'aVF', 'aVL', 'V4', 'V5', 'V6'];
+  // Sinus (non-premature) R-R intervals, the yardstick for premature beats and pauses.
+  const sinusRR = function (m) {
+    return m.beatInfo.filter(function (b, i) {
+      const prev = m.beatInfo[i - 1];
+      return b.pre != null && !b.premature && b.qrs < 120 && b.hasP && prev && !prev.premature && prev.qrs < 120;
+    }).map(function (b) { return b.pre; });
+  };
+  const medianOf = function (a) { const s = a.slice().sort(function (x, y) { return x - y; }); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };
+  const pvcs = function (m) { return m.beatInfo.filter(function (b) { return b.premature && b.qrs >= 120 && !b.hasP; }); };
+  const pacs = function (m) { return m.beatInfo.filter(function (b) { return b.premature && b.qrs < 120; }); };
 
   const LIST = [
     // ---------- rate and rhythm ----------
@@ -1794,8 +2094,76 @@ Vector.define('criteria', [], function () {
       check: function (m) { return res(m.qrs >= 120 && m.rate > 100, fmt(m.qrs) + ' ms at ' + fmt(m.rate) + ' bpm'); } },
     { id: 'vt.avr', title: 'Initial R in aVR', rule: 'Vereckei aVR algorithm, step 1: an initial R wave in aVR favours VT.', source: 'vereckei2008',
       check: function (m) { return res(startsR(L(m, 'aVR').pattern), 'aVR ' + L(m, 'aVR').pattern); } },
+    { id: 'sinus.arrhythmia', title: 'Sinus rate varies with breathing', rule: 'Sinus arrhythmia: identical sinus P waves and PR, with the P-P (and R-R) interval varying by more than 120 ms. CLINICIAN REVIEW', source: 'mason2007',
+      check: function (m) {
+        const rr = m.rr || [];
+        const swing = rr.length ? Math.max.apply(null, rr) - Math.min.apply(null, rr) : 0;
+        return res(swing > 120 && m.pShapes === 1 && m.rhythm.prSD < 10 && m.rhythm.pCount >= m.rhythm.qrsCount - 1, 'R-R swing ' + fmt(swing) + ' ms, ' + m.pShapes + ' P shape');
+      } },
+    { id: 'mat.p', title: 'Three or more P-wave shapes', rule: 'Multifocal atrial tachycardia: rate over 100 bpm with at least three distinct P-wave morphologies and irregular P-P, P-R and R-R intervals.', source: 'page2015',
+      check: function (m) { return res(m.pShapes >= 3 && m.rate > 100 && m.rhythm.rrCV > 0.05, m.pShapes + ' P shapes at ' + fmt(m.rate) + ' bpm'); } },
+    { id: 'svt.narrow', title: 'Regular, narrow, 150-250 bpm, no P before the QRS', rule: 'Re-entrant SVT (AVNRT or AVRT): a regular narrow-complex tachycardia, usually 150 to 250 bpm, with no P wave before the QRS (the retrograde P is hidden in or just after it).', source: 'page2015',
+      check: function (m) {
+        const withP = m.prs.length;
+        return res(m.rhythm.rrCV < 0.05 && m.rate >= 150 && m.rate <= 250 && m.qrs < 120 && withP <= 0.1 * m.rhythm.qrsCount, fmt(m.rate) + ' bpm, QRS ' + fmt(m.qrs) + ' ms, P before ' + withP + ' of ' + m.rhythm.qrsCount + ' QRS');
+      } },
+    { id: 'wpw.pr', title: 'PR under 120 ms', rule: 'Pre-excitation: short PR interval, under 120 ms.', source: 'page2015',
+      check: function (m) { return res(m.pr < 120, fmt(m.pr) + ' ms'); } },
+    { id: 'wpw.qrs', title: 'QRS over 110 ms', rule: 'Pre-excitation: QRS widened (over 110 ms) by the delta wave; the PR shortens by as much as the QRS lengthens. CLINICIAN REVIEW', source: 'surawicz2009',
+      check: function (m) { return res(m.qrs > 110, fmt(m.qrs) + ' ms'); } },
+    { id: 'wpw.delta', title: 'Slurred QRS upstroke (delta wave)', rule: 'Delta wave: a slow initial QRS. Here: 40 ms or more from QRS onset until the spatial QRS velocity reaches half its peak (a normal QRS gets there in about 20 ms). CLINICIAN REVIEW', source: 'vector',
+      check: function (m) { return res(m.initialSlur >= 40, fmt(m.initialSlur) + ' ms'); } },
+    { id: 'pvc.present', title: 'Premature wide beat, no P', rule: 'Premature ventricular complex: an early QRS of 120 ms or more with no P wave before it, among narrow sinus beats.', source: 'alkhatib2017',
+      check: function (m) { const p = pvcs(m); return res(p.length >= 1 && m.qrs < 120, p.length + ' premature wide beat' + (p.length === 1 ? '' : 's')); } },
+    { id: 'pvc.compensatory', title: 'Full compensatory pause', rule: 'After a PVC the sinus node is not reset: the R-R before plus the R-R after the PVC equal two sinus cycles (here within 6%). CLINICIAN REVIEW', source: 'vector',
+      check: function (m) {
+        const base = medianOf(sinusRR(m)), p = pvcs(m).filter(function (b) { return b.post != null; });
+        const ok = base && p.length && p.every(function (b) { return Math.abs(b.pre + b.post - 2 * base) <= 0.06 * 2 * base; });
+        return res(ok, p.length ? fmt(p[0].pre + p[0].post) + ' ms vs 2 x ' + fmt(base) + ' ms' : 'no PVC');
+      } },
+    { id: 'pac.present', title: 'Premature narrow beat, different P', rule: 'Premature atrial complex: an early, narrow QRS preceded by a P wave whose shape differs from the sinus P.', source: 'page2015',
+      check: function (m) { const p = pacs(m); return res(p.length >= 1 && p.every(function (b) { return b.hasP; }) && m.pShapes >= 2, p.length + ' premature narrow beat' + (p.length === 1 ? '' : 's') + ', ' + m.pShapes + ' P shapes'); } },
+    { id: 'pac.noncomp', title: 'Pause less than compensatory', rule: 'A PAC usually resets the sinus node: the R-R before plus after it is shorter than two sinus cycles. CLINICIAN REVIEW', source: 'vector',
+      check: function (m) {
+        const base = medianOf(sinusRR(m)), p = pacs(m).filter(function (b) { return b.post != null; });
+        const ok = base && p.length && p.every(function (b) { return b.pre + b.post < 2 * base - 60; });
+        return res(ok, p.length ? fmt(p[0].pre + p[0].post) + ' ms vs 2 x ' + fmt(base) + ' ms' : 'no PAC');
+      } },
+    { id: 'wct.brugada.vt', title: 'Brugada: no RS, or RS over 100 ms', rule: 'Brugada algorithm, steps 1-2: no RS complex in any precordial lead, or an R-onset-to-S-nadir interval over 100 ms in any precordial lead, means VT.', source: 'brugada1991',
+      check: function (m) {
+        const rs = ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'].map(function (k) { return L(m, k).rsInterval; }).filter(function (x) { return x != null; });
+        return res(rs.length === 0 || Math.max.apply(null, rs) > 100, rs.length ? 'longest RS ' + fmt(Math.max.apply(null, rs)) + ' ms' : 'no RS complex in V1-V6');
+      } },
+    { id: 'wct.brugada.svt', title: 'Brugada: RS present, all 100 ms or less', rule: 'Brugada algorithm, steps 1-2 not met: an RS complex is present and every RS interval is 100 ms or less (then check AV dissociation and morphology before calling it SVT with aberrancy).', source: 'brugada1991',
+      check: function (m) {
+        const rs = ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'].map(function (k) { return L(m, k).rsInterval; }).filter(function (x) { return x != null; });
+        return res(rs.length > 0 && Math.max.apply(null, rs) <= 100, rs.length ? 'longest RS ' + fmt(Math.max.apply(null, rs)) + ' ms' : 'no RS complex');
+      } },
+    { id: 'wct.vereckei.svt', title: 'aVR: no initial R, vi/vt over 1', rule: 'Vereckei aVR algorithm: no initial R in aVR and an initial 40 ms voltage change (vi) greater than the terminal 40 ms change (vt) favour SVT with aberrancy.', source: 'vereckei2008',
+      check: function (m) { const v = m.vereckei; return res(v && !startsR(L(m, 'aVR').pattern) && v.vi / v.vt > 1, v ? 'aVR ' + L(m, 'aVR').pattern + ', vi/vt ' + fmt(v.vi / v.vt, 2) : 'n/a'); } },
+    { id: 'tdp.pattern', title: 'Polymorphic, twisting, 160-300/min', rule: 'Torsades de pointes: polymorphic VT whose QRS amplitude waxes and wanes so the complexes seem to twist around the baseline, at about 160 to 300 per minute, typically with a long QT before it. Here: no flat baseline and complex size swinging at least 3-fold. CLINICIAN REVIEW', source: 'drew2010',
+      check: function (m) { const c = m.chaos; return res(m.chaotic && c.regularity >= 0.6 && c.swing >= 3 && m.rate >= 160 && m.rate <= 300, fmt(m.rate) + '/min, size swing ' + fmt(c.swing, 1) + 'x'); } },
+    { id: 'vf.pattern', title: 'No QRS, chaotic undulation', rule: 'Ventricular fibrillation: no identifiable P, QRS or T, only irregular undulations of varying size and shape (here: no flat baseline and no repeating cycle). CLINICIAN REVIEW', source: 'panchal2020',
+      check: function (m) { const c = m.chaos; return res(m.chaotic && c.regularity < 0.5, 'cycle regularity ' + fmt(c.regularity, 2)); } },
+    { id: 'asystole', title: 'No ventricular activity', rule: 'Asystole: no QRS complexes; confirm in a second lead and check gain and connections (a flat line can be a loose lead).', source: 'panchal2020',
+      check: function (m) { return res(m.rhythm.qrsCount === 0 && !m.chaotic && m.chaos.peakMv < 0.4, m.rhythm.qrsCount + ' QRS, ' + m.rhythm.pCount + ' P waves'); } },
+    { id: 'paced.av', title: 'Atrial and ventricular spikes', rule: 'Dual-chamber (DDD) pacing: an atrial spike before each P wave and a ventricular spike before each wide QRS, an AV delay apart.', source: 'kusumoto2018',
+      check: function (m) { return res(m.rhythm.pacedFraction >= 0.9 && m.rhythm.spikes >= 1.8 * m.rhythm.qrsCount && m.qrs >= 120, m.rhythm.spikes + ' spikes for ' + m.rhythm.qrsCount + ' QRS'); } },
     { id: 'paced.v', title: 'Spike before every wide QRS', rule: 'Ventricular pacing: a pacing spike just before each QRS, which is wide (120 ms or more).', source: 'kusumoto2018',
       check: function (m) { return res(m.rhythm.pacedFraction >= 0.9 && m.qrs >= 120, Math.round(m.rhythm.pacedFraction * 100) + '% paced, QRS ' + fmt(m.qrs) + ' ms'); } },
+
+    // ---------- normal variants ----------
+    { id: 'er.j', title: 'J-point elevation, inferior or lateral', rule: 'Early repolarisation pattern: J-point elevation of 0.1 mV or more in two contiguous inferior and/or lateral leads (V1-V3 excluded).', source: 'macfarlane2015',
+      check: function (m) { const hit = CONTIG.filter(function (g) { return g.every(function (k) { return L(m, k).stJ >= 0.1; }); }); return res(hit.length > 0, hit.map(function (g) { return g.join('-'); }).join(', ') || 'none'); } },
+    { id: 'er.notch', title: 'Notched or slurred terminal QRS', rule: 'Early repolarisation pattern: a notch or slur on the end of the QRS in a lead with J-point elevation.', source: 'macfarlane2015',
+      check: function (m) { const n = ER_LEADS.filter(function (k) { return L(m, k).notched && L(m, k).stJ >= 0.05; }); return res(n.length > 0, n.join(', ') || 'none'); } },
+    { id: 'st.noDepression', title: 'No ST depression', rule: 'No ST depression of 0.05 mV or more outside aVR and V1; ST depression is never a training effect in athletes and needs work-up.', source: 'drezner2017',
+      check: function (m) { const d = ['I', 'II', 'III', 'aVL', 'aVF', 'V2', 'V3', 'V4', 'V5', 'V6'].filter(function (k) { return L(m, k).stJ <= -0.05; }); return res(d.length === 0, d.join(', ') || 'none'); } },
+    { id: 'juvenile.t', title: 'T inverted V1-V3, upright V4-V6', rule: 'Juvenile T-wave pattern: T inversion in V1 to V3, with upright T from V4, is normal under age 16 (international athlete criteria). Beyond V3, or after age 16, it needs evaluation.', source: 'drezner2017',
+      check: function (m) {
+        const ok = ['V1', 'V2', 'V3'].every(function (k) { return L(m, k).t < -0.02; }) && ['V4', 'V5', 'V6'].every(function (k) { return L(m, k).t > 0.05; });
+        return res(ok, ['V1', 'V2', 'V3', 'V4'].map(function (k) { return k + ' ' + fmt(L(m, k).t, 2); }).join(', ') + ' mV');
+      } },
 
     // ---------- chambers ----------
     { id: 'lvh.sokolow', title: 'Sokolow-Lyon: SV1 + RV5/6 >= 3.5 mV', rule: 'LVH voltage: S in V1 plus the taller R in V5 or V6 is 3.5 mV (35 mm) or more.', source: 'sokolow1949',
@@ -1892,6 +2260,25 @@ Vector.define('curriculum/presets', [], function () {
       criteria: ['rate.tachy', 'rhythm.regular', 'p.sinus', 'pr.normal', 'qrs.narrow'],
       summary: 'Sinus P waves at 122 per minute; the P can crowd the preceding T.' },
 
+    { id: 'sinus-arrhythmia', title: 'Sinus arrhythmia', group: 'Normal and rate',
+      params: { rate: 64, sinusArrhythmia: 0.18 },
+      criteria: ['sinus.arrhythmia', 'p.sinus', 'pr.normal', 'qrs.narrow'],
+      summary: 'The sinus rate rises with each breath in and falls with each breath out; P waves and PR stay identical.' },
+
+    // ---------- normal variants ----------
+    { id: 'early-repol', title: 'Early repolarisation pattern', group: 'Normal variants',
+      params: { rate: 58, er: 1 },
+      criteria: ['er.j', 'er.notch', 'st.noDepression', 'qrs.narrow', 'p.sinus'],
+      summary: 'J-point notching and concave ST elevation inferiorly and laterally with tall T waves, in a slow, healthy heart.' },
+    { id: 'athlete', title: "Athlete's heart", group: 'Normal variants',
+      params: { rate: 46, pr: 214, lvh: 0.95, er: 0.7 },
+      criteria: ['rate.brady', 'pr.long', 'lvh.sokolow', 'er.j', 'st.noDepression'],
+      summary: 'Training-related findings that need no work-up on their own: sinus bradycardia, first-degree AV block, isolated LVH voltage and early repolarisation, with no ST depression.' },
+    { id: 'juvenile-t', title: 'Juvenile T-wave pattern', group: 'Normal variants',
+      params: { rate: 92, axis: 80, qrs: 80, juvenileT: 1 },
+      criteria: ['juvenile.t', 'p.sinus', 'qrs.narrow', 'axis.normal'],
+      summary: 'In children and young adolescents the T wave is inverted in V1 to V3 and upright from V4: a normal pattern, not ischaemia.' },
+
     // ---------- conduction ----------
     { id: 'avb1', title: 'First-degree AV block', group: 'AV conduction',
       params: { rate: 68, pr: 280 },
@@ -1913,6 +2300,10 @@ Vector.define('curriculum/presets', [], function () {
       params: { rate: 78, av: { mode: 'chb', escapeRate: 36, escapeSite: 'ventricular' } },
       criteria: ['avb.complete', 'qrs.wide', 'rate.brady'],
       summary: 'P waves march through at their own rate; a slow, wide escape rhythm beats independently.' },
+    { id: 'chb-junctional', title: 'Complete heart block, junctional escape', group: 'AV conduction',
+      params: { rate: 80, av: { mode: 'chb', escapeRate: 45, escapeSite: 'junctional' } },
+      criteria: ['avb.complete', 'qrs.narrow', 'rate.brady'],
+      summary: 'P waves at 80 and narrow QRS complexes at 45, each on its own schedule: the block is at the AV node and the escape comes from the junction.' },
     { id: 'rbbb', title: 'Right bundle branch block', group: 'Bundle branches and fascicles',
       params: { rate: 70, qrs: 140, axis: 70, conduction: { rbbb: true } },
       criteria: ['qrs.wide', 'rbbb.v1', 'rbbb.s', 'rbbb.rpt', 'p.sinus'],
@@ -1930,6 +2321,15 @@ Vector.define('curriculum/presets', [], function () {
       criteria: ['axis.lpfb', 'lpfb.morph', 'qrs.narrow'],
       summary: 'Right axis deviation with rS in I and aVL and qR in III and aVF (exclude RVH and lateral infarction first).' },
 
+    { id: 'bifascicular', title: 'Bifascicular block (RBBB + LAFB)', group: 'Bundle branches and fascicles',
+      params: { rate: 72, qrs: 140, axis: -60, conduction: { rbbb: true, lafb: true } },
+      criteria: ['qrs.wide', 'rbbb.v1', 'rbbb.rpt', 'axis.lafb'],
+      summary: "RBBB in the precordial leads plus left axis deviation from LAFB: only the left posterior fascicle still conducts." },
+    { id: 'trifascicular', title: "'Trifascicular' block (RBBB + LAFB + long PR)", group: 'Bundle branches and fascicles',
+      params: { rate: 72, pr: 240, qrs: 140, axis: -60, conduction: { rbbb: true, lafb: true } },
+      criteria: ['qrs.wide', 'rbbb.v1', 'axis.lafb', 'pr.long'],
+      summary: 'Bifascicular block with a long PR. The name is loose: the long PR may come from the AV node, not the last fascicle.' },
+
     // ---------- rhythms ----------
     { id: 'af', title: 'Atrial fibrillation, rapid ventricular response', group: 'Rhythms',
       params: { rhythm: 'af', rate: 112, seed: 7 },
@@ -1939,18 +2339,62 @@ Vector.define('curriculum/presets', [], function () {
       params: { rhythm: 'flutter', flutterRate: 300, flutterConduction: [4, 4, 3, 4, 2, 4] },
       criteria: ['flutter.rate', 'qrs.narrow'],
       summary: 'Sawtooth flutter waves at 300 per minute, negative in the inferior leads, conducted 4:1, 3:1 and 2:1.' },
+    { id: 'mat', title: 'Multifocal atrial tachycardia', group: 'Rhythms',
+      params: { rhythm: 'mat', rate: 115, seed: 3 },
+      criteria: ['mat.p', 'rate.tachy', 'qrs.narrow'],
+      summary: 'At least three different P-wave shapes, each with its own PR, at over 100 per minute: irregular, but every QRS has a P.' },
+    { id: 'avnrt', title: 'SVT: AV nodal re-entry (AVNRT)', group: 'Rhythms',
+      params: { rhythm: 'svt', svt: 'avnrt', rate: 180 },
+      criteria: ['svt.narrow', 'rate.tachy'],
+      summary: 'A regular narrow tachycardia with no visible P: the retrograde P is buried in the QRS.' },
+    { id: 'avrt', title: 'SVT: orthodromic AV re-entry (AVRT)', group: 'Rhythms',
+      params: { rhythm: 'svt', svt: 'avrt', rate: 190 },
+      criteria: ['svt.narrow', 'rate.tachy'],
+      summary: 'Down the AV node, back up an accessory pathway: the retrograde P sits in the ST segment, about 100 ms after the QRS.' },
+    { id: 'wpw', title: 'Wolff-Parkinson-White pattern', group: 'Rhythms',
+      params: { rate: 72, pr: 178, pDur: 90, wpw: 1 },
+      criteria: ['wpw.pr', 'wpw.qrs', 'wpw.delta', 'p.sinus'],
+      summary: 'An accessory pathway lets the ventricles start early: short PR, slurred delta wave, wide QRS and secondary ST-T changes.' },
+    { id: 'pac', title: 'Premature atrial complexes', group: 'Rhythms',
+      params: { rate: 75, ectopy: { kind: 'pac', every: 4, coupling: 0.75 } },
+      criteria: ['pac.present', 'pac.noncomp', 'qrs.narrow'],
+      summary: 'An early P with a different shape, a normal QRS, then a pause shorter than compensatory because the sinus node was reset.' },
+    { id: 'pvc', title: 'Premature ventricular complexes (trigeminy)', group: 'Rhythms',
+      params: { rate: 75, ectopy: { kind: 'pvc', every: 3, coupling: 0.62 } },
+      criteria: ['pvc.present', 'pvc.compensatory', 'qrs.narrow'],
+      summary: 'Every third beat comes early, wide and without a P, with its T opposite the QRS, followed by a full compensatory pause.' },
     { id: 'junctional', title: 'Junctional rhythm', group: 'Rhythms',
       params: { rhythm: 'junctional', rate: 48, retroP: 'after' },
       criteria: ['junctional.p', 'qrs.narrow', 'rate.brady', 'rhythm.regular'],
       summary: 'A narrow, slow escape from the AV junction; retrograde P waves fall just after the QRS.' },
     { id: 'vt', title: 'Monomorphic ventricular tachycardia', group: 'Rhythms',
       params: { rhythm: 'ventricular', rate: 170, atrialRate: 85 },
-      criteria: ['vt.rate', 'vt.avr', 'rhythm.regular'],
+      criteria: ['vt.rate', 'vt.avr', 'rhythm.regular', 'wct.brugada.vt'],
       summary: 'Wide, regular and fast, with a northwest axis and an initial R in aVR.' },
+    { id: 'svt-aberrant', title: 'SVT with aberrancy (RBBB)', group: 'Rhythms',
+      params: { rhythm: 'svt', svt: 'avnrt', rate: 175, qrs: 128, conduction: { rbbb: true } },
+      criteria: ['qrs.wide', 'rate.tachy', 'rhythm.regular', 'wct.brugada.svt', 'wct.vereckei.svt'],
+      summary: "A wide regular tachycardia that is really SVT with RBBB: typical rsR' in V1, RS intervals under 100 ms, no initial R in aVR. When in doubt, treat as VT." },
+    { id: 'torsades', title: 'Torsades de pointes', group: 'Rhythms',
+      params: { rhythm: 'torsades', rate: 230 },
+      criteria: ['tdp.pattern'],
+      summary: 'Polymorphic VT twisting around the baseline, usually set off by a long QT.' },
+    { id: 'vf', title: 'Ventricular fibrillation', group: 'Rhythms',
+      params: { rhythm: 'vf' },
+      criteria: ['vf.pattern'],
+      summary: 'No QRS, no T: chaotic undulations. Pulseless by definition; defibrillate.' },
+    { id: 'asystole', title: 'Asystole (P-wave asystole)', group: 'Rhythms',
+      params: { rhythm: 'asystole', atrialAsystole: true, atrialRate: 50 },
+      criteria: ['asystole'],
+      summary: 'P waves with no QRS: ventricular standstill. Confirm in a second lead and check the gain before calling it.' },
     { id: 'paced', title: 'Ventricular pacing (VVI)', group: 'Rhythms',
       params: { rhythm: 'paced', rate: 70, paced: { mode: 'VVI', axis: -70 } },
       criteria: ['paced.v', 'rhythm.regular'],
       summary: 'A spike, then a wide LBBB-like QRS with a superior axis from the right-ventricular apex.' },
+    { id: 'paced-ddd', title: 'Dual-chamber pacing (DDD)', group: 'Rhythms',
+      params: { rhythm: 'paced', rate: 70, pr: 150, paced: { mode: 'DDD', axis: -70 } },
+      criteria: ['paced.av', 'rhythm.regular'],
+      summary: 'An atrial spike and P wave, then after the programmed AV delay a ventricular spike and a wide paced QRS.' },
 
     // ---------- chambers ----------
     { id: 'lvh', title: 'Left ventricular hypertrophy with strain', group: 'Chambers',
@@ -2117,14 +2561,14 @@ Vector.define('vectorview/math', ['model/geometry', 'model/kernels', 'model/phys
   function phaseAt(strip, t) {
     let label = null;
     strip.beats.forEach(function (b) {
-      if (t >= b.qrsOn && t < b.qrsOff) label = b.kind === 'paced' ? 'Paced QRS' : (b.kind === 'vent' ? 'Ventricular QRS' : (b.kind === 'escape' ? 'Escape QRS' : 'QRS'));
+      if (t >= b.qrsOn && t < b.qrsOff) label = ({ paced: 'Paced QRS', vent: 'Ventricular QRS', escape: 'Escape QRS', pvc: 'Premature ventricular QRS', tdp: 'Torsades complex' })[b.kind] || 'QRS';
       else if (!label && t >= b.qrsOff && t < b.tOn) label = 'ST segment';
       else if (!label && t >= b.tOn && t < b.tEnd) label = 'T wave';
     });
     let p = null;
     strip.atrial.forEach(function (a) { if (t >= a.t && t < a.t + a.dur) p = a; });
     if (p) {
-      const pl = p.kind === 'retro' ? 'Retrograde P' : (p.kind === 'ectopic' ? 'Ectopic P' : 'P wave');
+      const pl = p.kind === 'retro' ? 'Retrograde P' : p.kind === 'pac' ? 'Premature P' : (p.kind !== 'sinus' ? 'Ectopic P' : 'P wave');
       if (!label) return pl;
       if (label === 'T wave' || label === 'ST segment') return pl + ' (on the ' + (label === 'T wave' ? 'T' : 'ST') + ')';
       return label + ' (P hidden in it)';
@@ -2132,6 +2576,7 @@ Vector.define('vectorview/math', ['model/geometry', 'model/kernels', 'model/phys
     if (label) return label;
     if (strip.flutter) return 'Flutter waves';
     if (strip.fib) return 'Fibrillatory baseline';
+    if (strip.vf) return 'Ventricular fibrillation';
     return 'Baseline';
   }
 
@@ -2146,7 +2591,12 @@ Vector.define('vectorview/math', ['model/geometry', 'model/kernels', 'model/phys
     return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; })[0] || 'conducted';
   }
   function dragTargets(strip) {
-    const r = strip.params, kind = dominantKind(strip);
+    const r = strip.params, kind = strip.beats.length ? dominantKind(strip) : 'none';
+    if (kind === 'none' || kind === 'tdp') {
+      const why = kind === 'tdp' ? 'In torsades the axis turns by itself from beat to beat: there is no single axis to set.'
+        : strip.vf ? 'Fibrillation has no organised QRS, so there is no axis to set.' : 'There are no QRS complexes in this strip.';
+      return { kind: kind, frontal: null, horizontal: null, frontalWhy: why, horizontalWhy: why };
+    }
     const frontal = kind === 'conducted' ? { key: 'axis', min: -180, max: 180 }
       : kind === 'vent' ? { key: 'ventAxis', min: -180, max: 180 }
       : kind === 'paced' ? { key: 'paced.axis', min: -180, max: 180 }
@@ -2690,7 +3140,7 @@ Vector.define('vectorview/trace', ['vectorview/draw'], function (D) {
       D.label(ctx, letter, (X(Math.max(a, t0)) + X(Math.min(b, t1))) / 2, 9, th[key], { size: 11, weight: 700 });
     };
     strip.atrial.forEach(function (a) { band(a.t, a.t + a.dur, 'p', 'P'); });
-    strip.beats.forEach(function (b) { band(b.qrsOn, b.qrsOff, 'qrs', 'QRS'); band(b.tOn, b.tEnd, 't', 'T'); });
+    strip.beats.forEach(function (b) { band(b.qrsOn, b.qrsOff, 'qrs', 'QRS'); if (b.tEnd - b.tOn > 0.02) band(b.tOn, b.tEnd, 't', 'T'); });
     // baseline and trace
     ctx.strokeStyle = th.ring; ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(w, Y(0)); ctx.stroke();
     ctx.strokeStyle = th.trace; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
@@ -2780,6 +3230,7 @@ Vector.define('heart/anatomy', ['model/geometry'], function (G) {
     lvApex: [0.6, -2.15, -0.15],
     vtFocus: [1.1, -1.35, -0.5],       // ventricular focus: inferolateral LV near the apex
     escapeFocus: [-0.15, -0.6, 0.3],   // ventricular escape: low septum
+    rvot: [-0.05, 0.3, 0.85],          // right-ventricular outflow tract: the commonest PVC origin. CLINICIAN REVIEW
     bachmannLA: [0.2, 1.85, -0.35],    // Bachmann's bundle enters the left atrium
     ectopicA: [-0.6, 0.75, -0.35],     // low atrial focus near the coronary sinus
     tvCenter: [-0.55, 0.75, 0.45]      // tricuspid annulus: the flutter circuit turns round it
@@ -2868,6 +3319,8 @@ Vector.define('heart/activation', ['heart/anatomy', 'model/geometry'], function 
   function patternFor(r, kind) {
     if (kind === 'paced') return { id: 'paced', sources: [{ at: site('rvApex'), delay: 0, home: 'rv' }], reverse: false, blocked: [], label: 'Paced from the right-ventricular apex' };
     if (kind === 'vent') return { id: 'vent', sources: [{ at: site('vtFocus'), delay: 0, home: 'lv' }], reverse: false, blocked: [], label: 'Ventricular focus in the inferolateral left ventricle' };
+    if (kind === 'pvc') return { id: 'pvc', sources: [{ at: site('rvot'), delay: 0, home: 'rv' }], reverse: false, blocked: [], label: 'Premature beat from the right-ventricular outflow tract' };
+    if (kind === 'tdp') return { id: 'tdp', sources: [{ at: site('vtFocus'), delay: 0, home: 'lv' }], reverse: false, blocked: [], label: 'Torsades: the wavefront wanders from beat to beat' };
     if (kind === 'escape') return { id: 'escape', sources: [{ at: site('escapeFocus'), delay: 0, home: 'both' }], reverse: false, blocked: [], label: 'Ventricular escape focus in the low septum' };
     const c = r.conduction || {};
     const S = [];
@@ -2926,7 +3379,8 @@ Vector.define('heart/activation', ['heart/anatomy', 'model/geometry'], function 
 
   /* Atrial fractions. chambers[i] is 'ra' or 'la'. kind: sinus, ectopic or retro. */
   function atrialFractions(points, chambers, kind) {
-    const origin = kind === 'retro' ? site('avn') : kind === 'ectopic' ? site('ectopicA') : site('sa');
+    const origin = kind === 'retro' ? site('avn') : kind === 'ectopic' || kind === 'mat3' ? site('ectopicA') :
+      kind === 'pac' || kind === 'mat1' ? site('bachmannLA') : site('sa');
     const entry = site('bachmannLA');
     const toEntry = Math.hypot(entry[0] - origin[0], entry[1] - origin[1], entry[2] - origin[2]) * 0.6;   // Bachmann's bundle conducts fast
     const ra = [{ at: origin, delay: 0 }];
@@ -2945,18 +3399,22 @@ Vector.define('heart/activation', ['heart/anatomy', 'model/geometry'], function 
 
   /* Where activation is at time t, in words, for the line under the heart. */
   function describe(strip, t) {
+    if (strip.vf) return 'Ventricular fibrillation: many wavelets, no coordinated contraction and no cardiac output';
+    if (!strip.beats.length && strip.params.rhythm === 'asystole') return strip.atrial.length ? 'P-wave asystole: the atria still fire but nothing reaches the ventricles' : 'Asystole: no electrical activity at all';
     let b = null;
     strip.beats.forEach(function (x) { if (x.qrsOn - 0.05 <= t) b = x; });
     let a = null;
     strip.atrial.forEach(function (x) { if (x.t <= t) a = x; });
     const r = strip.params;
     if (b && t < b.qrsOn) {
+      if (b.kind === 'tdp') return 'Torsades de pointes: each beat starts from a slightly different place, so the axis twists';
       return b.kind === 'conducted' ? 'His bundle and bundle branches: the signal races down the septum (still flat on the ECG)' : 'About to fire: ' + (b.kind === 'paced' ? 'pacing spike' : 'ventricular focus');
     }
-    if (b && t < b.qrsOff) return 'Ventricles depolarising: the QRS';
+    if (b && b.kind === 'tdp') return 'Torsades de pointes: each beat starts from a slightly different place, so the axis twists';
+    if (b && t < b.qrsOff) return b.kind === 'pvc' ? 'A premature beat from the ventricle spreads slowly, muscle to muscle: a wide QRS' : 'Ventricles depolarising: the QRS';
     if (b && t < b.tOn) return 'Ventricles fully depolarised, in their plateau: the ST segment';
     if (b && t < b.tOff) return 'Ventricles repolarising: the T wave';
-    if (a && t < a.t + a.dur) return a.kind === 'retro' ? 'Atria activated backward from the AV junction: a retrograde P wave' : a.kind === 'ectopic' ? 'Atria activated from an ectopic focus: an abnormal P wave' : 'Atria depolarising from the SA node: the P wave';
+    if (a && t < a.t + a.dur) return a.kind === 'retro' ? 'Atria activated backward from the AV junction: a retrograde P wave' : a.kind !== 'sinus' ? 'Atria activated from an ectopic focus: an abnormal P wave' : 'Atria depolarising from the SA node: the P wave';
     if (a && b && a.t > b.qrsOn && r.av && r.av.mode !== '1:1' && r.av.mode !== 'chb') {
       const next = strip.beats.filter(function (x) { return x.qrsOn > a.t; })[0];
       if (!next || next.qrsOn - a.t > 0.45) return 'P wave blocked: nothing gets through to the ventricles';
@@ -3247,6 +3705,14 @@ Vector.define('heart/scene', ['heart/anatomy', 'heart/activation', 'model/geomet
           if (fr > vFront[i]) vFront[i] = fr;
         }
       });
+      // Ventricular fibrillation: patches of muscle fire out of step with each other.
+      if (strip.vf) {
+        for (let i = 0; i < vIntensity.length; i++) {
+          const q = built.vPts[i];
+          const s = Math.sin(5.1 * q[0] + 31 * t) + Math.sin(4.3 * q[1] - 27 * t + 1.7) + Math.sin(6.2 * q[2] + 23 * t + 0.6);
+          vIntensity[i] = Math.max(vIntensity[i], clamp01(0.5 + 0.3 * s));
+        }
+      }
       // Injury tint: strong during the ST segment and T wave, faint otherwise.
       const inST = beats.some(function (b) { return t >= b.qrsOff && t <= b.tEnd; });
       const inj = new Float32Array(built.vPts.length);
@@ -3379,9 +3845,9 @@ Vector.define('heart/scene', ['heart/anatomy', 'heart/activation', 'model/geomet
         setColor(built.tip, sp ? P.spike : P.lead);
         built.tip.scale.setScalar(sp ? 1.8 : 1);
       }
-      const vtOn = strip.beats.some(function (x) { return x.kind === 'vent'; });
+      const vtOn = strip.beats.some(function (x) { return x.kind === 'vent' || x.kind === 'tdp'; });
       built.focus.visible = vtOn;
-      if (vtOn) { const fx = live && live.kind === 'vent' ? Math.exp(-Math.max(0, t - live.qrsOn) / 0.05) * (t >= live.qrsOn - 0.005 ? 1 : 0) : 0; setColor(built.focus, mixC(P.block, P.front, fx)); built.focus.scale.setScalar(1 + fx); }
+      if (vtOn) { const fx = live && (live.kind === 'vent' || live.kind === 'tdp') ? Math.exp(-Math.max(0, t - live.qrsOn) / 0.05) * (t >= live.qrsOn - 0.005 ? 1 : 0) : 0; setColor(built.focus, mixC(P.block, P.front, fx)); built.focus.scale.setScalar(1 + fx); }
       const escOn = strip.beats.some(function (x) { return x.kind === 'escape'; });
       built.escape.visible = escOn;
       if (escOn) { const fx = live && live.kind === 'escape' ? Math.exp(-Math.max(0, t - live.qrsOn) / 0.05) * (t >= live.qrsOn - 0.005 ? 1 : 0) : 0; setColor(built.escape, mixC(P.block, P.front, fx)); built.escape.scale.setScalar(1 + fx); }
@@ -4467,14 +4933,14 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       handleLabel: 'Mean QRS axis, frontal plane',
       onDrag: function (deg) { setFrontal(Math.round(deg)); },
       onKey: function (d) { const k = S.targets && S.targets.frontal; if (k) setFrontal(G.wrapDeg(getPath(S.params, k.key) + d)); },
-      describe: function (d) { return 'Frontal plane with the six limb-lead axes. Mean QRS axis ' + VD.sign(VM.frontalDeg(d.mean)) + ' degrees.'; }
+      describe: function (d) { return 'Frontal plane with the six limb-lead axes.' + (d.mean ? ' Mean QRS axis ' + VD.sign(VM.frontalDeg(d.mean)) + ' degrees.' : ' No QRS at this moment.'); }
     });
     const horiz = PL.create(horizWrap, 'horizontal', {
       handleLabel: 'Mean QRS direction, horizontal plane (precordial transition)',
       onStart: function () { S.trTable = VM.transitionTable(S.params); },
       onDrag: function (deg) { if (S.trTable) setTransition(VM.transitionForAngle(S.trTable, deg)); },
       onKey: function (d) { setTransition(S.params.transition + (Math.abs(d) > 1 ? 0.5 : 0.1) * Math.sign(d)); },
-      describe: function (d) { return 'Horizontal plane with the six precordial lead directions. Mean QRS points ' + VD.sign(VM.horizontalDeg(d.mean)) + ' degrees from the patient’s left toward the front.'; }
+      describe: function (d) { return 'Horizontal plane with the six precordial lead directions.' + (d.mean ? ' Mean QRS points ' + VD.sign(VM.horizontalDeg(d.mean)) + ' degrees from the patient’s left toward the front.' : ' No QRS at this moment.'); }
     });
 
     // Strip-wide facts the view needs; called after every re-synthesis.
@@ -4487,6 +4953,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       strip.beats.forEach(function (b) {
         VM.path(strip, b.qrsOn, b.qrsOff).forEach(function (p) { R = Math.max(R, G.norm(p.v)); });
       });
+      if (strip.vf) VM.path(strip, 0, strip.duration).forEach(function (p) { R = Math.max(R, G.norm(p.v)); });
       S.R = R * 1.08;
       S.gains = VM.loopGains(strip, S.R);
       keyP.lastChild.textContent = S.gains.p > 1 ? 'P loop ×' + S.gains.p : 'P loop';

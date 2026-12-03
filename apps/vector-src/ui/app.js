@@ -502,14 +502,14 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       handleLabel: 'Mean QRS axis, frontal plane',
       onDrag: function (deg) { setFrontal(Math.round(deg)); },
       onKey: function (d) { const k = S.targets && S.targets.frontal; if (k) setFrontal(G.wrapDeg(getPath(S.params, k.key) + d)); },
-      describe: function (d) { return 'Frontal plane with the six limb-lead axes. Mean QRS axis ' + VD.sign(VM.frontalDeg(d.mean)) + ' degrees.'; }
+      describe: function (d) { return 'Frontal plane with the six limb-lead axes.' + (d.mean ? ' Mean QRS axis ' + VD.sign(VM.frontalDeg(d.mean)) + ' degrees.' : ' No QRS at this moment.'); }
     });
     const horiz = PL.create(horizWrap, 'horizontal', {
       handleLabel: 'Mean QRS direction, horizontal plane (precordial transition)',
       onStart: function () { S.trTable = VM.transitionTable(S.params); },
       onDrag: function (deg) { if (S.trTable) setTransition(VM.transitionForAngle(S.trTable, deg)); },
       onKey: function (d) { setTransition(S.params.transition + (Math.abs(d) > 1 ? 0.5 : 0.1) * Math.sign(d)); },
-      describe: function (d) { return 'Horizontal plane with the six precordial lead directions. Mean QRS points ' + VD.sign(VM.horizontalDeg(d.mean)) + ' degrees from the patient’s left toward the front.'; }
+      describe: function (d) { return 'Horizontal plane with the six precordial lead directions.' + (d.mean ? ' Mean QRS points ' + VD.sign(VM.horizontalDeg(d.mean)) + ' degrees from the patient’s left toward the front.' : ' No QRS at this moment.'); }
     });
 
     // Strip-wide facts the view needs; called after every re-synthesis.
@@ -522,6 +522,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       strip.beats.forEach(function (b) {
         VM.path(strip, b.qrsOn, b.qrsOff).forEach(function (p) { R = Math.max(R, G.norm(p.v)); });
       });
+      if (strip.vf) VM.path(strip, 0, strip.duration).forEach(function (p) { R = Math.max(R, G.norm(p.v)); });
       S.R = R * 1.08;
       S.gains = VM.loopGains(strip, S.R);
       keyP.lastChild.textContent = S.gains.p > 1 ? 'P loop ×' + S.gains.p : 'P loop';

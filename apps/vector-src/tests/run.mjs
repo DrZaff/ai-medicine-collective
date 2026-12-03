@@ -93,7 +93,8 @@ for (const p of PRE.LIST) {
   });
 }
 test('Randomised rhythms meet their criteria on any seed', () => {
-  for (const id of ['af', 'flutter', 'chb', 'vt', 'mobitz1', 'mobitz2', 'avb-2to1', 'normal']) {
+  for (const id of ['af', 'flutter', 'chb', 'vt', 'mobitz1', 'mobitz2', 'avb-2to1', 'normal', 'mat', 'pvc', 'pac', 'torsades', 'vf',
+    'avnrt', 'avrt', 'wpw', 'svt-aberrant', 'sinus-arrhythmia', 'chb-junctional', 'early-repol', 'paced-ddd', 'asystole']) {
     const p = PRE.BY_ID[id];
     for (let seed = 1; seed <= 8; seed++) {
       const { m } = run(Object.assign({}, p.params, { seed }));
@@ -308,6 +309,28 @@ test('Vector view: P and T loops are magnified by a labelled gain, and readouts 
     if (id === 'normal') assert(g.p >= 3, 'normal P loop magnified (gain ' + g.p + ')');
     if (id === 'af') assert(g.p === 1, 'no P loop gain in AF');
   });
+});
+
+
+test('Phase 4 rhythms: VF and torsades leave intervals unmeasured; asystole measures without crashing', () => {
+  const vf = run({ rhythm: 'vf' }).m, tdp = run({ rhythm: 'torsades', rate: 230 }).m, as = run({ rhythm: 'asystole' }).m;
+  assert(vf.chaotic && vf.qrs == null && vf.pr == null, 'VF intervals left blank');
+  assert(tdp.chaotic && Math.abs(tdp.rate - 230) < 25, 'torsades rate from the dominant cycle: ' + tdp.rate);
+  assert(!as.chaotic && as.rhythm.qrsCount === 0 && as.rate == null, 'asystole: no QRS, no rate');
+  const n = run({ rate: 72 }).m, af = run({ rhythm: 'af', rate: 110, seed: 7 }).m, fl = run({ rhythm: 'flutter', flutterConduction: [2] }).m;
+  assert(!n.chaotic && !af.chaotic && !fl.chaotic, 'organised rhythms are never called chaotic');
+});
+test('Phase 4 rhythms: the heart starts PVCs in the RV outflow tract and torsades in the ventricle', () => {
+  assert(AC.patternFor({}, 'pvc').id === 'pvc' && AC.patternFor({}, 'tdp').id === 'tdp', 'patterns');
+  const s = S.synthesize({ rhythm: 'vf' });
+  assert(/fibrillation/i.test(AC.describe(s, 1)), 'VF named under the heart');
+  const t = VM.dragTargets(s);
+  assert(!t.frontal && !t.horizontal && t.frontalWhy, 'no axis handle in VF');
+});
+test('Phase 4 rhythms: the delta wave lengthens the initial QRS slur and the PR shortens', () => {
+  const a = run({ rate: 72, pr: 178, pDur: 90 }).m, b = run({ rate: 72, pr: 178, pDur: 90, wpw: 1 }).m;
+  assert(b.initialSlur - a.initialSlur >= 30, 'slur ' + a.initialSlur + ' -> ' + b.initialSlur);
+  assert(a.pr - b.pr >= 50 && b.qrs - a.qrs >= 40, 'PR ' + a.pr + ' -> ' + b.pr + ', QRS ' + a.qrs + ' -> ' + b.qrs);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

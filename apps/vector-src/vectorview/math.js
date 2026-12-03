@@ -97,14 +97,14 @@ Vector.define('vectorview/math', ['model/geometry', 'model/kernels', 'model/phys
   function phaseAt(strip, t) {
     let label = null;
     strip.beats.forEach(function (b) {
-      if (t >= b.qrsOn && t < b.qrsOff) label = b.kind === 'paced' ? 'Paced QRS' : (b.kind === 'vent' ? 'Ventricular QRS' : (b.kind === 'escape' ? 'Escape QRS' : 'QRS'));
+      if (t >= b.qrsOn && t < b.qrsOff) label = ({ paced: 'Paced QRS', vent: 'Ventricular QRS', escape: 'Escape QRS', pvc: 'Premature ventricular QRS', tdp: 'Torsades complex' })[b.kind] || 'QRS';
       else if (!label && t >= b.qrsOff && t < b.tOn) label = 'ST segment';
       else if (!label && t >= b.tOn && t < b.tEnd) label = 'T wave';
     });
     let p = null;
     strip.atrial.forEach(function (a) { if (t >= a.t && t < a.t + a.dur) p = a; });
     if (p) {
-      const pl = p.kind === 'retro' ? 'Retrograde P' : (p.kind === 'ectopic' ? 'Ectopic P' : 'P wave');
+      const pl = p.kind === 'retro' ? 'Retrograde P' : p.kind === 'pac' ? 'Premature P' : (p.kind !== 'sinus' ? 'Ectopic P' : 'P wave');
       if (!label) return pl;
       if (label === 'T wave' || label === 'ST segment') return pl + ' (on the ' + (label === 'T wave' ? 'T' : 'ST') + ')';
       return label + ' (P hidden in it)';
@@ -112,6 +112,7 @@ Vector.define('vectorview/math', ['model/geometry', 'model/kernels', 'model/phys
     if (label) return label;
     if (strip.flutter) return 'Flutter waves';
     if (strip.fib) return 'Fibrillatory baseline';
+    if (strip.vf) return 'Ventricular fibrillation';
     return 'Baseline';
   }
 
@@ -126,7 +127,12 @@ Vector.define('vectorview/math', ['model/geometry', 'model/kernels', 'model/phys
     return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; })[0] || 'conducted';
   }
   function dragTargets(strip) {
-    const r = strip.params, kind = dominantKind(strip);
+    const r = strip.params, kind = strip.beats.length ? dominantKind(strip) : 'none';
+    if (kind === 'none' || kind === 'tdp') {
+      const why = kind === 'tdp' ? 'In torsades the axis turns by itself from beat to beat: there is no single axis to set.'
+        : strip.vf ? 'Fibrillation has no organised QRS, so there is no axis to set.' : 'There are no QRS complexes in this strip.';
+      return { kind: kind, frontal: null, horizontal: null, frontalWhy: why, horizontalWhy: why };
+    }
     const frontal = kind === 'conducted' ? { key: 'axis', min: -180, max: 180 }
       : kind === 'vent' ? { key: 'ventAxis', min: -180, max: 180 }
       : kind === 'paced' ? { key: 'paced.axis', min: -180, max: 180 }

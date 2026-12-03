@@ -273,6 +273,14 @@ Vector.define('heart/scene', ['heart/anatomy', 'heart/activation', 'model/geomet
           if (fr > vFront[i]) vFront[i] = fr;
         }
       });
+      // Ventricular fibrillation: patches of muscle fire out of step with each other.
+      if (strip.vf) {
+        for (let i = 0; i < vIntensity.length; i++) {
+          const q = built.vPts[i];
+          const s = Math.sin(5.1 * q[0] + 31 * t) + Math.sin(4.3 * q[1] - 27 * t + 1.7) + Math.sin(6.2 * q[2] + 23 * t + 0.6);
+          vIntensity[i] = Math.max(vIntensity[i], clamp01(0.5 + 0.3 * s));
+        }
+      }
       // Injury tint: strong during the ST segment and T wave, faint otherwise.
       const inST = beats.some(function (b) { return t >= b.qrsOff && t <= b.tEnd; });
       const inj = new Float32Array(built.vPts.length);
@@ -405,9 +413,9 @@ Vector.define('heart/scene', ['heart/anatomy', 'heart/activation', 'model/geomet
         setColor(built.tip, sp ? P.spike : P.lead);
         built.tip.scale.setScalar(sp ? 1.8 : 1);
       }
-      const vtOn = strip.beats.some(function (x) { return x.kind === 'vent'; });
+      const vtOn = strip.beats.some(function (x) { return x.kind === 'vent' || x.kind === 'tdp'; });
       built.focus.visible = vtOn;
-      if (vtOn) { const fx = live && live.kind === 'vent' ? Math.exp(-Math.max(0, t - live.qrsOn) / 0.05) * (t >= live.qrsOn - 0.005 ? 1 : 0) : 0; setColor(built.focus, mixC(P.block, P.front, fx)); built.focus.scale.setScalar(1 + fx); }
+      if (vtOn) { const fx = live && (live.kind === 'vent' || live.kind === 'tdp') ? Math.exp(-Math.max(0, t - live.qrsOn) / 0.05) * (t >= live.qrsOn - 0.005 ? 1 : 0) : 0; setColor(built.focus, mixC(P.block, P.front, fx)); built.focus.scale.setScalar(1 + fx); }
       const escOn = strip.beats.some(function (x) { return x.kind === 'escape'; });
       built.escape.visible = escOn;
       if (escOn) { const fx = live && live.kind === 'escape' ? Math.exp(-Math.max(0, t - live.qrsOn) / 0.05) * (t >= live.qrsOn - 0.005 ? 1 : 0) : 0; setColor(built.escape, mixC(P.block, P.front, fx)); built.escape.scale.setScalar(1 + fx); }

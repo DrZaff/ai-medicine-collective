@@ -25,6 +25,8 @@ Vector.define('heart/activation', ['heart/anatomy', 'model/geometry'], function 
   function patternFor(r, kind) {
     if (kind === 'paced') return { id: 'paced', sources: [{ at: site('rvApex'), delay: 0, home: 'rv' }], reverse: false, blocked: [], label: 'Paced from the right-ventricular apex' };
     if (kind === 'vent') return { id: 'vent', sources: [{ at: site('vtFocus'), delay: 0, home: 'lv' }], reverse: false, blocked: [], label: 'Ventricular focus in the inferolateral left ventricle' };
+    if (kind === 'pvc') return { id: 'pvc', sources: [{ at: site('rvot'), delay: 0, home: 'rv' }], reverse: false, blocked: [], label: 'Premature beat from the right-ventricular outflow tract' };
+    if (kind === 'tdp') return { id: 'tdp', sources: [{ at: site('vtFocus'), delay: 0, home: 'lv' }], reverse: false, blocked: [], label: 'Torsades: the wavefront wanders from beat to beat' };
     if (kind === 'escape') return { id: 'escape', sources: [{ at: site('escapeFocus'), delay: 0, home: 'both' }], reverse: false, blocked: [], label: 'Ventricular escape focus in the low septum' };
     const c = r.conduction || {};
     const S = [];
@@ -83,7 +85,8 @@ Vector.define('heart/activation', ['heart/anatomy', 'model/geometry'], function 
 
   /* Atrial fractions. chambers[i] is 'ra' or 'la'. kind: sinus, ectopic or retro. */
   function atrialFractions(points, chambers, kind) {
-    const origin = kind === 'retro' ? site('avn') : kind === 'ectopic' ? site('ectopicA') : site('sa');
+    const origin = kind === 'retro' ? site('avn') : kind === 'ectopic' || kind === 'mat3' ? site('ectopicA') :
+      kind === 'pac' || kind === 'mat1' ? site('bachmannLA') : site('sa');
     const entry = site('bachmannLA');
     const toEntry = Math.hypot(entry[0] - origin[0], entry[1] - origin[1], entry[2] - origin[2]) * 0.6;   // Bachmann's bundle conducts fast
     const ra = [{ at: origin, delay: 0 }];
@@ -102,18 +105,22 @@ Vector.define('heart/activation', ['heart/anatomy', 'model/geometry'], function 
 
   /* Where activation is at time t, in words, for the line under the heart. */
   function describe(strip, t) {
+    if (strip.vf) return 'Ventricular fibrillation: many wavelets, no coordinated contraction and no cardiac output';
+    if (!strip.beats.length && strip.params.rhythm === 'asystole') return strip.atrial.length ? 'P-wave asystole: the atria still fire but nothing reaches the ventricles' : 'Asystole: no electrical activity at all';
     let b = null;
     strip.beats.forEach(function (x) { if (x.qrsOn - 0.05 <= t) b = x; });
     let a = null;
     strip.atrial.forEach(function (x) { if (x.t <= t) a = x; });
     const r = strip.params;
     if (b && t < b.qrsOn) {
+      if (b.kind === 'tdp') return 'Torsades de pointes: each beat starts from a slightly different place, so the axis twists';
       return b.kind === 'conducted' ? 'His bundle and bundle branches: the signal races down the septum (still flat on the ECG)' : 'About to fire: ' + (b.kind === 'paced' ? 'pacing spike' : 'ventricular focus');
     }
-    if (b && t < b.qrsOff) return 'Ventricles depolarising: the QRS';
+    if (b && b.kind === 'tdp') return 'Torsades de pointes: each beat starts from a slightly different place, so the axis twists';
+    if (b && t < b.qrsOff) return b.kind === 'pvc' ? 'A premature beat from the ventricle spreads slowly, muscle to muscle: a wide QRS' : 'Ventricles depolarising: the QRS';
     if (b && t < b.tOn) return 'Ventricles fully depolarised, in their plateau: the ST segment';
     if (b && t < b.tOff) return 'Ventricles repolarising: the T wave';
-    if (a && t < a.t + a.dur) return a.kind === 'retro' ? 'Atria activated backward from the AV junction: a retrograde P wave' : a.kind === 'ectopic' ? 'Atria activated from an ectopic focus: an abnormal P wave' : 'Atria depolarising from the SA node: the P wave';
+    if (a && t < a.t + a.dur) return a.kind === 'retro' ? 'Atria activated backward from the AV junction: a retrograde P wave' : a.kind !== 'sinus' ? 'Atria activated from an ectopic focus: an abnormal P wave' : 'Atria depolarising from the SA node: the P wave';
     if (a && b && a.t > b.qrsOn && r.av && r.av.mode !== '1:1' && r.av.mode !== 'chb') {
       const next = strip.beats.filter(function (x) { return x.qrsOn > a.t; })[0];
       if (!next || next.qrsOn - a.t > 0.45) return 'P wave blocked: nothing gets through to the ventricles';

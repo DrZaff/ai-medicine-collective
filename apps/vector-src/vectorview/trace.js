@@ -29,7 +29,7 @@ Vector.define('vectorview/trace', ['vectorview/draw'], function (D) {
       D.label(ctx, letter, (X(Math.max(a, t0)) + X(Math.min(b, t1))) / 2, 9, th[key], { size: 11, weight: 700 });
     };
     strip.atrial.forEach(function (a) { band(a.t, a.t + a.dur, 'p', 'P'); });
-    strip.beats.forEach(function (b) { band(b.qrsOn, b.qrsOff, 'qrs', 'QRS'); band(b.tOn, b.tEnd, 't', 'T'); });
+    strip.beats.forEach(function (b) { band(b.qrsOn, b.qrsOff, 'qrs', 'QRS'); if (b.tEnd - b.tOn > 0.02) band(b.tOn, b.tEnd, 't', 'T'); });
     // baseline and trace
     ctx.strokeStyle = th.ring; ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(w, Y(0)); ctx.stroke();
     ctx.strokeStyle = th.trace; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';

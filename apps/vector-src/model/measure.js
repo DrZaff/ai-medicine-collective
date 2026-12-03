@@ -97,6 +97,9 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
     const thrHigh = 0.25 * amax;
     const thrLow = Math.max(1.2, 3 * floor);
     const regions = [];
+    // Nothing sharper than a P wave anywhere (asystole, P-wave asystole): no QRS. P waves
+    // reach a few hundred to about 1500 mV/s^2; even the bluntest sine-wave QRS is far above.
+    if (amax < 2500) return { qrs: [], thrLow: thrLow };
     let i = 0;
     while (i < n) {
       if (acc[i] > thrHigh) {
@@ -282,8 +285,9 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
       const cands = pList.filter(function (p) { return p.off <= q.on + 2 && p.on > prevOn && (q.on - p.on) / fs <= 0.5; });
       q.p = cands.length ? cands[cands.length - 1] : null;
     });
+    // A P wave in the last 450 ms may conduct after the record ends: not counted as blocked.
     const blockedP = pList.filter(function (p) {
-      return !qrsList.some(function (q) { return q.p === p; });
+      return n - p.on > Math.round(0.45 * fs) && !qrsList.some(function (q) { return q.p === p; });
     });
 
     const complete = qrsList.filter(function (q) { return q.complete; });
@@ -317,6 +321,7 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
     }
 
     const leads = {};
+    let initialSlur = null, vereckei = null;
     let axis = null, pAxis = null, tAxis = null, transition = null, stSegment = null, jtPeak = null, tPeakToEnd = null;
     if (rep) {
       const b = rep.base;
@@ -359,6 +364,25 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
         leads[name] = lead;
       });
       axis = Math.atan2(leads.aVF.area / G.R32, leads.I.area) / G.DEG;
+      // Initial slur (delta wave): time from QRS onset until the spatial velocity first
+      // reaches half its peak. A normal QRS gets there within about 20 ms.
+      let vpk = 0;
+      for (let i = rep.on; i <= rep.off; i++) vpk = Math.max(vpk, vel[i]);
+      let i50 = rep.on;
+      while (i50 < rep.off && vel[i50] < 0.5 * vpk) i50++;
+      initialSlur = ms(i50 - rep.on);
+      // Brugada step 2: R onset to S nadir in each precordial lead with an RS complex.
+      G.PRECORDIAL.forEach(function (name) {
+        const lead = leads[name];
+        if (!/R|r/.test(lead.pattern || '') || !/S|s/.test(lead.pattern || '')) return;
+        let lo = 0, at = null;
+        for (let i = rep.on; i <= rep.off; i++) { const v = L[name][i] - rep.base[name]; if (v < lo) { lo = v; at = i; } }
+        if (at != null) lead.rsInterval = ms(at - rep.on);
+      });
+      // Vereckei aVR: voltage travelled in the first 40 ms (vi) and the last 40 ms (vt).
+      const w40 = Math.round(0.04 * fs), xr = L.aVR;
+      const travel = function (a, b) { let t = 0; for (let i = a + 1; i <= b; i++) t += Math.abs(xr[i] - xr[i - 1]); return t; };
+      vereckei = { vi: travel(rep.on, rep.on + w40), vt: travel(rep.off - w40, rep.off) };
       if (rep.p) pAxis = Math.atan2(leads.aVF.pArea / G.R32, leads.I.pArea) / G.DEG;
       if (rep.t) {
         tAxis = Math.atan2(leads.aVF.tArea / G.R32, leads.I.tArea) / G.DEG;
@@ -369,6 +393,33 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
       for (let i = 0; i < 6; i++) if (pre[i] >= 0) { transition = 'V' + (i + 1); break; }
       if (!transition) transition = 'beyond V6';
     }
+
+    // P axis of every P wave (multifocal atrial rhythms), and how many distinct shapes.
+    const pAxes = pList.map(function (p) {
+      const b0 = baselineAt(L, p.on - Math.round(0.012 * fs), p.on - 1);
+      return Math.atan2(areaOf(L.aVF, p.on, p.off, b0.aVF, fs) / G.R32, areaOf(L.I, p.on, p.off, b0.I, fs)) / G.DEG;
+    });
+    const pShapes = [];
+    pAxes.forEach(function (a) {
+      if (!pShapes.some(function (c) { return Math.abs(((a - c + 540) % 360) - 180) < 25; })) pShapes.push(a);
+    });
+
+    // Per beat: width and prematurity against the median RR.
+    const beatInfo = qrsList.map(function (q, i) {
+      const pre = i > 0 ? ms(q.on - qrsList[i - 1].on) : null;
+      const post = i + 1 < qrsList.length ? ms(qrsList[i + 1].on - q.on) : null;
+      return { qrs: ms(q.off - q.on), pre: pre, post: post, hasP: !!q.p,
+        premature: pre != null && rrMed != null && pre < 0.85 * rrMed, complete: q.complete };
+    });
+
+    // Chaotic or sinusoidal rhythms (VF, torsades): how often the baseline is quiet,
+    // the dominant frequency, and how much the complexes' size swings.
+    const chaos = chaosStats(L, vel, fs, found.thrLow);
+    // No flat baseline anywhere and no separable complexes: VF or torsades. Beat-by-beat
+    // intervals mean nothing there, so they are left unmeasured and the rate comes from
+    // the dominant cycle.
+    const chaotic = chaos.quietFrac < 0.05 && chaos.contrast != null && chaos.contrast < CHAOS_CONTRAST &&
+      ((chaos.swing != null && chaos.swing > 2) || chaos.regularity < 0.5);
 
     // Masked autocorrelation of II for an atrial cycle (flutter waves).
     const atrialCycle = maskedCycle(L.II, blocked, fs);
@@ -392,8 +443,18 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
       return { before: before ? ms(before.on - before.p.on) : null, after: after ? ms(after.on - after.p.on) : null };
     }).filter(function (x) { return x.before != null && x.after != null; });
 
+    if (chaotic) {
+      return {
+        fs: fs, chaotic: true, rate: chaos.cycleMs && chaos.regularity >= 0.5 ? 60000 / chaos.cycleMs : null, rrMedian: null, rr: [],
+        atrialRate: null, atrialCycle: null, pr: null, prs: [], pDur: null, qrs: null, qt: null, qtcB: null, qtcF: null,
+        axis: null, pAxis: null, tAxis: null, transition: null, jtPeak: null, tPeakToEnd: null, leads: {},
+        rhythm: { rrCV: 0, prSD: 0, pCount: 0, qrsCount: 0, blockedP: 0, spikes: spikeIdx.length, pacedFraction: 0 },
+        mobitz: [], beats: [], pWaves: [], pAxes: [], pShapes: 0, beatInfo: [], chaos: chaos,
+        initialSlur: null, vereckei: null, rep: null, spikeTimes: spikeIdx.map(ms)
+      };
+    }
     return {
-      fs: fs,
+      fs: fs, chaotic: false,
       rate: rrMed ? 60000 / mean(rr) : null,
       rrMedian: rrMed, rr: rr,
       atrialRate: ppMed ? 60000 / ppMed : null,
@@ -410,8 +471,65 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
           pOn: q.p ? ms(q.p.on) : null, pOff: q.p ? ms(q.p.off) : null, complete: q.complete };
       }),
       pWaves: pList.map(function (p) { return { on: ms(p.on), off: ms(p.off) }; }),
+      pAxes: pAxes, pShapes: pShapes.length, beatInfo: beatInfo, chaos: chaos,
+      initialSlur: initialSlur, vereckei: vereckei,
       rep: rep ? qrsList.indexOf(rep) : null,
       spikeTimes: spikeIdx.map(ms)
+    };
+  }
+
+  const CHAOS_CONTRAST = 7;
+  function chaosStats(L, vel, fs, thr) {
+    const n = vel.length;
+    // Dominant frequency: the strongest autocorrelation peak (100-400 ms lag) of the
+    // lead with the most energy; its height says how regular the rhythm is.
+    let bestLead = 'II', bestE = 0;
+    G.LEADS.forEach(function (k) { let e = 0; const x = L[k]; for (let i = 0; i < n; i++) e += x[i] * x[i]; if (e > bestE) { bestE = e; bestLead = k; } });
+    const x = L[bestLead];
+    let m = 0;
+    for (let i = 0; i < n; i++) m += x[i];
+    m /= n;
+    let lagBest = null, rBest = -1, r0 = 0;
+    for (let i = 0; i < n; i++) r0 += (x[i] - m) * (x[i] - m);
+    let prev = 1, rising = false;
+    for (let lag = Math.round(0.1 * fs); lag <= Math.round(0.4 * fs); lag++) {
+      let s = 0;
+      for (let i = 0; i + lag < n; i++) s += (x[i] - m) * (x[i + lag] - m);
+      const r = r0 > 0 ? s / r0 : 0;
+      if (r > prev) rising = true;
+      if (rising && r > rBest) { rBest = r; lagBest = lag; }
+      prev = r;
+    }
+    // Size swing: peak-to-peak in 0.5 s windows of the same lead; the ratio of the 90th to the 10th percentile.
+    const win = Math.round(0.5 * fs), amps = [];
+    for (let a = 0; a + win <= n; a += Math.round(win / 2)) {
+      let lo = Infinity, hi = -Infinity;
+      for (let i = a; i < a + win; i++) { lo = Math.min(lo, x[i]); hi = Math.max(hi, x[i]); }
+      amps.push(hi - lo);
+    }
+    const p10 = amps.length ? percentile(amps, 0.1) : 0, p90 = amps.length ? percentile(amps, 0.9) : 0;
+    let pk = 0;
+    for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(x[i] - m));
+    // Quiet baseline: the share of 40 ms stretches where no lead moves by 0.05 mV.
+    const w = Math.round(0.04 * fs);
+    let quiet = 0, total = 0;
+    for (let a = 0; a + w <= n; a += w) {
+      total++;
+      const still = G.LEADS.every(function (k) {
+        let lo = Infinity, hi = -Infinity; const y = L[k];
+        for (let i = a; i < a + w; i++) { if (y[i] < lo) lo = y[i]; if (y[i] > hi) hi = y[i]; }
+        return hi - lo < 0.05;
+      });
+      if (still) quiet++;
+    }
+    // Contrast: sharp complexes over a slow baseline give a high ratio; a continuous
+    // sine-like signal (VF, torsades) gives a low one.
+    const v99 = percentile(vel, 0.99), v50 = percentile(vel, 0.5);
+    return {
+      contrast: v50 > 1e-9 ? v99 / v50 : null,
+      quietFrac: total ? quiet / total : 1, lead: bestLead, peakMv: pk,
+      cycleMs: lagBest ? lagBest * 1000 / fs : null, regularity: rBest,
+      swing: p10 > 1e-6 ? p90 / p10 : null
     };
   }
 

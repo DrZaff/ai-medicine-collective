@@ -32,6 +32,12 @@ Vector.define('criteria', [], function () {
     batchvarov2007: 'Batchvarov VN, Malik M, Camm AJ. Incorrect electrode cable connection during electrocardiographic recording. Europace 2007;9:1081-90.',
     bazett1920: 'Bazett HC. An analysis of the time-relations of electrocardiograms. Heart 1920;7:353-70.',
     fridericia1920: 'Fridericia LS. Die Systolendauer im Elektrokardiogramm bei normalen Menschen und bei Herzkranken. Acta Med Scand 1920;53:469-86.',
+    panchal2020: 'Panchal AR, Bartos JA, Cabanas JG, et al. Part 3: adult basic and advanced life support. 2020 American Heart Association guidelines for cardiopulmonary resuscitation and emergency cardiovascular care. Circulation 2020;142(suppl 2):S366-S468.',
+    topjian2020: 'Topjian AA, Raymond TT, Atkins D, et al. Part 4: pediatric basic and advanced life support. 2020 American Heart Association guidelines for cardiopulmonary resuscitation and emergency cardiovascular care. Circulation 2020;142(suppl 2):S469-S523.',
+    drezner2017: 'Drezner JA, Sharma S, Baggish A, et al. International criteria for electrocardiographic interpretation in athletes: consensus statement. Br J Sports Med 2017;51:704-31.',
+    macfarlane2015: 'Macfarlane PW, Antzelevitch C, Haissaguerre M, et al. The early repolarization pattern: a consensus paper. J Am Coll Cardiol 2015;66:470-7.',
+    brugada1991: 'Brugada P, Brugada J, Mont L, Smeets J, Andries EW. A new approach to the differential diagnosis of a regular tachycardia with a wide QRS complex. Circulation 1991;83:1649-59.',
+    rijnbeek2001: 'Rijnbeek PR, Witsenburg M, Schrama E, Hess J, Kors JA. New normal limits for the paediatric electrocardiogram. Eur Heart J 2001;22:702-11.',
     vector: 'Vector teaching threshold: no single guideline number exists for this feature. CLINICIAN REVIEW'
   };
 
@@ -39,6 +45,18 @@ Vector.define('criteria', [], function () {
   const res = function (pass, value) { return { pass: !!pass, value: value }; };
   const fmt = function (x, d) { return x == null ? 'n/a' : (Math.round(x * Math.pow(10, d || 0)) / Math.pow(10, d || 0)).toString(); };
   const startsR = function (p) { return /^[rR]/.test(p || ''); };
+  const CONTIG = [['II', 'aVF'], ['aVF', 'III'], ['I', 'aVL'], ['V4', 'V5'], ['V5', 'V6']];
+  const ER_LEADS = ['I', 'II', 'III', 'aVF', 'aVL', 'V4', 'V5', 'V6'];
+  // Sinus (non-premature) R-R intervals, the yardstick for premature beats and pauses.
+  const sinusRR = function (m) {
+    return m.beatInfo.filter(function (b, i) {
+      const prev = m.beatInfo[i - 1];
+      return b.pre != null && !b.premature && b.qrs < 120 && b.hasP && prev && !prev.premature && prev.qrs < 120;
+    }).map(function (b) { return b.pre; });
+  };
+  const medianOf = function (a) { const s = a.slice().sort(function (x, y) { return x - y; }); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };
+  const pvcs = function (m) { return m.beatInfo.filter(function (b) { return b.premature && b.qrs >= 120 && !b.hasP; }); };
+  const pacs = function (m) { return m.beatInfo.filter(function (b) { return b.premature && b.qrs < 120; }); };
 
   const LIST = [
     // ---------- rate and rhythm ----------
@@ -138,8 +156,76 @@ Vector.define('criteria', [], function () {
       check: function (m) { return res(m.qrs >= 120 && m.rate > 100, fmt(m.qrs) + ' ms at ' + fmt(m.rate) + ' bpm'); } },
     { id: 'vt.avr', title: 'Initial R in aVR', rule: 'Vereckei aVR algorithm, step 1: an initial R wave in aVR favours VT.', source: 'vereckei2008',
       check: function (m) { return res(startsR(L(m, 'aVR').pattern), 'aVR ' + L(m, 'aVR').pattern); } },
+    { id: 'sinus.arrhythmia', title: 'Sinus rate varies with breathing', rule: 'Sinus arrhythmia: identical sinus P waves and PR, with the P-P (and R-R) interval varying by more than 120 ms. CLINICIAN REVIEW', source: 'mason2007',
+      check: function (m) {
+        const rr = m.rr || [];
+        const swing = rr.length ? Math.max.apply(null, rr) - Math.min.apply(null, rr) : 0;
+        return res(swing > 120 && m.pShapes === 1 && m.rhythm.prSD < 10 && m.rhythm.pCount >= m.rhythm.qrsCount - 1, 'R-R swing ' + fmt(swing) + ' ms, ' + m.pShapes + ' P shape');
+      } },
+    { id: 'mat.p', title: 'Three or more P-wave shapes', rule: 'Multifocal atrial tachycardia: rate over 100 bpm with at least three distinct P-wave morphologies and irregular P-P, P-R and R-R intervals.', source: 'page2015',
+      check: function (m) { return res(m.pShapes >= 3 && m.rate > 100 && m.rhythm.rrCV > 0.05, m.pShapes + ' P shapes at ' + fmt(m.rate) + ' bpm'); } },
+    { id: 'svt.narrow', title: 'Regular, narrow, 150-250 bpm, no P before the QRS', rule: 'Re-entrant SVT (AVNRT or AVRT): a regular narrow-complex tachycardia, usually 150 to 250 bpm, with no P wave before the QRS (the retrograde P is hidden in or just after it).', source: 'page2015',
+      check: function (m) {
+        const withP = m.prs.length;
+        return res(m.rhythm.rrCV < 0.05 && m.rate >= 150 && m.rate <= 250 && m.qrs < 120 && withP <= 0.1 * m.rhythm.qrsCount, fmt(m.rate) + ' bpm, QRS ' + fmt(m.qrs) + ' ms, P before ' + withP + ' of ' + m.rhythm.qrsCount + ' QRS');
+      } },
+    { id: 'wpw.pr', title: 'PR under 120 ms', rule: 'Pre-excitation: short PR interval, under 120 ms.', source: 'page2015',
+      check: function (m) { return res(m.pr < 120, fmt(m.pr) + ' ms'); } },
+    { id: 'wpw.qrs', title: 'QRS over 110 ms', rule: 'Pre-excitation: QRS widened (over 110 ms) by the delta wave; the PR shortens by as much as the QRS lengthens. CLINICIAN REVIEW', source: 'surawicz2009',
+      check: function (m) { return res(m.qrs > 110, fmt(m.qrs) + ' ms'); } },
+    { id: 'wpw.delta', title: 'Slurred QRS upstroke (delta wave)', rule: 'Delta wave: a slow initial QRS. Here: 40 ms or more from QRS onset until the spatial QRS velocity reaches half its peak (a normal QRS gets there in about 20 ms). CLINICIAN REVIEW', source: 'vector',
+      check: function (m) { return res(m.initialSlur >= 40, fmt(m.initialSlur) + ' ms'); } },
+    { id: 'pvc.present', title: 'Premature wide beat, no P', rule: 'Premature ventricular complex: an early QRS of 120 ms or more with no P wave before it, among narrow sinus beats.', source: 'alkhatib2017',
+      check: function (m) { const p = pvcs(m); return res(p.length >= 1 && m.qrs < 120, p.length + ' premature wide beat' + (p.length === 1 ? '' : 's')); } },
+    { id: 'pvc.compensatory', title: 'Full compensatory pause', rule: 'After a PVC the sinus node is not reset: the R-R before plus the R-R after the PVC equal two sinus cycles (here within 6%). CLINICIAN REVIEW', source: 'vector',
+      check: function (m) {
+        const base = medianOf(sinusRR(m)), p = pvcs(m).filter(function (b) { return b.post != null; });
+        const ok = base && p.length && p.every(function (b) { return Math.abs(b.pre + b.post - 2 * base) <= 0.06 * 2 * base; });
+        return res(ok, p.length ? fmt(p[0].pre + p[0].post) + ' ms vs 2 x ' + fmt(base) + ' ms' : 'no PVC');
+      } },
+    { id: 'pac.present', title: 'Premature narrow beat, different P', rule: 'Premature atrial complex: an early, narrow QRS preceded by a P wave whose shape differs from the sinus P.', source: 'page2015',
+      check: function (m) { const p = pacs(m); return res(p.length >= 1 && p.every(function (b) { return b.hasP; }) && m.pShapes >= 2, p.length + ' premature narrow beat' + (p.length === 1 ? '' : 's') + ', ' + m.pShapes + ' P shapes'); } },
+    { id: 'pac.noncomp', title: 'Pause less than compensatory', rule: 'A PAC usually resets the sinus node: the R-R before plus after it is shorter than two sinus cycles. CLINICIAN REVIEW', source: 'vector',
+      check: function (m) {
+        const base = medianOf(sinusRR(m)), p = pacs(m).filter(function (b) { return b.post != null; });
+        const ok = base && p.length && p.every(function (b) { return b.pre + b.post < 2 * base - 60; });
+        return res(ok, p.length ? fmt(p[0].pre + p[0].post) + ' ms vs 2 x ' + fmt(base) + ' ms' : 'no PAC');
+      } },
+    { id: 'wct.brugada.vt', title: 'Brugada: no RS, or RS over 100 ms', rule: 'Brugada algorithm, steps 1-2: no RS complex in any precordial lead, or an R-onset-to-S-nadir interval over 100 ms in any precordial lead, means VT.', source: 'brugada1991',
+      check: function (m) {
+        const rs = ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'].map(function (k) { return L(m, k).rsInterval; }).filter(function (x) { return x != null; });
+        return res(rs.length === 0 || Math.max.apply(null, rs) > 100, rs.length ? 'longest RS ' + fmt(Math.max.apply(null, rs)) + ' ms' : 'no RS complex in V1-V6');
+      } },
+    { id: 'wct.brugada.svt', title: 'Brugada: RS present, all 100 ms or less', rule: 'Brugada algorithm, steps 1-2 not met: an RS complex is present and every RS interval is 100 ms or less (then check AV dissociation and morphology before calling it SVT with aberrancy).', source: 'brugada1991',
+      check: function (m) {
+        const rs = ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'].map(function (k) { return L(m, k).rsInterval; }).filter(function (x) { return x != null; });
+        return res(rs.length > 0 && Math.max.apply(null, rs) <= 100, rs.length ? 'longest RS ' + fmt(Math.max.apply(null, rs)) + ' ms' : 'no RS complex');
+      } },
+    { id: 'wct.vereckei.svt', title: 'aVR: no initial R, vi/vt over 1', rule: 'Vereckei aVR algorithm: no initial R in aVR and an initial 40 ms voltage change (vi) greater than the terminal 40 ms change (vt) favour SVT with aberrancy.', source: 'vereckei2008',
+      check: function (m) { const v = m.vereckei; return res(v && !startsR(L(m, 'aVR').pattern) && v.vi / v.vt > 1, v ? 'aVR ' + L(m, 'aVR').pattern + ', vi/vt ' + fmt(v.vi / v.vt, 2) : 'n/a'); } },
+    { id: 'tdp.pattern', title: 'Polymorphic, twisting, 160-300/min', rule: 'Torsades de pointes: polymorphic VT whose QRS amplitude waxes and wanes so the complexes seem to twist around the baseline, at about 160 to 300 per minute, typically with a long QT before it. Here: no flat baseline and complex size swinging at least 3-fold. CLINICIAN REVIEW', source: 'drew2010',
+      check: function (m) { const c = m.chaos; return res(m.chaotic && c.regularity >= 0.6 && c.swing >= 3 && m.rate >= 160 && m.rate <= 300, fmt(m.rate) + '/min, size swing ' + fmt(c.swing, 1) + 'x'); } },
+    { id: 'vf.pattern', title: 'No QRS, chaotic undulation', rule: 'Ventricular fibrillation: no identifiable P, QRS or T, only irregular undulations of varying size and shape (here: no flat baseline and no repeating cycle). CLINICIAN REVIEW', source: 'panchal2020',
+      check: function (m) { const c = m.chaos; return res(m.chaotic && c.regularity < 0.5, 'cycle regularity ' + fmt(c.regularity, 2)); } },
+    { id: 'asystole', title: 'No ventricular activity', rule: 'Asystole: no QRS complexes; confirm in a second lead and check gain and connections (a flat line can be a loose lead).', source: 'panchal2020',
+      check: function (m) { return res(m.rhythm.qrsCount === 0 && !m.chaotic && m.chaos.peakMv < 0.4, m.rhythm.qrsCount + ' QRS, ' + m.rhythm.pCount + ' P waves'); } },
+    { id: 'paced.av', title: 'Atrial and ventricular spikes', rule: 'Dual-chamber (DDD) pacing: an atrial spike before each P wave and a ventricular spike before each wide QRS, an AV delay apart.', source: 'kusumoto2018',
+      check: function (m) { return res(m.rhythm.pacedFraction >= 0.9 && m.rhythm.spikes >= 1.8 * m.rhythm.qrsCount && m.qrs >= 120, m.rhythm.spikes + ' spikes for ' + m.rhythm.qrsCount + ' QRS'); } },
     { id: 'paced.v', title: 'Spike before every wide QRS', rule: 'Ventricular pacing: a pacing spike just before each QRS, which is wide (120 ms or more).', source: 'kusumoto2018',
       check: function (m) { return res(m.rhythm.pacedFraction >= 0.9 && m.qrs >= 120, Math.round(m.rhythm.pacedFraction * 100) + '% paced, QRS ' + fmt(m.qrs) + ' ms'); } },
+
+    // ---------- normal variants ----------
+    { id: 'er.j', title: 'J-point elevation, inferior or lateral', rule: 'Early repolarisation pattern: J-point elevation of 0.1 mV or more in two contiguous inferior and/or lateral leads (V1-V3 excluded).', source: 'macfarlane2015',
+      check: function (m) { const hit = CONTIG.filter(function (g) { return g.every(function (k) { return L(m, k).stJ >= 0.1; }); }); return res(hit.length > 0, hit.map(function (g) { return g.join('-'); }).join(', ') || 'none'); } },
+    { id: 'er.notch', title: 'Notched or slurred terminal QRS', rule: 'Early repolarisation pattern: a notch or slur on the end of the QRS in a lead with J-point elevation.', source: 'macfarlane2015',
+      check: function (m) { const n = ER_LEADS.filter(function (k) { return L(m, k).notched && L(m, k).stJ >= 0.05; }); return res(n.length > 0, n.join(', ') || 'none'); } },
+    { id: 'st.noDepression', title: 'No ST depression', rule: 'No ST depression of 0.05 mV or more outside aVR and V1; ST depression is never a training effect in athletes and needs work-up.', source: 'drezner2017',
+      check: function (m) { const d = ['I', 'II', 'III', 'aVL', 'aVF', 'V2', 'V3', 'V4', 'V5', 'V6'].filter(function (k) { return L(m, k).stJ <= -0.05; }); return res(d.length === 0, d.join(', ') || 'none'); } },
+    { id: 'juvenile.t', title: 'T inverted V1-V3, upright V4-V6', rule: 'Juvenile T-wave pattern: T inversion in V1 to V3, with upright T from V4, is normal under age 16 (international athlete criteria). Beyond V3, or after age 16, it needs evaluation.', source: 'drezner2017',
+      check: function (m) {
+        const ok = ['V1', 'V2', 'V3'].every(function (k) { return L(m, k).t < -0.02; }) && ['V4', 'V5', 'V6'].every(function (k) { return L(m, k).t > 0.05; });
+        return res(ok, ['V1', 'V2', 'V3', 'V4'].map(function (k) { return k + ' ' + fmt(L(m, k).t, 2); }).join(', ') + ' mV');
+      } },
 
     // ---------- chambers ----------
     { id: 'lvh.sokolow', title: 'Sokolow-Lyon: SV1 + RV5/6 >= 3.5 mV', rule: 'LVH voltage: S in V1 plus the taller R in V5 or V6 is 3.5 mV (35 mm) or more.', source: 'sokolow1949',

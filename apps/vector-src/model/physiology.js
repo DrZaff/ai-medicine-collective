@@ -14,7 +14,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
 
   const DEFAULTS = {
     rate: 72,              // ventricular rate for sinus/junctional/ventricular/paced rhythms (bpm)
-    rhythm: 'sinus',       // sinus | atrial | flutter | af | junctional | ventricular | paced
+    rhythm: 'sinus',       // sinus | atrial | flutter | af | mat | svt | junctional | ventricular | torsades | vf | asystole | paced
     pr: 160,               // ms, P onset to QRS onset
     pDur: 100,             // ms
     qrs: 90,               // ms
@@ -35,6 +35,13 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     afCV: 0.2,
     retroP: 'after',       // junctional: before | hidden | after
     ventAxis: -120,        // ventricular focus (VT) frontal axis
+    svt: 'avnrt',          // svt: avnrt (retrograde P hidden in the QRS) | avrt (orthodromic: retrograde P in the ST segment)
+    wpw: 0,                // ventricular pre-excitation (0 none, 1 full): short PR, delta wave
+    er: 0,                 // early repolarisation pattern (0 none, 1 marked): J-point notch, concave ST elevation
+    juvenileT: 0,          // persistent juvenile T pattern (0 none, 1 full): T inverted in V1-V3 in a child or adolescent
+    ectopy: { kind: 'none', every: 4, coupling: 0.62 },   // premature beats in sinus rhythm: none | pvc | pac
+    pvcAxis: 90,           // premature ventricular beats: frontal axis (90: inferior, from the RV outflow tract)
+    atrialAsystole: false, // asystole: P waves without QRS (true) or a flat line
     paced: { mode: 'VVI', axis: -70 },
     noise: { wander: false, hum: false, muscle: false },
     reversal: 'none',
@@ -99,6 +106,10 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     if (r.conduction.rbbb || r.conduction.lbbb) qrs = Math.max(qrs, r.conduction.lbbb ? 130 : 125);
     r.qrsEff = qrs * r.fx.qrsMult;
     r.prEff = r.pr + r.fx.prAdd;
+    // Pre-excitation: the accessory pathway starts ventricular activation before the AV node
+    // has finished, so the PR shortens by the delta wave's length. CLINICIAN REVIEW
+    r.deltaMs = r.wpw > 0 ? 30 + 30 * Math.min(1, r.wpw) : 0;
+    r.prEff -= r.deltaMs;
     r.pDurEff = r.pDur + r.fx.pDurAdd + 35 * r.lae;   // left atrial abnormality lengthens the P
     r.qtcEff = r.qtc + r.fx.qtcAdd;
     return r;
@@ -203,14 +214,44 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
       fitAxis(ks, r.axis);
     }
     if (r.fx.sine > 0) ks.forEach(function (kk) { kk.w = Math.min(kk.w * 1.35, Math.min(kk.t, 1 - kk.t) / 3); });
-    return { dur: r.qrsEff / 1000, kernels: ks };
+    // Early repolarisation: a small terminal notch (J wave) in the inferolateral leads. CLINICIAN REVIEW
+    if (r.er > 0) ks.push(k(0.9, 0.05, G.scale(ER_J, 0.35 * r.er), 'j'));
+    let dur = r.qrsEff / 1000;
+    if (r.deltaMs > 0) {
+      // Delta wave: slow muscle-to-muscle activation from the pathway, then the normal
+      // activation fuses with it and finishes slightly earlier than it would alone.
+      const d = r.deltaMs / 1000, base = dur * 0.88, total = d + base;
+      ks.forEach(function (kk) { kk.t = (d + kk.t * base) / total; kk.w = kk.w * base / total; });
+      ks.unshift(k(0.75 * d / total, 0.75 * d / total / 3, G.scale(DELTA_DIR, 0.55 * Math.min(1, r.wpw)), 'delta'));
+      dur = total;
+    }
+    return { dur: dur, kernels: ks };
   }
+  // Direction of the delta wave for a left lateral accessory pathway: activation starts at
+  // the lateral mitral annulus and runs rightward and forward, so the delta wave is
+  // positive in V1 ("type A") and negative or flat in I and aVL. CLINICIAN REVIEW
+  const DELTA_DIR = G.unit([-0.45, 0.45, 0.75]);
+  const ER_J = G.unit([0.55, 0.65, 0.5]);
 
   function ventricularQRS(r, kind) {
-    const ks = kind === 'paced' ? LOOPS.paced() : LOOPS.ventricular();
-    fitAxis(ks, kind === 'paced' ? r.paced.axis : r.ventAxis);
-    const dur = (kind === 'paced' ? Math.max(140, r.qrs + 60) : Math.max(150, r.qrs + 70)) * r.fx.qrsMult;
+    // A PVC from the right-ventricular outflow tract activates like pacing from the right
+    // ventricle (LBBB-like) but from above, so its axis is inferior. CLINICIAN REVIEW
+    const ks = kind === 'paced' || kind === 'pvc' ? LOOPS.paced() : LOOPS.ventricular();
+    fitAxis(ks, kind === 'paced' ? r.paced.axis : kind === 'pvc' ? r.pvcAxis : r.ventAxis);
+    if (kind === 'pvc') ks.forEach(function (kk) { kk.v = G.scale(kk.v, 1.35); });
+    const dur = (kind === 'paced' ? Math.max(140, r.qrs + 60) : kind === 'pvc' ? Math.max(140, r.qrs + 55) : Math.max(150, r.qrs + 70)) * r.fx.qrsMult;
     return { dur: dur / 1000, kernels: ks };
+  }
+  /* Torsades de pointes: wide complexes with no separate T wave, whose axis turns
+     through 180 deg every few seconds, so in any one lead they swell, shrink through
+     a node and come back with the opposite polarity. phase in radians. CLINICIAN REVIEW */
+  function torsadesQRS(r, phase, cycle) {
+    // One biphasic, sine-like complex filling the whole cycle (no isoelectric gap, no separate T).
+    const base = [0, 1.1, 0.45];
+    const ks = [k(0.27, 0.12, base.slice(), 'main'), k(0.72, 0.14, G.scale(base, -0.75), 'main')];
+    const ang = (phase * 180 / Math.PI) % 360;
+    ks.forEach(function (kk) { kk.v = G.rotFrontal(kk.v, ang - 90); kk.v = G.scale(kk.v, 0.4 + 0.6 * Math.abs(Math.cos(phase))); });
+    return { dur: Math.min(0.32, Math.max(0.2, cycle || 0.26)), kernels: ks };
   }
   function escapeQRS(r) {
     // Ventricular escape: wide, LBBB-like with a leftward axis. CLINICIAN REVIEW
@@ -226,7 +267,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     let tv;
     const c = r.conduction;
     if (r.tVector) tv = r.tVector.slice();
-    else if (kind === 'vent' || kind === 'paced' || kind === 'escape' || c.lbbb) {
+    else if (kind === 'vent' || kind === 'paced' || kind === 'escape' || kind === 'pvc' || c.lbbb) {
       tv = G.scale(mean, -0.55);                     // secondary: opposite the QRS
     } else {
       tv = G.rotFrontal(NORMAL_T, clamp(0.4 * (r.axis - 60), -40, 30));
@@ -239,6 +280,9 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
         tv = G.add(G.scale(tv, 1 - r.strain), G.scale(G.unit(main.v), -0.45 * r.strain));
       }
       if (r.rvh > 0) tv = G.add(tv, G.scale([-0.3, 0.1, 0.9], -0.25 * r.rvh));
+      if (r.wpw > 0) tv = G.add(G.scale(tv, 1 - 0.4 * Math.min(1, r.wpw)), G.scale(DELTA_DIR, -0.18 * Math.min(1, r.wpw)));   // secondary: away from the delta wave
+      if (r.er > 0) tv = G.scale(tv, 1 + 0.35 * r.er);   // early repolarisation: prominent T waves
+      if (r.juvenileT > 0) tv = G.add(tv, [0.05 * r.juvenileT, 0, -0.5 * r.juvenileT]);   // T turned posterior: inverted right precordial T. CLINICIAN REVIEW
     }
     tv = G.scale(tv, r.tScale * r.fx.tAmp);
     return tv;
@@ -300,6 +344,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     const dur = r.pDurEff / 1000;
     let ks;
     if (kind === 'ectopic') ks = [k(0.5, 0.1667, [0.06, -0.12, 0.03])];          // low atrial: superior P
+    else if (MAT_P[kind]) ks = [k(0.5, 0.1667, MAT_P[kind].slice())];
     else if (kind === 'retro') ks = [k(0.5, 0.1667, [-0.02, -0.13, 0.04])];     // retrograde: negative in II, III, aVF
     else {
       const ra = 1 + 1.6 * r.rae, la = 1 + 0.6 * r.lae;
@@ -310,8 +355,16 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     }
     const scale = r.fx.pScale;
     ks.forEach(function (kk) { kk.v = G.scale(kk.v, scale); });
-    return { dur: kind === 'retro' ? 0.08 : (kind === 'ectopic' ? 0.09 : dur), kernels: ks };
+    return { dur: kind === 'retro' ? 0.08 : (kind === 'ectopic' || MAT_P[kind] ? 0.09 : dur), kernels: ks };
   }
+  /* Ectopic atrial foci, each with its own P direction: a premature atrial beat (pac)
+     and the competing foci of multifocal atrial tachycardia (mat1-3). CLINICIAN REVIEW */
+  const MAT_P = {
+    pac: [0.11, 0.03, -0.05],      // high left atrium: upright in I, flat inferiorly
+    mat1: [0.13, 0.03, 0.04],      // axis about +15 deg
+    mat2: [-0.03, 0.15, 0.02],     // axis about +100 deg: negative in I
+    mat3: [0.08, -0.10, 0.05]      // axis about -50 deg: negative inferiorly
+  };
 
   function flutterWave(r) {
     // Typical (counter-clockwise) flutter: slow superior downslope, quick upstroke:
@@ -328,8 +381,8 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
   return {
     DEFAULTS: DEFAULTS, resolve: resolve, merge: merge,
     conductedQRS: conductedQRS, ventricularQRS: ventricularQRS, escapeQRS: escapeQRS,
-    tVectorFor: tVectorFor, injuryVector: injuryVector, repolarisation: repolarisation,
-    pWave: pWave, flutterWave: flutterWave, tangentFraction: tangentFraction,
+    tVectorFor: tVectorFor, ER_J: ER_J, injuryVector: injuryVector, repolarisation: repolarisation,
+    pWave: pWave, flutterWave: flutterWave, torsadesQRS: torsadesQRS, MAT_P: MAT_P, tangentFraction: tangentFraction,
     transitionOf: transitionOf, precordialAreas: precordialAreas, INJURY_DIRS: INJURY_DIRS
   };
 });
