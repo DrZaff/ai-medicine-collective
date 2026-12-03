@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-03",
+  "headline": "Building AI competencies in med ed, and an LLM's suggestion lifts specialists' accuracy in dizziness cases",
+  "intro": "Today's med-ed review covers an npj Digital Medicine perspective on which AI skills learners and faculty need and how programs might teach and assess them. The study review is a small preprint where seeing a language model's diagnosis improved vestibular subspecialists' accuracy, though it sometimes talked them out of correct answers.",
+  "items": [
+    {
+      "title": "A GCIEM perspective on AI integration and competency development in medical education",
+      "source": "npj Digital Medicine",
+      "url": "https://www.nature.com/articles/s41746-026-03548-8",
+      "published": "2026-12-03",
+      "category": "education",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "This is a perspective piece, not an original study. It was written through the Global Consortium of Innovation and Engineering in Medicine (GCIEM) and draws on published literature and member institutions' experience to describe how AI is being brought into undergraduate, graduate and continuing medical education. It names the competencies it sees as essential for AI-enabled practice: AI literacy, critical appraisal, human–AI collaboration, ethical reasoning, interdisciplinary teamwork, reflective practice and implementation readiness. It calls for closer alignment of curricula, competency frameworks and assessment, with faculty development, equity and governance as priorities.",
+      "why_it_matters": "Curriculum leads and program directors can use the competency list as a checklist for mapping where their teaching already covers AI skills and where it doesn't. The authors also flag that AI-enabled assessment still needs proper validation before programs lean on it.",
+      "teaser": "A cross-institution perspective lists the AI skills trainees need, from critical appraisal to human–AI teamwork"
+    },
+    {
+      "title": "Effects of large language model assistance on subspecialist accuracy and confidence in vestibular diagnosis",
+      "source": "medRxiv (preprint)",
+      "url": "https://www.medrxiv.org/content/10.64898/2026.11.29.26369233v1",
+      "published": "2026-11-30",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_help_improved",
+      "summary": "Task: diagnosing vestibular (dizziness and balance) disorders from 61 written casebook histories. AI: the best-performing large language model setup out of 34 configurations tested; the abstract does not name the model. Humans: four vestibular subspecialists gave a diagnosis, then reconsidered it after seeing the model's answer. A separate benchmark compared the model alone with five subspecialists. Main measure, top-1 accuracy: seeing the model's diagnosis raised clinicians' accuracy from 48% to 71% (difference 23 percentage points; 95% CI 17–29). When the model was wrong, overall accuracy did not change, but clinicians dropped 4 of 8 correct answers, and their confidence rose for correct and incorrect answers alike. In the benchmark, the model was correct in 80% of cases versus 47% for the clinicians on average. Main limitation: this is a non-peer-reviewed preprint with very few clinicians, using written textbook cases rather than real patients, and the authors say prospective evaluation is needed.",
+      "why_it_matters": "An AI's second opinion can raise accuracy, but in this study it also pulled some experts off correct answers and made them more confident whether they were right or wrong. Teaching trainees to check an AI's suggestion against their own reasoning matters as much as the accuracy gain.",
+      "teaser": "An LLM's diagnosis raised specialists' accuracy from 48% to 71% on written cases, but also swayed some correct calls"
+    }
+  ],
+  "tags": [
+    "ai competencies",
+    "automation bias",
+    "diagnostic accuracy",
+    "faculty development",
+    "large language models",
+    "medical education",
+    "preprint",
+    "vestibular disorders"
+  ],
+  "generated_by": "claude-opus-5-5"
+}

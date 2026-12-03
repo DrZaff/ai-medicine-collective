@@ -1,0 +1,14 @@
+Building AI competencies in med ed, and an LLM's suggestion lifts specialists' accuracy in dizziness cases
+
+Today's med-ed review covers an npj Digital Medicine perspective on which AI skills learners and faculty need and how programs might teach and assess them. The study review is a small preprint where seeing a language model's diagnosis improved vestibular subspecialists' accuracy, though it sometimes talked them out of correct answers.
+
+Med-ed: A GCIEM perspective on AI integration and competency development in medical education (npj Digital Medicine)
+AI vs physician: Effects of large language model assistance on subspecialist accuracy and confidence in vestibular diagnosis (medRxiv (preprint))
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-03 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #AiCompetencies #AutomationBias #DiagnosticAccuracy #FacultyDevelopment #LargeLanguageModels #Preprint
