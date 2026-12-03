@@ -1,0 +1,2883 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="modern">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vector: 12-lead ECG from one heart vector – AI Medicine Collective</title>
+<meta name="description" content="Learn the 12-lead ECG from one model of the heart's electrical vector: change the rate, axis, conduction or potassium and every lead changes together. Measure with calipers and check yourself.">
+<meta name="theme-color" content="#0d2a1d">
+<link rel="icon" href="../images/logo.svg" type="image/svg+xml">
+<meta property="og:site_name" content="AI Medicine Collective">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vector: 12-lead ECG from one heart vector">
+<meta property="og:description" content="An interactive ECG learning hub: one physiologic model drives all twelve leads, with calipers and graded challenges. Every tracing is synthetic.">
+<meta property="og:image" content="https://www.aimedicinecollective.com/images/share-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Built by apps/vector-src/build.mjs from the files in apps/vector-src/. Edit those, then rebuild. -->
+<script>try{if(localStorage.getItem("amc-theme")==="terminal")document.documentElement.setAttribute("data-theme","terminal")}catch(e){}</script>
+<style>
+/* Vector styles. Two themes from one sheet, chosen by <html data-theme>:
+   "modern" (light: white cards on pale grey, dark-green brand, Inter and
+   Fraunces) and "terminal" (green phosphor on black). The choice is shared
+   with the rest of the site through localStorage["amc-theme"]. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("../fonts/inter.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("../fonts/fraunces.woff2") format("woff2"); }
+
+:root, [data-theme="modern"] {
+  --bg: #f3f5f4; --card: #ffffff; --ink: #15201a; --muted: #56655c; --line: #dce3df;
+  --brand: #0b5d3b; --brand-ink: #ffffff; --accent: #1f8a5b; --pass: #157347; --fail: #b3261e;
+  --focus: #0b5d3b; --band: #0d2a1d; --band-ink: #e6f2ec; --soft: #eef4f0;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Fraunces", Georgia, serif; --head-case: none; --head-track: -0.01em;
+  --radius: 14px; --shadow: 0 1px 2px rgb(16 32 24 / 0.06), 0 6px 20px rgb(16 32 24 / 0.06);
+  color-scheme: light;
+}
+[data-theme="terminal"] {
+  --bg: #000000; --card: #020802; --ink: #e9f1eb; --muted: #9db8a6; --line: rgb(0 255 102 / 0.28);
+  --brand: #00ff66; --brand-ink: #000000; --accent: #00cc55; --pass: #00ff66; --fail: #ff5555;
+  --focus: #00ff66; --band: #000000; --band-ink: #e9f1eb; --soft: rgb(0 255 102 / 0.06);
+  --font: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, "Roboto Mono", monospace;
+  --font-head: "Courier New", ui-monospace, monospace; --head-case: uppercase; --head-track: 0.08em;
+  --radius: 2px; --shadow: 0 0 0 1px rgb(0 255 102 / 0.25), 0 0 14px rgb(0 255 102 / 0.08);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font); overflow-x: clip; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 max(16px, 3vw); }
+h1, h2 { font-family: var(--font-head); text-transform: var(--head-case); letter-spacing: var(--head-track); line-height: 1.15; margin: 0 0 10px; }
+h1 { font-size: clamp(30px, 4.6vw, 50px); font-weight: 600; text-wrap: balance; }
+h2 { font-size: 21px; font-weight: 600; }
+[data-theme="terminal"] h1, [data-theme="terminal"] h2 { color: var(--brand); font-weight: 700; }
+a { color: var(--brand); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.small { font-size: 14px; color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.top { background: var(--band); color: var(--band-ink); padding: 10px 0 30px; border-top: 4px solid transparent; border-image: linear-gradient(90deg, #5be3b0, #3cc6e0) 1; }
+[data-theme="terminal"] .top { border-image: none; border-top-color: var(--brand); border-bottom: 1px dashed var(--accent); }
+.top h1 { color: #ffffff; }
+[data-theme="terminal"] .top h1 { color: var(--brand); text-shadow: 0 0 10px rgb(0 255 102 / 0.45); }
+.top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; }
+.back { color: var(--band-ink); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+.back:hover { text-decoration: underline; }
+.eyebrow { font: 600 12px/1.4 ui-monospace, Menlo, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #8fe3bf; margin: 18px 0 8px; }
+[data-theme="terminal"] .eyebrow { color: var(--muted); }
+.lede { max-width: 68ch; margin: 0; color: #c9ddd2; font-size: 17px; }
+[data-theme="terminal"] .lede { color: var(--ink); }
+
+main.wrap { display: flex; flex-direction: column; gap: 16px; margin-top: -14px; padding-bottom: 32px; }
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; min-width: 0; }
+[data-theme="terminal"] .card { border: 1px solid var(--line); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row.between { justify-content: space-between; }
+
+.btn { min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: 600 15px/1.2 var(--font); cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.go { background: linear-gradient(135deg, #0b5d3b, #127a4f); border-color: transparent; color: #fff; }
+[data-theme="terminal"] .btn { border-radius: 2px; background: transparent; text-transform: uppercase; letter-spacing: 0.06em; font-size: 14px; border-color: var(--accent); color: var(--brand); }
+[data-theme="terminal"] .btn.go { background: transparent; border-color: #ffe600; color: #ffe600; }
+[data-theme="terminal"] .btn:hover { box-shadow: 0 0 8px rgb(0 255 102 / 0.5); }
+.btn.quiet { background: transparent; color: inherit; border-color: currentColor; }
+.top .btn.quiet { color: var(--band-ink); border-color: rgb(255 255 255 / 0.35); }
+.btn.icon { min-width: 44px; padding: 8px 10px; }
+.btn.file { display: inline-flex; align-items: center; position: relative; }
+.btn.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field.wide { flex: 1 1 260px; }
+.field label, .range-head label { font-size: 13px; font-weight: 600; color: var(--muted); }
+select, input[type="range"] { font: 16px var(--font); color: var(--ink); }
+select { min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); max-width: 100%; }
+[data-theme="terminal"] select { border-radius: 2px; background: #000; border-color: var(--accent); }
+.check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--brand); }
+.zoom { display: flex; gap: 6px; }
+
+.paper-card { padding: 14px 14px 10px; }
+.paper-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: flex-start; margin: 2px 6px 10px; }
+.strip-title { margin: 0; font-size: 22px; }
+.strip-summary { margin: 2px 0 0; color: var(--muted); font-size: 15px; max-width: 72ch; }
+.cal-status { margin: 0; font: 600 15px/1.4 ui-monospace, Menlo, monospace; color: var(--brand); min-height: 1.4em; }
+.paper-scroll { overflow: auto; max-width: 100%; border-radius: 8px; border: 1px solid var(--line); overscroll-behavior-x: contain; }
+.paper-inner { position: relative; width: max-content; }
+#paper { display: block; cursor: zoom-in; }
+.cal-layer { position: absolute; left: 0; top: 0; pointer-events: none; }
+.cal-line { position: absolute; border: 0 solid #1463ff; }
+.cal-time .cal-line { border-left-width: 1.5px; margin-left: -0.75px; }
+.cal-amp .cal-line { border-top-width: 1.5px; margin-top: -0.75px; }
+.cal-bar { position: absolute; border: 0 dashed #1463ff; }
+.cal-time .cal-bar { border-top-width: 1.5px; }
+.cal-amp .cal-bar { border-left-width: 1.5px; }
+.cal-handle { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 2px solid #fff; background: #1463ff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); pointer-events: auto; touch-action: none; cursor: grab; padding: 0; }
+.cal-handle::after { content: ""; position: absolute; inset: -8px; }
+.cal-handle.dragging { cursor: grabbing; transform: scale(1.12); }
+.cal-readout { position: absolute; transform: translateX(-50%); background: #1463ff; color: #fff; font: 600 13px/1 ui-monospace, Menlo, monospace; padding: 5px 7px; border-radius: 6px; white-space: nowrap; }
+.cal-march { position: absolute; inset: 0; }
+.cal-tick { position: absolute; top: 0; bottom: 0; border-left: 1.5px dotted #1463ff; opacity: 0.7; }
+[data-theme="terminal"] .cal-line, [data-theme="terminal"] .cal-bar, [data-theme="terminal"] .cal-tick { border-color: #00e5ff; }
+[data-theme="terminal"] .cal-handle { background: #00e5ff; border-color: #000; border-radius: 2px; }
+[data-theme="terminal"] .cal-readout { background: #000; color: #00e5ff; border: 1px solid #00e5ff; border-radius: 2px; }
+
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.meas th { font-weight: 500; color: var(--muted); width: 50%; }
+.meas td { font-weight: 600; }
+.leads { font-size: 14px; min-width: 420px; }
+.leads th[scope="col"] { color: var(--muted); font-weight: 600; }
+.table-scroll { overflow-x: auto; }
+details { margin-top: 12px; }
+summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "\25B8"; color: var(--brand); transition: transform 0.15s; }
+details[open] > summary::before { transform: rotate(90deg); }
+
+.criteria { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.criteria li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+.criteria li.none { display: block; color: var(--muted); }
+.criteria .mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-weight: 800; color: #fff; background: var(--pass); }
+.criteria .fail .mark { background: var(--fail); }
+[data-theme="terminal"] .criteria .mark { color: #000; border-radius: 2px; }
+.criteria .val { color: var(--muted); font-size: 14px; }
+.criteria .rule { margin: 4px 0 0; font-size: 15px; }
+.criteria .source { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+.params { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 8px 0 12px; }
+.pgroup { border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px 12px; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.pgroup legend { font-weight: 700; padding: 0 6px; }
+.range-head { display: flex; justify-content: space-between; gap: 8px; }
+.range output { font: 600 14px ui-monospace, Menlo, monospace; color: var(--brand); }
+input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--brand); }
+
+.challenge .row { margin: 10px 0; }
+.challenge-prompt { margin: 0; max-width: 72ch; }
+.challenge-result .score { font: 700 24px/1.2 var(--font-head); color: var(--brand); margin: 6px 0; }
+.challenge-result p { margin: 4px 0; max-width: 72ch; }
+
+.lead-dialog { width: min(1100px, calc(100vw - 24px)); max-width: none; border: 0; border-radius: var(--radius); padding: 14px; background: var(--card); color: var(--ink); }
+.lead-dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.dialog-head h2 { margin: 0; }
+
+.about p { max-width: 72ch; }
+.foot { border-top: 1px solid var(--line); padding: 22px 0 36px; }
+.disclaimer { font-weight: 700; margin: 0 0 6px; }
+.foot .row { margin-top: 12px; }
+
+@media (max-width: 600px) {
+  .card { padding: 14px; }
+  .paper-card { padding: 10px 8px; }
+  .toolbar .field { flex: 1 1 140px; }
+  .toolbar .field.wide { flex-basis: 100%; }
+  h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="app"><noscript><p style="padding:24px">Vector needs JavaScript to draw the ECG.</p></noscript></div>
+<script>
+/* Vector module registry.
+   A tiny define/require so the app's modules (model/, ecgpaper/, curriculum/,
+   game/, storage/, ui/) stay separate inside one HTML file and load the same
+   way in the Node tests (tests/run.mjs). No outside code. */
+var Vector = (function () {
+  'use strict';
+  var defs = {};
+  var cache = {};
+  function define(name, deps, factory) {
+    if (defs[name]) throw new Error('Module defined twice: ' + name);
+    defs[name] = { deps: deps, factory: factory };
+  }
+  function require(name) {
+    if (Object.prototype.hasOwnProperty.call(cache, name)) return cache[name];
+    var d = defs[name];
+    if (!d) throw new Error('Unknown module: ' + name);
+    var mod = d.factory.apply(null, d.deps.map(require));
+    cache[name] = mod;
+    return mod;
+  }
+  return { define: define, require: require, modules: function () { return Object.keys(defs); } };
+})();
+
+// ---- model/geometry.js ----
+/* model/geometry: how the heart's dipole H(t) becomes 12 leads.
+
+   Coordinates (body axes, the patient facing you):
+     x = left, y = inferior (toward the feet), z = anterior (toward the chest wall).
+
+   LIMB LEADS: the hexaxial frontal plane. Lead I points to 0 deg, II to +60,
+   III to +120 (angles measured from +x toward +y, i.e. clockwise as drawn on
+   the hexaxial diagram). I, II and III are projections of H onto unit vectors.
+   The augmented leads follow from Goldberger's equations
+     aVR = -(I + II)/2,  aVL = (I - III)/2,  aVF = (II + III)/2,
+   so they point to -150, -30 and +90 deg with length sqrt(3)/2. Einthoven's law
+   (II = I + III) and aVR + aVL + aVF = 0 therefore hold exactly.
+
+   PRECORDIAL LEADS: the Dower transform (Dower GE, Machado HB, Osborne JA.
+   On deriving the electrocardiogram from vectorcardiographic leads. Clin
+   Cardiol 1980;3:87-95), which synthesises V1-V6 from orthogonal Frank X, Y, Z
+   leads. Its pseudo-inverse is the "inverse Dower" matrix (Edenbrandt L,
+   Pahlm O. Vectorcardiogram synthesized from a 12-lead ECG: superiority of the
+   inverse Dower matrix. J Electrocardiol 1988;21:361-7). The forward values
+   below were checked on 2026-12-03 by taking the pseudo-inverse of the
+   published inverse-Dower table (as reprinted in PMC6678609, Table 2); they
+   agree to +/-0.003. Frank's Z is positive POSTERIORLY, so our anterior z
+   enters with the opposite sign.
+   The model's dipole is treated as if it were the Frank X, Y, Z leads: an
+   idealised, orthogonal teaching model, not a torso simulation.
+
+   ELECTRODES: leads are built from electrode potentials (RA, LA, LL, V1-V6,
+   with Wilson's central terminal at 0), so noise lands on electrodes and a
+   swapped limb electrode changes exactly the leads it would on a real cart. */
+Vector.define('model/geometry', [], function () {
+  'use strict';
+  const DEG = Math.PI / 180;
+  const R32 = Math.sqrt(3) / 2;
+  const LEADS = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
+  const LIMB_ANGLES = { I: 0, II: 60, III: 120, aVR: -150, aVL: -30, aVF: 90 };
+
+  // Dower 1980, columns Frank X, Y, Z (Z posterior-positive).
+  const DOWER = {
+    V1: [-0.515, 0.157, -0.917],
+    V2: [0.044, 0.164, -1.387],
+    V3: [0.882, 0.098, -1.277],
+    V4: [1.213, 0.127, -0.601],
+    V5: [1.125, 0.127, -0.086],
+    V6: [0.831, 0.076, 0.230]
+  };
+  const PRECORDIAL = ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
+
+  // Lead vectors in model coordinates: lead = dot(LEAD_VECTORS[name], H).
+  const LEAD_VECTORS = {
+    I: [1, 0, 0],
+    II: [0.5, R32, 0],
+    III: [-0.5, R32, 0],
+    aVR: [-0.75, -R32 / 2, 0],
+    aVL: [0.75, -R32 / 2, 0],
+    aVF: [0, R32, 0]
+  };
+  PRECORDIAL.forEach(function (k) {
+    const d = DOWER[k];
+    LEAD_VECTORS[k] = [d[0], d[1], -d[2]];
+  });
+
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function norm(a) { return Math.sqrt(dot(a, a)); }
+  function unit(a) { const n = norm(a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; }
+  function scale(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
+  function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+
+  // Frontal-plane rotation (about the anterior axis): +deg turns left toward inferior.
+  function rotFrontal(v, deg) {
+    const c = Math.cos(deg * DEG), s = Math.sin(deg * DEG);
+    return [v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]];
+  }
+  // Horizontal-plane rotation (about the vertical axis): +deg turns left toward anterior.
+  function rotHorizontal(v, deg) {
+    const c = Math.cos(deg * DEG), s = Math.sin(deg * DEG);
+    return [v[0] * c - v[2] * s, v[1], v[0] * s + v[2] * c];
+  }
+  function frontalAngle(v) { return Math.atan2(v[1], v[0]) / DEG; }
+  function wrapDeg(a) { let x = ((a + 180) % 360 + 360) % 360 - 180; if (x === -180) x = 180; return x; }
+
+  // Electrode potentials for one sample (Wilson's central terminal = 0).
+  // I = LA - RA = x, II = LL - RA = x/2 + y*sqrt(3)/2.
+  function electrodesAt(x, y, z, out) {
+    const I = x, II = 0.5 * x + R32 * y;
+    out.RA = -(I + II) / 3;
+    out.LA = (2 * I - II) / 3;
+    out.LL = (2 * II - I) / 3;
+    for (let i = 0; i < 6; i++) {
+      const d = DOWER[PRECORDIAL[i]];
+      out[PRECORDIAL[i]] = d[0] * x + d[1] * y - d[2] * z;
+    }
+    return out;
+  }
+
+  // Which physical electrode each cable is really attached to.
+  const REVERSALS = {
+    none: { label: 'Correct placement' },
+    'LA-RA': { label: 'Left and right arm electrodes swapped', swap: ['LA', 'RA'] },
+    'RA-LL': { label: 'Right arm and left leg electrodes swapped', swap: ['RA', 'LL'] },
+    'LA-LL': { label: 'Left arm and left leg electrodes swapped', swap: ['LA', 'LL'] }
+  };
+
+  // Electrode arrays -> 12 lead arrays (applies a reversal by swapping cables).
+  function leadsFromElectrodes(e, reversal) {
+    let RA = e.RA, LA = e.LA, LL = e.LL;
+    const rev = REVERSALS[reversal] || REVERSALS.none;
+    if (rev.swap) {
+      const m = { RA: RA, LA: LA, LL: LL };
+      const a = rev.swap[0], b = rev.swap[1];
+      const t = m[a]; m[a] = m[b]; m[b] = t;
+      RA = m.RA; LA = m.LA; LL = m.LL;
+    }
+    const n = RA.length;
+    const out = {};
+    LEADS.forEach(function (k) { out[k] = new Float32Array(n); });
+    // Wilson's terminal of the (possibly swapped) limb electrodes is unchanged by a swap.
+    for (let i = 0; i < n; i++) {
+      const ra = RA[i], la = LA[i], ll = LL[i];
+      const wct = (ra + la + ll) / 3;
+      out.I[i] = la - ra;
+      out.II[i] = ll - ra;
+      out.III[i] = ll - la;
+      out.aVR[i] = ra - (la + ll) / 2;
+      out.aVL[i] = la - (ra + ll) / 2;
+      out.aVF[i] = ll - (ra + la) / 2;
+      for (let j = 0; j < 6; j++) out[PRECORDIAL[j]][i] = e[PRECORDIAL[j]][i] - wct;
+    }
+    return out;
+  }
+
+  return {
+    DEG: DEG, R32: R32, LEADS: LEADS, LIMB_ANGLES: LIMB_ANGLES, DOWER: DOWER,
+    PRECORDIAL: PRECORDIAL, LEAD_VECTORS: LEAD_VECTORS, REVERSALS: REVERSALS,
+    dot: dot, norm: norm, unit: unit, scale: scale, add: add,
+    rotFrontal: rotFrontal, rotHorizontal: rotHorizontal, frontalAngle: frontalAngle, wrapDeg: wrapDeg,
+    electrodesAt: electrodesAt, leadsFromElectrodes: leadsFromElectrodes
+  };
+});
+
+// ---- model/kernels.js ----
+/* model/kernels: each wave (P, QRS, T, U, flutter wave) is a short trajectory
+   of the dipole, written as a sum of Gaussian kernels per axis, in the spirit
+   of the ECGSYN dynamical model (McSharry PE, Clifford GD, Tarassenko L,
+   Smith LA. A dynamical model for generating synthetic electrocardiogram
+   signals. IEEE Trans Biomed Eng 2003;50:289-94). Unlike ECGSYN, each kernel
+   carries a 3D vector, so one change moves all 12 leads consistently.
+
+   A kernel is { t, w, v }: centre and width as fractions of the wave's
+   duration, and a vector in mV. The bump is a Gaussian cut at +/-3 sigma and
+   lowered by its edge value so it starts and ends at exactly zero: every wave
+   has a true onset and offset, which keeps the intervals honest. */
+Vector.define('model/kernels', [], function () {
+  'use strict';
+  const EDGE = Math.exp(-4.5);
+  const NORM = 1 / (1 - EDGE);
+
+  function bump(u) {
+    if (u <= -3 || u >= 3) return 0;
+    return (Math.exp(-0.5 * u * u) - EDGE) * NORM;
+  }
+
+  // Buffer of dipole samples: { start (s), fs, n, x, y, z }.
+  function buffer(start, end, fs) {
+    const n = Math.round((end - start) * fs);
+    return { start: start, fs: fs, n: n, x: new Float64Array(n), y: new Float64Array(n), z: new Float64Array(n) };
+  }
+
+  function addKernel(buf, mu, sigma, v, gain) {
+    if (!(sigma > 0)) return;
+    const fs = buf.fs;
+    const a = Math.max(0, Math.ceil((mu - 3 * sigma - buf.start) * fs));
+    const b = Math.min(buf.n - 1, Math.floor((mu + 3 * sigma - buf.start) * fs));
+    const g = gain == null ? 1 : gain;
+    for (let i = a; i <= b; i++) {
+      const k = bump((buf.start + i / fs - mu) / sigma) * g;
+      buf.x[i] += v[0] * k; buf.y[i] += v[1] * k; buf.z[i] += v[2] * k;
+    }
+  }
+
+  // wave = { dur (s), kernels: [{t, w, v}] }, placed with its onset at `onset` (s).
+  function addWave(buf, wave, onset, gain) {
+    const d = wave.dur;
+    for (let i = 0; i < wave.kernels.length; i++) {
+      const k = wave.kernels[i];
+      addKernel(buf, onset + k.t * d, k.w * d, k.v, gain);
+    }
+  }
+
+  // Scalar shape of a wave along a direction, sampled on [0, 1] (n points).
+  function scalarShape(kernels, dir, n) {
+    const out = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1);
+      let s = 0;
+      for (let j = 0; j < kernels.length; j++) {
+        const k = kernels[j];
+        const a = k.v[0] * dir[0] + k.v[1] * dir[1] + k.v[2] * dir[2];
+        s += a * bump((u - k.t) / k.w);
+      }
+      out[i] = s;
+    }
+    return out;
+  }
+
+  // Area-weighted mean vector of a wave (the "mean QRS vector"): each bump's
+  // area is proportional to its width, so the mean is sum(v * w).
+  function meanVector(kernels) {
+    const m = [0, 0, 0];
+    kernels.forEach(function (k) { m[0] += k.v[0] * k.w; m[1] += k.v[1] * k.w; m[2] += k.v[2] * k.w; });
+    return m;
+  }
+
+  function smoothstep(e0, e1, x) {
+    if (x <= e0) return 0;
+    if (x >= e1) return 1;
+    const t = (x - e0) / (e1 - e0);
+    return t * t * (3 - 2 * t);
+  }
+
+  return { bump: bump, buffer: buffer, addKernel: addKernel, addWave: addWave, scalarShape: scalarShape, meanVector: meanVector, smoothstep: smoothstep };
+});
+
+// ---- model/tangent.js ----
+/* model/tangent: the tangent method for the end of the T wave: the point
+   where the tangent to the steepest part of the T wave's downslope crosses
+   the baseline (Lepeschkin E, Surawicz B. The measurement of the Q-T
+   interval of the electrocardiogram. Circulation 1952;6:378-88; the method
+   the AHA 2009 recommendations, Part IV, describe as the usual manual one).
+   Used by the measurement code (on the strip) and by the model (to place a
+   T wave so the measured QT equals the QT asked for). */
+Vector.define('model/tangent', [], function () {
+  'use strict';
+  // y: non-negative curve (e.g. RMS across leads), baseline 0, sampled every dt.
+  // from/to: index range to search. Returns { peak, steep, end } as fractional indices, or null.
+  // peakAt (optional): use this index as the T peak instead of the window's maximum.
+  function tangentEnd(y, from, to, dt, peakAt) {
+    from = Math.max(1, from | 0);
+    to = Math.min(y.length - 2, to | 0);
+    if (to - from < 4) return null;
+    let peak = from;
+    if (peakAt != null) peak = peakAt;
+    else for (let i = from; i <= to; i++) if (y[i] > y[peak]) peak = i;
+    if (y[peak] <= 0) return null;
+    // Follow the downslope until it stops falling (a U wave or the next P may follow).
+    let stop = peak;
+    while (stop < to && y[stop + 1] <= y[stop] + 1e-9) stop++;
+    let steep = -1, slope = 0;
+    for (let i = peak + 1; i < stop; i++) {
+      const s = (y[i + 1] - y[i - 1]) / (2 * dt);
+      if (s < slope) { slope = s; steep = i; }
+    }
+    if (steep < 0 || slope >= 0) return { peak: peak, steep: stop, end: stop };
+    const endIdx = steep + (-y[steep] / slope) / dt;
+    return { peak: peak, steep: steep, end: endIdx };
+  }
+  return { tangentEnd: tangentEnd };
+});
+
+// ---- model/physiology.js ----
+/* model/physiology: physiologic parameters -> the waves of one beat.
+
+   Every wave is a set of kernels (see model/kernels). The QRS loop is built
+   from a canonical loop for the conduction pattern, then turned in the
+   horizontal plane to put the precordial transition where it was asked for,
+   then in the frontal plane so the mean QRS vector has exactly the axis asked
+   for. Repolarisation (T) is concordant with normal conduction and
+   "secondary" (opposite the late, slow forces) when conduction is abnormal.
+   ST deviation is an injury-current vector per myocardial territory.
+
+   Numbers that a physician should check are marked CLINICIAN REVIEW. */
+Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tangent'], function (G, K, Tan) {
+  'use strict';
+
+  const DEFAULTS = {
+    rate: 72,              // ventricular rate for sinus/junctional/ventricular/paced rhythms (bpm)
+    rhythm: 'sinus',       // sinus | atrial | flutter | af | junctional | ventricular | paced
+    pr: 160,               // ms, P onset to QRS onset
+    pDur: 100,             // ms
+    qrs: 90,               // ms
+    qtc: 410,              // ms, Fridericia-corrected QT the model aims for (QT = QTc x RR^(1/3))
+    axis: 60,              // deg, frontal mean QRS axis of conducted beats
+    transition: 3.5,       // precordial transition (3.5 = midway between V3 and V4). Reachable range 1-5:
+                           // turning the normal loop cannot move the transition beyond V5 in this lead model.
+    conduction: { rbbb: false, lbbb: false, lafb: false, lpfb: false },
+    av: { mode: '1:1', ratio: 4, increment: 80, escapeRate: 40, escapeSite: 'ventricular' },
+    lvh: 0, strain: 0, rvh: 0, rae: 0, lae: 0,
+    st: { lad: 0, lcx: 0, rca: 0, posterior: 0 },
+    tScale: 1, tWidth: 1, tVector: null, uAmp: 0,
+    k: 4.2,                // serum potassium, mmol/L
+    ca: 9.5,               // total serum calcium, mg/dL
+    sinusArrhythmia: 0,    // fractional RR swing with a 4 s breathing cycle
+    atrialRate: 80,        // independent atrial rate (VT, complete heart block)
+    flutterRate: 300, flutterConduction: [4],
+    afCV: 0.2,
+    retroP: 'after',       // junctional: before | hidden | after
+    ventAxis: -120,        // ventricular focus (VT) frontal axis
+    paced: { mode: 'VVI', axis: -70 },
+    noise: { wander: false, hum: false, muscle: false },
+    reversal: 'none',
+    seed: 1
+  };
+
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function merge(base, over) {
+    const out = {};
+    Object.keys(base).forEach(function (k) {
+      const b = base[k], o = over ? over[k] : undefined;
+      if (b && typeof b === 'object' && !Array.isArray(b)) out[k] = merge(b, o || {});
+      else out[k] = o === undefined ? b : o;
+    });
+    if (over) Object.keys(over).forEach(function (k) { if (!(k in base)) out[k] = over[k]; });
+    return out;
+  }
+
+  /* Electrolyte effects. CLINICIAN REVIEW: the ECG correlates loosely with the
+     serum level; these breakpoints are the classic teaching sequence
+     (Diercks DB, Shumaik GM, Harrigan RA, Brady WJ, Chan TC. Electrocardiographic
+     manifestations: electrolyte abnormalities. J Emerg Med 2004;27:153-60),
+     not thresholds a patient's ECG will respect. */
+  function electrolyteEffects(r) {
+    const e = { pScale: 1, pDurAdd: 0, prAdd: 0, qrsMult: 1, tAmp: 1, tDur: 1, peaked: 0, uAmp: 0, stDep: 0, qtcAdd: 0, sine: 0, noP: false };
+    const k = r.k;
+    if (k < 3.5) {                         // hypokalaemia: T flattens, U grows, ST sags
+      const s = clamp((3.5 - k) / 1.3, 0, 1);
+      e.tAmp *= 1 - 0.6 * s;
+      e.uAmp = 0.04 + 0.18 * s;
+      e.stDep = 0.06 * s;
+    }
+    if (k > 5.5) {                         // peaked, narrow, symmetric T
+      const p = clamp((k - 5.5) / 1.0, 0, 1);
+      e.peaked = p;
+      e.tAmp *= 1 + 1.7 * p;
+      e.tDur *= 1 - 0.35 * p;
+    }
+    if (k > 6.5) {                         // P flattens, PR and QRS lengthen
+      const q = clamp((k - 6.5) / 1.5, 0, 1);
+      e.pScale *= 1 - 0.85 * q;
+      e.pDurAdd += 40 * q;
+      e.prAdd += 60 * q;
+      e.qrsMult *= 1 + 0.55 * q;
+    }
+    if (k >= 8) {                          // sine wave
+      const s = clamp((k - 8) / 1.0, 0.4, 1);
+      e.sine = s;
+      e.noP = true;
+      e.qrsMult *= 1.25 + 0.25 * s;
+    }
+    const ca = r.ca;
+    if (ca < 8.5) e.qtcAdd += (8.5 - ca) * 45;     // hypocalcaemia: longer ST segment
+    if (ca > 10.5) e.qtcAdd -= (ca - 10.5) * 28;   // hypercalcaemia: shorter ST segment
+    return e;
+  }
+
+  function resolve(params) {
+    const r = merge(DEFAULTS, params || {});
+    r.fx = electrolyteEffects(r);
+    let qrs = r.qrs;
+    if (r.conduction.rbbb || r.conduction.lbbb) qrs = Math.max(qrs, r.conduction.lbbb ? 130 : 125);
+    r.qrsEff = qrs * r.fx.qrsMult;
+    r.prEff = r.pr + r.fx.prAdd;
+    r.pDurEff = r.pDur + r.fx.pDurAdd + 35 * r.lae;   // left atrial abnormality lengthens the P
+    r.qtcEff = r.qtc + r.fx.qtcAdd;
+    return r;
+  }
+
+  // ---------- canonical QRS loops (vectors in mV; t, w as fractions) ----------
+  // CLINICIAN REVIEW: loop shapes are teaching idealisations of the normal and
+  // blocked activation sequences.
+  function k(t, w, v, role) { return { t: t, w: w, v: v.slice(), role: role || '' }; }
+  const LOOPS = {
+    normal: function () { return [
+      k(0.14, 0.045, [-0.12, 0.08, 0.30], 'septal'),        // septum, left to right and forward
+      k(0.44, 0.095, [1.30, 1.00, -0.95], 'main'),          // LV free wall: left, inferior, back
+      k(0.78, 0.07, [-0.25, -0.30, -0.45], 'terminal')];     // basal, posterior-superior
+    },
+    lafb: function () { return [
+      k(0.14, 0.045, [-0.05, 0.32, 0.15], 'septal'),        // initial forces inferior and rightward
+      k(0.46, 0.10, [1.00, -1.25, -0.65], 'main'),          // then leftward and superior
+      k(0.80, 0.065, [0.15, -0.35, -0.30], 'terminal')];    // late in aVL
+    },
+    lpfb: function () { return [
+      k(0.14, 0.045, [0.22, -0.25, 0.15], 'septal'),        // initial forces superior and leftward
+      k(0.46, 0.10, [-0.30, 1.45, -0.65], 'main'),          // then inferior and rightward
+      k(0.80, 0.065, [-0.10, 0.30, -0.25], 'terminal')];
+    },
+    lbbb: function () { return [
+      k(0.10, 0.033, [0.25, 0.05, -0.15], 'initial'),       // septum activated right to left: no septal q
+      k(0.38, 0.09, [0.80, 0.30, -0.95], 'main'),           // slow LV activation through muscle
+      k(0.70, 0.095, [1.15, 0.10, -0.60], 'main')];         // second, later peak: notched, late R
+    },
+    rvh: function () { return [
+      k(0.14, 0.045, [-0.10, 0.10, 0.30], 'septal'),
+      k(0.44, 0.095, [-0.55, 1.10, 0.95], 'main'),          // right ventricle dominates: right and forward
+      k(0.78, 0.07, [-0.30, -0.10, 0.10], 'terminal')];
+    },
+    ventricular: function () { return [                      // a left-ventricular focus: RBBB-like, northwest axis
+      k(0.32, 0.105, [-0.60, -1.00, 1.05], 'main'),
+      k(0.68, 0.105, [-0.45, -0.55, 0.65], 'main')];
+    },
+    paced: function () { return [                            // right-ventricular apical pacing: LBBB-like, superior
+      k(0.18, 0.06, [0.30, -0.20, -0.20], 'initial'),
+      k(0.45, 0.10, [1.00, -0.40, -1.00], 'main'),
+      k(0.74, 0.085, [0.70, -0.25, -0.60], 'main')];
+    }
+  };
+  const RV_TERMINAL = { t: 0.76, w: 0.08, v: [-0.60, -0.05, 0.80], role: 'rv' };   // late right-ventricular forces (RBBB)
+
+  function precordialAreas(kernels) {
+    const m = K.meanVector(kernels);
+    return G.PRECORDIAL.map(function (name) { return G.dot(G.LEAD_VECTORS[name], m); });
+  }
+  // Continuous transition: 1..6, where net precordial area changes sign.
+  function transitionOf(areas) {
+    if (areas[0] >= 0) return 1;
+    for (let j = 1; j < 6; j++) {
+      if (areas[j] >= 0) return j + (-areas[j - 1]) / (areas[j] - areas[j - 1]);
+    }
+    return 6.5;
+  }
+  function rotateAll(kernels, fn, deg) { kernels.forEach(function (kk) { kk.v = fn(kk.v, deg); }); }
+
+  function fitAxis(kernels, axis) {
+    const m = K.meanVector(kernels);
+    rotateAll(kernels, G.rotFrontal, G.wrapDeg(axis - G.frontalAngle(m)));
+  }
+  function fitTransition(kernels, target) {
+    let best = 0, bestErr = Infinity;
+    for (let phi = -70; phi <= 70; phi += 0.5) {
+      const test = kernels.map(function (kk) { return { t: kk.t, w: kk.w, v: G.rotHorizontal(kk.v, phi) }; });
+      const err = Math.abs(transitionOf(precordialAreas(test)) - target);
+      if (err < bestErr - 1e-9) { bestErr = err; best = phi; }
+    }
+    rotateAll(kernels, G.rotHorizontal, best);
+  }
+
+  // The QRS of a conducted (supraventricular) beat.
+  function conductedQRS(r) {
+    const c = r.conduction;
+    let ks;
+    if (c.lbbb) ks = LOOPS.lbbb();
+    else if (c.lafb) ks = LOOPS.lafb();
+    else if (c.lpfb) ks = LOOPS.lpfb();
+    else if (r.rvh > 0) ks = LOOPS.rvh();
+    else ks = LOOPS.normal();
+    // Left ventricular hypertrophy: larger leftward-posterior forces. CLINICIAN REVIEW
+    if (r.lvh > 0) ks.forEach(function (kk) {
+      if (kk.role === 'main') kk.v = [kk.v[0] * (1 + 1.1 * r.lvh), kk.v[1] * (1 + 0.2 * r.lvh), kk.v[2] * (1 + 1.4 * r.lvh)];
+    });
+    if (r.rvh > 0 && !c.lbbb) ks.forEach(function (kk) { if (kk.role === 'main') kk.v = G.scale(kk.v, 0.6 + 0.6 * r.rvh); });
+    // Right bundle branch block: the left ventricle finishes first, then slow right-ventricular forces.
+    if (c.rbbb && !c.lbbb) {
+      ks.forEach(function (kk) { kk.t *= 0.56; kk.w *= 0.56; });
+      ks.push({ t: RV_TERMINAL.t, w: RV_TERMINAL.w, v: RV_TERMINAL.v.slice(), role: 'rv' });
+    }
+    const fascicular = c.lafb || c.lpfb;
+    if (!c.lbbb && !c.rbbb && !(r.rvh > 0) && !fascicular) {
+      // Fit the transition, then the axis, twice (each turn nudges the other slightly).
+      for (let i = 0; i < 3; i++) { fitTransition(ks, r.transition); fitAxis(ks, r.axis); }
+    } else {
+      fitAxis(ks, r.axis);
+    }
+    if (r.fx.sine > 0) ks.forEach(function (kk) { kk.w = Math.min(kk.w * 1.35, Math.min(kk.t, 1 - kk.t) / 3); });
+    return { dur: r.qrsEff / 1000, kernels: ks };
+  }
+
+  function ventricularQRS(r, kind) {
+    const ks = kind === 'paced' ? LOOPS.paced() : LOOPS.ventricular();
+    fitAxis(ks, kind === 'paced' ? r.paced.axis : r.ventAxis);
+    const dur = (kind === 'paced' ? Math.max(140, r.qrs + 60) : Math.max(150, r.qrs + 70)) * r.fx.qrsMult;
+    return { dur: dur / 1000, kernels: ks };
+  }
+  function escapeQRS(r) {
+    // Ventricular escape: wide, LBBB-like with a leftward axis. CLINICIAN REVIEW
+    const ks = LOOPS.lbbb();
+    fitAxis(ks, -20);
+    return { dur: Math.max(150, r.qrsEff + 60) / 1000, kernels: ks };
+  }
+
+  // ---------- repolarisation ----------
+  const NORMAL_T = [0.30, 0.27, 0.17];
+  function tVectorFor(r, qrs, kind) {
+    const mean = G.unit(K.meanVector(qrs.kernels));
+    let tv;
+    const c = r.conduction;
+    if (r.tVector) tv = r.tVector.slice();
+    else if (kind === 'vent' || kind === 'paced' || kind === 'escape' || c.lbbb) {
+      tv = G.scale(mean, -0.55);                     // secondary: opposite the QRS
+    } else {
+      tv = G.rotFrontal(NORMAL_T, clamp(0.4 * (r.axis - 60), -40, 30));
+      if (c.rbbb) {
+        const rv = qrs.kernels.filter(function (kk) { return kk.role === 'rv'; })[0];
+        if (rv) tv = G.add(G.scale(tv, 0.7), G.scale(G.unit(rv.v), -0.25));
+      }
+      if (r.strain > 0) {                            // LVH "strain": T turns away from the big leftward forces
+        const main = qrs.kernels.filter(function (kk) { return kk.role === 'main'; })[0];
+        tv = G.add(G.scale(tv, 1 - r.strain), G.scale(G.unit(main.v), -0.45 * r.strain));
+      }
+      if (r.rvh > 0) tv = G.add(tv, G.scale([-0.3, 0.1, 0.9], -0.25 * r.rvh));
+    }
+    tv = G.scale(tv, r.tScale * r.fx.tAmp);
+    return tv;
+  }
+
+  function injuryVector(r) {
+    // Injury current points toward the injured territory. CLINICIAN REVIEW: directions are idealised.
+    const D = {
+      lad: G.unit([0.35, -0.15, 0.92]),        // anterior (V1-V4, I, aVL); reciprocal inferior
+      lcx: G.unit([0.75, 0.15, -0.55]),        // lateral and posterior (I, aVL, V5-V6); reciprocal V1-V3
+      rca: G.unit([-0.30, 0.95, -0.05]),       // inferior, rightward (III > II); reciprocal aVL
+      posterior: G.unit([0, 0.10, -1])         // posterior: ST depression V1-V3
+    };
+    let s = [0, 0, 0];
+    Object.keys(D).forEach(function (name) { if (r.st[name]) s = G.add(s, G.scale(D[name], r.st[name])); });
+    return s;
+  }
+
+  function tShape(peaked) {
+    const p = clamp(peaked, 0, 1);
+    return [
+      { t: 0.45 + 0.05 * p, w: 0.15 + 0.0167 * p, a: 1 },
+      { t: 0.75, w: 0.0833, a: 0.35 * (1 - p) }
+    ];
+  }
+  // Fraction of the T wave's duration at which the tangent method puts its end.
+  const tauCache = {};
+  function tangentFraction(peaked) {
+    const key = Math.round(peaked * 100);
+    if (tauCache[key] != null) return tauCache[key];
+    const n = 801;
+    const ks = tShape(peaked).map(function (s) { return { t: s.t, w: s.w, v: [s.a, 0, 0] }; });
+    const y = K.scalarShape(ks, [1, 0, 0], n);
+    const res = Tan.tangentEnd(y, 1, n - 2, 1 / (n - 1));
+    tauCache[key] = res ? res.end / (n - 1) : 0.9;
+    return tauCache[key];
+  }
+
+  /* One ventricular beat's repolarisation timing. qtMs is the QT the measured
+     strip should show (tangent method), so the T is placed to make it so. */
+  function repolarisation(r, qrsDur, qtS, kind) {
+    const peaked = r.fx.peaked;
+    const qtBase = 0.41 * Math.cbrt(r._rrNominal || 0.83);
+    let tDur = clamp(0.55 * qtBase, 0.15, 0.30) * r.tWidth * r.fx.tDur;
+    if (kind === 'vent' || kind === 'paced' || kind === 'escape') tDur *= 1.1;
+    const tau = tangentFraction(peaked);
+    let tOn = qtS - tau * tDur;
+    if (tOn < qrsDur + 0.01) {                      // short QT: no room for an ST segment
+      tDur = Math.max(0.09, (qtS - qrsDur - 0.01) / tau);
+      tOn = qtS - tau * tDur;
+    }
+    if (r.fx.sine > 0) { tDur = 0.24; tOn = qrsDur - 0.03; }
+    return { tOn: tOn, tDur: tDur, shape: tShape(peaked) };
+  }
+
+  // ---------- atrial waves ----------
+  function pWave(r, kind) {
+    const dur = r.pDurEff / 1000;
+    let ks;
+    if (kind === 'ectopic') ks = [k(0.5, 0.1667, [0.06, -0.12, 0.03])];          // low atrial: superior P
+    else if (kind === 'retro') ks = [k(0.5, 0.1667, [-0.02, -0.13, 0.04])];     // retrograde: negative in II, III, aVF
+    else {
+      const ra = 1 + 1.6 * r.rae, la = 1 + 0.6 * r.lae;
+      ks = [
+        k(0.30, 0.10, [0.03 * ra, 0.11 * ra, 0.07 * ra], 'ra'),                  // right atrium: inferior, forward
+        k(0.65, 0.1167, [0.10 * la, 0.06 * la, -0.04 * la - 0.08 * r.lae], 'la') // left atrium: leftward, backward
+      ];
+    }
+    const scale = r.fx.pScale;
+    ks.forEach(function (kk) { kk.v = G.scale(kk.v, scale); });
+    return { dur: kind === 'retro' ? 0.08 : (kind === 'ectopic' ? 0.09 : dur), kernels: ks };
+  }
+
+  function flutterWave(r) {
+    // Typical (counter-clockwise) flutter: slow superior downslope, quick upstroke:
+    // negative sawtooth in II, III, aVF; upright flutter waves in V1. CLINICIAN REVIEW
+    const cyc = 60 / r.flutterRate;
+    // The kernels run past the cycle on purpose: neighbouring waves overlap, so
+    // there is no flat baseline between them.
+    return { dur: cyc, kernels: [
+      k(0.45, 0.175, [0.02, -0.26, 0.10]),
+      k(0.90, 0.065, [0.00, 0.24, 0.02])
+    ] };
+  }
+
+  return {
+    DEFAULTS: DEFAULTS, resolve: resolve, merge: merge,
+    conductedQRS: conductedQRS, ventricularQRS: ventricularQRS, escapeQRS: escapeQRS,
+    tVectorFor: tVectorFor, injuryVector: injuryVector, repolarisation: repolarisation,
+    pWave: pWave, flutterWave: flutterWave, tangentFraction: tangentFraction,
+    transitionOf: transitionOf, precordialAreas: precordialAreas
+  };
+});
+
+// ---- model/rhythm.js ----
+/* model/rhythm: the rhythm generator and AV conduction. It decides WHEN things
+   happen: atrial events (sinus, ectopic, retrograde, flutter waves, a
+   fibrillating baseline) and ventricular events (conducted, escape,
+   ventricular focus, paced), with their PR intervals. model/synth turns the
+   schedule into the dipole. Definitions of the AV blocks follow the 2018
+   ACC/AHA/HRS bradycardia guideline (Kusumoto FM, et al. Circulation
+   2019;140:e382-e482). */
+Vector.define('model/rhythm', [], function () {
+  'use strict';
+
+  function rng(seed) {   // mulberry32: small, seeded, repeatable
+    let a = (seed >>> 0) || 1;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gauss(rand) {
+    let u = 0, v = 0;
+    while (u === 0) u = rand();
+    while (v === 0) v = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  /* Returns { atrial: [{t, kind}], vent: [{t, kind, pr, atrialIndex}],
+     spikes: [{t, chamber}], flutter: {t0, cycle} | null, fib: bool }.
+     Times in seconds; ventricular t is QRS onset. */
+  function schedule(r, t0, t1, rand) {
+    const out = { atrial: [], vent: [], spikes: [], flutter: null, fib: false };
+    const rhythm = r.rhythm;
+    const av = r.av;
+    const pr = r.prEff / 1000;
+
+    function sinusTrain(rate, kind) {
+      const base = 60 / rate;
+      let t = t0 + rand() * base;
+      const list = [];
+      while (t < t1) {
+        list.push({ t: t, kind: kind });
+        const sa = r.sinusArrhythmia ? 1 + r.sinusArrhythmia * Math.sin(2 * Math.PI * t / 4) : 1;
+        t += base * sa;
+      }
+      return list;
+    }
+    function escapeTrain(rate, kind) {
+      const base = 60 / rate;
+      let t = t0 + 0.17 + rand() * base;
+      while (t < t1) { out.vent.push({ t: t, kind: kind }); t += base; }
+    }
+
+    if (r.fx.noP && (rhythm === 'sinus' || rhythm === 'atrial')) {
+      // Sine-wave hyperkalaemia: no visible atrial activity; QRS at the set rate. CLINICIAN REVIEW
+      escapeTrain(r.rate, 'conducted');
+      return out;
+    }
+
+    if (rhythm === 'sinus' || rhythm === 'atrial') {
+      const kind = rhythm === 'sinus' ? 'sinus' : 'ectopic';
+      out.atrial = sinusTrain(r.rate, kind);
+      const mode = av.mode;
+      const n = Math.max(2, av.ratio | 0);
+      if (mode === 'chb') {
+        escapeTrain(av.escapeRate, av.escapeSite === 'junctional' ? 'conducted' : 'escape');
+        return out;
+      }
+      const inc0 = (av.increment || 80) / 1000;   // Wenckebach: the largest PR increment comes first, then halves
+      out.atrial.forEach(function (a, i) {
+        let conducted = true, p = pr;
+        const j = i % n;
+        if (mode === 'mobitz1') {
+          if (j === n - 1) conducted = false;
+          else for (let m = 1; m <= j; m++) p += inc0 * Math.pow(0.5, m - 1);
+        } else if (mode === 'mobitz2') {
+          if (j === n - 1) conducted = false;
+        } else if (mode === '2:1') {
+          if (i % 2 === 1) conducted = false;
+        }
+        if (conducted) out.vent.push({ t: a.t + p, kind: 'conducted', pr: p, atrialIndex: i });
+      });
+      return out;
+    }
+
+    if (rhythm === 'junctional') {
+      escapeTrain(r.rate, 'conducted');
+      const off = { before: -0.05, hidden: 0.01, after: 0.10 }[r.retroP];
+      if (off != null) out.vent.forEach(function (v) { out.atrial.push({ t: v.t + off, kind: 'retro' }); });
+      return out;
+    }
+
+    if (rhythm === 'ventricular') {
+      escapeTrain(r.rate, 'vent');
+      if (r.atrialRate > 0) out.atrial = sinusTrain(r.atrialRate, 'sinus');   // AV dissociation
+      return out;
+    }
+
+    if (rhythm === 'paced') {
+      if (r.paced.mode === 'DDD') {
+        out.atrial = sinusTrain(r.rate, 'sinus');
+        out.atrial.forEach(function (a, i) {
+          out.spikes.push({ t: a.t - 0.004, chamber: 'A' });
+          out.vent.push({ t: a.t + pr, kind: 'paced', pr: pr, atrialIndex: i });
+          out.spikes.push({ t: a.t + pr - 0.004, chamber: 'V' });
+        });
+      } else {
+        escapeTrain(r.rate, 'paced');
+        out.vent.forEach(function (v) { out.spikes.push({ t: v.t - 0.004, chamber: 'V' }); });
+        if (r.atrialRate > 0 && r.paced.underlying === 'sinus') out.atrial = sinusTrain(r.atrialRate, 'sinus');
+      }
+      return out;
+    }
+
+    if (rhythm === 'flutter') {
+      const cyc = 60 / r.flutterRate;
+      const start = t0 + rand() * cyc;
+      out.flutter = { t0: start, cycle: cyc };
+      const seq = (r.flutterConduction && r.flutterConduction.length) ? r.flutterConduction : [4];
+      const fr = 0.26;   // flutter wave to QRS conduction time. CLINICIAN REVIEW
+      let idx = 0, s = 0;
+      while (true) {
+        const t = start + idx * cyc + fr;
+        if (t >= t1) break;
+        out.vent.push({ t: t, kind: 'conducted' });
+        idx += seq[s % seq.length];
+        s++;
+      }
+      return out;
+    }
+
+    if (rhythm === 'af') {
+      out.fib = true;
+      const mean = 60 / r.rate;
+      // Irregularly irregular: log-normal R-R with a 300 ms floor, rescaled so
+      // the strip's average rate is the rate asked for. CLINICIAN REVIEW
+      const rrs = [];
+      let total = 0;
+      while (total < (t1 - t0) + 2 * mean) {
+        const rr = Math.max(0.3, mean * Math.exp(r.afCV * gauss(rand) - r.afCV * r.afCV / 2));
+        rrs.push(rr); total += rr;
+      }
+      const f = mean * rrs.length / total;
+      let t = t0 + rand() * mean;
+      rrs.forEach(function (rr) { if (t < t1) out.vent.push({ t: t, kind: 'conducted' }); t += Math.max(0.3, rr * f); });
+      return out;
+    }
+    throw new Error('Unknown rhythm: ' + rhythm);
+  }
+
+  return { schedule: schedule, rng: rng, gauss: gauss };
+});
+
+// ---- model/synth.js ----
+/* model/synth: parameters -> a 10-second, 12-lead strip.
+
+   1. model/rhythm decides when every atrial and ventricular event happens.
+   2. Each event adds its wave's kernels into the dipole H(t) = (x, y, z).
+   3. H becomes electrode potentials (model/geometry), noise is added per
+      electrode, cables are (mis)connected, and the 12 leads are read off.
+
+   The strip carries a "clean" copy (no noise, same electrode placement) that
+   the measurement code and the caliper grading use as the truth. */
+Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiology', 'model/rhythm'], function (G, K, P, R) {
+  'use strict';
+  const FS = 500;          // samples per second (2 ms), a common ECG sampling rate
+  const DURATION = 10;     // seconds: the standard 12-lead record
+
+  function synthesize(params, opts) {
+    opts = opts || {};
+    const fs = opts.fs || FS;
+    const duration = opts.duration || DURATION;
+    const r = P.resolve(params);
+    const rand = R.rng(r.seed);
+    const pre = 2.5, post = 1.5;
+    const buf = K.buffer(-pre, duration + post, fs);
+    const sched = R.schedule(r, -pre, duration + post, rand);
+    r._rrNominal = 60 / (r.rhythm === 'flutter' ? r.flutterRate / (r.flutterConduction[0] || 4) : (r.rate || 72));
+
+    // Atrial activity.
+    const pCache = {};
+    sched.atrial.forEach(function (a) {
+      if (!pCache[a.kind]) pCache[a.kind] = P.pWave(r, a.kind);
+      K.addWave(buf, pCache[a.kind], a.t);
+    });
+    if (sched.flutter) {
+      const fw = P.flutterWave(r);
+      for (let t = sched.flutter.t0 - sched.flutter.cycle * 20; t < duration + post; t += sched.flutter.cycle) {
+        if (t + fw.dur > -pre) K.addWave(buf, fw, t);
+      }
+    }
+    if (sched.fib) addFibrillation(buf, rand);
+
+    // Ventricular beats.
+    const loops = {
+      conducted: P.conductedQRS(r),
+      vent: P.ventricularQRS(r, 'vent'),
+      paced: P.ventricularQRS(r, 'paced'),
+      escape: P.escapeQRS(r)
+    };
+    const injury = P.injuryVector(r);
+    const beats = [];
+    let prevT = null;
+    sched.vent.forEach(function (v, i) {
+      const qrs = loops[v.kind];
+      const rr = prevT == null ? r._rrNominal : v.t - prevT;
+      prevT = v.t;
+      K.addWave(buf, qrs, v.t);
+      const qt = (r.qtcEff / 1000) * Math.cbrt(rr);       // Fridericia: QT = QTc x RR^(1/3)
+      const rep = P.repolarisation(r, qrs.dur, qt, v.kind);
+      const tv = P.tVectorFor(r, qrs, v.kind);
+      // Hyperacute T: the T vector leans toward the injury vector.
+      const tvec = G.add(tv, G.scale(injury, 1.1));
+      const tWave = { dur: rep.tDur, kernels: rep.shape.map(function (s) { return { t: s.t, w: s.w, v: G.scale(tvec, s.a) }; }) };
+      K.addWave(buf, tWave, v.t + rep.tOn);
+      // ST deviation: injury current (plus hypokalaemic sag and the secondary ST shift of LBBB/strain/pacing).
+      let st = injury.slice();
+      if (r.fx.stDep) st = G.add(st, G.scale(G.unit(tv), -r.fx.stDep));
+      if (v.kind !== 'conducted' || r.conduction.lbbb) st = G.add(st, G.scale(G.unit(K.meanVector(qrs.kernels)), -0.12));
+      if (r.strain > 0 && v.kind === 'conducted') st = G.add(st, G.scale(G.unit(K.meanVector(qrs.kernels)), -0.10 * r.strain));
+      if (G.norm(st) > 1e-6) addPlateau(buf, st, v.t + 0.55 * qrs.dur, v.t + qrs.dur, v.t + rep.tOn + 0.5 * rep.tDur, v.t + rep.tOn + rep.tDur);
+      const uAmp = r.uAmp + r.fx.uAmp;
+      if (uAmp > 0) {
+        const uDir = G.unit([0.15, 0.25, 0.55]);
+        K.addWave(buf, { dur: 0.16, kernels: [{ t: 0.5, w: 0.1667, v: G.scale(uDir, uAmp) }] }, v.t + rep.tOn + rep.tDur + 0.015);
+      }
+      beats.push({
+        qrsOn: v.t, qrsOff: v.t + qrs.dur, tOn: v.t + rep.tOn, tEnd: v.t + qt, kind: v.kind,
+        pr: v.pr != null ? v.pr : null, rr: rr
+      });
+    });
+    // Pacing spikes: one 2 ms pulse from the lead tip toward the generator. CLINICIAN REVIEW
+    sched.spikes.forEach(function (s) {
+      const i = Math.round((s.t - buf.start) * fs);
+      if (i < 0 || i >= buf.n) return;
+      const v = s.chamber === 'A' ? [0.8, -2.2, 0.9] : [1.5, -2.6, 1.2];
+      buf.x[i] += v[0]; buf.y[i] += v[1]; buf.z[i] += v[2];
+    });
+
+    // Cut the record window and build electrodes and leads.
+    const i0 = Math.round(pre * fs), n = Math.round(duration * fs);
+    const H = { x: buf.x.slice(i0, i0 + n), y: buf.y.slice(i0, i0 + n), z: buf.z.slice(i0, i0 + n) };
+    const names = ['RA', 'LA', 'LL'].concat(G.PRECORDIAL);
+    const elec = {};
+    names.forEach(function (k) { elec[k] = new Float64Array(n); });
+    const tmp = {};
+    for (let i = 0; i < n; i++) {
+      G.electrodesAt(H.x[i], H.y[i], H.z[i], tmp);
+      for (let j = 0; j < names.length; j++) elec[names[j]][i] = tmp[names[j]];
+    }
+    const clean = G.leadsFromElectrodes(elec, r.reversal);
+    let leads = clean;
+    if (r.noise.wander || r.noise.hum || r.noise.muscle) {
+      const noisy = {};
+      const nr = R.rng((r.seed * 7919 + 17) >>> 0);
+      names.forEach(function (k) { noisy[k] = addNoise(elec[k], fs, r.noise, nr, k); });
+      leads = G.leadsFromElectrodes(noisy, r.reversal);
+    }
+    const inWindow = function (b) { return b.qrsOn >= -0.5 && b.qrsOn < duration + 0.5; };
+    return {
+      fs: fs, duration: duration, params: r, leads: leads, clean: clean, H: H,
+      beats: beats.filter(inWindow),
+      atrial: sched.atrial.filter(function (a) { return a.t >= -0.3 && a.t < duration; }),
+      spikes: sched.spikes.filter(function (s) { return s.t >= 0 && s.t < duration; }),
+      flutter: sched.flutter, fib: sched.fib
+    };
+  }
+
+  // A flat-topped plateau: rises a..b, holds, falls c..d.
+  function addPlateau(buf, v, a, b, c, d) {
+    const fs = buf.fs;
+    const i0 = Math.max(0, Math.floor((a - buf.start) * fs)), i1 = Math.min(buf.n - 1, Math.ceil((d - buf.start) * fs));
+    for (let i = i0; i <= i1; i++) {
+      const t = buf.start + i / fs;
+      const g = K.smoothstep(a, b, t) * (1 - K.smoothstep(c, d, t));
+      buf.x[i] += v[0] * g; buf.y[i] += v[1] * g; buf.z[i] += v[2] * g;
+    }
+  }
+
+  // Fibrillatory baseline: a few drifting oscillators at 350-600 per minute. CLINICIAN REVIEW
+  function addFibrillation(buf, rand) {
+    const comps = [];
+    for (let c = 0; c < 4; c++) {
+      comps.push({
+        f: (6 + rand() * 3.5), ph: rand() * 6.283, drift: 0.3 + rand() * 0.6, dph: rand() * 6.283,
+        v: [(-0.2 + rand() * 0.4) * 0.05, (0.3 + rand() * 0.5) * 0.06, (0.5 + rand() * 0.5) * 0.07]
+      });
+    }
+    for (let i = 0; i < buf.n; i++) {
+      const t = buf.start + i / buf.fs;
+      for (let c = 0; c < comps.length; c++) {
+        const q = comps[c];
+        const env = 0.6 + 0.4 * Math.sin(2 * Math.PI * 0.4 * t + q.dph);
+        const s = env * Math.sin(2 * Math.PI * q.f * t + q.ph + 2 * Math.sin(2 * Math.PI * q.drift * t));
+        buf.x[i] += q.v[0] * s; buf.y[i] += q.v[1] * s; buf.z[i] += q.v[2] * s;
+      }
+    }
+  }
+
+  // Noise per electrode: baseline wander (breathing, sweat), 60 Hz mains hum, muscle tremor.
+  function addNoise(src, fs, noise, rand, name) {
+    const n = src.length, out = new Float64Array(src);
+    const limb = name === 'RA' || name === 'LA' || name === 'LL';
+    if (noise.wander) {
+      const a1 = 0.12 + rand() * 0.15, f1 = 0.15 + rand() * 0.2, p1 = rand() * 6.28;
+      const a2 = 0.05 + rand() * 0.05, f2 = 0.3 + rand() * 0.3, p2 = rand() * 6.28;
+      for (let i = 0; i < n; i++) { const t = i / fs; out[i] += a1 * Math.sin(2 * Math.PI * f1 * t + p1) + a2 * Math.sin(2 * Math.PI * f2 * t + p2); }
+    }
+    if (noise.hum) {
+      const a = 0.02 + rand() * 0.03, p = rand() * 6.28;
+      for (let i = 0; i < n; i++) out[i] += a * Math.sin(2 * Math.PI * 60 * i / fs + p);
+    }
+    if (noise.muscle) {
+      const a = (limb ? 0.05 : 0.025) * (0.7 + rand() * 0.6);
+      let prev = 0, prev2 = 0;
+      for (let i = 0; i < n; i++) {
+        const w = (rand() - 0.5) * 2;
+        const s = (w + prev + prev2) / 3; prev2 = prev; prev = w;
+        const burst = 0.5 + 0.5 * Math.sin(2 * Math.PI * 0.7 * i / fs + a * 50);
+        out[i] += a * s * (0.4 + burst);
+      }
+    }
+    return out;
+  }
+
+  return { synthesize: synthesize, FS: FS, DURATION: DURATION };
+});
+
+// ---- model/measure.js ----
+/* model/measure: the app's own ECG measurement code. It reads only the lead
+   signals (never the model's internals), the way an ECG cart's program
+   would, so the tests can check that each preset really shows what it claims.
+
+   - QRS onset and offset: global, from the spatial velocity of the eight
+     independent leads (I, II, V1-V6), as the AHA/ACCF/HRS 2009 recommendations
+     (Kligfield P, et al. Circulation 2007;115:1306-24, Part I) advise:
+     intervals are measured across leads, from the earliest onset to the
+     latest offset.
+   - T end: tangent method on the root-mean-square of the eight leads.
+   - P waves: bounded bumps of atrial activity outside the QRS-T windows.
+   - Axis: the direction of the mean (area) QRS vector from leads I and aVF.
+   Results are in ms and mV. */
+Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G, Tan) {
+  'use strict';
+  const IND = ['I', 'II', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
+
+  function median(a) {
+    if (!a.length) return null;
+    const s = a.slice().sort(function (p, q) { return p - q; });
+    const m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+  function mean(a) { return a.length ? a.reduce(function (p, q) { return p + q; }, 0) / a.length : null; }
+  function sd(a) { const m = mean(a); return a.length > 1 ? Math.sqrt(a.reduce(function (p, q) { return p + (q - m) * (q - m); }, 0) / (a.length - 1)) : 0; }
+  function percentile(arr, p) { const s = Array.from(arr).sort(function (a, b) { return a - b; }); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; }
+
+  function detectSpikes(L, fs) {
+    const n = L.I.length, spikes = [];
+    for (let i = 1; i < n; i++) {
+      let big = false;
+      for (let j = 0; j < IND.length; j++) if (Math.abs(L[IND[j]][i] - L[IND[j]][i - 1]) > 1.2) { big = true; break; }
+      if (big && (!spikes.length || i - spikes[spikes.length - 1] > 3)) spikes.push(i);
+    }
+    return spikes;
+  }
+  function despike(L, spikes) {
+    if (!spikes.length) return L;
+    const out = {};
+    Object.keys(L).forEach(function (k) {
+      const a = Float32Array.from(L[k]);
+      spikes.forEach(function (i) {
+        const lo = Math.max(0, i - 2), hi = Math.min(a.length - 1, i + 2);
+        for (let j = lo + 1; j < hi; j++) a[j] = a[lo] + (a[hi] - a[lo]) * (j - lo) / (hi - lo);
+      });
+      out[k] = a;
+    });
+    return out;
+  }
+
+  function velocity(L, fs) {
+    const n = L.I.length, v = new Float64Array(n);
+    for (let i = 1; i < n - 1; i++) {
+      let s = 0;
+      for (let j = 0; j < IND.length; j++) { const d = (L[IND[j]][i + 1] - L[IND[j]][i - 1]) * fs / 2; s += d * d; }
+      v[i] = Math.sqrt(s);
+    }
+    v[0] = v[1]; v[n - 1] = v[n - 2];
+    const sm = new Float64Array(n);   // 3-sample (6 ms) smoothing
+    for (let i = 0; i < n; i++) sm[i] = (v[Math.max(0, i - 1)] + v[i] + v[Math.min(n - 1, i + 1)]) / 3;
+    return sm;
+  }
+  function rmsAt(L, i, base) {
+    let s = 0;
+    for (let j = 0; j < IND.length; j++) { const d = L[IND[j]][i] - (base ? base[IND[j]] : 0); s += d * d; }
+    return Math.sqrt(s / IND.length);
+  }
+  function baselineAt(L, i0, i1) {
+    const b = {};
+    Object.keys(L).forEach(function (k) {
+      let s = 0, c = 0;
+      for (let i = Math.max(0, i0); i <= Math.min(L[k].length - 1, i1); i++) { s += L[k][i]; c++; }
+      b[k] = c ? s / c : 0;
+    });
+    return b;
+  }
+
+  // Spatial acceleration: QRS kernels are several times sharper than T waves,
+  // so their second derivative stands far above a tall T's.
+  function acceleration(L, fs) {
+    const n = L.I.length, a = new Float64Array(n);
+    for (let i = 2; i < n - 2; i++) {
+      let s = 0;
+      for (let j = 0; j < IND.length; j++) { const x = L[IND[j]]; const d = (x[i + 2] - 2 * x[i] + x[i - 2]) * fs * fs / 4; s += d * d; }
+      a[i] = Math.sqrt(s);
+    }
+    const sm = new Float64Array(n);
+    for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let k = -2; k <= 2; k++) if (i + k >= 0 && i + k < n) { s += a[i + k]; c++; } sm[i] = s / c; }
+    return sm;
+  }
+
+  function findQRS(L, fs, vel) {
+    const n = vel.length;
+    const acc = acceleration(L, fs);
+    const amax = percentile(acc, 0.995);
+    const floor = percentile(vel, 0.3);
+    const thrHigh = 0.25 * amax;
+    const thrLow = Math.max(1.2, 3 * floor);
+    const regions = [];
+    let i = 0;
+    while (i < n) {
+      if (acc[i] > thrHigh) {
+        let j = i;
+        while (j < n && acc[j] > thrHigh) j++;
+        const last = regions[regions.length - 1];
+        if (last && (i - last.b) / fs < 0.1) last.b = j; else regions.push({ a: i, b: j });
+        i = j;
+      } else i++;
+    }
+    // Keep the sharpest candidates first; nothing within 270 ms of a kept one
+    // (that is the next T wave, e.g. a peaked hyperkalaemic T), then drop
+    // leftovers far softer than a typical QRS.
+    regions.forEach(function (rg) { let pk = 0; for (let k = rg.a; k < rg.b; k++) pk = Math.max(pk, acc[k]); rg.peak = pk; });
+    const kept = [];
+    regions.slice().sort(function (p, q) { return q.peak - p.peak; }).forEach(function (rg) {
+      if (kept.every(function (k2) { return Math.abs(k2.a - rg.a) / fs >= 0.27; })) kept.push(rg);
+    });
+    const typical = percentile(kept.map(function (k2) { return k2.peak; }), 0.5);
+    regions.length = 0;
+    kept.filter(function (k2) { return k2.peak >= 0.45 * typical; }).sort(function (p, q) { return p.a - q.a; }).forEach(function (k2) { regions.push(k2); });
+    const hold = Math.round(0.01 * fs);
+    const qrs = [];
+    regions.forEach(function (rg, idx) {
+      const prevEnd = idx > 0 ? regions[idx - 1].b : 0;
+      let on = rg.a;
+      while (on > prevEnd + 1 && vel[on - 1] > thrLow) on--;
+      let off = rg.b;
+      const limit = idx + 1 < regions.length ? regions[idx + 1].a : n - 1;
+      while (off < limit) {
+        let quiet = true;
+        for (let q = 0; q < hold && off + q < n; q++) if (vel[off + q] > thrLow) { quiet = false; break; }
+        if (quiet) break;
+        off++;
+      }
+      qrs.push({ on: on, off: off, complete: on > 1 && off < n - 2 });
+    });
+    return { qrs: qrs, thrLow: thrLow };
+  }
+
+  function tEnd(L, fs, beat, nextOn) {
+    const n = L.I.length;
+    const a = beat.off + Math.round(0.04 * fs);
+    const b = Math.min(nextOn != null ? nextOn - Math.round(0.02 * fs) : n - 2, beat.on + Math.round(0.75 * fs), n - 2);
+    if (b - a < 10) return null;
+    const y = new Float64Array(b + 2);
+    for (let i = a - 1; i <= b + 1 && i < n; i++) y[i] = rmsAt(L, i, beat.base);
+    // The T peak is the first local maximum reaching 30% of the window's maximum,
+    // so a U wave taller than a flattened T (hypokalaemia) is not read as the T.
+    let top = 0;
+    for (let i = a; i <= b; i++) top = Math.max(top, y[i]);
+    let first = -1;
+    for (let i = a + 1; i < b; i++) if (y[i] >= 0.3 * top && y[i] >= y[i - 1] && y[i] > y[i + 1]) { first = i; break; }
+    const res = Tan.tangentEnd(y, a, b, 1 / fs, first > 0 ? first : null);
+    if (!res || res.end > b + Math.round(0.05 * fs)) return null;
+    return { peak: res.peak, end: res.end };
+  }
+
+  function findP(L, fs, blocked) {
+    // Bounded atrial bumps outside QRS-T windows: RMS rises above 0.03 mV and returns below 0.002 mV on both sides.
+    const n = L.I.length, out = [];
+    const r = new Float64Array(n);
+    for (let i = 0; i < n; i++) r[i] = blocked[i] ? -1 : rmsAt(L, i, null);
+    let i = 0;
+    while (i < n) {
+      if (r[i] > 0.03) {
+        let a = i, b = i;
+        while (a > 0 && r[a - 1] >= 0.002) a--;
+        while (b < n - 1 && r[b + 1] >= 0.002) b++;
+        const dur = (b - a) / fs;
+        // A real P wave is followed by a flat stretch (the PR segment, or the
+        // TP segment for a blocked P): ask for 16 ms of truly quiet baseline
+        // after it, and quiet baseline or a T window before it. A fibrillating
+        // or flutter baseline never offers that.
+        const q = Math.round(0.016 * fs);
+        let flat = a - q >= 0 && b + q < n;
+        for (let k = 1; flat && k <= q; k++) {
+          if (r[a - k] >= 0.004) flat = false;
+          if (r[b + k] < 0 || r[b + k] >= 0.004) flat = false;
+        }
+        const bounded = flat;
+        if (bounded && dur >= 0.04 && dur <= 0.17) out.push({ on: a, off: b + 1 });
+        i = b + 1;
+      } else i++;
+    }
+    return out;
+  }
+
+  // Q, R, S, R' labelling of one lead's QRS.
+  function morphology(x, on, off, base, fs) {
+    const lobes = [];
+    let cur = null;
+    for (let i = on; i <= off; i++) {
+      const v = x[i] - base;
+      const sign = v > 0.02 ? 1 : (v < -0.02 ? -1 : 0);
+      if (sign === 0) { cur = null; continue; }
+      if (!cur || cur.sign !== sign) { cur = { sign: sign, a: i, b: i, peak: v, at: i }; lobes.push(cur); }
+      cur.b = i;
+      if (Math.abs(v) > Math.abs(cur.peak)) { cur.peak = v; cur.at = i; }
+    }
+    // A last lobe whose peak sits at the J point is the ST shelf (injury, LBBB), not a wave.
+    const lastL = lobes[lobes.length - 1];
+    if (lastL && lastL.at >= off - 1) lobes.pop();
+    const sig = lobes.filter(function (l) { return Math.abs(l.peak) >= 0.05; });
+    // Merge neighbouring lobes of the same sign left after dropping tiny ones.
+    const m = [];
+    sig.forEach(function (l) {
+      const last = m[m.length - 1];
+      if (last && last.sign === l.sign) { last.b = l.b; if (Math.abs(l.peak) > Math.abs(last.peak)) { last.peak = l.peak; last.at = l.at; } }
+      else m.push(Object.assign({}, l));
+    });
+    let pattern = '', q = null, r = 0, rAt = null, s = 0, rPrime = 0, rPrimeAt = null, seenR = false, rCount = 0;
+    m.forEach(function (l, idx) {
+      const big = Math.abs(l.peak) >= 0.5;
+      if (l.sign < 0) {
+        if (!seenR) {
+          q = { amp: -l.peak, dur: (l.b - l.a + 1) * 1000 / fs };
+          pattern += m.length === 1 ? 'QS' : (big ? 'Q' : 'q');
+        } else {
+          s = Math.max(s, -l.peak);
+          pattern += big ? 'S' : 's';
+          if (rCount > 1) pattern += "'";
+        }
+      } else {
+        rCount++;
+        if (!seenR) { seenR = true; r = l.peak; rAt = l.at; pattern += big ? 'R' : 'r'; }
+        else { rPrime = Math.max(rPrime, l.peak); rPrimeAt = l.at; pattern += (big ? 'R' : 'r') + "'"; }
+      }
+    });
+    const sLobe = m.filter(function (l) { return l.sign < 0 && seenR; });
+    return {
+      pattern: pattern || '(flat)', q: q, r: r, rPrime: rPrime, s: s, lobes: m.length,
+      rPeakTime: rAt == null ? null : ((rPrimeAt != null && rPrime > r * 0.6 ? rPrimeAt : rAt) - on) * 1000 / fs,
+      rDur: m.filter(function (l) { return l.sign > 0; }).reduce(function (p, l) { return Math.max(p, (l.b - l.a + 1) * 1000 / fs); }, 0),
+      sDur: sLobe.length ? (sLobe[sLobe.length - 1].b - sLobe[sLobe.length - 1].a + 1) * 1000 / fs : 0,
+      notched: m.filter(function (l) { return l.sign > 0; }).some(function (l) { return hasNotch(x, l, base); })
+    };
+  }
+  function hasNotch(x, lobe, base) {   // a dip of >= 0.05 mV inside one positive lobe
+    let peak1 = -Infinity, dip = Infinity, found = false;
+    for (let i = lobe.a; i <= lobe.b; i++) {
+      const v = x[i] - base;
+      if (v > peak1) { peak1 = v; dip = v; }
+      else if (v < dip) dip = v;
+      else if (v - dip >= 0.05 && peak1 - dip >= 0.05) found = true;
+    }
+    return found;
+  }
+
+  function areaOf(x, a, b, base, fs) {
+    let s = 0;
+    for (let i = a; i <= b; i++) s += x[i] - base;
+    return s * 1000 / fs;   // mV*ms
+  }
+
+  function measure(strip) {
+    const fs = strip.fs;
+    const raw = strip.clean;
+    const spikeIdx = detectSpikes(raw, fs);
+    const L = despike(raw, spikeIdx);
+    const n = L.I.length;
+    const vel = velocity(L, fs);
+    const found = findQRS(L, fs, vel);
+    const qrsList = found.qrs;
+    const ms = function (i) { return i * 1000 / fs; };
+
+    // Per beat: baseline just before QRS onset, T end.
+    qrsList.forEach(function (q, i) {
+      q.base = baselineAt(L, q.on - Math.round(0.014 * fs), q.on - Math.round(0.004 * fs));
+      const next = qrsList[i + 1];
+      q.t = tEnd(L, fs, q, next ? next.on : null);
+    });
+
+    // P waves outside QRS-T windows.
+    const blocked = new Uint8Array(n);
+    qrsList.forEach(function (q) {
+      const a = Math.max(0, q.on - 2), b = Math.min(n - 1, q.t ? Math.ceil(q.t.end) + Math.round(0.03 * fs) : q.off + Math.round(0.35 * fs));
+      for (let i = a; i <= b; i++) blocked[i] = 1;
+    });
+    const pList = findP(L, fs, blocked);
+    qrsList.forEach(function (q, i) {
+      const prevOn = i > 0 ? qrsList[i - 1].off : -1;
+      const cands = pList.filter(function (p) { return p.off <= q.on + 2 && p.on > prevOn && (q.on - p.on) / fs <= 0.5; });
+      q.p = cands.length ? cands[cands.length - 1] : null;
+    });
+    const blockedP = pList.filter(function (p) {
+      return !qrsList.some(function (q) { return q.p === p; });
+    });
+
+    const complete = qrsList.filter(function (q) { return q.complete; });
+    const rr = [];
+    for (let i = 1; i < qrsList.length; i++) rr.push(ms(qrsList[i].on - qrsList[i - 1].on));
+    const rrMed = median(rr);
+    const qrsDur = median(complete.map(function (q) { return ms(q.off - q.on); }));
+    const prs = complete.filter(function (q) { return q.p; }).map(function (q) { return ms(q.on - q.p.on); });
+    const qts = [], qtcB = [], qtcF = [];
+    complete.forEach(function (q) {
+      if (!q.t) return;
+      const idx = qrsList.indexOf(q);
+      const qt = (q.t.end - q.on) * 1000 / fs;
+      qts.push(qt);
+      const rrs = idx > 0 ? (q.on - qrsList[idx - 1].on) / fs : (rrMed ? rrMed / 1000 : null);
+      if (rrs) { qtcB.push(qt / Math.sqrt(rrs)); qtcF.push(qt / Math.cbrt(rrs)); }
+    });
+    // Atrial rate from consecutive P waves.
+    const pp = [];
+    for (let i = 1; i < pList.length; i++) pp.push(ms(pList[i].on - pList[i - 1].on));
+    const ppMin = pp.length ? Math.min.apply(null, pp) : null;
+    const ppMed = median(pp.filter(function (x) { return x < ppMin * 1.5; }));
+
+    // Representative beat: a complete one near the middle, preferring one with a P and a T end.
+    let rep = null;
+    const good = complete.filter(function (q) { return q.t; });
+    const pool = good.filter(function (q) { return q.p; }).length ? good.filter(function (q) { return q.p; }) : (good.length ? good : complete);
+    if (pool.length) {
+      const mid = n / 2;
+      rep = pool.slice().sort(function (a, b) { return Math.abs(a.on - mid) - Math.abs(b.on - mid); })[0];
+    }
+
+    const leads = {};
+    let axis = null, pAxis = null, tAxis = null, transition = null, stSegment = null, jtPeak = null, tPeakToEnd = null;
+    if (rep) {
+      const b = rep.base;
+      G.LEADS.forEach(function (name) {
+        const x = L[name];
+        const mo = morphology(x, rep.on, rep.off, b[name], fs);
+        const j = rep.off;
+        const j60 = Math.min(n - 1, rep.off + Math.round(0.06 * fs));
+        const lead = Object.assign(mo, {
+          area: areaOf(x, rep.on, rep.off, b[name], fs),
+          stJ: x[j] - b[name],
+          st60: x[j60] - b[name]
+        });
+        if (rep.t) {
+          const ta = rep.off + Math.round(0.4 * (rep.t.end - rep.off)), tb = Math.round(rep.t.end);
+          let ext = 0;
+          for (let i = ta; i <= tb; i++) { const v = x[i] - b[name]; if (Math.abs(v) > Math.abs(ext)) ext = v; }
+          lead.t = ext;
+          lead.tArea = areaOf(x, rep.off, tb, b[name], fs);
+          let u = 0;
+          const ua = Math.round(rep.t.end) + Math.round(0.02 * fs), ub = Math.min(n - 1, Math.round(rep.t.end) + Math.round(0.25 * fs));
+          const nextQ = qrsList[qrsList.indexOf(rep) + 1];
+          const stopAt = nextQ ? Math.min(ub, (nextQ.p ? nextQ.p.on : nextQ.on) - 2) : ub;
+          for (let i = ua; i <= stopAt; i++) u = Math.max(u, x[i] - b[name]);
+          lead.u = u;
+        }
+        if (rep.p) {
+          let ext = 0, neg = 0, negLen = 0;
+          const pm = Math.round((rep.p.on + rep.p.off) / 2);
+          for (let i = rep.p.on; i <= rep.p.off; i++) {
+            const v = x[i] - b[name];
+            if (Math.abs(v) > Math.abs(ext)) ext = v;
+            if (i >= pm && v < -0.01) { neg += -v; negLen++; }
+          }
+          lead.p = ext;
+          lead.pArea = areaOf(x, rep.p.on, rep.p.off, b[name], fs);
+          lead.pTerminalNeg = neg / fs;           // mV*s (Morris index uses mm*s)
+          lead.pTerminalNegDur = negLen * 1000 / fs;
+        }
+        leads[name] = lead;
+      });
+      axis = Math.atan2(leads.aVF.area / G.R32, leads.I.area) / G.DEG;
+      if (rep.p) pAxis = Math.atan2(leads.aVF.pArea / G.R32, leads.I.pArea) / G.DEG;
+      if (rep.t) {
+        tAxis = Math.atan2(leads.aVF.tArea / G.R32, leads.I.tArea) / G.DEG;
+        jtPeak = ms(rep.t.peak - rep.off);
+        tPeakToEnd = ms(rep.t.end - rep.t.peak);
+      }
+      const pre = G.PRECORDIAL.map(function (k) { return leads[k].area; });
+      for (let i = 0; i < 6; i++) if (pre[i] >= 0) { transition = 'V' + (i + 1); break; }
+      if (!transition) transition = 'beyond V6';
+    }
+
+    // Masked autocorrelation of II for an atrial cycle (flutter waves).
+    const atrialCycle = maskedCycle(L.II, blocked, fs);
+
+    const rhythmFeatures = {
+      rrCV: rr.length > 2 ? sd(rr) / mean(rr) : 0,
+      prSD: prs.length > 1 ? sd(prs) : 0,
+      pCount: pList.length,
+      qrsCount: qrsList.length,
+      blockedP: blockedP.length,
+      spikes: spikeIdx.length,
+      pacedFraction: qrsList.length ? qrsList.filter(function (q) {
+        return spikeIdx.some(function (s) { return q.on - s >= -2 && q.on - s <= Math.round(0.02 * fs); });
+      }).length / qrsList.length : 0
+    };
+
+    // Mobitz I vs II: PR of the beat before and after each blocked P wave.
+    const mobitz = blockedP.map(function (p) {
+      const before = qrsList.filter(function (q) { return q.on < p.on && q.p; }).pop();
+      const after = qrsList.filter(function (q) { return q.on > p.off && q.p; })[0];
+      return { before: before ? ms(before.on - before.p.on) : null, after: after ? ms(after.on - after.p.on) : null };
+    }).filter(function (x) { return x.before != null && x.after != null; });
+
+    return {
+      fs: fs,
+      rate: rrMed ? 60000 / mean(rr) : null,
+      rrMedian: rrMed, rr: rr,
+      atrialRate: ppMed ? 60000 / ppMed : null,
+      atrialCycle: atrialCycle,
+      pr: median(prs), prs: prs,
+      pDur: rep && rep.p ? ms(rep.p.off - rep.p.on) : null,
+      qrs: qrsDur,
+      qt: median(qts), qtcB: median(qtcB), qtcF: median(qtcF),
+      axis: axis, pAxis: pAxis, tAxis: tAxis, transition: transition,
+      jtPeak: jtPeak, tPeakToEnd: tPeakToEnd,
+      leads: leads, rhythm: rhythmFeatures, mobitz: mobitz,
+      beats: qrsList.map(function (q) {
+        return { on: ms(q.on), off: ms(q.off), tEnd: q.t ? ms(q.t.end) : null, tPeak: q.t ? ms(q.t.peak) : null,
+          pOn: q.p ? ms(q.p.on) : null, pOff: q.p ? ms(q.p.off) : null, complete: q.complete };
+      }),
+      pWaves: pList.map(function (p) { return { on: ms(p.on), off: ms(p.off) }; }),
+      rep: rep ? qrsList.indexOf(rep) : null,
+      spikeTimes: spikeIdx.map(ms)
+    };
+  }
+
+  function maskedCycle(x, mask, fs) {
+    const n = x.length;
+    let best = null, bestC = 0.5;
+    for (let lag = Math.round(0.15 * fs); lag <= Math.round(0.45 * fs); lag++) {
+      let sxy = 0, sxx = 0, syy = 0, c = 0;
+      for (let i = 0; i + lag < n; i++) {
+        if (mask[i] || mask[i + lag]) continue;
+        sxy += x[i] * x[i + lag]; sxx += x[i] * x[i]; syy += x[i + lag] * x[i + lag]; c++;
+      }
+      if (c < 0.1 * fs || sxx < 1e-6) continue;
+      const r = sxy / Math.sqrt(sxx * syy);
+      if (r > bestC) { bestC = r; best = lag; }
+    }
+    return best ? best * 1000 / fs : null;
+  }
+
+  return { measure: measure, median: median };
+});
+
+// ---- criteria.js ----
+/* criteria: every diagnostic criterion and number Vector uses, with its source.
+   The UI shows the source on every lesson; the tests check every preset
+   against the criteria it names, using the app's own measurements.
+
+   A criterion: { id, title, rule (plain words), source (key into SOURCES),
+   check(m, ctx) -> { pass, value } }, where m is model/measure's output and
+   ctx = { sex: 'M' | 'F' }.
+   Thresholds marked CLINICIAN REVIEW are teaching thresholds without a single
+   guideline number, or where guidelines differ; a physician should confirm
+   them. Every source was cited from the authors' knowledge on 2026-12-03 and
+   should be checked against the paper before release. CLINICIAN REVIEW */
+Vector.define('criteria', [], function () {
+  'use strict';
+
+  const SOURCES = {
+    mason2007: 'Mason JW, Hancock EW, Gettes LS. Recommendations for the standardization and interpretation of the electrocardiogram, Part II: electrocardiography diagnostic statement list. Circulation 2007;115:1325-32.',
+    kligfield2007: 'Kligfield P, Gettes LS, Bailey JJ, et al. Recommendations for the standardization and interpretation of the electrocardiogram, Part I: the electrocardiogram and its technology. Circulation 2007;115:1306-24.',
+    surawicz2009: 'Surawicz B, Childers R, Deal BJ, Gettes LS. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram, Part III: intraventricular conduction disturbances. Circulation 2009;119:e235-40.',
+    rautaharju2009: 'Rautaharju PM, Surawicz B, Gettes LS. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram, Part IV: the ST segment, T and U waves, and the QT interval. Circulation 2009;119:e241-50.',
+    hancock2009: 'Hancock EW, Deal BJ, Mirvis DM, et al. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram, Part V: electrocardiogram changes associated with cardiac chamber hypertrophy. Circulation 2009;119:e251-61.',
+    kusumoto2018: 'Kusumoto FM, Schoenfeld MH, Barrett C, et al. 2018 ACC/AHA/HRS guideline on the evaluation and management of patients with bradycardia and cardiac conduction delay. Circulation 2019;140:e382-e482.',
+    page2015: 'Page RL, Joglar JA, Caldwell MA, et al. 2015 ACC/AHA/HRS guideline for the management of adult patients with supraventricular tachycardia. Circulation 2016;133:e506-74.',
+    joglar2023: 'Joglar JA, Chung MK, Armbruster AL, et al. 2023 ACC/AHA/ACCP/HRS guideline for the diagnosis and management of atrial fibrillation. Circulation 2024;149:e1-e156.',
+    alkhatib2017: 'Al-Khatib SM, Stevenson WG, Ackerman MJ, et al. 2017 AHA/ACC/HRS guideline for management of patients with ventricular arrhythmias and the prevention of sudden cardiac death. Circulation 2018;138:e272-e391.',
+    vereckei2008: 'Vereckei A, Duray G, Szenasi G, Altemose GT, Miller JM. New algorithm using only lead aVR for differential diagnosis of wide QRS complex tachycardia. Heart Rhythm 2008;5:89-98.',
+    thygesen2018: 'Thygesen K, Alpert JS, Jaffe AS, et al. Fourth universal definition of myocardial infarction (2018). Circulation 2018;138:e618-e651.',
+    sokolow1949: 'Sokolow M, Lyon TP. The ventricular complex in left ventricular hypertrophy as obtained by unipolar precordial and limb leads. Am Heart J 1949;37:161-86.',
+    casale1985: 'Casale PN, Devereux RB, Kligfield P, et al. Electrocardiographic detection of left ventricular hypertrophy: development and prospective validation of improved criteria. J Am Coll Cardiol 1985;6:572-80.',
+    strauss2011: 'Strauss DG, Selvester RH, Wagner GS. Defining left bundle branch block in the era of cardiac resynchronization therapy. Am J Cardiol 2011;107:927-34.',
+    drew2010: 'Drew BJ, Ackerman MJ, Funk M, et al. Prevention of torsade de pointes in hospital settings: a scientific statement from the AHA and ACCF. Circulation 2010;121:1047-60.',
+    diercks2004: 'Diercks DB, Shumaik GM, Harrigan RA, Brady WJ, Chan TC. Electrocardiographic manifestations: electrolyte abnormalities. J Emerg Med 2004;27:153-60.',
+    batchvarov2007: 'Batchvarov VN, Malik M, Camm AJ. Incorrect electrode cable connection during electrocardiographic recording. Europace 2007;9:1081-90.',
+    bazett1920: 'Bazett HC. An analysis of the time-relations of electrocardiograms. Heart 1920;7:353-70.',
+    fridericia1920: 'Fridericia LS. Die Systolendauer im Elektrokardiogramm bei normalen Menschen und bei Herzkranken. Acta Med Scand 1920;53:469-86.',
+    vector: 'Vector teaching threshold: no single guideline number exists for this feature. CLINICIAN REVIEW'
+  };
+
+  const L = function (m, name) { return (m.leads && m.leads[name]) || {}; };
+  const res = function (pass, value) { return { pass: !!pass, value: value }; };
+  const fmt = function (x, d) { return x == null ? 'n/a' : (Math.round(x * Math.pow(10, d || 0)) / Math.pow(10, d || 0)).toString(); };
+  const startsR = function (p) { return /^[rR]/.test(p || ''); };
+
+  const LIST = [
+    // ---------- rate and rhythm ----------
+    { id: 'rate.normal', title: 'Rate 60-100 bpm', rule: 'Normal resting rate is 60 to 100 beats per minute.', source: 'mason2007',
+      check: function (m) { return res(m.rate >= 60 && m.rate <= 100, fmt(m.rate) + ' bpm'); } },
+    { id: 'rate.brady', title: 'Rate under 60 bpm', rule: 'Bradycardia: rate below 60 bpm (the 2018 bradycardia guideline uses below 50 for sinus bradycardia). CLINICIAN REVIEW', source: 'mason2007',
+      check: function (m) { return res(m.rate < 60, fmt(m.rate) + ' bpm'); } },
+    { id: 'rate.tachy', title: 'Rate over 100 bpm', rule: 'Tachycardia: rate above 100 bpm.', source: 'mason2007',
+      check: function (m) { return res(m.rate > 100, fmt(m.rate) + ' bpm'); } },
+    { id: 'rhythm.regular', title: 'Regular R-R', rule: 'R-R intervals vary by less than 5% (coefficient of variation). CLINICIAN REVIEW', source: 'vector',
+      check: function (m) { return res(m.rhythm.rrCV < 0.05, fmt(m.rhythm.rrCV * 100, 1) + '%'); } },
+    { id: 'p.sinus', title: 'Sinus P wave', rule: 'A P wave before every QRS, upright in I and II and inverted in aVR (frontal P axis 0 to +75 deg).', source: 'mason2007',
+      check: function (m) {
+        const ok = m.pr != null && L(m, 'I').p > 0 && L(m, 'II').p > 0 && L(m, 'aVR').p < 0 && m.pAxis >= 0 && m.pAxis <= 75;
+        return res(ok, 'P axis ' + fmt(m.pAxis) + ' deg');
+      } },
+    { id: 'pr.normal', title: 'PR 120-200 ms', rule: 'Normal PR interval is 120 to 200 ms.', source: 'kusumoto2018',
+      check: function (m) { return res(m.pr >= 120 && m.pr <= 200, fmt(m.pr) + ' ms'); } },
+    { id: 'pr.long', title: 'PR over 200 ms', rule: 'First-degree AV block: PR over 200 ms with every P conducted.', source: 'kusumoto2018',
+      check: function (m) { return res(m.pr > 200 && m.rhythm.blockedP === 0, fmt(m.pr) + ' ms'); } },
+    { id: 'qrs.narrow', title: 'QRS under 110 ms', rule: 'Normal adult QRS duration is under 110 ms (110-119 ms: incomplete block or nonspecific delay).', source: 'surawicz2009',
+      check: function (m) { return res(m.qrs < 110, fmt(m.qrs) + ' ms'); } },
+    { id: 'qrs.wide', title: 'QRS 120 ms or more', rule: 'Complete bundle branch block and other wide complexes: QRS 120 ms or more.', source: 'surawicz2009',
+      check: function (m) { return res(m.qrs >= 120, fmt(m.qrs) + ' ms'); } },
+    { id: 'axis.normal', title: 'Axis -30 to +90 deg', rule: 'Normal adult frontal QRS axis is -30 to +90 degrees.', source: 'surawicz2009',
+      check: function (m) { return res(m.axis >= -30 && m.axis <= 90, fmt(m.axis) + ' deg'); } },
+    { id: 'axis.lafb', title: 'Axis -45 to -90 deg', rule: 'Left anterior fascicular block: frontal axis between -45 and -90 degrees.', source: 'surawicz2009',
+      check: function (m) { return res(m.axis <= -45 && m.axis >= -90, fmt(m.axis) + ' deg'); } },
+    { id: 'axis.lpfb', title: 'Axis +90 to +180 deg', rule: 'Left posterior fascicular block: frontal axis between +90 and +180 degrees.', source: 'surawicz2009',
+      check: function (m) { return res(m.axis >= 90 && m.axis <= 180, fmt(m.axis) + ' deg'); } },
+    { id: 'axis.rvh', title: 'Axis +110 deg or more', rule: 'Right ventricular hypertrophy (adults): right axis deviation, +110 degrees or more.', source: 'hancock2009',
+      check: function (m) { return res(m.axis >= 110 || m.axis <= -150, fmt(m.axis) + ' deg'); } },
+
+    // ---------- bundle branch and fascicular blocks ----------
+    { id: 'rbbb.v1', title: "rsR' in V1", rule: "RBBB: rsr', rsR' or rSR' in V1 or V2 (the R' usually wider than the first R).", source: 'surawicz2009',
+      check: function (m) { const p = L(m, 'V1').pattern; return res(/R'|r'/.test(p) && L(m, 'V1').rPrime > L(m, 'V1').r, 'V1 ' + p); } },
+    { id: 'rbbb.s', title: 'Wide S in I and V6', rule: 'RBBB: S wave in I and V6 longer than the R wave or longer than 40 ms.', source: 'surawicz2009',
+      check: function (m) {
+        const ok = ['I', 'V6'].every(function (k) { const l = L(m, k); return l.sDur > 40 || l.sDur > l.rDur; });
+        return res(ok, 'S in I ' + fmt(L(m, 'I').sDur) + ' ms, V6 ' + fmt(L(m, 'V6').sDur) + ' ms');
+      } },
+    { id: 'rbbb.rpt', title: 'R-peak time V1 over 50 ms', rule: 'RBBB: R peak time in V1 over 50 ms.', source: 'surawicz2009',
+      check: function (m) { return res(L(m, 'V1').rPeakTime > 50, fmt(L(m, 'V1').rPeakTime) + ' ms'); } },
+    { id: 'lbbb.lateral', title: 'Broad R in I, aVL, V5, V6', rule: 'LBBB: broad notched or slurred R wave in I, aVL, V5 and V6, with no q wave in I, V5 and V6.', source: 'surawicz2009',
+      check: function (m) {
+        const broad = ['I', 'aVL', 'V5', 'V6'].every(function (k) { return startsR(L(m, k).pattern) && L(m, k).rDur >= 60; });
+        const noQ = ['I', 'V5', 'V6'].every(function (k) { return !L(m, k).q; });
+        return res(broad && noQ, ['I', 'aVL', 'V5', 'V6'].map(function (k) { return k + ' ' + L(m, k).pattern; }).join(', '));
+      } },
+    { id: 'lbbb.rpt', title: 'R-peak time V5-V6 over 60 ms', rule: 'LBBB: R peak time over 60 ms in V5 and V6.', source: 'surawicz2009',
+      check: function (m) { return res(L(m, 'V5').rPeakTime > 60 && L(m, 'V6').rPeakTime > 60, 'V5 ' + fmt(L(m, 'V5').rPeakTime) + ', V6 ' + fmt(L(m, 'V6').rPeakTime) + ' ms'); } },
+    { id: 'lbbb.v1', title: 'QS or rS in V1-V2', rule: 'LBBB (strict): QS or rS in V1 and V2.', source: 'strauss2011',
+      check: function (m) { const ok = ['V1', 'V2'].every(function (k) { return /^(QS|rS|rs|qs)$/.test(L(m, k).pattern); }); return res(ok, 'V1 ' + L(m, 'V1').pattern + ', V2 ' + L(m, 'V2').pattern); } },
+    { id: 'lbbb.strict', title: 'QRS 140 ms (men) / 130 ms (women)', rule: 'Strict LBBB: QRS at least 140 ms in men or 130 ms in women.', source: 'strauss2011',
+      check: function (m, c) { return res(m.qrs >= (c.sex === 'F' ? 130 : 140), fmt(m.qrs) + ' ms'); } },
+    { id: 'lafb.morph', title: 'qR in aVL, rS inferior', rule: 'LAFB: qR in aVL with R peak time 45 ms or more; rS in II, III and aVF.', source: 'surawicz2009',
+      check: function (m) {
+        const ok = /^qR/.test(L(m, 'aVL').pattern) && L(m, 'aVL').rPeakTime >= 45 && ['II', 'III', 'aVF'].every(function (k) { return /^r[sS]/.test(L(m, k).pattern); });
+        return res(ok, 'aVL ' + L(m, 'aVL').pattern + ' (' + fmt(L(m, 'aVL').rPeakTime) + ' ms), III ' + L(m, 'III').pattern);
+      } },
+    { id: 'lpfb.morph', title: 'rS in I and aVL, qR in III and aVF', rule: 'LPFB: rS in I and aVL; qR in III and aVF.', source: 'surawicz2009',
+      check: function (m) {
+        const ok = ['I', 'aVL'].every(function (k) { return /^r[sS]/.test(L(m, k).pattern); }) && ['III', 'aVF'].every(function (k) { return /^qR/.test(L(m, k).pattern); });
+        return res(ok, 'I ' + L(m, 'I').pattern + ', III ' + L(m, 'III').pattern);
+      } },
+
+    // ---------- AV conduction ----------
+    { id: 'avb.mobitz1', title: 'PR lengthens, then a P is blocked', rule: 'Mobitz I (Wenckebach): the PR lengthens beat by beat until a P wave is not conducted; the PR after the pause is shorter.', source: 'kusumoto2018',
+      check: function (m) {
+        const ok = m.mobitz.length > 0 && m.mobitz.every(function (x) { return x.before - x.after >= 40; }) && m.rhythm.prSD > 15;
+        return res(ok, m.mobitz.map(function (x) { return fmt(x.before) + '->' + fmt(x.after); }).join(', ') || 'no blocked P');
+      } },
+    { id: 'avb.mobitz2', title: 'Constant PR, then a P is blocked', rule: 'Mobitz II: constant PR before and after a single non-conducted P wave.', source: 'kusumoto2018',
+      check: function (m) {
+        const ok = m.mobitz.length > 0 && m.mobitz.every(function (x) { return Math.abs(x.before - x.after) <= 10; }) && m.rhythm.prSD < 10;
+        return res(ok, m.mobitz.map(function (x) { return fmt(x.before) + '/' + fmt(x.after); }).join(', ') || 'no blocked P');
+      } },
+    { id: 'avb.2to1', title: 'Two P waves per QRS', rule: '2:1 AV block: every other P wave is not conducted; the PR of conducted beats is constant.', source: 'kusumoto2018',
+      check: function (m) {
+        const ok = m.rhythm.blockedP >= m.rhythm.qrsCount - 2 && m.rhythm.prSD < 10 && m.atrialRate > 1.8 * m.rate;
+        return res(ok, fmt(m.atrialRate) + ' P/min, ' + fmt(m.rate) + ' QRS/min');
+      } },
+    { id: 'avb.complete', title: 'P and QRS independent', rule: 'Complete (third-degree) AV block: atrial rate faster than the ventricular rate and no consistent PR (AV dissociation).', source: 'kusumoto2018',
+      check: function (m) { return res(m.atrialRate > m.rate + 10 && m.rhythm.prSD > 40, 'atrial ' + fmt(m.atrialRate) + ', ventricular ' + fmt(m.rate) + ', PR SD ' + fmt(m.rhythm.prSD) + ' ms'); } },
+
+    // ---------- atrial arrhythmias, junctional, ventricular, paced ----------
+    { id: 'af.pattern', title: 'Irregular, no P waves', rule: 'Atrial fibrillation: irregularly irregular R-R intervals and no discernible, repeating P waves.', source: 'joglar2023',
+      check: function (m) { return res(m.rhythm.rrCV > 0.08 && m.rhythm.pCount <= 1, 'R-R variation ' + fmt(m.rhythm.rrCV * 100) + '%, P waves found ' + m.rhythm.pCount); } },
+    { id: 'flutter.rate', title: 'Atrial rate 240-350/min', rule: 'Typical atrial flutter: regular atrial activity at about 240 to 350 per minute with no isoelectric baseline between flutter waves.', source: 'page2015',
+      check: function (m) { const r = m.atrialCycle ? 60000 / m.atrialCycle : null; return res(r >= 240 && r <= 350 && m.rhythm.pCount <= 1, fmt(r) + '/min'); } },
+    { id: 'junctional.p', title: 'No sinus P before the QRS', rule: 'Junctional rhythm: narrow QRS with no P wave before it, or a retrograde P (inverted in II, III, aVF) with PR under 120 ms.', source: 'mason2007',
+      check: function (m) {
+        const ok = m.pr == null || (m.pr < 120 && L(m, 'II').p < 0);
+        return res(ok, m.pr == null ? 'no P before QRS' : 'PR ' + fmt(m.pr) + ' ms');
+      } },
+    { id: 'vt.rate', title: 'Wide and over 100 bpm', rule: 'Ventricular tachycardia: wide-complex rhythm over 100 bpm (3 or more beats).', source: 'alkhatib2017',
+      check: function (m) { return res(m.qrs >= 120 && m.rate > 100, fmt(m.qrs) + ' ms at ' + fmt(m.rate) + ' bpm'); } },
+    { id: 'vt.avr', title: 'Initial R in aVR', rule: 'Vereckei aVR algorithm, step 1: an initial R wave in aVR favours VT.', source: 'vereckei2008',
+      check: function (m) { return res(startsR(L(m, 'aVR').pattern), 'aVR ' + L(m, 'aVR').pattern); } },
+    { id: 'paced.v', title: 'Spike before every wide QRS', rule: 'Ventricular pacing: a pacing spike just before each QRS, which is wide (120 ms or more).', source: 'kusumoto2018',
+      check: function (m) { return res(m.rhythm.pacedFraction >= 0.9 && m.qrs >= 120, Math.round(m.rhythm.pacedFraction * 100) + '% paced, QRS ' + fmt(m.qrs) + ' ms'); } },
+
+    // ---------- chambers ----------
+    { id: 'lvh.sokolow', title: 'Sokolow-Lyon: SV1 + RV5/6 >= 3.5 mV', rule: 'LVH voltage: S in V1 plus the taller R in V5 or V6 is 3.5 mV (35 mm) or more.', source: 'sokolow1949',
+      check: function (m) { const v = L(m, 'V1').s + Math.max(L(m, 'V5').r, L(m, 'V6').r); return res(v >= 3.5, fmt(v, 2) + ' mV'); } },
+    { id: 'lvh.cornell', title: 'Cornell: RaVL + SV3 > 2.8 mV (men) / 2.0 mV (women)', rule: 'LVH voltage (Cornell): R in aVL plus S in V3 over 2.8 mV in men or 2.0 mV in women.', source: 'casale1985',
+      check: function (m, c) { const v = L(m, 'aVL').r + L(m, 'V3').s; return res(v > (c.sex === 'F' ? 2.0 : 2.8), fmt(v, 2) + ' mV'); } },
+    { id: 'rvh.v1', title: 'Tall R in V1', rule: 'RVH: R in V1 of 0.7 mV or more, with R taller than S in V1.', source: 'hancock2009',
+      check: function (m) { const l = L(m, 'V1'); return res(l.r >= 0.7 && l.r > l.s, 'R ' + fmt(l.r, 2) + ' / S ' + fmt(l.s, 2) + ' mV'); } },
+    { id: 'rae.p', title: 'P in II 0.25 mV or more', rule: 'Right atrial abnormality: P wave amplitude in II of 0.25 mV (2.5 mm) or more.', source: 'hancock2009',
+      check: function (m) { return res(L(m, 'II').p >= 0.25, fmt(L(m, 'II').p, 2) + ' mV'); } },
+    { id: 'lae.p', title: 'Wide P, deep terminal V1', rule: 'Left atrial abnormality: P duration 120 ms or more, and a terminal negative P in V1 of at least 1 mm x 40 ms (0.004 mV*s).', source: 'hancock2009',
+      check: function (m) { const v = L(m, 'V1').pTerminalNeg; return res(m.pDur >= 120 && v >= 0.004, 'P ' + fmt(m.pDur) + ' ms, V1 terminal ' + fmt(v * 1000, 1) + ' mV*ms'); } },
+
+    // ---------- QT ----------
+    { id: 'qtc.normal', title: 'QTc normal (Bazett)', rule: 'QTc (Bazett) over 390 ms and under 450 ms (men) or 460 ms (women).', source: 'rautaharju2009',
+      check: function (m, c) { return res(m.qtcB > 390 && m.qtcB < (c.sex === 'F' ? 460 : 450), fmt(m.qtcB) + ' ms'); } },
+    { id: 'qtc.long', title: 'QTc long (Bazett)', rule: 'Prolonged QTc: 450 ms or more in men, 460 ms or more in women.', source: 'rautaharju2009',
+      check: function (m, c) { return res(m.qtcB >= (c.sex === 'F' ? 460 : 450), fmt(m.qtcB) + ' ms'); } },
+    { id: 'qtc.500', title: 'QTc over 500 ms', rule: 'QTc over 500 ms carries a high risk of torsades de pointes.', source: 'drew2010',
+      check: function (m) { return res(m.qtcB > 500, fmt(m.qtcB) + ' ms'); } },
+    { id: 'qtc.short', title: 'QTc 390 ms or less', rule: 'Short QT: QTc 390 ms or less.', source: 'rautaharju2009',
+      check: function (m) { return res(m.qtcB <= 390, fmt(m.qtcB) + ' ms'); } },
+
+    // ---------- ischaemia ----------
+    { id: 'stemi.inferior', title: 'ST elevation in II, III, aVF', rule: 'New ST elevation at the J point of 0.1 mV or more in two contiguous leads (here II, III, aVF).', source: 'thygesen2018',
+      check: function (m) { const v = ['II', 'III', 'aVF'].filter(function (k) { return L(m, k).stJ >= 0.1; }); return res(v.length >= 2, v.join(', ') || 'none'); } },
+    { id: 'stemi.anterior', title: 'ST elevation in V2-V3', rule: 'ST elevation at the J point in V2-V3 of 0.2 mV or more in men 40 or older (0.25 mV under 40; 0.15 mV in women).', source: 'thygesen2018',
+      check: function (m, c) { const t = c.sex === 'F' ? 0.15 : 0.2; return res(L(m, 'V2').stJ >= t && L(m, 'V3').stJ >= t, 'V2 ' + fmt(L(m, 'V2').stJ, 2) + ', V3 ' + fmt(L(m, 'V3').stJ, 2) + ' mV'); } },
+    { id: 'st.recip.avl', title: 'Reciprocal ST depression in aVL', rule: 'ST depression of 0.05 mV or more in aVL, reciprocal to inferior injury.', source: 'thygesen2018',
+      check: function (m) { return res(L(m, 'aVL').stJ <= -0.05, fmt(L(m, 'aVL').stJ, 2) + ' mV'); } },
+    { id: 'st.recip.inferior', title: 'Reciprocal ST depression inferiorly', rule: 'ST depression of 0.05 mV or more in III and aVF, reciprocal to anterior injury.', source: 'thygesen2018',
+      check: function (m) { return res(L(m, 'III').stJ <= -0.05 && L(m, 'aVF').stJ <= -0.03, 'III ' + fmt(L(m, 'III').stJ, 2) + ' mV'); } },
+
+    // ---------- electrolytes ----------
+    { id: 'k.peaked', title: 'Tall, narrow T', rule: 'Hyperkalaemia: tall, narrow, peaked T waves; here T of 1.0 mV (10 mm) or more in a precordial lead. CLINICIAN REVIEW', source: 'diercks2004',
+      check: function (m) { const t = Math.max(L(m, 'V2').t, L(m, 'V3').t, L(m, 'V4').t); return res(t >= 1.0, fmt(t, 2) + ' mV'); } },
+    { id: 'k.wide', title: 'QRS widens', rule: 'Worsening hyperkalaemia: P flattens and the QRS widens to 120 ms or more.', source: 'diercks2004',
+      check: function (m) { return res(m.qrs >= 120, fmt(m.qrs) + ' ms'); } },
+    { id: 'k.sine', title: 'Sine wave', rule: 'Severe hyperkalaemia: no P waves and a very wide QRS (here 160 ms or more) merging into the T wave. CLINICIAN REVIEW', source: 'diercks2004',
+      check: function (m) { return res(m.qrs >= 160 && m.rhythm.pCount === 0, fmt(m.qrs) + ' ms, P waves ' + m.rhythm.pCount); } },
+    { id: 'k.u', title: 'U wave taller than T', rule: 'Hypokalaemia: U wave of 0.1 mV (1 mm) or more in V2 or V3, taller than the T wave in the same lead.', source: 'diercks2004',
+      check: function (m) { const ok = ['V2', 'V3'].some(function (k) { return L(m, k).u >= 0.1 && L(m, k).u > L(m, k).t; }); return res(ok, 'V2 U ' + fmt(L(m, 'V2').u, 2) + ' / T ' + fmt(L(m, 'V2').t, 2) + ' mV'); } },
+    { id: 'ca.longST', title: 'Long ST, normal T', rule: 'Hypocalcaemia: the QT lengthens through a longer ST segment while the T wave itself stays normal width (here T peak to end under 120 ms). CLINICIAN REVIEW', source: 'diercks2004',
+      check: function (m) { return res(m.tPeakToEnd < 120 && m.jtPeak > 250, 'J to T peak ' + fmt(m.jtPeak) + ' ms, T peak to end ' + fmt(m.tPeakToEnd) + ' ms'); } },
+    { id: 'ca.shortST', title: 'Short ST segment', rule: 'Hypercalcaemia: the ST segment shortens or disappears, so the T wave starts almost at the J point (here J to T peak under 150 ms). CLINICIAN REVIEW', source: 'diercks2004',
+      check: function (m) { return res(m.jtPeak < 150, 'J to T peak ' + fmt(m.jtPeak) + ' ms'); } },
+
+    // ---------- technique ----------
+    { id: 'reversal.lara', title: 'Lead I upside down', rule: 'Left/right arm cable reversal: P, QRS and T all inverted in lead I, with an upright P in aVR.', source: 'batchvarov2007',
+      check: function (m) { return res(L(m, 'I').p < 0 && L(m, 'I').area < 0 && L(m, 'I').t < 0 && L(m, 'aVR').p > 0, 'I: P ' + fmt(L(m, 'I').p, 2) + ', aVR P ' + fmt(L(m, 'aVR').p, 2) + ' mV'); } }
+  ];
+
+  const BY_ID = {};
+  LIST.forEach(function (c) { if (BY_ID[c.id]) throw new Error('Duplicate criterion ' + c.id); BY_ID[c.id] = c; });
+
+  // Interval formulas shown in the UI.
+  const QTC = {
+    bazett: { label: 'Bazett', formula: 'QT / sqrt(RR in s)', source: 'bazett1920' },
+    fridericia: { label: 'Fridericia', formula: 'QT / cube root(RR in s)', source: 'fridericia1920' }
+  };
+
+  function evaluate(ids, m, ctx) {
+    return ids.map(function (id) {
+      const c = BY_ID[id];
+      if (!c) throw new Error('Unknown criterion ' + id);
+      let r;
+      try { r = c.check(m, ctx || {}); } catch (e) { r = { pass: false, value: 'could not measure' }; }
+      return { id: id, title: c.title, rule: c.rule, source: c.source, sourceText: SOURCES[c.source], pass: r.pass, value: r.value };
+    });
+  }
+
+  return { SOURCES: SOURCES, LIST: LIST, BY_ID: BY_ID, QTC: QTC, evaluate: evaluate };
+});
+
+// ---- curriculum/presets.js ----
+/* curriculum/presets: named parameter sets. Each preset lists the criteria
+   (from criteria.js) its strip must meet when measured; tests/run.mjs checks
+   every one. All tracings are synthetic: no real patient is behind any of them.
+   Later phases attach teaching text, challenge sets and invented vignettes. */
+Vector.define('curriculum/presets', [], function () {
+  'use strict';
+  const P = [
+    // ---------- normal and rate ----------
+    { id: 'normal', title: 'Normal sinus rhythm', group: 'Normal and rate',
+      params: { rate: 72 },
+      criteria: ['rate.normal', 'rhythm.regular', 'p.sinus', 'pr.normal', 'qrs.narrow', 'axis.normal', 'qtc.normal'],
+      summary: 'The reference: every interval, axis and wave inside normal limits.' },
+    { id: 'sinus-brady', title: 'Sinus bradycardia', group: 'Normal and rate',
+      params: { rate: 48 },
+      criteria: ['rate.brady', 'rhythm.regular', 'p.sinus', 'pr.normal', 'qrs.narrow'],
+      summary: 'Sinus P waves, normal PR, slow rate.' },
+    { id: 'sinus-tachy', title: 'Sinus tachycardia', group: 'Normal and rate',
+      params: { rate: 122, pr: 140 },
+      criteria: ['rate.tachy', 'rhythm.regular', 'p.sinus', 'pr.normal', 'qrs.narrow'],
+      summary: 'Sinus P waves at 122 per minute; the P can crowd the preceding T.' },
+
+    // ---------- conduction ----------
+    { id: 'avb1', title: 'First-degree AV block', group: 'AV conduction',
+      params: { rate: 68, pr: 280 },
+      criteria: ['pr.long', 'p.sinus', 'qrs.narrow', 'rhythm.regular'],
+      summary: 'Every P conducts, slowly: a long, constant PR.' },
+    { id: 'mobitz1', title: 'Second-degree AV block, Mobitz I (4:3)', group: 'AV conduction',
+      params: { rate: 70, pr: 180, av: { mode: 'mobitz1', ratio: 4, increment: 80 } },
+      criteria: ['avb.mobitz1', 'qrs.narrow'],
+      summary: 'The PR stretches until a P is dropped; grouped beating.' },
+    { id: 'mobitz2', title: 'Second-degree AV block, Mobitz II (4:3) with RBBB', group: 'AV conduction',
+      params: { rate: 80, pr: 170, qrs: 135, conduction: { rbbb: true }, av: { mode: 'mobitz2', ratio: 4 } },
+      criteria: ['avb.mobitz2', 'qrs.wide', 'rbbb.v1'],
+      summary: 'Constant PR, then a P with no QRS. Usually below the His bundle, often with a bundle branch block.' },
+    { id: 'avb-2to1', title: '2:1 AV block', group: 'AV conduction',
+      params: { rate: 84, pr: 170, av: { mode: '2:1' } },
+      criteria: ['avb.2to1', 'qrs.narrow'],
+      summary: 'Every other P is blocked. With only one PR before each drop, Mobitz I and II cannot be told apart from the PR alone.' },
+    { id: 'chb', title: 'Complete heart block, ventricular escape', group: 'AV conduction',
+      params: { rate: 78, av: { mode: 'chb', escapeRate: 36, escapeSite: 'ventricular' } },
+      criteria: ['avb.complete', 'qrs.wide', 'rate.brady'],
+      summary: 'P waves march through at their own rate; a slow, wide escape rhythm beats independently.' },
+    { id: 'rbbb', title: 'Right bundle branch block', group: 'Bundle branches and fascicles',
+      params: { rate: 70, qrs: 140, axis: 70, conduction: { rbbb: true } },
+      criteria: ['qrs.wide', 'rbbb.v1', 'rbbb.s', 'rbbb.rpt', 'p.sinus'],
+      summary: "Late, slow right-ventricular forces: rsR' in V1, wide S in I and V6." },
+    { id: 'lbbb', title: 'Left bundle branch block', group: 'Bundle branches and fascicles',
+      params: { rate: 72, qrs: 155, axis: -10, conduction: { lbbb: true } },
+      criteria: ['qrs.wide', 'lbbb.lateral', 'lbbb.rpt', 'lbbb.v1', 'lbbb.strict'],
+      summary: 'The septum is activated right to left and the left ventricle late: broad R in I, aVL, V5-V6, QS in V1, discordant ST-T.' },
+    { id: 'lafb', title: 'Left anterior fascicular block', group: 'Bundle branches and fascicles',
+      params: { rate: 70, qrs: 100, axis: -60, conduction: { lafb: true } },
+      criteria: ['axis.lafb', 'lafb.morph', 'qrs.narrow'],
+      summary: 'Left axis deviation from initial inferior then dominant superior forces: qR in aVL, rS inferiorly.' },
+    { id: 'lpfb', title: 'Left posterior fascicular block', group: 'Bundle branches and fascicles',
+      params: { rate: 70, qrs: 100, axis: 110, conduction: { lpfb: true } },
+      criteria: ['axis.lpfb', 'lpfb.morph', 'qrs.narrow'],
+      summary: 'Right axis deviation with rS in I and aVL and qR in III and aVF (exclude RVH and lateral infarction first).' },
+
+    // ---------- rhythms ----------
+    { id: 'af', title: 'Atrial fibrillation, rapid ventricular response', group: 'Rhythms',
+      params: { rhythm: 'af', rate: 112, seed: 7 },
+      criteria: ['af.pattern', 'qrs.narrow', 'rate.tachy'],
+      summary: 'No organised atrial activity; the ventricles respond irregularly irregularly.' },
+    { id: 'flutter', title: 'Atrial flutter, variable block', group: 'Rhythms',
+      params: { rhythm: 'flutter', flutterRate: 300, flutterConduction: [4, 4, 3, 4, 2, 4] },
+      criteria: ['flutter.rate', 'qrs.narrow'],
+      summary: 'Sawtooth flutter waves at 300 per minute, negative in the inferior leads, conducted 4:1, 3:1 and 2:1.' },
+    { id: 'junctional', title: 'Junctional rhythm', group: 'Rhythms',
+      params: { rhythm: 'junctional', rate: 48, retroP: 'after' },
+      criteria: ['junctional.p', 'qrs.narrow', 'rate.brady', 'rhythm.regular'],
+      summary: 'A narrow, slow escape from the AV junction; retrograde P waves fall just after the QRS.' },
+    { id: 'vt', title: 'Monomorphic ventricular tachycardia', group: 'Rhythms',
+      params: { rhythm: 'ventricular', rate: 170, atrialRate: 85 },
+      criteria: ['vt.rate', 'vt.avr', 'rhythm.regular'],
+      summary: 'Wide, regular and fast, with a northwest axis and an initial R in aVR.' },
+    { id: 'paced', title: 'Ventricular pacing (VVI)', group: 'Rhythms',
+      params: { rhythm: 'paced', rate: 70, paced: { mode: 'VVI', axis: -70 } },
+      criteria: ['paced.v', 'rhythm.regular'],
+      summary: 'A spike, then a wide LBBB-like QRS with a superior axis from the right-ventricular apex.' },
+
+    // ---------- chambers ----------
+    { id: 'lvh', title: 'Left ventricular hypertrophy with strain', group: 'Chambers',
+      params: { rate: 66, qrs: 104, axis: 0, lvh: 1, strain: 0.8, lae: 0.4 },
+      criteria: ['lvh.sokolow', 'lvh.cornell', 'qrs.narrow'],
+      summary: 'Large leftward-posterior voltage with secondary ST depression and T inversion laterally.' },
+    { id: 'rvh', title: 'Right ventricular hypertrophy', group: 'Chambers',
+      params: { rate: 82, axis: 125, rvh: 1, rae: 0.8 },
+      criteria: ['rvh.v1', 'axis.rvh', 'rae.p'],
+      summary: 'Right axis, a dominant R in V1, right atrial abnormality and right precordial T inversion.' },
+    { id: 'lae', title: 'Left atrial abnormality', group: 'Chambers',
+      params: { rate: 70, lae: 1 },
+      criteria: ['lae.p', 'qrs.narrow'],
+      summary: 'A wide, notched P in II and a deep, broad terminal negative P in V1.' },
+
+    // ---------- QT and electrolytes ----------
+    { id: 'hyperk-peaked', title: 'Hyperkalaemia: peaked T waves (K 6.3)', group: 'Electrolytes and QT',
+      params: { rate: 76, k: 6.3 },
+      criteria: ['k.peaked', 'qrs.narrow'],
+      summary: 'Tall, narrow, tented T waves: the earliest classic sign.' },
+    { id: 'hyperk-wide', title: 'Hyperkalaemia: wide QRS (K 7.6)', group: 'Electrolytes and QT',
+      params: { rate: 70, k: 7.6 },
+      criteria: ['k.peaked', 'k.wide'],
+      summary: 'The P flattens, the PR and QRS lengthen, the T stays peaked.' },
+    { id: 'hyperk-sine', title: 'Hyperkalaemia: sine wave (K 8.8)', group: 'Electrolytes and QT',
+      params: { rate: 54, k: 8.8 },
+      criteria: ['k.sine'],
+      summary: 'No P waves; the very wide QRS runs into the T wave. A pre-arrest rhythm.' },
+    { id: 'hypok', title: 'Hypokalaemia (K 2.4)', group: 'Electrolytes and QT',
+      params: { rate: 70, k: 2.4 },
+      criteria: ['k.u', 'qrs.narrow'],
+      summary: 'Flat T waves, ST sagging and prominent U waves.' },
+    { id: 'hypoca', title: 'Hypocalcaemia (Ca 6.6 mg/dL)', group: 'Electrolytes and QT',
+      params: { rate: 70, ca: 6.6 },
+      criteria: ['qtc.long', 'ca.longST'],
+      summary: 'A long QT made of a long, flat ST segment; the T wave itself is normal.' },
+    { id: 'hyperca', title: 'Hypercalcaemia (Ca 13.8 mg/dL)', group: 'Electrolytes and QT',
+      params: { rate: 70, ca: 13.8 },
+      criteria: ['qtc.short', 'ca.shortST'],
+      summary: 'A short QT: the T wave starts almost at the J point.' },
+    { id: 'long-qt', title: 'Drug-induced long QT', group: 'Electrolytes and QT',
+      params: { rate: 62, qtc: 540, tWidth: 1.3, tScale: 0.85 },
+      criteria: ['qtc.long', 'qtc.500'],
+      summary: 'A long QT with a broad T wave. QTc over 500 ms: high torsades risk.' },
+
+    // ---------- injury ----------
+    { id: 'stemi-inferior', title: 'Inferior STEMI', group: 'Ischaemia',
+      params: { rate: 64, st: { rca: 0.28 } },
+      criteria: ['stemi.inferior', 'st.recip.avl'],
+      summary: 'ST elevation in II, III, aVF (III more than II) with reciprocal depression in aVL.' },
+    { id: 'stemi-anterior', title: 'Anterior STEMI', group: 'Ischaemia',
+      params: { rate: 92, st: { lad: 0.32 } },
+      criteria: ['stemi.anterior', 'st.recip.inferior'],
+      summary: 'ST elevation across V1-V4 with hyperacute T waves and reciprocal inferior depression.' },
+
+    // ---------- technique ----------
+    { id: 'reversal', title: 'Limb lead reversal (LA/RA)', group: 'Technique',
+      params: { rate: 72, reversal: 'LA-RA' },
+      criteria: ['reversal.lara'],
+      summary: 'Lead I is upside down and aVR looks normal: check the cables before diagnosing dextrocardia.' }
+  ];
+  const BY_ID = {};
+  P.forEach(function (p) { BY_ID[p.id] = p; });
+  return { LIST: P, BY_ID: BY_ID };
+});
+
+// ---- ecgpaper/paper.js ----
+/* ecgpaper/paper: the 12-lead on real ECG paper, drawn on a canvas.
+   Grid: 1 mm minor and 5 mm major squares. At 25 mm/s one small square is
+   40 ms and one large square 200 ms; at 10 mm/mV one small square is 0.1 mV
+   (Kligfield 2007, Part I). Layout: the standard 3 x 4 (each column 2.5 s of
+   simultaneous leads) plus a 10 s lead II rhythm strip, with a 1 mV
+   calibration pulse at the start of every row. Everything is laid out in
+   millimetres and drawn at the screen's pixel density, so it stays crisp at
+   any zoom. */
+Vector.define('ecgpaper/paper', [], function () {
+  'use strict';
+  const GRID = [['I', 'aVR', 'V1', 'V4'], ['II', 'aVL', 'V2', 'V5'], ['III', 'aVF', 'V3', 'V6']];
+  const RHYTHM_LEAD = 'II';
+  const ROW_H = 32;          // mm per row
+  const TOP = 3, LEFT = 3, RIGHT = 4, BOTTOM = 3;
+
+  const THEMES = {
+    modern: { paper: '#fffaf8', minor: '#f5cfcc', major: '#e4918b', trace: '#1b1b1f', label: '#7a1f1a', cal: '#1b1b1f', tick: '#7a1f1a' },
+    terminal: { paper: '#000000', minor: 'rgba(0,255,102,0.10)', major: 'rgba(0,255,102,0.30)', trace: '#00ff66', label: '#9db8a6', cal: '#00ff66', tick: '#9db8a6' }
+  };
+
+  // Geometry in mm for the current speed and gain.
+  function layout(strip, speed, gain) {
+    const calW = 0.2 * speed;                 // 200 ms wide
+    const x0 = LEFT + calW + 3;
+    const colT = strip.duration / 4;
+    const colW = colT * speed;
+    const width = x0 + 4 * colW + RIGHT;
+    const rows = 4;
+    const height = TOP + rows * ROW_H + BOTTOM;
+    const segs = [];
+    GRID.forEach(function (row, r) {
+      row.forEach(function (lead, c) {
+        segs.push({ lead: lead, row: r, col: c, x: x0 + c * colW, w: colW, t0: c * colT, t1: (c + 1) * colT, base: baseline(r) });
+      });
+    });
+    const rhythm = { lead: RHYTHM_LEAD, row: 3, col: 0, x: x0, w: 4 * colW, t0: 0, t1: strip.duration, base: baseline(3), rhythm: true };
+    segs.push(rhythm);
+    return { speed: speed, gain: gain, calW: calW, x0: x0, colW: colW, width: width, height: height, rowH: ROW_H, segs: segs, rhythm: rhythm };
+  }
+  function baseline(row) { return TOP + row * ROW_H + ROW_H * 0.62; }
+
+  function segmentAt(lay, xmm, ymm) {
+    for (let i = 0; i < lay.segs.length; i++) {
+      const s = lay.segs[i];
+      if (xmm >= s.x && xmm < s.x + s.w && ymm >= s.base - ROW_H * 0.62 && ymm < s.base + ROW_H * 0.38) return s;
+    }
+    return null;
+  }
+
+  /* opts: { pxPerMm, dpr, theme, speed, gain, leads (which array set to draw) } */
+  function draw(canvas, strip, opts) {
+    const lay = layout(strip, opts.speed, opts.gain);
+    const k = opts.pxPerMm * (opts.dpr || 1);
+    const W = Math.round(lay.width * k), H = Math.round(lay.height * k);
+    if (canvas.width !== W) canvas.width = W;
+    if (canvas.height !== H) canvas.height = H;
+    canvas.style.width = (W / (opts.dpr || 1)) + 'px';
+    canvas.style.height = (H / (opts.dpr || 1)) + 'px';
+    const ctx = canvas.getContext('2d');
+    const th = THEMES[opts.theme] || THEMES.modern;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = th.paper;
+    ctx.fillRect(0, 0, W, H);
+    drawGrid(ctx, lay, k, th);
+    const leads = opts.leads || strip.leads;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    // Calibration pulses: 1 mV tall, 200 ms wide, at the start of every row.
+    ctx.strokeStyle = th.cal;
+    ctx.lineWidth = Math.max(1, 0.28 * k);
+    for (let r = 0; r < 4; r++) {
+      const b = baseline(r), x = LEFT, h = lay.gain;
+      ctx.beginPath();
+      ctx.moveTo(x * k, b * k);
+      ctx.lineTo((x + 1) * k, b * k);
+      ctx.lineTo((x + 1) * k, (b - h) * k);
+      ctx.lineTo((x + 1 + lay.calW) * k, (b - h) * k);
+      ctx.lineTo((x + 1 + lay.calW) * k, b * k);
+      ctx.lineTo((lay.x0) * k, b * k);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = th.trace;
+    ctx.lineWidth = Math.max(1, 0.26 * k);
+    lay.segs.forEach(function (s) { drawSegment(ctx, s, leads[s.lead], strip.fs, lay, k); });
+    // Pacing spikes are drawn as crisp verticals, as carts do.
+    if (strip.spikes && strip.spikes.length) {
+      ctx.lineWidth = Math.max(1, 0.18 * k);
+      lay.segs.forEach(function (s) {
+        strip.spikes.forEach(function (sp) {
+          if (sp.t < s.t0 || sp.t >= s.t1) return;
+          const x = (s.x + (sp.t - s.t0) * lay.speed) * k;
+          ctx.beginPath(); ctx.moveTo(x, (s.base - 0.6 * lay.gain) * k); ctx.lineTo(x, (s.base + 0.3 * lay.gain) * k); ctx.stroke();
+        });
+      });
+    }
+    // Lead labels and lead-change ticks.
+    ctx.fillStyle = th.label;
+    ctx.strokeStyle = th.tick;
+    ctx.lineWidth = Math.max(1, 0.25 * k);
+    ctx.font = '600 ' + Math.round(3.2 * k) + 'px Inter, system-ui, sans-serif';
+    ctx.textBaseline = 'top';
+    lay.segs.forEach(function (s) {
+      ctx.fillText(s.lead, (s.x + 1.2) * k, (s.base - ROW_H * 0.58) * k);
+      if (s.col > 0 && !s.rhythm) {
+        ctx.beginPath(); ctx.moveTo(s.x * k, (s.base - 3) * k); ctx.lineTo(s.x * k, (s.base + 3) * k); ctx.stroke();
+      }
+    });
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = Math.round(2.6 * k) + 'px Inter, system-ui, sans-serif';
+    const note = lay.speed + ' mm/s   ' + lay.gain + ' mm/mV' + (lay.gain === 5 ? ' (half standard)' : '') + '   synthetic ECG';
+    ctx.fillText(note, (lay.width - RIGHT - ctx.measureText(note).width / k) * k, (lay.height - 0.8) * k);
+    return lay;
+  }
+
+  function drawGrid(ctx, lay, k, th) {
+    const W = lay.width, H = lay.height;
+    const line = function (major) {
+      ctx.strokeStyle = major ? th.major : th.minor;
+      ctx.lineWidth = major ? Math.max(1, 0.16 * k) : Math.max(0.6, 0.07 * k);
+      ctx.beginPath();
+      for (let x = 0; x <= W + 1e-6; x += 1) {
+        const isMajor = Math.round(x) % 5 === 0;
+        if (isMajor !== major) continue;
+        const px = Math.round(x * k) + 0.5;
+        ctx.moveTo(px, 0); ctx.lineTo(px, H * k);
+      }
+      for (let y = 0; y <= H + 1e-6; y += 1) {
+        const isMajor = Math.round(y) % 5 === 0;
+        if (isMajor !== major) continue;
+        const py = Math.round(y * k) + 0.5;
+        ctx.moveTo(0, py); ctx.lineTo(W * k, py);
+      }
+      ctx.stroke();
+    };
+    if (k >= 2.2) line(false);   // skip the minor grid when it would turn to mush
+    line(true);
+  }
+
+  function drawSegment(ctx, s, data, fs, lay, k) {
+    const i0 = Math.max(0, Math.floor(s.t0 * fs)), i1 = Math.min(data.length - 1, Math.ceil(s.t1 * fs) - 1);
+    ctx.beginPath();
+    for (let i = i0; i <= i1; i++) {
+      const x = (s.x + (i / fs - s.t0) * lay.speed) * k;
+      const y = (s.base - data[i] * lay.gain) * k;
+      if (i === i0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // A single lead, enlarged, full length.
+  function drawSingle(canvas, strip, lead, opts) {
+    const speed = opts.speed, gain = opts.gain;
+    const lay = { speed: speed, gain: gain, width: LEFT + 0.2 * speed + 3 + strip.duration * speed + RIGHT, height: 46, calW: 0.2 * speed, x0: LEFT + 0.2 * speed + 3 };
+    const seg = { lead: lead, x: lay.x0, w: strip.duration * speed, t0: 0, t1: strip.duration, base: 30 };
+    const k = opts.pxPerMm * (opts.dpr || 1);
+    canvas.width = Math.round(lay.width * k); canvas.height = Math.round(lay.height * k);
+    canvas.style.width = (canvas.width / (opts.dpr || 1)) + 'px';
+    canvas.style.height = (canvas.height / (opts.dpr || 1)) + 'px';
+    const ctx = canvas.getContext('2d');
+    const th = THEMES[opts.theme] || THEMES.modern;
+    ctx.fillStyle = th.paper; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawGrid(ctx, lay, k, th);
+    ctx.strokeStyle = th.cal; ctx.lineWidth = Math.max(1, 0.28 * k);
+    ctx.beginPath();
+    ctx.moveTo(LEFT * k, 30 * k); ctx.lineTo((LEFT + 1) * k, 30 * k); ctx.lineTo((LEFT + 1) * k, (30 - gain) * k);
+    ctx.lineTo((LEFT + 1 + lay.calW) * k, (30 - gain) * k); ctx.lineTo((LEFT + 1 + lay.calW) * k, 30 * k); ctx.lineTo(lay.x0 * k, 30 * k);
+    ctx.stroke();
+    ctx.strokeStyle = th.trace; ctx.lineWidth = Math.max(1, 0.26 * k); ctx.lineJoin = 'round';
+    drawSegment(ctx, seg, (opts.leads || strip.leads)[lead], strip.fs, lay, k);
+    ctx.fillStyle = th.label; ctx.font = '600 ' + Math.round(3.6 * k) + 'px Inter, system-ui, sans-serif'; ctx.textBaseline = 'top';
+    ctx.fillText(lead, (lay.x0 + 1) * k, 2 * k);
+  }
+
+  return { GRID: GRID, RHYTHM_LEAD: RHYTHM_LEAD, THEMES: THEMES, layout: layout, draw: draw, drawSingle: drawSingle, segmentAt: segmentAt };
+});
+
+// ---- ecgpaper/calipers.js ----
+/* ecgpaper/calipers: draggable calipers over the paper.
+   Time calipers measure an interval in ms (and the rate it implies);
+   amplitude calipers measure a height in mV. "March" repeats the time
+   interval across the whole strip, the way you march out P waves with real
+   dividers. The arms are real buttons laid over the canvas: drag them, or
+   focus one and use the arrow keys (Shift for larger steps). */
+Vector.define('ecgpaper/calipers', [], function () {
+  'use strict';
+
+  function el(tag, cls, parent) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function create(layer, onChange) {
+    const st = { mode: 'off', march: false, x1: 0, x2: 0, y1: 0, y2: 0, anchorX: 0 };
+    let lay = null, ppm = 4;
+    const marchBox = el('div', 'cal-march', layer);
+    const lineA = el('div', 'cal-line', layer), lineB = el('div', 'cal-line', layer);
+    const bar = el('div', 'cal-bar', layer);
+    const handleA = el('button', 'cal-handle', layer), handleB = el('button', 'cal-handle', layer);
+    const readout = el('div', 'cal-readout', layer);
+    handleA.type = handleB.type = 'button';
+    readout.setAttribute('aria-hidden', 'true');
+
+    function reading() {
+      if (!lay) return null;
+      if (st.mode === 'time') {
+        const ms = Math.abs(st.x2 - st.x1) / lay.speed * 1000;
+        return { mode: 'time', ms: ms, bpm: ms > 0 ? 60000 / ms : null, mm: Math.abs(st.x2 - st.x1) };
+      }
+      if (st.mode === 'amp') {
+        const mm = Math.abs(st.y2 - st.y1);
+        return { mode: 'amp', mV: mm / lay.gain, mm: mm };
+      }
+      return null;
+    }
+    function text(r) {
+      if (!r) return '';
+      if (r.mode === 'time') return Math.round(r.ms) + ' ms' + (r.bpm ? ' · ' + Math.round(r.bpm) + '/min' : '');
+      return (Math.round(r.mV * 100) / 100).toFixed(2) + ' mV · ' + (Math.round(r.mm * 10) / 10) + ' mm';
+    }
+
+    function render() {
+      const on = st.mode !== 'off' && lay;
+      [lineA, lineB, handleA, handleB, readout, bar].forEach(function (e) { e.hidden = !on; });
+      marchBox.hidden = !(on && st.mode === 'time' && st.march);
+      layer.classList.toggle('cal-time', st.mode === 'time');
+      layer.classList.toggle('cal-amp', st.mode === 'amp');
+      if (!on) { onChange && onChange(null); return; }
+      const px = function (mm) { return mm * ppm + 'px'; };
+      if (st.mode === 'time') {
+        lineA.style.cssText = 'left:' + px(st.x1) + ';top:0;bottom:0;';
+        lineB.style.cssText = 'left:' + px(st.x2) + ';top:0;bottom:0;';
+        const top = 1.2;
+        handleA.style.cssText = 'left:' + px(st.x1) + ';top:' + px(top) + ';';
+        handleB.style.cssText = 'left:' + px(st.x2) + ';top:' + px(top) + ';';
+        const a = Math.min(st.x1, st.x2), b = Math.max(st.x1, st.x2);
+        bar.style.cssText = 'left:' + px(a) + ';width:' + px(b - a) + ';top:' + px(top) + ';height:0;';
+        readout.style.cssText = 'left:' + px((a + b) / 2) + ';top:' + px(top + 2.2) + ';';
+        handleA.setAttribute('aria-label', 'Caliper arm 1 at ' + ((st.x1 - lay.x0) / lay.speed).toFixed(2) + ' s. Arrow keys move it.');
+        handleB.setAttribute('aria-label', 'Caliper arm 2 at ' + ((st.x2 - lay.x0) / lay.speed).toFixed(2) + ' s. Arrow keys move it.');
+        if (st.march) drawMarch();
+      } else {
+        lineA.style.cssText = 'top:' + px(st.y1) + ';left:0;right:0;';
+        lineB.style.cssText = 'top:' + px(st.y2) + ';left:0;right:0;';
+        const x = st.anchorX;
+        handleA.style.cssText = 'left:' + px(x) + ';top:' + px(st.y1) + ';';
+        handleB.style.cssText = 'left:' + px(x) + ';top:' + px(st.y2) + ';';
+        const a = Math.min(st.y1, st.y2), b = Math.max(st.y1, st.y2);
+        bar.style.cssText = 'left:' + px(x) + ';top:' + px(a) + ';height:' + px(b - a) + ';width:0;';
+        readout.style.cssText = 'left:' + px(x + 4) + ';top:' + px((a + b) / 2 - 2) + ';transform:none;';
+        handleA.setAttribute('aria-label', 'Amplitude caliper line 1. Arrow keys move it.');
+        handleB.setAttribute('aria-label', 'Amplitude caliper line 2. Arrow keys move it.');
+      }
+      readout.textContent = text(reading());
+      onChange && onChange(reading());
+    }
+
+    function drawMarch() {
+      marchBox.textContent = '';
+      const d = st.x2 - st.x1;
+      if (Math.abs(d) < 1.5) return;
+      const lo = lay.x0, hi = lay.width - 4;
+      for (let x = st.x1; x >= lo; x -= Math.abs(d)) addTick(x);
+      for (let x = st.x1 + Math.abs(d); x <= hi; x += Math.abs(d)) addTick(x);
+      function addTick(x) {
+        if (Math.abs(x - st.x1) < 0.01 || Math.abs(x - st.x2) < 0.01) return;
+        const t = el('div', 'cal-tick', marchBox);
+        t.style.left = x * ppm + 'px';
+      }
+    }
+
+    function clampX(x) { return Math.max(lay.x0, Math.min(lay.width - 4, x)); }
+    function clampY(y) { return Math.max(1, Math.min(lay.height - 1, y)); }
+
+    function drag(handle, which) {
+      handle.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        handle.setPointerCapture(e.pointerId);
+        handle.classList.add('dragging');
+        const move = function (ev) {
+          const r = layer.getBoundingClientRect();
+          if (st.mode === 'time') st[which === 'a' ? 'x1' : 'x2'] = clampX((ev.clientX - r.left) / ppm);
+          else st[which === 'a' ? 'y1' : 'y2'] = clampY((ev.clientY - r.top) / ppm);
+          render();
+        };
+        const up = function () {
+          handle.classList.remove('dragging');
+          handle.removeEventListener('pointermove', move);
+          handle.removeEventListener('pointerup', up);
+          handle.removeEventListener('pointercancel', up);
+        };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', up);
+        handle.addEventListener('pointercancel', up);
+      });
+      handle.addEventListener('keydown', function (e) {
+        const step = e.shiftKey ? 1 : 0.2;   // mm: 0.2 mm = 8 ms at 25 mm/s
+        let dx = 0, dy = 0;
+        if (e.key === 'ArrowLeft') dx = -step; else if (e.key === 'ArrowRight') dx = step;
+        else if (e.key === 'ArrowUp') dy = -step; else if (e.key === 'ArrowDown') dy = step;
+        else return;
+        e.preventDefault();
+        if (st.mode === 'time') { const k = which === 'a' ? 'x1' : 'x2'; st[k] = clampX(st[k] + (dx || dy)); }
+        else { const k = which === 'a' ? 'y1' : 'y2'; st[k] = clampY(st[k] + (dy || -dx)); }
+        render();
+      });
+    }
+    drag(handleA, 'a');
+    drag(handleB, 'b');
+
+    return {
+      setGeometry: function (layout, pxPerMm) {
+        const first = !lay;
+        const old = lay;
+        lay = layout; ppm = pxPerMm;
+        layer.style.width = lay.width * ppm + 'px';
+        layer.style.height = lay.height * ppm + 'px';
+        if (first) this.reset();
+        else if (old.speed !== lay.speed) {     // keep the same times when the speed changes
+          const f = lay.speed / old.speed;
+          st.x1 = lay.x0 + (st.x1 - old.x0) * f; st.x2 = lay.x0 + (st.x2 - old.x0) * f;
+        }
+        render();
+      },
+      reset: function () {
+        if (!lay) return;
+        const r = lay.rhythm;
+        st.x1 = r.x + 3.6 * lay.speed; st.x2 = st.x1 + 0.6 * lay.speed;
+        st.y1 = r.base - lay.gain; st.y2 = r.base;
+        st.anchorX = r.x + 4;
+        render();
+      },
+      setMode: function (m) { st.mode = m; render(); },
+      setMarch: function (b) { st.march = !!b; render(); },
+      setAnchor: function (xmm) { st.anchorX = xmm; if (st.mode === 'amp') render(); },
+      placeTime: function (t1, t2, seg) {     // seconds within a segment
+        st.x1 = seg.x + (t1 - seg.t0) * lay.speed; st.x2 = seg.x + (t2 - seg.t0) * lay.speed; render();
+      },
+      placeAmp: function (mv1, mv2, seg) { st.y1 = seg.base - mv1 * lay.gain; st.y2 = seg.base - mv2 * lay.gain; render(); },
+      reading: reading,
+      text: function () { return text(reading()); },
+      state: st
+    };
+  }
+
+  return { create: create };
+});
+
+// ---- game/challenges.js ----
+/* game/challenges: graded caliper challenges (Phase 1: Caliper Precision).
+   The true value is what the app's own measurement code reads from the
+   noise-free strip (global intervals across all 12 leads, median of the
+   beats), so a resident is graded against the tracing on the screen, not
+   against the model's settings. Full marks within the first tolerance,
+   none beyond the second, a straight line between. CLINICIAN REVIEW: the
+   tolerances are teaching choices (one small box is 40 ms and 0.1 mV). */
+Vector.define('game/challenges', ['curriculum/presets'], function (PRE) {
+  'use strict';
+  const TYPES = [
+    { id: 'pr', label: 'PR interval', mode: 'time', unit: 'ms', tol: [20, 60], ask: 'Measure the PR interval: from the start of the P wave to the start of the QRS.',
+      truth: function (m) { return m.pr; }, where: function (m, b) { return b.pOn != null ? [b.pOn, b.on] : null; } },
+    { id: 'qrs', label: 'QRS duration', mode: 'time', unit: 'ms', tol: [15, 50], ask: 'Measure the QRS duration: from the first deflection of the QRS to the J point.',
+      truth: function (m) { return m.qrs; }, where: function (m, b) { return [b.on, b.off]; } },
+    { id: 'qt', label: 'QT interval', mode: 'time', unit: 'ms', tol: [25, 80], ask: 'Measure the QT interval: from the start of the QRS to the end of the T wave (tangent method).',
+      truth: function (m) { return m.qt; }, where: function (m, b) { return b.tEnd != null ? [b.on, b.tEnd] : null; } },
+    { id: 'rr', label: 'R-R interval', mode: 'time', unit: 'ms', tol: [20, 80], ask: 'Measure one R-R interval, then read the rate it implies.',
+      truth: function (m) { return m.rrMedian; }, where: function (m, b, next) { return next ? [b.on, next.on] : null; },
+      valid: function (m) { return m.rhythm.rrCV < 0.05; } },
+    { id: 'rv5', label: 'R wave in V5', mode: 'amp', unit: 'mV', lead: 'V5', tol: [0.1, 0.4], ask: 'Measure the height of the R wave in V5, from the baseline to its peak.',
+      truth: function (m) { return m.leads.V5 && m.leads.V5.r; } },
+    { id: 'sv1', label: 'S wave in V1', mode: 'amp', unit: 'mV', lead: 'V1', tol: [0.1, 0.4], ask: 'Measure the depth of the S wave in V1, from the baseline to its lowest point.',
+      truth: function (m) { return m.leads.V1 && m.leads.V1.s; } }
+  ];
+  const POOL = ['normal', 'sinus-brady', 'sinus-tachy', 'avb1', 'rbbb', 'lbbb', 'lafb', 'lvh', 'lae', 'hypoca', 'hyperca', 'long-qt', 'hyperk-peaked', 'stemi-inferior', 'rvh', 'junctional', 'vt', 'paced'];
+
+  function score(err, tol) {
+    if (err <= tol[0]) return 100;
+    if (err >= tol[1]) return 0;
+    return Math.round(100 * (tol[1] - err) / (tol[1] - tol[0]));
+  }
+
+  function typeValid(t, m) {
+    const v = t.truth(m);
+    if (v == null || !(v > 0)) return false;
+    if (t.mode === 'amp' && v < 0.2) return false;
+    return t.valid ? t.valid(m) : true;
+  }
+
+  // Pick a preset and a question this strip can answer. rand: () -> [0, 1).
+  function pick(rand, measureFor) {
+    for (let tries = 0; tries < 40; tries++) {
+      const preset = PRE.BY_ID[POOL[Math.floor(rand() * POOL.length)]];
+      const seed = 1 + Math.floor(rand() * 9999);
+      const m = measureFor(preset, seed);
+      const ok = TYPES.filter(function (t) { return typeValid(t, m); });
+      if (!ok.length) continue;
+      const t = ok[Math.floor(rand() * ok.length)];
+      return { preset: preset.id, seed: seed, type: t.id };
+    }
+    return null;
+  }
+
+  function grade(typeId, m, value) {
+    const t = TYPES.filter(function (x) { return x.id === typeId; })[0];
+    const truth = t.truth(m);
+    const err = Math.abs(value - truth);
+    return { truth: truth, value: value, error: err, score: score(err, t.tol), unit: t.unit, tol: t.tol };
+  }
+
+  return { TYPES: TYPES, POOL: POOL, score: score, pick: pick, grade: grade, typeValid: typeValid };
+});
+
+// ---- storage/store.js ----
+/* storage/store: a small key-value interface (get / set / export / import as
+   a JSON file). Today it keeps everything in this browser's localStorage under
+   one key; a Supabase backend can replace `backend` later without touching
+   game code. Every access is wrapped: private windows and blocked storage
+   simply mean nothing is remembered. The theme lives separately in
+   localStorage["amc-theme"], shared with the rest of the site. */
+Vector.define('storage/store', [], function () {
+  'use strict';
+  const KEY = 'vector-v1';
+  const VERSION = 1;
+
+  const localBackend = {
+    load: function () {
+      try { const s = window.localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+    },
+    save: function (data) {
+      try { window.localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch (e) { return false; }
+    }
+  };
+
+  function create(backend) {
+    backend = backend || localBackend;
+    let data = backend.load();
+    if (!data || typeof data !== 'object' || data.version !== VERSION) data = { version: VERSION, values: {} };
+    return {
+      get: function (key, fallback) { return Object.prototype.hasOwnProperty.call(data.values, key) ? data.values[key] : fallback; },
+      set: function (key, value) { data.values[key] = value; backend.save(data); },
+      exportJSON: function () { return JSON.stringify({ app: 'vector', exported: new Date().toISOString(), data: data }, null, 2); },
+      importJSON: function (text) {
+        const parsed = JSON.parse(text);
+        const d = parsed && parsed.app === 'vector' ? parsed.data : null;
+        if (!d || d.version !== VERSION || typeof d.values !== 'object') throw new Error('This file is not a Vector backup.');
+        data = d;
+        backend.save(data);
+      }
+    };
+  }
+
+  function getTheme() {
+    try { return window.localStorage.getItem('amc-theme') === 'terminal' ? 'terminal' : 'modern'; } catch (e) { return 'modern'; }
+  }
+  function setTheme(t) {
+    try { window.localStorage.setItem('amc-theme', t === 'terminal' ? 'terminal' : 'modern'); } catch (e) { /* not remembered */ }
+  }
+
+  return { create: create, getTheme: getTheme, setTheme: setTheme };
+});
+
+// ---- ui/app.js ----
+/* ui/app: Phase 1 screen. One model drives everything: pick a preset or move a
+   parameter, and the strip is re-synthesised, re-measured, redrawn and checked
+   against its criteria. */
+Vector.define('ui/app', ['model/physiology', 'model/synth', 'model/measure', 'model/geometry', 'criteria', 'curriculum/presets',
+  'ecgpaper/paper', 'ecgpaper/calipers', 'game/challenges', 'storage/store', 'model/rhythm'],
+function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH) {
+  'use strict';
+
+  const $ = function (sel, root) { return (root || document).querySelector(sel); };
+  function el(tag, attrs, kids) {
+    const e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k];
+      else if (k === 'class') e.className = attrs[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] === true) e.setAttribute(k, '');
+      else if (attrs[k] !== false && attrs[k] != null) e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  const fmt = function (x, unit, d) { return x == null || isNaN(x) ? '—' : (d ? x.toFixed(d) : Math.round(x)) + (unit ? ' ' + unit : ''); };
+  function getPath(o, path) { return path.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
+  function setPath(o, path, v) { const ks = path.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) { a[ks[i]] = a[ks[i]] || {}; a = a[ks[i]]; } a[ks[ks.length - 1]] = v; }
+  const clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+
+  // Parameter controls. Every one maps to a model parameter.
+  const CONTROLS = [
+    { group: 'Rhythm', items: [
+      { key: 'rhythm', label: 'Rhythm generator', type: 'select', options: [['sinus', 'Sinus node'], ['atrial', 'Ectopic atrial focus'], ['flutter', 'Flutter circuit'], ['af', 'Fibrillating atria'], ['junctional', 'Junctional'], ['ventricular', 'Ventricular focus'], ['paced', 'Paced (VVI)']] },
+      { key: 'rate', label: 'Rate', unit: 'bpm', min: 25, max: 220, step: 1, hide: function (p) { return p.rhythm === 'flutter'; } },
+      { key: 'flutterRate', label: 'Flutter wave rate', unit: '/min', min: 220, max: 350, step: 5, hide: function (p) { return p.rhythm !== 'flutter'; } },
+      { key: 'av.mode', label: 'AV conduction', type: 'select', options: [['1:1', '1:1'], ['mobitz1', 'Mobitz I (Wenckebach)'], ['mobitz2', 'Mobitz II'], ['2:1', '2:1'], ['chb', 'Complete block']], hide: function (p) { return p.rhythm !== 'sinus' && p.rhythm !== 'atrial'; } },
+      { key: 'av.ratio', label: 'P waves per group', unit: '', min: 3, max: 6, step: 1, hide: function (p) { return !/mobitz/.test(p.av.mode) || (p.rhythm !== 'sinus' && p.rhythm !== 'atrial'); } },
+      { key: 'av.escapeRate', label: 'Escape rate', unit: 'bpm', min: 20, max: 60, step: 1, hide: function (p) { return p.av.mode !== 'chb'; } },
+      { key: 'atrialRate', label: 'Independent atrial rate', unit: 'bpm', min: 0, max: 140, step: 1, hide: function (p) { return p.rhythm !== 'ventricular'; } }
+    ] },
+    { group: 'Intervals and axis', items: [
+      { key: 'pr', label: 'PR', unit: 'ms', min: 80, max: 400, step: 5 },
+      { key: 'qrs', label: 'QRS', unit: 'ms', min: 70, max: 200, step: 2 },
+      { key: 'qtc', label: 'QTc target (Fridericia)', unit: 'ms', min: 320, max: 620, step: 5 },
+      { key: 'axis', label: 'Frontal QRS axis', unit: '°', min: -180, max: 180, step: 1 },
+      { key: 'transition', label: 'Precordial transition', unit: '', min: 1.5, max: 5, step: 0.5, show: function (v) { return 'V' + v; } }
+    ] },
+    { group: 'Conduction', items: [
+      { key: 'conduction.rbbb', label: 'Right bundle branch block', type: 'check' },
+      { key: 'conduction.lbbb', label: 'Left bundle branch block', type: 'check' },
+      { key: 'conduction.lafb', label: 'Left anterior fascicular block', type: 'check' },
+      { key: 'conduction.lpfb', label: 'Left posterior fascicular block', type: 'check' }
+    ] },
+    { group: 'Chambers', items: [
+      { key: 'lvh', label: 'LV hypertrophy', unit: '', min: 0, max: 1, step: 0.1 },
+      { key: 'strain', label: 'LV strain pattern', unit: '', min: 0, max: 1, step: 0.1 },
+      { key: 'rvh', label: 'RV hypertrophy', unit: '', min: 0, max: 1, step: 0.1 },
+      { key: 'rae', label: 'Right atrial abnormality', unit: '', min: 0, max: 1, step: 0.1 },
+      { key: 'lae', label: 'Left atrial abnormality', unit: '', min: 0, max: 1, step: 0.1 }
+    ] },
+    { group: 'Injury current (ST)', items: [
+      { key: 'st.lad', label: 'LAD territory', unit: 'mV', min: -0.2, max: 0.5, step: 0.02 },
+      { key: 'st.rca', label: 'RCA territory', unit: 'mV', min: -0.2, max: 0.5, step: 0.02 },
+      { key: 'st.lcx', label: 'LCx territory', unit: 'mV', min: -0.2, max: 0.5, step: 0.02 },
+      { key: 'st.posterior', label: 'Posterior wall', unit: 'mV', min: -0.2, max: 0.5, step: 0.02 }
+    ] },
+    { group: 'Electrolytes', items: [
+      { key: 'k', label: 'Potassium', unit: 'mmol/L', min: 2.0, max: 9.5, step: 0.1 },
+      { key: 'ca', label: 'Calcium (total)', unit: 'mg/dL', min: 5.5, max: 15, step: 0.1 }
+    ] }
+  ];
+
+  function start(root) {
+    const store = STORE.create();
+    const S = {
+      presetId: store.get('preset', 'normal'),
+      params: null,
+      seed: store.get('seed', 1),
+      speed: store.get('speed', 25),
+      gain: store.get('gain', 10),
+      zoom: null,
+      calMode: 'off',
+      march: false,
+      strip: null, m: null, lay: null,
+      challenge: null
+    };
+    if (!PRE.BY_ID[S.presetId]) S.presetId = 'normal';
+    let theme = STORE.getTheme();
+    document.documentElement.setAttribute('data-theme', theme);
+
+    // ---------- layout ----------
+    root.textContent = '';
+    const header = el('header', { class: 'top' }, [
+      el('div', { class: 'wrap top-row' }, [
+        el('a', { class: 'back', href: '../hub.html', text: '‹ Member Creations' }),
+        el('button', { class: 'btn quiet', type: 'button', id: 'theme-btn', onclick: toggleTheme })
+      ]),
+      el('div', { class: 'wrap' }, [
+        el('p', { class: 'eyebrow', text: 'Vector · ECG learning hub · preview' }),
+        el('h1', { text: 'Twelve leads, one heart vector' }),
+        el('p', { class: 'lede', text: 'Every tracing here comes from a single model of the heart’s electrical vector. Change one thing, the rate, the axis, a blocked bundle, the potassium, and all twelve leads change together, the way they do in a patient. Measure it with calipers and check yourself against the numbers.' })
+      ])
+    ]);
+    root.appendChild(header);
+
+    const main = el('main', { class: 'wrap' });
+    root.appendChild(main);
+
+    // Toolbar
+    const presetSel = el('select', { id: 'preset', onchange: function () { loadPreset(presetSel.value); } });
+    const groups = {};
+    PRE.LIST.forEach(function (p) {
+      if (!groups[p.group]) { groups[p.group] = el('optgroup', { label: p.group }); presetSel.appendChild(groups[p.group]); }
+      groups[p.group].appendChild(el('option', { value: p.id, text: p.title }));
+    });
+    presetSel.appendChild(el('option', { value: 'custom', text: 'Custom (your parameters)', disabled: true }));
+    const speedSel = el('select', { id: 'speed', onchange: function () { S.speed = +speedSel.value; store.set('speed', S.speed); redraw(); } }, [
+      el('option', { value: '25', text: '25 mm/s' }), el('option', { value: '50', text: '50 mm/s' })]);
+    const gainSel = el('select', { id: 'gain', onchange: function () { S.gain = +gainSel.value; store.set('gain', S.gain); redraw(); } }, [
+      el('option', { value: '10', text: '10 mm/mV' }), el('option', { value: '5', text: '5 mm/mV (half)' })]);
+    const calSel = el('select', { id: 'calmode', onchange: function () { setCalMode(calSel.value); } }, [
+      el('option', { value: 'off', text: 'Calipers off' }), el('option', { value: 'time', text: 'Time calipers' }), el('option', { value: 'amp', text: 'Amplitude calipers' })]);
+    const marchBox = el('input', { type: 'checkbox', id: 'march', onchange: function () { S.march = marchBox.checked; cal.setMarch(S.march); } });
+    const noiseBoxes = ['wander', 'hum', 'muscle'].map(function (k) {
+      return el('input', { type: 'checkbox', id: 'noise-' + k, onchange: function (e) { S.params.noise[k] = e.target.checked; regen(true); } });
+    });
+    const revSel = el('select', { id: 'reversal', onchange: function () { S.params.reversal = revSel.value; markCustom(); regen(); } });
+    Object.keys(G.REVERSALS).forEach(function (k) { revSel.appendChild(el('option', { value: k, text: k === 'none' ? 'Cables correct' : 'Swap ' + k.replace('-', ' and ') })); });
+
+    const toolbar = el('section', { class: 'card toolbar', 'aria-label': 'Strip settings' }, [
+      field('Preset', presetSel, 'wide'),
+      field('Paper speed', speedSel),
+      field('Gain', gainSel),
+      field('Calipers', calSel),
+      el('label', { class: 'check', for: 'march' }, [marchBox, ' March out']),
+      el('div', { class: 'zoom', role: 'group', 'aria-label': 'Zoom' }, [
+        el('button', { class: 'btn icon', type: 'button', 'aria-label': 'Zoom out', onclick: function () { zoomBy(1 / 1.25); }, text: '−' }),
+        el('button', { class: 'btn icon', type: 'button', 'aria-label': 'Zoom to fit', onclick: function () { S.zoom = null; redraw(); }, text: 'Fit' }),
+        el('button', { class: 'btn icon', type: 'button', 'aria-label': 'Zoom in', onclick: function () { zoomBy(1.25); }, text: '+' })
+      ]),
+      el('button', { class: 'btn', type: 'button', onclick: function () { S.seed = 1 + Math.floor(Math.random() * 9999); store.set('seed', S.seed); regen(); }, text: 'New strip' })
+    ]);
+    main.appendChild(toolbar);
+
+    // Paper
+    const canvas = el('canvas', { role: 'img', id: 'paper' });
+    const calLayer = el('div', { class: 'cal-layer' });
+    const paperInner = el('div', { class: 'paper-inner' }, [canvas, calLayer]);
+    const scroller = el('div', { class: 'paper-scroll', tabindex: '0', 'aria-label': 'ECG paper. Scroll sideways to see all of it; tap a lead to enlarge it.' }, [paperInner]);
+    const calStatus = el('p', { class: 'cal-status', 'aria-live': 'polite' });
+    const stripTitle = el('h2', { class: 'strip-title' });
+    const stripSummary = el('p', { class: 'strip-summary' });
+    main.appendChild(el('section', { class: 'card paper-card', 'aria-label': 'Twelve-lead ECG' }, [
+      el('div', { class: 'paper-head' }, [el('div', {}, [stripTitle, stripSummary]), calStatus]),
+      scroller,
+      el('p', { class: 'small', text: 'Tap or click a lead to enlarge it. With calipers on, drag the round arms, or focus one and use the arrow keys (Shift moves 1 mm).' })
+    ]));
+    const cal = CAL.create(calLayer, function (r) {
+      calStatus.textContent = r ? (r.mode === 'time' ? 'Calipers: ' + Math.round(r.ms) + ' ms (' + Math.round(r.bpm) + ' per minute)' : 'Calipers: ' + r.mV.toFixed(2) + ' mV (' + r.mm.toFixed(1) + ' mm)') : '';
+    });
+    scroller.addEventListener('scroll', function () { if (S.lay) cal.setAnchor((scroller.scrollLeft + 24) / pxPerMm()); }, { passive: true });
+
+    // Tap to enlarge
+    const bigCanvas = el('canvas', { role: 'img' });
+    const bigTitle = el('h2');
+    const dialog = el('dialog', { class: 'lead-dialog', 'aria-labelledby': 'lead-dialog-title' }, [
+      el('div', { class: 'dialog-head' }, [bigTitle, el('button', { class: 'btn', type: 'button', onclick: function () { dialog.close(); }, text: 'Close' })]),
+      el('div', { class: 'paper-scroll' }, [bigCanvas])
+    ]);
+    bigTitle.id = 'lead-dialog-title';
+    root.appendChild(dialog);
+    let downAt = null;
+    canvas.addEventListener('pointerdown', function (e) { downAt = { x: e.clientX, y: e.clientY }; });
+    canvas.addEventListener('click', function (e) {
+      if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6) return;
+      const r = canvas.getBoundingClientRect();
+      const seg = PAPER.segmentAt(S.lay, (e.clientX - r.left) / pxPerMm(), (e.clientY - r.top) / pxPerMm());
+      if (seg) openLead(seg.lead);
+    });
+
+    // Challenge
+    const chPrompt = el('p', { class: 'challenge-prompt', text: 'Measure an interval or a wave on a fresh strip and get a score. Your answer is graded against the app’s own measurement of the tracing on screen.' });
+    const chResult = el('div', { class: 'challenge-result', 'aria-live': 'polite' });
+    const chCheck = el('button', { class: 'btn go', type: 'button', hidden: true, onclick: checkChallenge, text: 'Check my measurement' });
+    const chShow = el('button', { class: 'btn', type: 'button', hidden: true, onclick: showAnswer, text: 'Show the answer' });
+    const chNew = el('button', { class: 'btn go', type: 'button', onclick: newChallenge, text: 'New caliper challenge' });
+    const chStats = el('p', { class: 'small' });
+    main.appendChild(el('section', { class: 'card challenge', 'aria-labelledby': 'ch-title' }, [
+      el('h2', { id: 'ch-title', text: 'Caliper precision' }), chPrompt,
+      el('div', { class: 'row' }, [chNew, chCheck, chShow]), chResult, chStats
+    ]));
+
+    // Measurements, criteria, parameters
+    const measTable = el('table', { class: 'meas' });
+    const leadTable = el('table', { class: 'leads' });
+    const critList = el('ul', { class: 'criteria' });
+    const critHead = el('h2', { text: 'Criteria for this strip' });
+    const noiseNote = el('p', { class: 'small', hidden: true, text: 'Noise is on. The numbers come from the same strip without noise, which is also what the challenges grade against.' });
+    main.appendChild(el('div', { class: 'grid' }, [
+      el('section', { class: 'card', 'aria-labelledby': 'meas-title' }, [
+        el('h2', { id: 'meas-title', text: 'What the app measures' }), measTable, noiseNote,
+        el('details', {}, [el('summary', { text: 'Lead by lead' }), el('div', { class: 'table-scroll' }, [leadTable])])
+      ]),
+      el('section', { class: 'card', 'aria-label': 'Criteria and sources' }, [critHead, critList])
+    ]));
+
+    const paramsWrap = el('div', { class: 'params' });
+    const noiseFs = el('fieldset', { class: 'pgroup' }, [el('legend', { text: 'Noise and technique' })].concat(
+      ['Baseline wander', '60 Hz hum', 'Muscle tremor'].map(function (lbl, i) { return el('label', { class: 'check' }, [noiseBoxes[i], ' ' + lbl]); }),
+      [field('Limb cables', revSel)]));
+    main.appendChild(el('section', { class: 'card', 'aria-labelledby': 'param-title' }, [
+      el('div', { class: 'row between' }, [
+        el('h2', { id: 'param-title', text: 'Parameters' }),
+        el('button', { class: 'btn', type: 'button', onclick: function () { loadPreset(S.presetId === 'custom' ? (S.lastPreset || 'normal') : S.presetId); }, text: 'Reset to preset' })
+      ]),
+      el('p', { class: 'small', text: 'Each control is one physiologic parameter of the model. Moving it turns the strip into a custom one; the criteria panel then shows what the app measures without a diagnosis to check against.' }),
+      paramsWrap, noiseFs
+    ]));
+
+    main.appendChild(el('section', { class: 'card about' }, [
+      el('h2', { text: 'How Vector builds an ECG' }),
+      el('details', {}, [el('summary', { text: 'The model, the leads and the sources' }),
+        el('p', { text: 'The heart’s electrical activity is one vector H(t) in three dimensions (x to the left, y toward the feet, z toward the front of the chest). Each wave, P, QRS, T and U, is a short path of that vector, written as a sum of Gaussian bumps in the spirit of the ECGSYN model (McSharry and colleagues, IEEE Trans Biomed Eng 2003).' }),
+        el('p', { text: 'The limb leads are projections onto the hexaxial frontal plane: I at 0°, II at +60°, III at +120°, aVR at −150°, aVL at −30° and aVF at +90°, with the augmented leads from Goldberger’s equations, so Einthoven’s law holds exactly. V1 to V6 come from the Dower transform (Dower and colleagues, Clin Cardiol 1980), whose pseudo-inverse is the inverse Dower matrix (Edenbrandt and Pahlm, J Electrocardiol 1988). It is an idealised teaching model, not a torso simulation.' }),
+        el('p', { text: 'Intervals are measured the way the AHA/ACCF/HRS recommendations describe: across all leads together, from the earliest onset to the latest offset, with the end of the T wave by the tangent method. QTc is shown with Bazett’s and Fridericia’s formulas.' }),
+        el('p', { text: 'Every number used to label a tracing is in the criteria list with its source. Thresholds marked for clinician review are teaching choices that a physician still has to confirm.' })
+      ])
+    ]));
+
+    // Footer
+    root.appendChild(el('footer', { class: 'foot' }, [
+      el('div', { class: 'wrap' }, [
+        el('p', { class: 'disclaimer', text: 'Educational only. Not medical advice. Verify against primary sources and your own clinical judgment.' }),
+        el('p', { class: 'small', text: 'Every ECG on this page is synthetic, made by the model. No patient tracings or patient information.' }),
+        el('p', { class: 'small', text: 'The AI Medicine Collective is an independent, volunteer-run group.' }),
+        el('div', { class: 'row' }, [
+          el('button', { class: 'btn quiet', type: 'button', onclick: exportData, text: 'Save my progress to a file' }),
+          el('label', { class: 'btn quiet file' }, ['Load progress from a file', el('input', { type: 'file', accept: 'application/json,.json', onchange: importData })])
+        ])
+      ])
+    ]));
+
+    // ---------- behaviour ----------
+    function field(label, control, cls) {
+      const id = control.id || ('f-' + Math.random().toString(36).slice(2));
+      control.id = id;
+      return el('div', { class: 'field' + (cls ? ' ' + cls : '') }, [el('label', { for: id, text: label }), control]);
+    }
+
+    function buildParams() {
+      paramsWrap.textContent = '';
+      CONTROLS.forEach(function (g) {
+        const fs = el('fieldset', { class: 'pgroup' }, [el('legend', { text: g.group })]);
+        g.items.forEach(function (c) {
+          if (c.hide && c.hide(S.params)) return;
+          const id = 'p-' + c.key.replace(/\./g, '-');
+          const v = getPath(S.params, c.key);
+          if (c.type === 'select') {
+            const s = el('select', { id: id, onchange: function () { setPath(S.params, c.key, s.value); afterParam(true); } });
+            c.options.forEach(function (o) { s.appendChild(el('option', { value: o[0], text: o[1] })); });
+            s.value = v;
+            fs.appendChild(field(c.label, s));
+          } else if (c.type === 'check') {
+            const b = el('input', { type: 'checkbox', id: id, onchange: function () { setPath(S.params, c.key, b.checked); onConduction(c.key, b.checked); afterParam(true); } });
+            b.checked = !!v;
+            fs.appendChild(el('label', { class: 'check', for: id }, [b, ' ' + c.label]));
+          } else {
+            const out = el('output', { for: id });
+            const show = function (x) { out.textContent = c.show ? c.show(x) : (x + (c.unit ? ' ' + c.unit : '')); };
+            const r = el('input', { type: 'range', id: id, min: c.min, max: c.max, step: c.step, value: v, oninput: function () { setPath(S.params, c.key, +r.value); show(+r.value); afterParam(false); } });
+            show(v);
+            fs.appendChild(el('div', { class: 'field range' }, [el('div', { class: 'range-head' }, [el('label', { for: id, text: c.label }), out]), r]));
+          }
+        });
+        paramsWrap.appendChild(fs);
+      });
+    }
+    function onConduction(key, on) {
+      const c = S.params.conduction;
+      if (!on) { if (key === 'conduction.rbbb' || key === 'conduction.lbbb') S.params.qrs = Math.min(S.params.qrs, 96); return; }
+      if (key === 'conduction.lbbb') { c.rbbb = c.lafb = c.lpfb = false; S.params.qrs = Math.max(S.params.qrs, 150); S.params.axis = -10; }
+      if (key === 'conduction.rbbb') { c.lbbb = false; S.params.qrs = Math.max(S.params.qrs, 136); }
+      if (key === 'conduction.lafb') { c.lpfb = false; c.lbbb = false; S.params.axis = -60; }
+      if (key === 'conduction.lpfb') { c.lafb = false; c.lbbb = false; S.params.axis = 110; }
+    }
+    let pending = 0;
+    function afterParam(rebuild) {
+      markCustom();
+      if (rebuild) buildParams();
+      if (pending) return;
+      pending = requestAnimationFrame(function () { pending = 0; regen(); });
+    }
+    function markCustom() { if (S.presetId !== 'custom') { S.lastPreset = S.presetId; S.presetId = 'custom'; presetSel.value = 'custom'; } }
+
+    function loadPreset(id, seed) {
+      const p = PRE.BY_ID[id];
+      if (!p) return;
+      S.presetId = id;
+      S.params = PH.merge(PH.DEFAULTS, clone(p.params));
+      S.params.noise = { wander: noiseBoxes[0].checked, hum: noiseBoxes[1].checked, muscle: noiseBoxes[2].checked };
+      S.seed = seed != null ? seed : (p.params.seed || 1);
+      presetSel.value = id;
+      revSel.value = S.params.reversal;
+      store.set('preset', id);
+      buildParams();
+      regen();
+    }
+
+    function regen(keepCal) {
+      const params = clone(S.params);
+      params.seed = S.seed;
+      S.strip = SY.synthesize(params);
+      S.m = ME.measure(S.strip);
+      redraw();
+      updateText();
+    }
+
+    function pxPerMm() {
+      if (S.zoom) return S.zoom;
+      const lay = PAPER.layout(S.strip, S.speed, S.gain);
+      const w = scroller.clientWidth || 900;
+      return Math.max(3, Math.min(9, (w - 2) / lay.width));
+    }
+    function zoomBy(f) { S.zoom = Math.max(2.5, Math.min(14, pxPerMm() * f)); redraw(); }
+
+    function redraw() {
+      if (!S.strip) return;
+      const ppm = pxPerMm();
+      S.lay = PAPER.draw(canvas, S.strip, { pxPerMm: ppm, dpr: Math.min(3, window.devicePixelRatio || 1), theme: theme, speed: S.speed, gain: S.gain });
+      cal.setGeometry(S.lay, ppm);
+      cal.setAnchor((scroller.scrollLeft + 24) / ppm);
+    }
+
+    function setCalMode(m) { S.calMode = m; calSel.value = m; cal.setMode(m); }
+
+    function updateText() {
+      const m = S.m, p = PRE.BY_ID[S.presetId];
+      stripTitle.textContent = p ? p.title : 'Custom strip';
+      stripSummary.textContent = p ? p.summary : 'Your own parameters. All twelve leads follow from the same heart vector.';
+      noiseNote.hidden = !(S.params.noise.wander || S.params.noise.hum || S.params.noise.muscle);
+      const rows = [
+        ['Ventricular rate', fmt(m.rate, '/min')],
+        ['Atrial rate', m.atrialRate ? fmt(m.atrialRate, '/min') : (m.atrialCycle ? fmt(60000 / m.atrialCycle, '/min (flutter waves)') : '—')],
+        ['R-R', m.rhythm.rrCV < 0.05 ? 'Regular' : 'Irregular (varies ' + Math.round(m.rhythm.rrCV * 100) + '%)'],
+        ['PR', m.pr != null ? fmt(m.pr, 'ms') + (m.rhythm.prSD > 10 ? ' (varies)' : '') : 'No P wave before the QRS'],
+        ['QRS', fmt(m.qrs, 'ms')],
+        ['QT', fmt(m.qt, 'ms')],
+        ['QTc, Bazett', fmt(m.qtcB, 'ms')],
+        ['QTc, Fridericia', fmt(m.qtcF, 'ms')],
+        ['Frontal axis: QRS', fmt(m.axis, '°')],
+        ['Frontal axis: P / T', fmt(m.pAxis, '°') + ' / ' + fmt(m.tAxis, '°')],
+        ['Precordial transition', m.transition || '—']
+      ];
+      measTable.textContent = '';
+      rows.forEach(function (r) { measTable.appendChild(el('tr', {}, [el('th', { scope: 'row', text: r[0] }), el('td', { text: r[1] })])); });
+      leadTable.textContent = '';
+      leadTable.appendChild(el('tr', {}, ['Lead', 'QRS', 'R mV', 'S mV', 'ST at J', 'T mV'].map(function (h) { return el('th', { scope: 'col', text: h }); })));
+      G.LEADS.forEach(function (k) {
+        const l = m.leads[k] || {};
+        leadTable.appendChild(el('tr', {}, [k, l.pattern || '—', fmt(l.r, '', 2), fmt(l.s, '', 2), fmt(l.stJ, '', 2), fmt(l.t, '', 2)].map(function (t, i) { return el(i ? 'td' : 'th', { text: t, scope: i ? null : 'row' }); })));
+      });
+      canvas.setAttribute('aria-label', '12-lead ECG, ' + stripTitle.textContent + '. Rate ' + fmt(m.rate, 'per minute') + ', PR ' + fmt(m.pr, 'ms') + ', QRS ' + fmt(m.qrs, 'ms') + ', QTc ' + fmt(m.qtcB, 'ms') + ', axis ' + fmt(m.axis, 'degrees') + '. The table below lists every measurement.');
+      critList.textContent = '';
+      if (p) {
+        critHead.textContent = 'Criteria for this strip';
+        CR.evaluate(p.criteria, m, { sex: p.sex || 'M' }).forEach(function (c) {
+          critList.appendChild(el('li', { class: c.pass ? 'pass' : 'fail' }, [
+            el('span', { class: 'mark', 'aria-hidden': 'true', text: c.pass ? '✓' : '✗' }),
+            el('div', {}, [
+              el('strong', { text: c.title }), el('span', { class: 'sr', text: c.pass ? ' (met)' : ' (not met)' }),
+              el('span', { class: 'val', text: ' · measured: ' + c.value }),
+              el('p', { class: 'rule', text: c.rule }),
+              el('p', { class: 'source', text: 'Source: ' + c.sourceText })
+            ])
+          ]));
+        });
+      } else {
+        critHead.textContent = 'Custom strip';
+        critList.appendChild(el('li', { class: 'none', text: 'A custom strip has no diagnosis to check. The measurements on the left still come from the app’s own measurement code.' }));
+      }
+    }
+
+    function openLead(lead) {
+      bigTitle.textContent = 'Lead ' + lead + ', full 10 seconds';
+      PAPER.drawSingle(bigCanvas, S.strip, lead, { pxPerMm: 5, dpr: Math.min(3, window.devicePixelRatio || 1), theme: theme, speed: S.speed, gain: S.gain });
+      bigCanvas.setAttribute('aria-label', 'Lead ' + lead + ' enlarged');
+      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
+    }
+
+    function toggleTheme() {
+      theme = theme === 'terminal' ? 'modern' : 'terminal';
+      STORE.setTheme(theme);
+      document.documentElement.setAttribute('data-theme', theme);
+      setThemeLabel();
+      redraw();
+    }
+    function setThemeLabel() { $('#theme-btn').textContent = theme === 'terminal' ? 'Light mode' : 'Dark mode'; }
+
+    // ---------- challenges ----------
+    const rand = RH.rng((Date.now() & 0xffffff) + 1);
+    function measureFor(preset, seed) { return ME.measure(SY.synthesize(Object.assign(clone(preset.params), { seed: seed }))); }
+    function newChallenge() {
+      const pick = CH.pick(rand, measureFor);
+      if (!pick) return;
+      const t = CH.TYPES.filter(function (x) { return x.id === pick.type; })[0];
+      S.challenge = { pick: pick, type: t, done: false };
+      loadPreset(pick.preset, pick.seed);
+      stripTitle.textContent = 'Challenge strip';
+      stripSummary.textContent = 'Diagnosis hidden until you check.';
+      critList.textContent = '';
+      critHead.textContent = 'Criteria hidden during the challenge';
+      setCalMode(t.mode);
+      cal.reset();
+      chPrompt.textContent = t.ask + (t.mode === 'time' ? ' Use the lead II rhythm strip along the bottom.' : ' Use lead ' + t.lead + '.');
+      chResult.textContent = '';
+      chCheck.hidden = false; chShow.hidden = true;
+    }
+    function checkChallenge() {
+      const c = S.challenge;
+      if (!c) return;
+      const r = cal.reading();
+      if (!r || r.mode !== c.type.mode) { chResult.textContent = 'Switch to ' + (c.type.mode === 'time' ? 'time' : 'amplitude') + ' calipers first.'; return; }
+      const val = c.type.mode === 'time' ? r.ms : r.mV;
+      const g = CH.grade(c.type.id, S.m, val);
+      const d = c.type.unit === 'mV' ? 2 : 0;
+      chResult.textContent = '';
+      chResult.appendChild(el('p', { class: 'score', text: 'Score ' + g.score + ' / 100' }));
+      chResult.appendChild(el('p', { text: 'You measured ' + g.value.toFixed(d) + ' ' + g.unit + '. The tracing measures ' + g.truth.toFixed(d) + ' ' + g.unit + ' (off by ' + g.error.toFixed(d) + '). Full marks within ' + g.tol[0] + ' ' + g.unit + '.' }));
+      if (c.type.mode === 'time') chResult.appendChild(el('p', { class: 'small', text: 'The app measures across all 12 leads at once, from the earliest onset to the latest offset, as the AHA/ACCF/HRS recommendations advise. One lead on its own can look 10 to 20 ms shorter, because part of a wave can be flat in that lead.' }));
+      const p = PRE.BY_ID[c.pick.preset];
+      chResult.appendChild(el('p', { class: 'small', text: 'This strip: ' + p.title + '.' }));
+      const hist = store.get('caliperHistory', []);
+      hist.push({ t: c.type.id, s: g.score, d: new Date().toISOString().slice(0, 10) });
+      store.set('caliperHistory', hist.slice(-100));
+      c.done = true;
+      chCheck.hidden = true; chShow.hidden = false;
+      updateText();
+      showStats();
+    }
+    function showAnswer() {
+      const c = S.challenge;
+      if (!c) return;
+      const m = S.m, b = m.beats[m.rep], next = m.beats[m.rep + 1];
+      if (c.type.mode === 'time') {
+        const w = c.type.where(m, b, next);
+        if (w) cal.placeTime(w[0] / 1000, w[1] / 1000, S.lay.rhythm);
+      } else {
+        const seg = S.lay.segs.filter(function (s) { return s.lead === c.type.lead && !s.rhythm; })[0];
+        const v = c.type.truth(m);
+        cal.placeAmp(0, c.type.id === 'sv1' ? -v : v, seg);
+        scroller.scrollLeft = Math.max(0, (seg.x - 5) * pxPerMm());
+      }
+    }
+    function showStats() {
+      const h = store.get('caliperHistory', []);
+      if (!h.length) { chStats.textContent = ''; return; }
+      const last = h.slice(-10);
+      chStats.textContent = 'Your last ' + last.length + ' challenge' + (last.length > 1 ? 's' : '') + ': average ' + Math.round(last.reduce(function (a, x) { return a + x.s; }, 0) / last.length) + ' / 100. Kept in this browser only.';
+    }
+
+    function exportData() {
+      const blob = new Blob([store.exportJSON()], { type: 'application/json' });
+      const a = el('a', { href: URL.createObjectURL(blob), download: 'vector-progress.json' });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    }
+    function importData(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      f.text().then(function (t) {
+        try { store.importJSON(t); showStats(); alert('Progress loaded.'); } catch (err) { alert(err.message); }
+      });
+      e.target.value = '';
+    }
+
+    // ---------- go ----------
+    speedSel.value = String(S.speed);
+    gainSel.value = String(S.gain);
+    setThemeLabel();
+    loadPreset(S.presetId, S.seed);
+    showStats();
+    let rt = 0;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); }, 120); });
+  }
+
+  return { start: start };
+});
+
+Vector.require('ui/app').start(document.getElementById('app'));
+</script>
+</body>
+</html>

@@ -51,6 +51,11 @@ jobs:
       - name: Run the site checks
         run: python scripts/checks/site_check.py
 
+      - name: Vector ECG model tests and build check
+        run: |
+          node apps/vector-src/tests/run.mjs
+          node apps/vector-src/build.mjs --check
+
   browser:
     name: Pages open without errors
     runs-on: ubuntu-latest

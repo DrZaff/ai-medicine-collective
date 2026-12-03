@@ -1,0 +1,215 @@
+/* criteria: every diagnostic criterion and number Vector uses, with its source.
+   The UI shows the source on every lesson; the tests check every preset
+   against the criteria it names, using the app's own measurements.
+
+   A criterion: { id, title, rule (plain words), source (key into SOURCES),
+   check(m, ctx) -> { pass, value } }, where m is model/measure's output and
+   ctx = { sex: 'M' | 'F' }.
+   Thresholds marked CLINICIAN REVIEW are teaching thresholds without a single
+   guideline number, or where guidelines differ; a physician should confirm
+   them. Every source was cited from the authors' knowledge on 2026-12-03 and
+   should be checked against the paper before release. CLINICIAN REVIEW */
+Vector.define('criteria', [], function () {
+  'use strict';
+
+  const SOURCES = {
+    mason2007: 'Mason JW, Hancock EW, Gettes LS. Recommendations for the standardization and interpretation of the electrocardiogram, Part II: electrocardiography diagnostic statement list. Circulation 2007;115:1325-32.',
+    kligfield2007: 'Kligfield P, Gettes LS, Bailey JJ, et al. Recommendations for the standardization and interpretation of the electrocardiogram, Part I: the electrocardiogram and its technology. Circulation 2007;115:1306-24.',
+    surawicz2009: 'Surawicz B, Childers R, Deal BJ, Gettes LS. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram, Part III: intraventricular conduction disturbances. Circulation 2009;119:e235-40.',
+    rautaharju2009: 'Rautaharju PM, Surawicz B, Gettes LS. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram, Part IV: the ST segment, T and U waves, and the QT interval. Circulation 2009;119:e241-50.',
+    hancock2009: 'Hancock EW, Deal BJ, Mirvis DM, et al. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram, Part V: electrocardiogram changes associated with cardiac chamber hypertrophy. Circulation 2009;119:e251-61.',
+    kusumoto2018: 'Kusumoto FM, Schoenfeld MH, Barrett C, et al. 2018 ACC/AHA/HRS guideline on the evaluation and management of patients with bradycardia and cardiac conduction delay. Circulation 2019;140:e382-e482.',
+    page2015: 'Page RL, Joglar JA, Caldwell MA, et al. 2015 ACC/AHA/HRS guideline for the management of adult patients with supraventricular tachycardia. Circulation 2016;133:e506-74.',
+    joglar2023: 'Joglar JA, Chung MK, Armbruster AL, et al. 2023 ACC/AHA/ACCP/HRS guideline for the diagnosis and management of atrial fibrillation. Circulation 2024;149:e1-e156.',
+    alkhatib2017: 'Al-Khatib SM, Stevenson WG, Ackerman MJ, et al. 2017 AHA/ACC/HRS guideline for management of patients with ventricular arrhythmias and the prevention of sudden cardiac death. Circulation 2018;138:e272-e391.',
+    vereckei2008: 'Vereckei A, Duray G, Szenasi G, Altemose GT, Miller JM. New algorithm using only lead aVR for differential diagnosis of wide QRS complex tachycardia. Heart Rhythm 2008;5:89-98.',
+    thygesen2018: 'Thygesen K, Alpert JS, Jaffe AS, et al. Fourth universal definition of myocardial infarction (2018). Circulation 2018;138:e618-e651.',
+    sokolow1949: 'Sokolow M, Lyon TP. The ventricular complex in left ventricular hypertrophy as obtained by unipolar precordial and limb leads. Am Heart J 1949;37:161-86.',
+    casale1985: 'Casale PN, Devereux RB, Kligfield P, et al. Electrocardiographic detection of left ventricular hypertrophy: development and prospective validation of improved criteria. J Am Coll Cardiol 1985;6:572-80.',
+    strauss2011: 'Strauss DG, Selvester RH, Wagner GS. Defining left bundle branch block in the era of cardiac resynchronization therapy. Am J Cardiol 2011;107:927-34.',
+    drew2010: 'Drew BJ, Ackerman MJ, Funk M, et al. Prevention of torsade de pointes in hospital settings: a scientific statement from the AHA and ACCF. Circulation 2010;121:1047-60.',
+    diercks2004: 'Diercks DB, Shumaik GM, Harrigan RA, Brady WJ, Chan TC. Electrocardiographic manifestations: electrolyte abnormalities. J Emerg Med 2004;27:153-60.',
+    batchvarov2007: 'Batchvarov VN, Malik M, Camm AJ. Incorrect electrode cable connection during electrocardiographic recording. Europace 2007;9:1081-90.',
+    bazett1920: 'Bazett HC. An analysis of the time-relations of electrocardiograms. Heart 1920;7:353-70.',
+    fridericia1920: 'Fridericia LS. Die Systolendauer im Elektrokardiogramm bei normalen Menschen und bei Herzkranken. Acta Med Scand 1920;53:469-86.',
+    vector: 'Vector teaching threshold: no single guideline number exists for this feature. CLINICIAN REVIEW'
+  };
+
+  const L = function (m, name) { return (m.leads && m.leads[name]) || {}; };
+  const res = function (pass, value) { return { pass: !!pass, value: value }; };
+  const fmt = function (x, d) { return x == null ? 'n/a' : (Math.round(x * Math.pow(10, d || 0)) / Math.pow(10, d || 0)).toString(); };
+  const startsR = function (p) { return /^[rR]/.test(p || ''); };
+
+  const LIST = [
+    // ---------- rate and rhythm ----------
+    { id: 'rate.normal', title: 'Rate 60-100 bpm', rule: 'Normal resting rate is 60 to 100 beats per minute.', source: 'mason2007',
+      check: function (m) { return res(m.rate >= 60 && m.rate <= 100, fmt(m.rate) + ' bpm'); } },
+    { id: 'rate.brady', title: 'Rate under 60 bpm', rule: 'Bradycardia: rate below 60 bpm (the 2018 bradycardia guideline uses below 50 for sinus bradycardia). CLINICIAN REVIEW', source: 'mason2007',
+      check: function (m) { return res(m.rate < 60, fmt(m.rate) + ' bpm'); } },
+    { id: 'rate.tachy', title: 'Rate over 100 bpm', rule: 'Tachycardia: rate above 100 bpm.', source: 'mason2007',
+      check: function (m) { return res(m.rate > 100, fmt(m.rate) + ' bpm'); } },
+    { id: 'rhythm.regular', title: 'Regular R-R', rule: 'R-R intervals vary by less than 5% (coefficient of variation). CLINICIAN REVIEW', source: 'vector',
+      check: function (m) { return res(m.rhythm.rrCV < 0.05, fmt(m.rhythm.rrCV * 100, 1) + '%'); } },
+    { id: 'p.sinus', title: 'Sinus P wave', rule: 'A P wave before every QRS, upright in I and II and inverted in aVR (frontal P axis 0 to +75 deg).', source: 'mason2007',
+      check: function (m) {
+        const ok = m.pr != null && L(m, 'I').p > 0 && L(m, 'II').p > 0 && L(m, 'aVR').p < 0 && m.pAxis >= 0 && m.pAxis <= 75;
+        return res(ok, 'P axis ' + fmt(m.pAxis) + ' deg');
+      } },
+    { id: 'pr.normal', title: 'PR 120-200 ms', rule: 'Normal PR interval is 120 to 200 ms.', source: 'kusumoto2018',
+      check: function (m) { return res(m.pr >= 120 && m.pr <= 200, fmt(m.pr) + ' ms'); } },
+    { id: 'pr.long', title: 'PR over 200 ms', rule: 'First-degree AV block: PR over 200 ms with every P conducted.', source: 'kusumoto2018',
+      check: function (m) { return res(m.pr > 200 && m.rhythm.blockedP === 0, fmt(m.pr) + ' ms'); } },
+    { id: 'qrs.narrow', title: 'QRS under 110 ms', rule: 'Normal adult QRS duration is under 110 ms (110-119 ms: incomplete block or nonspecific delay).', source: 'surawicz2009',
+      check: function (m) { return res(m.qrs < 110, fmt(m.qrs) + ' ms'); } },
+    { id: 'qrs.wide', title: 'QRS 120 ms or more', rule: 'Complete bundle branch block and other wide complexes: QRS 120 ms or more.', source: 'surawicz2009',
+      check: function (m) { return res(m.qrs >= 120, fmt(m.qrs) + ' ms'); } },
+    { id: 'axis.normal', title: 'Axis -30 to +90 deg', rule: 'Normal adult frontal QRS axis is -30 to +90 degrees.', source: 'surawicz2009',
+      check: function (m) { return res(m.axis >= -30 && m.axis <= 90, fmt(m.axis) + ' deg'); } },
+    { id: 'axis.lafb', title: 'Axis -45 to -90 deg', rule: 'Left anterior fascicular block: frontal axis between -45 and -90 degrees.', source: 'surawicz2009',
+      check: function (m) { return res(m.axis <= -45 && m.axis >= -90, fmt(m.axis) + ' deg'); } },
+    { id: 'axis.lpfb', title: 'Axis +90 to +180 deg', rule: 'Left posterior fascicular block: frontal axis between +90 and +180 degrees.', source: 'surawicz2009',
+      check: function (m) { return res(m.axis >= 90 && m.axis <= 180, fmt(m.axis) + ' deg'); } },
+    { id: 'axis.rvh', title: 'Axis +110 deg or more', rule: 'Right ventricular hypertrophy (adults): right axis deviation, +110 degrees or more.', source: 'hancock2009',
+      check: function (m) { return res(m.axis >= 110 || m.axis <= -150, fmt(m.axis) + ' deg'); } },
+
+    // ---------- bundle branch and fascicular blocks ----------
+    { id: 'rbbb.v1', title: "rsR' in V1", rule: "RBBB: rsr', rsR' or rSR' in V1 or V2 (the R' usually wider than the first R).", source: 'surawicz2009',
+      check: function (m) { const p = L(m, 'V1').pattern; return res(/R'|r'/.test(p) && L(m, 'V1').rPrime > L(m, 'V1').r, 'V1 ' + p); } },
+    { id: 'rbbb.s', title: 'Wide S in I and V6', rule: 'RBBB: S wave in I and V6 longer than the R wave or longer than 40 ms.', source: 'surawicz2009',
+      check: function (m) {
+        const ok = ['I', 'V6'].every(function (k) { const l = L(m, k); return l.sDur > 40 || l.sDur > l.rDur; });
+        return res(ok, 'S in I ' + fmt(L(m, 'I').sDur) + ' ms, V6 ' + fmt(L(m, 'V6').sDur) + ' ms');
+      } },
+    { id: 'rbbb.rpt', title: 'R-peak time V1 over 50 ms', rule: 'RBBB: R peak time in V1 over 50 ms.', source: 'surawicz2009',
+      check: function (m) { return res(L(m, 'V1').rPeakTime > 50, fmt(L(m, 'V1').rPeakTime) + ' ms'); } },
+    { id: 'lbbb.lateral', title: 'Broad R in I, aVL, V5, V6', rule: 'LBBB: broad notched or slurred R wave in I, aVL, V5 and V6, with no q wave in I, V5 and V6.', source: 'surawicz2009',
+      check: function (m) {
+        const broad = ['I', 'aVL', 'V5', 'V6'].every(function (k) { return startsR(L(m, k).pattern) && L(m, k).rDur >= 60; });
+        const noQ = ['I', 'V5', 'V6'].every(function (k) { return !L(m, k).q; });
+        return res(broad && noQ, ['I', 'aVL', 'V5', 'V6'].map(function (k) { return k + ' ' + L(m, k).pattern; }).join(', '));
+      } },
+    { id: 'lbbb.rpt', title: 'R-peak time V5-V6 over 60 ms', rule: 'LBBB: R peak time over 60 ms in V5 and V6.', source: 'surawicz2009',
+      check: function (m) { return res(L(m, 'V5').rPeakTime > 60 && L(m, 'V6').rPeakTime > 60, 'V5 ' + fmt(L(m, 'V5').rPeakTime) + ', V6 ' + fmt(L(m, 'V6').rPeakTime) + ' ms'); } },
+    { id: 'lbbb.v1', title: 'QS or rS in V1-V2', rule: 'LBBB (strict): QS or rS in V1 and V2.', source: 'strauss2011',
+      check: function (m) { const ok = ['V1', 'V2'].every(function (k) { return /^(QS|rS|rs|qs)$/.test(L(m, k).pattern); }); return res(ok, 'V1 ' + L(m, 'V1').pattern + ', V2 ' + L(m, 'V2').pattern); } },
+    { id: 'lbbb.strict', title: 'QRS 140 ms (men) / 130 ms (women)', rule: 'Strict LBBB: QRS at least 140 ms in men or 130 ms in women.', source: 'strauss2011',
+      check: function (m, c) { return res(m.qrs >= (c.sex === 'F' ? 130 : 140), fmt(m.qrs) + ' ms'); } },
+    { id: 'lafb.morph', title: 'qR in aVL, rS inferior', rule: 'LAFB: qR in aVL with R peak time 45 ms or more; rS in II, III and aVF.', source: 'surawicz2009',
+      check: function (m) {
+        const ok = /^qR/.test(L(m, 'aVL').pattern) && L(m, 'aVL').rPeakTime >= 45 && ['II', 'III', 'aVF'].every(function (k) { return /^r[sS]/.test(L(m, k).pattern); });
+        return res(ok, 'aVL ' + L(m, 'aVL').pattern + ' (' + fmt(L(m, 'aVL').rPeakTime) + ' ms), III ' + L(m, 'III').pattern);
+      } },
+    { id: 'lpfb.morph', title: 'rS in I and aVL, qR in III and aVF', rule: 'LPFB: rS in I and aVL; qR in III and aVF.', source: 'surawicz2009',
+      check: function (m) {
+        const ok = ['I', 'aVL'].every(function (k) { return /^r[sS]/.test(L(m, k).pattern); }) && ['III', 'aVF'].every(function (k) { return /^qR/.test(L(m, k).pattern); });
+        return res(ok, 'I ' + L(m, 'I').pattern + ', III ' + L(m, 'III').pattern);
+      } },
+
+    // ---------- AV conduction ----------
+    { id: 'avb.mobitz1', title: 'PR lengthens, then a P is blocked', rule: 'Mobitz I (Wenckebach): the PR lengthens beat by beat until a P wave is not conducted; the PR after the pause is shorter.', source: 'kusumoto2018',
+      check: function (m) {
+        const ok = m.mobitz.length > 0 && m.mobitz.every(function (x) { return x.before - x.after >= 40; }) && m.rhythm.prSD > 15;
+        return res(ok, m.mobitz.map(function (x) { return fmt(x.before) + '->' + fmt(x.after); }).join(', ') || 'no blocked P');
+      } },
+    { id: 'avb.mobitz2', title: 'Constant PR, then a P is blocked', rule: 'Mobitz II: constant PR before and after a single non-conducted P wave.', source: 'kusumoto2018',
+      check: function (m) {
+        const ok = m.mobitz.length > 0 && m.mobitz.every(function (x) { return Math.abs(x.before - x.after) <= 10; }) && m.rhythm.prSD < 10;
+        return res(ok, m.mobitz.map(function (x) { return fmt(x.before) + '/' + fmt(x.after); }).join(', ') || 'no blocked P');
+      } },
+    { id: 'avb.2to1', title: 'Two P waves per QRS', rule: '2:1 AV block: every other P wave is not conducted; the PR of conducted beats is constant.', source: 'kusumoto2018',
+      check: function (m) {
+        const ok = m.rhythm.blockedP >= m.rhythm.qrsCount - 2 && m.rhythm.prSD < 10 && m.atrialRate > 1.8 * m.rate;
+        return res(ok, fmt(m.atrialRate) + ' P/min, ' + fmt(m.rate) + ' QRS/min');
+      } },
+    { id: 'avb.complete', title: 'P and QRS independent', rule: 'Complete (third-degree) AV block: atrial rate faster than the ventricular rate and no consistent PR (AV dissociation).', source: 'kusumoto2018',
+      check: function (m) { return res(m.atrialRate > m.rate + 10 && m.rhythm.prSD > 40, 'atrial ' + fmt(m.atrialRate) + ', ventricular ' + fmt(m.rate) + ', PR SD ' + fmt(m.rhythm.prSD) + ' ms'); } },
+
+    // ---------- atrial arrhythmias, junctional, ventricular, paced ----------
+    { id: 'af.pattern', title: 'Irregular, no P waves', rule: 'Atrial fibrillation: irregularly irregular R-R intervals and no discernible, repeating P waves.', source: 'joglar2023',
+      check: function (m) { return res(m.rhythm.rrCV > 0.08 && m.rhythm.pCount <= 1, 'R-R variation ' + fmt(m.rhythm.rrCV * 100) + '%, P waves found ' + m.rhythm.pCount); } },
+    { id: 'flutter.rate', title: 'Atrial rate 240-350/min', rule: 'Typical atrial flutter: regular atrial activity at about 240 to 350 per minute with no isoelectric baseline between flutter waves.', source: 'page2015',
+      check: function (m) { const r = m.atrialCycle ? 60000 / m.atrialCycle : null; return res(r >= 240 && r <= 350 && m.rhythm.pCount <= 1, fmt(r) + '/min'); } },
+    { id: 'junctional.p', title: 'No sinus P before the QRS', rule: 'Junctional rhythm: narrow QRS with no P wave before it, or a retrograde P (inverted in II, III, aVF) with PR under 120 ms.', source: 'mason2007',
+      check: function (m) {
+        const ok = m.pr == null || (m.pr < 120 && L(m, 'II').p < 0);
+        return res(ok, m.pr == null ? 'no P before QRS' : 'PR ' + fmt(m.pr) + ' ms');
+      } },
+    { id: 'vt.rate', title: 'Wide and over 100 bpm', rule: 'Ventricular tachycardia: wide-complex rhythm over 100 bpm (3 or more beats).', source: 'alkhatib2017',
+      check: function (m) { return res(m.qrs >= 120 && m.rate > 100, fmt(m.qrs) + ' ms at ' + fmt(m.rate) + ' bpm'); } },
+    { id: 'vt.avr', title: 'Initial R in aVR', rule: 'Vereckei aVR algorithm, step 1: an initial R wave in aVR favours VT.', source: 'vereckei2008',
+      check: function (m) { return res(startsR(L(m, 'aVR').pattern), 'aVR ' + L(m, 'aVR').pattern); } },
+    { id: 'paced.v', title: 'Spike before every wide QRS', rule: 'Ventricular pacing: a pacing spike just before each QRS, which is wide (120 ms or more).', source: 'kusumoto2018',
+      check: function (m) { return res(m.rhythm.pacedFraction >= 0.9 && m.qrs >= 120, Math.round(m.rhythm.pacedFraction * 100) + '% paced, QRS ' + fmt(m.qrs) + ' ms'); } },
+
+    // ---------- chambers ----------
+    { id: 'lvh.sokolow', title: 'Sokolow-Lyon: SV1 + RV5/6 >= 3.5 mV', rule: 'LVH voltage: S in V1 plus the taller R in V5 or V6 is 3.5 mV (35 mm) or more.', source: 'sokolow1949',
+      check: function (m) { const v = L(m, 'V1').s + Math.max(L(m, 'V5').r, L(m, 'V6').r); return res(v >= 3.5, fmt(v, 2) + ' mV'); } },
+    { id: 'lvh.cornell', title: 'Cornell: RaVL + SV3 > 2.8 mV (men) / 2.0 mV (women)', rule: 'LVH voltage (Cornell): R in aVL plus S in V3 over 2.8 mV in men or 2.0 mV in women.', source: 'casale1985',
+      check: function (m, c) { const v = L(m, 'aVL').r + L(m, 'V3').s; return res(v > (c.sex === 'F' ? 2.0 : 2.8), fmt(v, 2) + ' mV'); } },
+    { id: 'rvh.v1', title: 'Tall R in V1', rule: 'RVH: R in V1 of 0.7 mV or more, with R taller than S in V1.', source: 'hancock2009',
+      check: function (m) { const l = L(m, 'V1'); return res(l.r >= 0.7 && l.r > l.s, 'R ' + fmt(l.r, 2) + ' / S ' + fmt(l.s, 2) + ' mV'); } },
+    { id: 'rae.p', title: 'P in II 0.25 mV or more', rule: 'Right atrial abnormality: P wave amplitude in II of 0.25 mV (2.5 mm) or more.', source: 'hancock2009',
+      check: function (m) { return res(L(m, 'II').p >= 0.25, fmt(L(m, 'II').p, 2) + ' mV'); } },
+    { id: 'lae.p', title: 'Wide P, deep terminal V1', rule: 'Left atrial abnormality: P duration 120 ms or more, and a terminal negative P in V1 of at least 1 mm x 40 ms (0.004 mV*s).', source: 'hancock2009',
+      check: function (m) { const v = L(m, 'V1').pTerminalNeg; return res(m.pDur >= 120 && v >= 0.004, 'P ' + fmt(m.pDur) + ' ms, V1 terminal ' + fmt(v * 1000, 1) + ' mV*ms'); } },
+
+    // ---------- QT ----------
+    { id: 'qtc.normal', title: 'QTc normal (Bazett)', rule: 'QTc (Bazett) over 390 ms and under 450 ms (men) or 460 ms (women).', source: 'rautaharju2009',
+      check: function (m, c) { return res(m.qtcB > 390 && m.qtcB < (c.sex === 'F' ? 460 : 450), fmt(m.qtcB) + ' ms'); } },
+    { id: 'qtc.long', title: 'QTc long (Bazett)', rule: 'Prolonged QTc: 450 ms or more in men, 460 ms or more in women.', source: 'rautaharju2009',
+      check: function (m, c) { return res(m.qtcB >= (c.sex === 'F' ? 460 : 450), fmt(m.qtcB) + ' ms'); } },
+    { id: 'qtc.500', title: 'QTc over 500 ms', rule: 'QTc over 500 ms carries a high risk of torsades de pointes.', source: 'drew2010',
+      check: function (m) { return res(m.qtcB > 500, fmt(m.qtcB) + ' ms'); } },
+    { id: 'qtc.short', title: 'QTc 390 ms or less', rule: 'Short QT: QTc 390 ms or less.', source: 'rautaharju2009',
+      check: function (m) { return res(m.qtcB <= 390, fmt(m.qtcB) + ' ms'); } },
+
+    // ---------- ischaemia ----------
+    { id: 'stemi.inferior', title: 'ST elevation in II, III, aVF', rule: 'New ST elevation at the J point of 0.1 mV or more in two contiguous leads (here II, III, aVF).', source: 'thygesen2018',
+      check: function (m) { const v = ['II', 'III', 'aVF'].filter(function (k) { return L(m, k).stJ >= 0.1; }); return res(v.length >= 2, v.join(', ') || 'none'); } },
+    { id: 'stemi.anterior', title: 'ST elevation in V2-V3', rule: 'ST elevation at the J point in V2-V3 of 0.2 mV or more in men 40 or older (0.25 mV under 40; 0.15 mV in women).', source: 'thygesen2018',
+      check: function (m, c) { const t = c.sex === 'F' ? 0.15 : 0.2; return res(L(m, 'V2').stJ >= t && L(m, 'V3').stJ >= t, 'V2 ' + fmt(L(m, 'V2').stJ, 2) + ', V3 ' + fmt(L(m, 'V3').stJ, 2) + ' mV'); } },
+    { id: 'st.recip.avl', title: 'Reciprocal ST depression in aVL', rule: 'ST depression of 0.05 mV or more in aVL, reciprocal to inferior injury.', source: 'thygesen2018',
+      check: function (m) { return res(L(m, 'aVL').stJ <= -0.05, fmt(L(m, 'aVL').stJ, 2) + ' mV'); } },
+    { id: 'st.recip.inferior', title: 'Reciprocal ST depression inferiorly', rule: 'ST depression of 0.05 mV or more in III and aVF, reciprocal to anterior injury.', source: 'thygesen2018',
+      check: function (m) { return res(L(m, 'III').stJ <= -0.05 && L(m, 'aVF').stJ <= -0.03, 'III ' + fmt(L(m, 'III').stJ, 2) + ' mV'); } },
+
+    // ---------- electrolytes ----------
+    { id: 'k.peaked', title: 'Tall, narrow T', rule: 'Hyperkalaemia: tall, narrow, peaked T waves; here T of 1.0 mV (10 mm) or more in a precordial lead. CLINICIAN REVIEW', source: 'diercks2004',
+      check: function (m) { const t = Math.max(L(m, 'V2').t, L(m, 'V3').t, L(m, 'V4').t); return res(t >= 1.0, fmt(t, 2) + ' mV'); } },
+    { id: 'k.wide', title: 'QRS widens', rule: 'Worsening hyperkalaemia: P flattens and the QRS widens to 120 ms or more.', source: 'diercks2004',
+      check: function (m) { return res(m.qrs >= 120, fmt(m.qrs) + ' ms'); } },
+    { id: 'k.sine', title: 'Sine wave', rule: 'Severe hyperkalaemia: no P waves and a very wide QRS (here 160 ms or more) merging into the T wave. CLINICIAN REVIEW', source: 'diercks2004',
+      check: function (m) { return res(m.qrs >= 160 && m.rhythm.pCount === 0, fmt(m.qrs) + ' ms, P waves ' + m.rhythm.pCount); } },
+    { id: 'k.u', title: 'U wave taller than T', rule: 'Hypokalaemia: U wave of 0.1 mV (1 mm) or more in V2 or V3, taller than the T wave in the same lead.', source: 'diercks2004',
+      check: function (m) { const ok = ['V2', 'V3'].some(function (k) { return L(m, k).u >= 0.1 && L(m, k).u > L(m, k).t; }); return res(ok, 'V2 U ' + fmt(L(m, 'V2').u, 2) + ' / T ' + fmt(L(m, 'V2').t, 2) + ' mV'); } },
+    { id: 'ca.longST', title: 'Long ST, normal T', rule: 'Hypocalcaemia: the QT lengthens through a longer ST segment while the T wave itself stays normal width (here T peak to end under 120 ms). CLINICIAN REVIEW', source: 'diercks2004',
+      check: function (m) { return res(m.tPeakToEnd < 120 && m.jtPeak > 250, 'J to T peak ' + fmt(m.jtPeak) + ' ms, T peak to end ' + fmt(m.tPeakToEnd) + ' ms'); } },
+    { id: 'ca.shortST', title: 'Short ST segment', rule: 'Hypercalcaemia: the ST segment shortens or disappears, so the T wave starts almost at the J point (here J to T peak under 150 ms). CLINICIAN REVIEW', source: 'diercks2004',
+      check: function (m) { return res(m.jtPeak < 150, 'J to T peak ' + fmt(m.jtPeak) + ' ms'); } },
+
+    // ---------- technique ----------
+    { id: 'reversal.lara', title: 'Lead I upside down', rule: 'Left/right arm cable reversal: P, QRS and T all inverted in lead I, with an upright P in aVR.', source: 'batchvarov2007',
+      check: function (m) { return res(L(m, 'I').p < 0 && L(m, 'I').area < 0 && L(m, 'I').t < 0 && L(m, 'aVR').p > 0, 'I: P ' + fmt(L(m, 'I').p, 2) + ', aVR P ' + fmt(L(m, 'aVR').p, 2) + ' mV'); } }
+  ];
+
+  const BY_ID = {};
+  LIST.forEach(function (c) { if (BY_ID[c.id]) throw new Error('Duplicate criterion ' + c.id); BY_ID[c.id] = c; });
+
+  // Interval formulas shown in the UI.
+  const QTC = {
+    bazett: { label: 'Bazett', formula: 'QT / sqrt(RR in s)', source: 'bazett1920' },
+    fridericia: { label: 'Fridericia', formula: 'QT / cube root(RR in s)', source: 'fridericia1920' }
+  };
+
+  function evaluate(ids, m, ctx) {
+    return ids.map(function (id) {
+      const c = BY_ID[id];
+      if (!c) throw new Error('Unknown criterion ' + id);
+      let r;
+      try { r = c.check(m, ctx || {}); } catch (e) { r = { pass: false, value: 'could not measure' }; }
+      return { id: id, title: c.title, rule: c.rule, source: c.source, sourceText: SOURCES[c.source], pass: r.pass, value: r.value };
+    });
+  }
+
+  return { SOURCES: SOURCES, LIST: LIST, BY_ID: BY_ID, QTC: QTC, evaluate: evaluate };
+});

@@ -1,0 +1,332 @@
+/* model/physiology: physiologic parameters -> the waves of one beat.
+
+   Every wave is a set of kernels (see model/kernels). The QRS loop is built
+   from a canonical loop for the conduction pattern, then turned in the
+   horizontal plane to put the precordial transition where it was asked for,
+   then in the frontal plane so the mean QRS vector has exactly the axis asked
+   for. Repolarisation (T) is concordant with normal conduction and
+   "secondary" (opposite the late, slow forces) when conduction is abnormal.
+   ST deviation is an injury-current vector per myocardial territory.
+
+   Numbers that a physician should check are marked CLINICIAN REVIEW. */
+Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tangent'], function (G, K, Tan) {
+  'use strict';
+
+  const DEFAULTS = {
+    rate: 72,              // ventricular rate for sinus/junctional/ventricular/paced rhythms (bpm)
+    rhythm: 'sinus',       // sinus | atrial | flutter | af | junctional | ventricular | paced
+    pr: 160,               // ms, P onset to QRS onset
+    pDur: 100,             // ms
+    qrs: 90,               // ms
+    qtc: 410,              // ms, Fridericia-corrected QT the model aims for (QT = QTc x RR^(1/3))
+    axis: 60,              // deg, frontal mean QRS axis of conducted beats
+    transition: 3.5,       // precordial transition (3.5 = midway between V3 and V4). Reachable range 1-5:
+                           // turning the normal loop cannot move the transition beyond V5 in this lead model.
+    conduction: { rbbb: false, lbbb: false, lafb: false, lpfb: false },
+    av: { mode: '1:1', ratio: 4, increment: 80, escapeRate: 40, escapeSite: 'ventricular' },
+    lvh: 0, strain: 0, rvh: 0, rae: 0, lae: 0,
+    st: { lad: 0, lcx: 0, rca: 0, posterior: 0 },
+    tScale: 1, tWidth: 1, tVector: null, uAmp: 0,
+    k: 4.2,                // serum potassium, mmol/L
+    ca: 9.5,               // total serum calcium, mg/dL
+    sinusArrhythmia: 0,    // fractional RR swing with a 4 s breathing cycle
+    atrialRate: 80,        // independent atrial rate (VT, complete heart block)
+    flutterRate: 300, flutterConduction: [4],
+    afCV: 0.2,
+    retroP: 'after',       // junctional: before | hidden | after
+    ventAxis: -120,        // ventricular focus (VT) frontal axis
+    paced: { mode: 'VVI', axis: -70 },
+    noise: { wander: false, hum: false, muscle: false },
+    reversal: 'none',
+    seed: 1
+  };
+
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function merge(base, over) {
+    const out = {};
+    Object.keys(base).forEach(function (k) {
+      const b = base[k], o = over ? over[k] : undefined;
+      if (b && typeof b === 'object' && !Array.isArray(b)) out[k] = merge(b, o || {});
+      else out[k] = o === undefined ? b : o;
+    });
+    if (over) Object.keys(over).forEach(function (k) { if (!(k in base)) out[k] = over[k]; });
+    return out;
+  }
+
+  /* Electrolyte effects. CLINICIAN REVIEW: the ECG correlates loosely with the
+     serum level; these breakpoints are the classic teaching sequence
+     (Diercks DB, Shumaik GM, Harrigan RA, Brady WJ, Chan TC. Electrocardiographic
+     manifestations: electrolyte abnormalities. J Emerg Med 2004;27:153-60),
+     not thresholds a patient's ECG will respect. */
+  function electrolyteEffects(r) {
+    const e = { pScale: 1, pDurAdd: 0, prAdd: 0, qrsMult: 1, tAmp: 1, tDur: 1, peaked: 0, uAmp: 0, stDep: 0, qtcAdd: 0, sine: 0, noP: false };
+    const k = r.k;
+    if (k < 3.5) {                         // hypokalaemia: T flattens, U grows, ST sags
+      const s = clamp((3.5 - k) / 1.3, 0, 1);
+      e.tAmp *= 1 - 0.6 * s;
+      e.uAmp = 0.04 + 0.18 * s;
+      e.stDep = 0.06 * s;
+    }
+    if (k > 5.5) {                         // peaked, narrow, symmetric T
+      const p = clamp((k - 5.5) / 1.0, 0, 1);
+      e.peaked = p;
+      e.tAmp *= 1 + 1.7 * p;
+      e.tDur *= 1 - 0.35 * p;
+    }
+    if (k > 6.5) {                         // P flattens, PR and QRS lengthen
+      const q = clamp((k - 6.5) / 1.5, 0, 1);
+      e.pScale *= 1 - 0.85 * q;
+      e.pDurAdd += 40 * q;
+      e.prAdd += 60 * q;
+      e.qrsMult *= 1 + 0.55 * q;
+    }
+    if (k >= 8) {                          // sine wave
+      const s = clamp((k - 8) / 1.0, 0.4, 1);
+      e.sine = s;
+      e.noP = true;
+      e.qrsMult *= 1.25 + 0.25 * s;
+    }
+    const ca = r.ca;
+    if (ca < 8.5) e.qtcAdd += (8.5 - ca) * 45;     // hypocalcaemia: longer ST segment
+    if (ca > 10.5) e.qtcAdd -= (ca - 10.5) * 28;   // hypercalcaemia: shorter ST segment
+    return e;
+  }
+
+  function resolve(params) {
+    const r = merge(DEFAULTS, params || {});
+    r.fx = electrolyteEffects(r);
+    let qrs = r.qrs;
+    if (r.conduction.rbbb || r.conduction.lbbb) qrs = Math.max(qrs, r.conduction.lbbb ? 130 : 125);
+    r.qrsEff = qrs * r.fx.qrsMult;
+    r.prEff = r.pr + r.fx.prAdd;
+    r.pDurEff = r.pDur + r.fx.pDurAdd + 35 * r.lae;   // left atrial abnormality lengthens the P
+    r.qtcEff = r.qtc + r.fx.qtcAdd;
+    return r;
+  }
+
+  // ---------- canonical QRS loops (vectors in mV; t, w as fractions) ----------
+  // CLINICIAN REVIEW: loop shapes are teaching idealisations of the normal and
+  // blocked activation sequences.
+  function k(t, w, v, role) { return { t: t, w: w, v: v.slice(), role: role || '' }; }
+  const LOOPS = {
+    normal: function () { return [
+      k(0.14, 0.045, [-0.12, 0.08, 0.30], 'septal'),        // septum, left to right and forward
+      k(0.44, 0.095, [1.30, 1.00, -0.95], 'main'),          // LV free wall: left, inferior, back
+      k(0.78, 0.07, [-0.25, -0.30, -0.45], 'terminal')];     // basal, posterior-superior
+    },
+    lafb: function () { return [
+      k(0.14, 0.045, [-0.05, 0.32, 0.15], 'septal'),        // initial forces inferior and rightward
+      k(0.46, 0.10, [1.00, -1.25, -0.65], 'main'),          // then leftward and superior
+      k(0.80, 0.065, [0.15, -0.35, -0.30], 'terminal')];    // late in aVL
+    },
+    lpfb: function () { return [
+      k(0.14, 0.045, [0.22, -0.25, 0.15], 'septal'),        // initial forces superior and leftward
+      k(0.46, 0.10, [-0.30, 1.45, -0.65], 'main'),          // then inferior and rightward
+      k(0.80, 0.065, [-0.10, 0.30, -0.25], 'terminal')];
+    },
+    lbbb: function () { return [
+      k(0.10, 0.033, [0.25, 0.05, -0.15], 'initial'),       // septum activated right to left: no septal q
+      k(0.38, 0.09, [0.80, 0.30, -0.95], 'main'),           // slow LV activation through muscle
+      k(0.70, 0.095, [1.15, 0.10, -0.60], 'main')];         // second, later peak: notched, late R
+    },
+    rvh: function () { return [
+      k(0.14, 0.045, [-0.10, 0.10, 0.30], 'septal'),
+      k(0.44, 0.095, [-0.55, 1.10, 0.95], 'main'),          // right ventricle dominates: right and forward
+      k(0.78, 0.07, [-0.30, -0.10, 0.10], 'terminal')];
+    },
+    ventricular: function () { return [                      // a left-ventricular focus: RBBB-like, northwest axis
+      k(0.32, 0.105, [-0.60, -1.00, 1.05], 'main'),
+      k(0.68, 0.105, [-0.45, -0.55, 0.65], 'main')];
+    },
+    paced: function () { return [                            // right-ventricular apical pacing: LBBB-like, superior
+      k(0.18, 0.06, [0.30, -0.20, -0.20], 'initial'),
+      k(0.45, 0.10, [1.00, -0.40, -1.00], 'main'),
+      k(0.74, 0.085, [0.70, -0.25, -0.60], 'main')];
+    }
+  };
+  const RV_TERMINAL = { t: 0.76, w: 0.08, v: [-0.60, -0.05, 0.80], role: 'rv' };   // late right-ventricular forces (RBBB)
+
+  function precordialAreas(kernels) {
+    const m = K.meanVector(kernels);
+    return G.PRECORDIAL.map(function (name) { return G.dot(G.LEAD_VECTORS[name], m); });
+  }
+  // Continuous transition: 1..6, where net precordial area changes sign.
+  function transitionOf(areas) {
+    if (areas[0] >= 0) return 1;
+    for (let j = 1; j < 6; j++) {
+      if (areas[j] >= 0) return j + (-areas[j - 1]) / (areas[j] - areas[j - 1]);
+    }
+    return 6.5;
+  }
+  function rotateAll(kernels, fn, deg) { kernels.forEach(function (kk) { kk.v = fn(kk.v, deg); }); }
+
+  function fitAxis(kernels, axis) {
+    const m = K.meanVector(kernels);
+    rotateAll(kernels, G.rotFrontal, G.wrapDeg(axis - G.frontalAngle(m)));
+  }
+  function fitTransition(kernels, target) {
+    let best = 0, bestErr = Infinity;
+    for (let phi = -70; phi <= 70; phi += 0.5) {
+      const test = kernels.map(function (kk) { return { t: kk.t, w: kk.w, v: G.rotHorizontal(kk.v, phi) }; });
+      const err = Math.abs(transitionOf(precordialAreas(test)) - target);
+      if (err < bestErr - 1e-9) { bestErr = err; best = phi; }
+    }
+    rotateAll(kernels, G.rotHorizontal, best);
+  }
+
+  // The QRS of a conducted (supraventricular) beat.
+  function conductedQRS(r) {
+    const c = r.conduction;
+    let ks;
+    if (c.lbbb) ks = LOOPS.lbbb();
+    else if (c.lafb) ks = LOOPS.lafb();
+    else if (c.lpfb) ks = LOOPS.lpfb();
+    else if (r.rvh > 0) ks = LOOPS.rvh();
+    else ks = LOOPS.normal();
+    // Left ventricular hypertrophy: larger leftward-posterior forces. CLINICIAN REVIEW
+    if (r.lvh > 0) ks.forEach(function (kk) {
+      if (kk.role === 'main') kk.v = [kk.v[0] * (1 + 1.1 * r.lvh), kk.v[1] * (1 + 0.2 * r.lvh), kk.v[2] * (1 + 1.4 * r.lvh)];
+    });
+    if (r.rvh > 0 && !c.lbbb) ks.forEach(function (kk) { if (kk.role === 'main') kk.v = G.scale(kk.v, 0.6 + 0.6 * r.rvh); });
+    // Right bundle branch block: the left ventricle finishes first, then slow right-ventricular forces.
+    if (c.rbbb && !c.lbbb) {
+      ks.forEach(function (kk) { kk.t *= 0.56; kk.w *= 0.56; });
+      ks.push({ t: RV_TERMINAL.t, w: RV_TERMINAL.w, v: RV_TERMINAL.v.slice(), role: 'rv' });
+    }
+    const fascicular = c.lafb || c.lpfb;
+    if (!c.lbbb && !c.rbbb && !(r.rvh > 0) && !fascicular) {
+      // Fit the transition, then the axis, twice (each turn nudges the other slightly).
+      for (let i = 0; i < 3; i++) { fitTransition(ks, r.transition); fitAxis(ks, r.axis); }
+    } else {
+      fitAxis(ks, r.axis);
+    }
+    if (r.fx.sine > 0) ks.forEach(function (kk) { kk.w = Math.min(kk.w * 1.35, Math.min(kk.t, 1 - kk.t) / 3); });
+    return { dur: r.qrsEff / 1000, kernels: ks };
+  }
+
+  function ventricularQRS(r, kind) {
+    const ks = kind === 'paced' ? LOOPS.paced() : LOOPS.ventricular();
+    fitAxis(ks, kind === 'paced' ? r.paced.axis : r.ventAxis);
+    const dur = (kind === 'paced' ? Math.max(140, r.qrs + 60) : Math.max(150, r.qrs + 70)) * r.fx.qrsMult;
+    return { dur: dur / 1000, kernels: ks };
+  }
+  function escapeQRS(r) {
+    // Ventricular escape: wide, LBBB-like with a leftward axis. CLINICIAN REVIEW
+    const ks = LOOPS.lbbb();
+    fitAxis(ks, -20);
+    return { dur: Math.max(150, r.qrsEff + 60) / 1000, kernels: ks };
+  }
+
+  // ---------- repolarisation ----------
+  const NORMAL_T = [0.30, 0.27, 0.17];
+  function tVectorFor(r, qrs, kind) {
+    const mean = G.unit(K.meanVector(qrs.kernels));
+    let tv;
+    const c = r.conduction;
+    if (r.tVector) tv = r.tVector.slice();
+    else if (kind === 'vent' || kind === 'paced' || kind === 'escape' || c.lbbb) {
+      tv = G.scale(mean, -0.55);                     // secondary: opposite the QRS
+    } else {
+      tv = G.rotFrontal(NORMAL_T, clamp(0.4 * (r.axis - 60), -40, 30));
+      if (c.rbbb) {
+        const rv = qrs.kernels.filter(function (kk) { return kk.role === 'rv'; })[0];
+        if (rv) tv = G.add(G.scale(tv, 0.7), G.scale(G.unit(rv.v), -0.25));
+      }
+      if (r.strain > 0) {                            // LVH "strain": T turns away from the big leftward forces
+        const main = qrs.kernels.filter(function (kk) { return kk.role === 'main'; })[0];
+        tv = G.add(G.scale(tv, 1 - r.strain), G.scale(G.unit(main.v), -0.45 * r.strain));
+      }
+      if (r.rvh > 0) tv = G.add(tv, G.scale([-0.3, 0.1, 0.9], -0.25 * r.rvh));
+    }
+    tv = G.scale(tv, r.tScale * r.fx.tAmp);
+    return tv;
+  }
+
+  function injuryVector(r) {
+    // Injury current points toward the injured territory. CLINICIAN REVIEW: directions are idealised.
+    const D = {
+      lad: G.unit([0.35, -0.15, 0.92]),        // anterior (V1-V4, I, aVL); reciprocal inferior
+      lcx: G.unit([0.75, 0.15, -0.55]),        // lateral and posterior (I, aVL, V5-V6); reciprocal V1-V3
+      rca: G.unit([-0.30, 0.95, -0.05]),       // inferior, rightward (III > II); reciprocal aVL
+      posterior: G.unit([0, 0.10, -1])         // posterior: ST depression V1-V3
+    };
+    let s = [0, 0, 0];
+    Object.keys(D).forEach(function (name) { if (r.st[name]) s = G.add(s, G.scale(D[name], r.st[name])); });
+    return s;
+  }
+
+  function tShape(peaked) {
+    const p = clamp(peaked, 0, 1);
+    return [
+      { t: 0.45 + 0.05 * p, w: 0.15 + 0.0167 * p, a: 1 },
+      { t: 0.75, w: 0.0833, a: 0.35 * (1 - p) }
+    ];
+  }
+  // Fraction of the T wave's duration at which the tangent method puts its end.
+  const tauCache = {};
+  function tangentFraction(peaked) {
+    const key = Math.round(peaked * 100);
+    if (tauCache[key] != null) return tauCache[key];
+    const n = 801;
+    const ks = tShape(peaked).map(function (s) { return { t: s.t, w: s.w, v: [s.a, 0, 0] }; });
+    const y = K.scalarShape(ks, [1, 0, 0], n);
+    const res = Tan.tangentEnd(y, 1, n - 2, 1 / (n - 1));
+    tauCache[key] = res ? res.end / (n - 1) : 0.9;
+    return tauCache[key];
+  }
+
+  /* One ventricular beat's repolarisation timing. qtMs is the QT the measured
+     strip should show (tangent method), so the T is placed to make it so. */
+  function repolarisation(r, qrsDur, qtS, kind) {
+    const peaked = r.fx.peaked;
+    const qtBase = 0.41 * Math.cbrt(r._rrNominal || 0.83);
+    let tDur = clamp(0.55 * qtBase, 0.15, 0.30) * r.tWidth * r.fx.tDur;
+    if (kind === 'vent' || kind === 'paced' || kind === 'escape') tDur *= 1.1;
+    const tau = tangentFraction(peaked);
+    let tOn = qtS - tau * tDur;
+    if (tOn < qrsDur + 0.01) {                      // short QT: no room for an ST segment
+      tDur = Math.max(0.09, (qtS - qrsDur - 0.01) / tau);
+      tOn = qtS - tau * tDur;
+    }
+    if (r.fx.sine > 0) { tDur = 0.24; tOn = qrsDur - 0.03; }
+    return { tOn: tOn, tDur: tDur, shape: tShape(peaked) };
+  }
+
+  // ---------- atrial waves ----------
+  function pWave(r, kind) {
+    const dur = r.pDurEff / 1000;
+    let ks;
+    if (kind === 'ectopic') ks = [k(0.5, 0.1667, [0.06, -0.12, 0.03])];          // low atrial: superior P
+    else if (kind === 'retro') ks = [k(0.5, 0.1667, [-0.02, -0.13, 0.04])];     // retrograde: negative in II, III, aVF
+    else {
+      const ra = 1 + 1.6 * r.rae, la = 1 + 0.6 * r.lae;
+      ks = [
+        k(0.30, 0.10, [0.03 * ra, 0.11 * ra, 0.07 * ra], 'ra'),                  // right atrium: inferior, forward
+        k(0.65, 0.1167, [0.10 * la, 0.06 * la, -0.04 * la - 0.08 * r.lae], 'la') // left atrium: leftward, backward
+      ];
+    }
+    const scale = r.fx.pScale;
+    ks.forEach(function (kk) { kk.v = G.scale(kk.v, scale); });
+    return { dur: kind === 'retro' ? 0.08 : (kind === 'ectopic' ? 0.09 : dur), kernels: ks };
+  }
+
+  function flutterWave(r) {
+    // Typical (counter-clockwise) flutter: slow superior downslope, quick upstroke:
+    // negative sawtooth in II, III, aVF; upright flutter waves in V1. CLINICIAN REVIEW
+    const cyc = 60 / r.flutterRate;
+    // The kernels run past the cycle on purpose: neighbouring waves overlap, so
+    // there is no flat baseline between them.
+    return { dur: cyc, kernels: [
+      k(0.45, 0.175, [0.02, -0.26, 0.10]),
+      k(0.90, 0.065, [0.00, 0.24, 0.02])
+    ] };
+  }
+
+  return {
+    DEFAULTS: DEFAULTS, resolve: resolve, merge: merge,
+    conductedQRS: conductedQRS, ventricularQRS: ventricularQRS, escapeQRS: escapeQRS,
+    tVectorFor: tVectorFor, injuryVector: injuryVector, repolarisation: repolarisation,
+    pWave: pWave, flutterWave: flutterWave, tangentFraction: tangentFraction,
+    transitionOf: transitionOf, precordialAreas: precordialAreas
+  };
+});
