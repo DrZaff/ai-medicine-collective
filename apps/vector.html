@@ -3148,11 +3148,18 @@ Vector.define('heart/scene', ['heart/anatomy', 'heart/activation', 'model/geomet
       const aPts = walls.ra.model.concat(walls.la.model);
       const aCh = walls.ra.model.map(function () { return 'ra'; }).concat(walls.la.model.map(function () { return 'la'; }));
       // Injury weights per ventricular point: how squarely it faces each territory's injury direction.
+      // Measured from the ventricles' centre, so each territory is the wall facing that way.
+      const vc = [0, 0, 0];
+      vPts.forEach(function (p) { vc[0] += p[0] / vPts.length; vc[1] += p[1] / vPts.length; vc[2] += p[2] / vPts.length; });
       const injury = {};
       Object.keys(PH.INJURY_DIRS).forEach(function (k) {
         const d = PH.INJURY_DIRS[k];
         injury[k] = new Float32Array(vPts.length);
-        vPts.forEach(function (p, i) { const c = Math.max(0, G.dot(G.unit(p), d)); injury[k][i] = c * c * c; });
+        vPts.forEach(function (p, i) {
+          const c = G.dot(G.unit([p[0] - vc[0], p[1] - vc[1], p[2] - vc[2]]), d);
+          const x = clamp01((c - 0.25) / 0.5);
+          injury[k][i] = x * x * (3 - 2 * x);
+        });
       });
       // Flutter: each atrial point's angle round the tricuspid annulus.
       const tv = A.toModel(A.SITES.tvCenter), rvC = A.toModel(A.chamber('rv').center);
@@ -3246,7 +3253,7 @@ Vector.define('heart/scene', ['heart/anatomy', 'heart/activation', 'model/geomet
       Object.keys(built.injury).forEach(function (k) {
         const amt = (r.st && r.st[k]) || 0;
         if (amt <= 0.04) return;
-        const w = built.injury[k], s = Math.min(1, amt * 3) * (inST ? 0.85 : 0.35);
+        const w = built.injury[k], s = Math.min(1, amt * 3.5) * (inST ? 0.9 : 0.45);
         for (let i = 0; i < inj.length; i++) inj[i] = Math.max(inj[i], w[i] * s);
       });
       ['lv', 'rv'].forEach(function (id, wi) {
