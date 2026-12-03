@@ -1,8 +1,21 @@
 [
-  "model/geometry.js", "model/kernels.js", "model/tangent.js", "model/physiology.js",
-  "model/rhythm.js", "model/synth.js", "model/measure.js",
-  "criteria.js", "curriculum/presets.js",
-  "ecgpaper/paper.js", "ecgpaper/calipers.js",
-  "game/challenges.js", "storage/store.js",
-  "ui/app.js"
+"model/geometry.js",
+"model/kernels.js",
+"model/tangent.js",
+"model/physiology.js",
+"model/rhythm.js",
+"model/synth.js",
+"model/measure.js",
+"criteria.js",
+"curriculum/presets.js",
+"vectorview/math.js",
+"vectorview/draw.js",
+"vectorview/view3d.js",
+"vectorview/planes.js",
+"vectorview/trace.js",
+"ecgpaper/paper.js",
+"ecgpaper/calipers.js",
+"game/challenges.js",
+"storage/store.js",
+"ui/app.js"
 ]

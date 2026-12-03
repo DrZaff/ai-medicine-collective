@@ -30,6 +30,7 @@
   --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-head: "Fraunces", Georgia, serif; --head-case: none; --head-track: -0.01em;
   --radius: 14px; --shadow: 0 1px 2px rgb(16 32 24 / 0.06), 0 6px 20px rgb(16 32 24 / 0.06);
+  --vv-p: #b45309; --vv-qrs: #0b5d3b; --vv-t: #7c3aed; --vv-h: #15201a; --vv-mean: #1463ff; --vv-st: #b3261e; --ph: #1463ff;
   color-scheme: light;
 }
 [data-theme="terminal"] {
@@ -39,6 +40,7 @@
   --font: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, "Roboto Mono", monospace;
   --font-head: "Courier New", ui-monospace, monospace; --head-case: uppercase; --head-track: 0.08em;
   --radius: 2px; --shadow: 0 0 0 1px rgb(0 255 102 / 0.25), 0 0 14px rgb(0 255 102 / 0.08);
+  --vv-p: #ffe600; --vv-qrs: #00ff66; --vv-t: #ff4da6; --vv-h: #e9f1eb; --vv-mean: #00e5ff; --vv-st: #ff5555; --ph: #00e5ff;
   color-scheme: dark;
 }
 
@@ -168,6 +170,62 @@ input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--brand);
 .foot { border-top: 1px solid var(--line); padding: 22px 0 36px; }
 .disclaimer { font-weight: 700; margin: 0 0 6px; }
 .foot .row { margin-top: 12px; }
+
+/* === VECTOR VIEW === */
+.vv-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.vv-intro { margin: 0; max-width: 78ch; }
+.vv-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.vv-main, .vv-side { min-width: 0; }
+.vv-3d-wrap { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+.vv-3d { display: block; cursor: grab; touch-action: pan-y; }
+.vv-3d:active { cursor: grabbing; }
+.vv-views { margin-top: 8px; }
+.vv-side { display: grid; gap: 12px; }
+.vv-plane { margin: 0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 8px; }
+.vv-plane figcaption { display: flex; flex-direction: column; gap: 2px; margin: 0 4px 4px; }
+.vv-plane h3 { margin: 0; font: 600 16px/1.3 var(--font-head); text-transform: var(--head-case); letter-spacing: var(--head-track); }
+[data-theme="terminal"] .vv-plane h3 { color: var(--brand); }
+.vv-plane-wrap { position: relative; width: 100%; max-width: 340px; margin: 0 auto; }
+.vv-plane-wrap canvas { display: block; margin: 0 auto; }
+.vv-note { margin: 4px 4px 0; font-size: 14px; color: var(--muted); }
+.vv-handle { position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0; border-radius: 50%; border: 3px solid var(--card); background: var(--vv-mean); box-shadow: 0 1px 5px rgb(0 0 0 / 0.35); cursor: grab; touch-action: none; }
+.vv-handle::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
+.vv-handle.dragging { cursor: grabbing; transform: scale(1.12); }
+[data-theme="terminal"] .vv-handle { border-color: #000; box-shadow: 0 0 10px rgb(0 229 255 / 0.6); }
+.chip { min-height: 40px; min-width: 44px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: 600 14px/1.2 var(--font); cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+[data-theme="terminal"] .chip { background: transparent; color: var(--brand); border-color: var(--line); }
+[data-theme="terminal"] .chip[aria-pressed="true"] { background: rgb(0 229 255 / 0.12); border-color: #00e5ff; color: #00e5ff; }
+.vv-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.vv-key { display: inline-flex; align-items: center; gap: 6px; }
+.vv-key i { display: inline-block; width: 22px; border-top: 2.5px solid currentColor; }
+.vv-key.p i { border-top-style: dotted; color: var(--vv-p); }
+.vv-key.qrs i { color: var(--vv-qrs); }
+.vv-key.t i { border-top-style: dashed; color: var(--vv-t); }
+.vv-key.h i { color: var(--vv-h); }
+.vv-key.mean i { border-top-width: 5px; color: var(--vv-mean); opacity: 0.7; }
+.vv-key.st i { color: var(--vv-st); }
+.vv-transport { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; margin-top: 14px; }
+.vv-play { min-width: 88px; }
+.vv-scrub { flex: 1 1 220px; display: flex; align-items: center; min-height: 44px; }
+.vv-time { font: 600 15px/1 ui-monospace, Menlo, monospace; color: var(--brand); min-width: 5ch; padding-bottom: 12px; }
+.vv-leads { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.vv-leads .small { margin-right: 4px; }
+.vv-readout { margin: 12px 0 8px; font: 600 15px/1.4 ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--ink); white-space: pre-wrap; }
+.vv-trace-wrap { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.vv-trace { display: block; }
+.ph-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.ph-line { position: absolute; left: 0; top: 0; width: 0; border-left: 2px solid var(--ph); margin-left: -1px; opacity: 0.8; }
+.ph-handle { position: absolute; left: 0; top: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: var(--ph); pointer-events: auto; touch-action: none; cursor: ew-resize; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+.ph-handle::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+[data-theme="terminal"] .ph-handle { border-color: #000; }
+.lead-box { position: absolute; left: 0; top: 0; border: 2px solid var(--ph); border-radius: 4px; background: rgb(20 99 255 / 0.05); opacity: 0.75; }
+[data-theme="terminal"] .lead-box { background: rgb(0 229 255 / 0.06); }
+@media (max-width: 900px) {
+  .vv-grid { grid-template-columns: minmax(0, 1fr); }
+  .vv-side { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
 
 @media (max-width: 600px) {
   .card { padding: 14px; }
@@ -578,7 +636,9 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
   const LOOPS = {
     normal: function () { return [
       k(0.14, 0.045, [-0.12, 0.08, 0.30], 'septal'),        // septum, left to right and forward
-      k(0.44, 0.095, [1.30, 1.00, -0.95], 'main'),          // LV free wall: left, inferior, back
+      k(0.28, 0.06, [0.35, 0.25, 0.30], 'sweep'),           // apex: the loop swings left and forward...
+      k(0.44, 0.08, [1.20, 0.95, -0.55], 'main'),           // LV free wall: left, inferior, back
+      k(0.60, 0.07, [0.45, 0.10, -0.75], 'sweep'),          // ...then back round posteriorly
       k(0.78, 0.07, [-0.25, -0.30, -0.45], 'terminal')];     // basal, posterior-superior
     },
     lafb: function () { return [
@@ -652,7 +712,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     else ks = LOOPS.normal();
     // Left ventricular hypertrophy: larger leftward-posterior forces. CLINICIAN REVIEW
     if (r.lvh > 0) ks.forEach(function (kk) {
-      if (kk.role === 'main') kk.v = [kk.v[0] * (1 + 1.1 * r.lvh), kk.v[1] * (1 + 0.2 * r.lvh), kk.v[2] * (1 + 1.4 * r.lvh)];
+      if (kk.role === 'main' || kk.role === 'sweep') kk.v = [kk.v[0] * (1 + 1.1 * r.lvh), kk.v[1] * (1 + 0.2 * r.lvh), kk.v[2] * (1 + 1.4 * r.lvh)];
     });
     if (r.rvh > 0 && !c.lbbb) ks.forEach(function (kk) { if (kk.role === 'main') kk.v = G.scale(kk.v, 0.6 + 0.6 * r.rvh); });
     // Right bundle branch block: the left ventricle finishes first, then slow right-ventricular forces.
@@ -1026,7 +1086,7 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
         K.addWave(buf, { dur: 0.16, kernels: [{ t: 0.5, w: 0.1667, v: G.scale(uDir, uAmp) }] }, v.t + rep.tOn + rep.tDur + 0.015);
       }
       beats.push({
-        qrsOn: v.t, qrsOff: v.t + qrs.dur, tOn: v.t + rep.tOn, tEnd: v.t + qt, kind: v.kind,
+        qrsOn: v.t, qrsOff: v.t + qrs.dur, tOn: v.t + rep.tOn, tEnd: v.t + qt, tOff: v.t + rep.tOn + rep.tDur, kind: v.kind,
         pr: v.pr != null ? v.pr : null, rr: rr
       });
     });
@@ -1061,7 +1121,9 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
     return {
       fs: fs, duration: duration, params: r, leads: leads, clean: clean, H: H,
       beats: beats.filter(inWindow),
-      atrial: sched.atrial.filter(function (a) { return a.t >= -0.3 && a.t < duration; }),
+      atrial: sched.atrial.filter(function (a) { return a.t >= -0.3 && a.t < duration; }).map(function (a) {
+        return { t: a.t, kind: a.kind, dur: pCache[a.kind] ? pCache[a.kind].dur : 0 };
+      }),
       spikes: sched.spikes.filter(function (s) { return s.t >= 0 && s.t < duration; }),
       flutter: sched.flutter, fib: sched.fib
     };
@@ -1928,6 +1990,653 @@ Vector.define('curriculum/presets', [], function () {
   return { LIST: P, BY_ID: BY_ID };
 });
 
+// ---- vectorview/math.js ----
+/* vectorview/math: the arithmetic behind the vector view, kept free of the
+   DOM so the tests can check it.
+
+   The view never invents a second model. Every arrow and loop it draws is
+   read from the same dipole H(t) that made the twelve leads, and every lead
+   axis is read off the lead-building code itself (effectiveLeadVectors), so
+   the projection of H onto a drawn axis IS the voltage printed on the paper,
+   even with a swapped cable. */
+Vector.define('vectorview/math', ['model/geometry', 'model/kernels', 'model/physiology'], function (G, K, P) {
+  'use strict';
+  const DEG = Math.PI / 180;
+
+  /* The lead vectors as the cart really records them. Leads are linear in H,
+     so pushing the three unit vectors through the electrode and cable code
+     gives each lead's direction. With cables correct this equals
+     G.LEAD_VECTORS; with a reversal, lead I points the other way, and so on. */
+  function effectiveLeadVectors(reversal) {
+    const basis = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    const e = {};
+    const tmp = {};
+    basis.forEach(function (b, i) {
+      G.electrodesAt(b[0], b[1], b[2], tmp);
+      Object.keys(tmp).forEach(function (k) { (e[k] = e[k] || new Float64Array(3))[i] = tmp[k]; });
+    });
+    const leads = G.leadsFromElectrodes(e, reversal || 'none');
+    const out = {};
+    G.LEADS.forEach(function (k) { out[k] = [leads[k][0], leads[k][1], leads[k][2]]; });
+    return out;
+  }
+
+  // H at time t (seconds from the start of the strip), linearly interpolated.
+  function sampleAt(strip, t) {
+    const f = Math.max(0, Math.min(strip.H.x.length - 1, t * strip.fs));
+    const i = Math.floor(f), j = Math.min(strip.H.x.length - 1, i + 1), a = f - i;
+    return [strip.H.x[i] * (1 - a) + strip.H.x[j] * a, strip.H.y[i] * (1 - a) + strip.H.y[j] * a, strip.H.z[i] * (1 - a) + strip.H.z[j] * a];
+  }
+
+  // H between t0 and t1 as a list of points, each with its time.
+  function path(strip, t0, t1) {
+    const fs = strip.fs, n = strip.H.x.length;
+    const i0 = Math.max(0, Math.ceil(t0 * fs)), i1 = Math.min(n - 1, Math.floor(t1 * fs));
+    const pts = [];
+    for (let i = i0; i <= i1; i++) pts.push({ t: i / fs, v: [strip.H.x[i], strip.H.y[i], strip.H.z[i]] });
+    return pts;
+  }
+
+  // Which beat "owns" time t: the last ventricular beat whose cycle has started.
+  // A cycle starts at its P wave (if one leads into it) or just before its QRS.
+  function cycles(strip) {
+    return strip.beats.map(function (b, i) {
+      let p = null;
+      strip.atrial.forEach(function (a) {
+        if (a.kind === 'retro') return;
+        if (a.t < b.qrsOn && b.qrsOn - a.t < 0.45 && (!p || a.t > p.t)) p = a;
+      });
+      // A P wave already counted for the previous beat belongs to that beat.
+      return { index: i, beat: b, p: p, start: p ? p.t : b.qrsOn - 0.08 };
+    });
+  }
+  function cycleAt(cyc, t) {
+    let c = cyc[0] || null;
+    for (let i = 0; i < cyc.length; i++) if (cyc[i].start <= t) c = cyc[i];
+    return c;
+  }
+
+  // The loops of one cycle: P (if there is one), QRS and T, each a path of H.
+  function loopsFor(strip, cyc, t) {
+    if (!cyc) return { p: null, qrs: null, t: null, st: null };
+    const b = cyc.beat;
+    // The P loop: a P wave under the playhead (blocked P waves too), else the cycle's own.
+    let pa = null;
+    strip.atrial.forEach(function (a) { if (a.t <= t && t < a.t + a.dur) pa = a; });
+    if (!pa) pa = cyc.p;
+    const st = sampleAt(strip, b.qrsOff + 0.5 * (b.tOn - b.qrsOff));
+    return {
+      p: pa ? { kind: pa.kind, t0: pa.t, t1: pa.t + pa.dur, pts: path(strip, pa.t, pa.t + pa.dur) } : null,
+      qrs: { kind: b.kind, t0: b.qrsOn, t1: b.qrsOff, pts: path(strip, b.qrsOn, b.qrsOff) },
+      t: { t0: b.tOn, t1: b.tOff, pts: path(strip, b.tOn, b.tOff) },
+      st: st
+    };
+  }
+
+  // The mean vector of a loop: the time integral of H, in mV x s.
+  function meanOf(pts, fs) {
+    const m = [0, 0, 0];
+    pts.forEach(function (p) { m[0] += p.v[0] / fs; m[1] += p.v[1] / fs; m[2] += p.v[2] / fs; });
+    return m;
+  }
+
+  // Plane angles in degrees. Frontal: from the patient's left toward the feet
+  // (the hexaxial convention: lead I 0, aVF +90). Horizontal: from the
+  // patient's left toward the front of the chest.
+  function frontalDeg(v) { return Math.atan2(v[1], v[0]) / DEG; }
+  function horizontalDeg(v) { return Math.atan2(v[2], v[0]) / DEG; }
+
+  // What is under the playhead, in words.
+  function phaseAt(strip, t) {
+    let label = null;
+    strip.beats.forEach(function (b) {
+      if (t >= b.qrsOn && t < b.qrsOff) label = b.kind === 'paced' ? 'Paced QRS' : (b.kind === 'vent' ? 'Ventricular QRS' : (b.kind === 'escape' ? 'Escape QRS' : 'QRS'));
+      else if (!label && t >= b.qrsOff && t < b.tOn) label = 'ST segment';
+      else if (!label && t >= b.tOn && t < b.tEnd) label = 'T wave';
+    });
+    let p = null;
+    strip.atrial.forEach(function (a) { if (t >= a.t && t < a.t + a.dur) p = a; });
+    if (p) {
+      const pl = p.kind === 'retro' ? 'Retrograde P' : (p.kind === 'ectopic' ? 'Ectopic P' : 'P wave');
+      if (!label) return pl;
+      if (label === 'T wave' || label === 'ST segment') return pl + ' (on the ' + (label === 'T wave' ? 'T' : 'ST') + ')';
+      return label + ' (P hidden in it)';
+    }
+    if (label) return label;
+    if (strip.flutter) return 'Flutter waves';
+    if (strip.fib) return 'Fibrillatory baseline';
+    return 'Baseline';
+  }
+
+  /* Which parameter a drag in each plane controls, for this strip.
+     Frontal: the mean QRS axis of the beats you see. Horizontal: the
+     precordial transition, which the model can steer only for normally
+     conducted beats (a bundle branch or fascicular block, or RV hypertrophy,
+     sets its own horizontal loop). */
+  function dominantKind(strip) {
+    const n = {};
+    strip.beats.forEach(function (b) { n[b.kind] = (n[b.kind] || 0) + 1; });
+    return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; })[0] || 'conducted';
+  }
+  function dragTargets(strip) {
+    const r = strip.params, kind = dominantKind(strip);
+    const frontal = kind === 'conducted' ? { key: 'axis', min: -180, max: 180 }
+      : kind === 'vent' ? { key: 'ventAxis', min: -180, max: 180 }
+      : kind === 'paced' ? { key: 'paced.axis', min: -180, max: 180 }
+      : null;
+    const c = r.conduction;
+    const steerable = kind === 'conducted' && !c.lbbb && !c.rbbb && !c.lafb && !c.lpfb && !(r.rvh > 0);
+    // With an axis near vertical, changing the transition hardly turns the mean
+    // QRS in the horizontal plane, so a drag there could not steer it. Check
+    // the early, middle and late transitions turn it steadily and by > 20 deg.
+    let flat = false;
+    if (steerable) {
+      const a = [1.5, 3.25, 5].map(function (tr) { return horizontalDeg(K.meanVector(P.conductedQRS(Object.assign({}, r, { transition: tr })).kernels)); });
+      flat = !(a[0] > a[1] && a[1] > a[2] && a[0] - a[2] > 20);
+    }
+    const horizontal = steerable && !flat ? { key: 'transition', min: 1.5, max: 5 } : null;
+    return {
+      kind: kind, frontal: frontal, horizontal: horizontal,
+      frontalWhy: frontal ? '' : 'The escape focus in this strip has a fixed axis.',
+      horizontalWhy: horizontal ? '' : (kind !== 'conducted' ? 'These beats do not come down the normal conduction system, so the model sets their horizontal loop.'
+        : flat ? 'With the axis this close to vertical, the mean QRS barely shows in this plane. Use the transition control under Parameters instead.'
+        : 'With a bundle branch or fascicular block, or RV hypertrophy, the conduction pattern sets the horizontal loop.')
+    };
+  }
+
+  /* The horizontal angle of the mean QRS vector for each transition the model
+     can make, with everything else in params held. Used to turn a drag in the
+     horizontal plane into a transition. Steps of 0.1 from V1.5 to V5. */
+  function transitionTable(params) {
+    const rows = [];
+    for (let tr = 1.5; tr <= 5.0001; tr += 0.1) {
+      const r = P.resolve(P.merge(params, { transition: Math.round(tr * 10) / 10 }));
+      const mv = K.meanVector(P.conductedQRS(r).kernels);
+      rows.push({ transition: Math.round(tr * 10) / 10, angle: horizontalDeg(mv) });
+    }
+    return rows;
+  }
+  // The transition whose mean QRS points closest to the angle asked for.
+  function transitionForAngle(table, deg) {
+    let best = table[0], bd = Infinity;
+    table.forEach(function (row) {
+      const d = Math.abs(G.wrapDeg(row.angle - deg));
+      if (d < bd) { bd = d; best = row; }
+    });
+    return best.transition;
+  }
+
+  return {
+    effectiveLeadVectors: effectiveLeadVectors, sampleAt: sampleAt, path: path,
+    cycles: cycles, cycleAt: cycleAt, loopsFor: loopsFor, meanOf: meanOf,
+    frontalDeg: frontalDeg, horizontalDeg: horizontalDeg, phaseAt: phaseAt,
+    dominantKind: dominantKind, dragTargets: dragTargets,
+    transitionTable: transitionTable, transitionForAngle: transitionForAngle
+  };
+});
+
+// ---- vectorview/draw.js ----
+/* vectorview/draw: colours and canvas helpers shared by the 3D view, the two
+   plane diagrams and the mini trace. Loops are told apart by line style as
+   well as colour (P dotted, QRS solid, T dashed), so colour is never the only
+   cue. */
+Vector.define('vectorview/draw', [], function () {
+  'use strict';
+  const THEMES = {
+    modern: {
+      bg: '#ffffff', text: '#56655c', strong: '#15201a', axis: 'rgba(21,32,26,0.35)', ring: 'rgba(21,32,26,0.14)',
+      plane: 'rgba(11,93,59,0.045)', planeEdge: 'rgba(11,93,59,0.20)',
+      lead: 'rgba(21,32,26,0.20)', leadSel: '#1463ff', leadText: '#56655c',
+      p: '#b45309', qrs: '#0b5d3b', t: '#7c3aed', st: '#b3261e', h: '#15201a', mean: '#1463ff',
+      band: { p: 'rgba(180,83,9,0.10)', qrs: 'rgba(11,93,59,0.10)', t: 'rgba(124,58,237,0.09)' },
+      trace: '#1b1b1f', grid: 'rgba(228,145,139,0.35)', paper: '#fffaf8'
+    },
+    terminal: {
+      bg: '#020802', text: '#9db8a6', strong: '#e9f1eb', axis: 'rgba(157,184,166,0.45)', ring: 'rgba(0,255,102,0.16)',
+      plane: 'rgba(0,255,102,0.035)', planeEdge: 'rgba(0,255,102,0.22)',
+      lead: 'rgba(157,184,166,0.26)', leadSel: '#00e5ff', leadText: '#9db8a6',
+      p: '#ffe600', qrs: '#00ff66', t: '#ff4da6', st: '#ff5555', h: '#e9f1eb', mean: '#00e5ff',
+      band: { p: 'rgba(255,230,0,0.10)', qrs: 'rgba(0,255,102,0.10)', t: 'rgba(255,77,166,0.10)' },
+      trace: '#00ff66', grid: 'rgba(0,255,102,0.16)', paper: '#000000'
+    }
+  };
+  const DASH = { p: [1.5, 3.5], qrs: [], t: [7, 4] };
+  const WIDTH = { p: 2, qrs: 2.4, t: 2 };
+
+  // Size a canvas for its CSS box at the screen's pixel density; returns the 2D context scaled to CSS px.
+  function fit(canvas, cssW, cssH) {
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const W = Math.round(cssW * dpr), H = Math.round(cssH * dpr);
+    if (canvas.width !== W) canvas.width = W;
+    if (canvas.height !== H) canvas.height = H;
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    return ctx;
+  }
+
+  /* A loop: the whole path faint, then the part already traced at time `now`
+     drawn strong. toXY maps a model vector to [x, y] in CSS px. */
+  function loop(ctx, lp, which, toXY, th, now, opts) {
+    if (!lp || !lp.pts.length) return;
+    opts = opts || {};
+    const col = th[which];
+    ctx.save();
+    ctx.setLineDash(DASH[which]);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = (opts.width || WIDTH[which]) * (opts.thin ? 0.6 : 1);
+    const traced = now != null && now >= lp.t0;
+    ctx.globalAlpha = (opts.alpha || 1) * (traced && now < lp.t1 ? 0.28 : (opts.faint ? 0.3 : 0.85));
+    stroke(ctx, lp.pts, toXY, Infinity);
+    if (traced && now < lp.t1) {
+      ctx.globalAlpha = opts.alpha || 1;
+      ctx.lineWidth += 0.6;
+      stroke(ctx, lp.pts, toXY, now);
+    }
+    ctx.restore();
+  }
+  function stroke(ctx, pts, toXY, until) {
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      if (pts[i].t > until) break;
+      const p = toXY(pts[i].v);
+      if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+    }
+    ctx.stroke();
+  }
+
+  function arrow(ctx, x0, y0, x1, y1, color, width, head) {
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy);
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+    if (L < 1) { ctx.beginPath(); ctx.arc(x0, y0, width, 0, 6.2832); ctx.fill(); ctx.restore(); return; }
+    const h = Math.min(head || 10, L * 0.6), ux = dx / L, uy = dy / L;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * h * 0.7, y1 - uy * h * 0.7); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - ux * h - uy * h * 0.45, y1 - uy * h + ux * h * 0.45);
+    ctx.lineTo(x1 - ux * h + uy * h * 0.45, y1 - uy * h - ux * h * 0.45);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function label(ctx, text, x, y, color, opts) {
+    opts = opts || {};
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = (opts.weight || 600) + ' ' + (opts.size || 12) + 'px Inter, system-ui, sans-serif';
+    ctx.textAlign = opts.align || 'center';
+    ctx.textBaseline = opts.baseline || 'middle';
+    if (opts.halo) { ctx.lineWidth = 3; ctx.strokeStyle = opts.halo; ctx.strokeText(text, x, y); }
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  function sign(v, d) { const s = v.toFixed(d == null ? 0 : d); return (v > 0 && +s !== 0 ? '+' : '') + s.replace('-', '−'); }
+
+  return { THEMES: THEMES, DASH: DASH, fit: fit, loop: loop, arrow: arrow, label: label, sign: sign };
+});
+
+// ---- vectorview/view3d.js ----
+/* vectorview/view3d: the heart vector in three dimensions, drawn with a plain
+   canvas (Three.js arrives with the 3D heart in phase 3).
+
+   Body axes: x to the patient's left, y toward the feet, z toward the front of
+   the chest. The camera orbits the origin: yaw turns it round the body's long
+   axis, pitch lifts it over the head or under the feet. "Front" looks at the
+   chest with the patient's left on the right of the screen, as when facing
+   the patient; "From the feet" looks up the body with the front of the chest
+   at the top, which is the horizontal-plane diagram beside it. */
+Vector.define('vectorview/view3d', ['vectorview/draw', 'model/geometry'], function (D, G) {
+  'use strict';
+  const DEG = Math.PI / 180;
+  const VIEWS = {
+    angled: { yaw: -32, pitch: -16, label: '3D' },
+    front: { yaw: 0, pitch: 0, label: 'Front' },
+    feet: { yaw: 0, pitch: 90, label: 'From the feet' },
+    side: { yaw: -90, pitch: 0, label: 'Left side' }
+  };
+  const LIMB = { I: 1, II: 1, III: 1, aVR: 1, aVL: 1, aVF: 1 };
+
+  function create(canvas, opts) {
+    opts = opts || {};
+    let yaw = VIEWS.angled.yaw, pitch = VIEWS.angled.pitch;
+    let data = null, tween = 0, cssW = 300, cssH = 300;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function rot(v) {
+      const cy = Math.cos(yaw * DEG), sy = Math.sin(yaw * DEG), cp = Math.cos(pitch * DEG), sp = Math.sin(pitch * DEG);
+      const x1 = v[0] * cy + v[2] * sy, z1 = -v[0] * sy + v[2] * cy, y1 = v[1];
+      return [x1, y1 * cp - z1 * sp, y1 * sp + z1 * cp];
+    }
+
+    function draw() {
+      cssW = Math.max(220, canvas.parentNode.clientWidth || 300);
+      cssH = Math.round(Math.max(240, Math.min(470, cssW * 0.82)));
+      const ctx = D.fit(canvas, cssW, cssH);
+      if (!data) return;
+      const th = D.THEMES[data.theme] || D.THEMES.modern;
+      const R = data.R, cx = cssW / 2, cy = cssH / 2 + 4;
+      const ppm = Math.min(cssW, cssH) * 0.33 / R, Dist = 5 * R;
+      const P = function (v) {
+        const r = rot(v), s = Dist / (Dist - r[2]);
+        return [cx + r[0] * ppm * s, cy + r[1] * ppm * s];
+      };
+      const N = 72;
+      // The two planes as faint discs.
+      [['frontal', function (a) { return [R * Math.cos(a), R * Math.sin(a), 0]; }],
+       ['horizontal', function (a) { return [R * Math.cos(a), 0, R * Math.sin(a)]; }]].forEach(function (pl) {
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) { const p = P(pl[1](i / N * 2 * Math.PI)); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
+        ctx.fillStyle = th.plane; ctx.fill();
+        ctx.strokeStyle = th.planeEdge; ctx.lineWidth = 1; ctx.stroke();
+      });
+      const lp = function (a, b) { const p = P(a), q = P(b); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); };
+      // Body axes.
+      ctx.strokeStyle = th.axis; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+      [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach(function (u) { lp(G.scale(u, -1.18 * R), G.scale(u, 1.18 * R)); });
+      ctx.setLineDash([]);
+      [[[1, 0, 0], 'Left'], [[-1, 0, 0], 'Right'], [[0, 1, 0], 'Feet'], [[0, -1, 0], 'Head'], [[0, 0, 1], 'Front'], [[0, 0, -1], 'Back']].forEach(function (a) {
+        const p = P(G.scale(a[0], 1.3 * R));
+        D.label(ctx, a[1], p[0], p[1], th.text, { size: 12, weight: 600, halo: th.bg });
+      });
+      // Lead axes: every lead faint, the chosen one strong with the vector's shadow on it.
+      const LV = data.leadVectors;
+      Object.keys(LV).forEach(function (k) {
+        if (k === data.lead) return;
+        const u = G.unit(LV[k]);
+        ctx.strokeStyle = th.lead; ctx.lineWidth = 1;
+        if (LIMB[k]) { ctx.setLineDash([2, 4]); lp(G.scale(u, -R), [0, 0, 0]); ctx.setLineDash([]); }
+        lp([0, 0, 0], G.scale(u, R));
+      });
+      // Loop shadows on the two planes.
+      ['p', 'qrs', 't'].forEach(function (w) {
+        const l = data.loops[w];
+        if (!l) return;
+        D.loop(ctx, l, w, function (v) { return P([v[0] * data.k, v[1] * data.k, 0]); }, th, null, { faint: true, thin: true, alpha: 0.5 });
+        D.loop(ctx, l, w, function (v) { return P([v[0] * data.k, 0, v[2] * data.k]); }, th, null, { faint: true, thin: true, alpha: 0.5 });
+      });
+      // The loops themselves.
+      ['p', 't', 'qrs'].forEach(function (w) {
+        D.loop(ctx, data.loops[w], w, function (v) { return P(G.scale(v, data.k)); }, th, data.now);
+      });
+      // ST vector (injury current), when there is one worth showing.
+      if (data.st && G.norm(data.st) > 0.04) {
+        const o = P([0, 0, 0]), q = P(G.scale(data.st, data.k));
+        D.arrow(ctx, o[0], o[1], q[0], q[1], th.st, 2, 8);
+      }
+      // Mean QRS axis.
+      if (data.mean) {
+        const m = G.scale(G.unit(data.mean), 0.92 * R), o = P([0, 0, 0]), q = P(m);
+        ctx.save(); ctx.globalAlpha = 0.55; D.arrow(ctx, o[0], o[1], q[0], q[1], th.mean, 5, 14); ctx.restore();
+      }
+      // The chosen lead and the shadow of H on it.
+      if (data.lead && LV[data.lead]) {
+        const u = G.unit(LV[data.lead]);
+        ctx.strokeStyle = th.leadSel; ctx.lineWidth = 2;
+        if (LIMB[data.lead]) { ctx.setLineDash([3, 4]); lp(G.scale(u, -R), [0, 0, 0]); ctx.setLineDash([]); }
+        lp([0, 0, 0], G.scale(u, 1.05 * R));
+        const e = P(G.scale(u, 1.15 * R));
+        D.label(ctx, data.lead + ' +', e[0], e[1], th.leadSel, { size: 13, weight: 700, halo: th.bg });
+        const h = G.scale(data.H, data.k), proj = G.scale(u, G.dot(h, u));
+        const a = P(h), b = P(proj), o = P([0, 0, 0]);
+        ctx.setLineDash([2, 3]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.lineWidth = 5; ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      // H(t).
+      const o = P([0, 0, 0]), tip = P(G.scale(data.H, data.k));
+      D.arrow(ctx, o[0], o[1], tip[0], tip[1], th.h, 2.6, 11);
+      ctx.fillStyle = th.h; ctx.beginPath(); ctx.arc(o[0], o[1], 2.5, 0, 6.2832); ctx.fill();
+    }
+
+    function update(d) { data = d; draw(); }
+
+    function setView(name) {
+      const v = VIEWS[name];
+      if (!v) return;
+      cancelAnimationFrame(tween);
+      if (reduced) { yaw = v.yaw; pitch = v.pitch; draw(); changed(); return; }
+      const y0 = yaw, p0 = pitch, dy = G.wrapDeg(v.yaw - y0), t0 = performance.now();
+      const step = function (now) {
+        const f = Math.min(1, (now - t0) / 380), e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+        yaw = y0 + dy * e; pitch = p0 + (v.pitch - p0) * e;
+        draw();
+        if (f < 1) tween = requestAnimationFrame(step); else changed();
+      };
+      tween = requestAnimationFrame(step);
+    }
+    function changed() { if (opts.onView) opts.onView(describe()); }
+    function describe() { return 'Turned ' + Math.round(G.wrapDeg(yaw)) + '° round the body, ' + Math.round(pitch) + '° up or down.'; }
+
+    // Orbit by pointer. Sideways drags turn the view; on touch screens an up-and-down drag scrolls the page.
+    let drag = null;
+    canvas.addEventListener('pointerdown', function (e) {
+      drag = { x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch, id: e.pointerId };
+      canvas.setPointerCapture(e.pointerId);
+      cancelAnimationFrame(tween);
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      yaw = drag.yaw + (e.clientX - drag.x) * 0.5;
+      pitch = Math.max(-90, Math.min(90, drag.pitch - (e.clientY - drag.y) * 0.5));
+      draw();
+    });
+    const end = function () { if (drag) { drag = null; changed(); } };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('keydown', function (e) {
+      const k = e.key, s = e.shiftKey ? 2 : 8;
+      if (k === 'ArrowLeft') yaw -= s; else if (k === 'ArrowRight') yaw += s;
+      else if (k === 'ArrowUp') pitch = Math.max(-90, pitch - s); else if (k === 'ArrowDown') pitch = Math.min(90, pitch + s);
+      else return;
+      e.preventDefault(); draw(); changed();
+    });
+
+    return { update: update, draw: draw, setView: setView, describe: describe, VIEWS: VIEWS };
+  }
+
+  return { create: create, VIEWS: VIEWS };
+});
+
+// ---- vectorview/planes.js ----
+/* vectorview/planes: the two classic diagrams, each with a mean-QRS arrow you
+   can drag.
+
+   Frontal plane: the hexaxial reference system, drawn as on every ECG
+   teaching chart: the patient's left on the right, the feet at the bottom,
+   angles measured from lead I (0°) toward the feet (aVF +90°).
+   Horizontal plane: seen from the feet, the front of the chest at the top and
+   the patient's left on the right, with V1-V6 where the model's precordial
+   leads point.
+
+   Lead axes are read from the lead-building code (vectorview/math
+   effectiveLeadVectors), so a swapped cable moves the axis on the diagram
+   exactly as it changes the paper. */
+Vector.define('vectorview/planes', ['vectorview/draw', 'model/geometry'], function (D, G) {
+  'use strict';
+  const DEG = Math.PI / 180;
+  const PLANE = {
+    frontal: { leads: ['I', 'II', 'III', 'aVR', 'aVL', 'aVF'], xy: function (v) { return [v[0], v[1]]; }, angle: function (v) { return Math.atan2(v[1], v[0]) / DEG; } },
+    horizontal: { leads: ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'], xy: function (v) { return [v[0], -v[2]]; }, angle: function (v) { return Math.atan2(v[2], v[0]) / DEG; } }
+  };
+
+  function create(wrap, kind, opts) {
+    const pl = PLANE[kind];
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('role', 'img');
+    const handle = document.createElement('button');
+    handle.type = 'button';
+    handle.className = 'vv-handle';
+    handle.setAttribute('role', 'slider');
+    handle.setAttribute('aria-label', opts.handleLabel);
+    wrap.appendChild(canvas);
+    wrap.appendChild(handle);
+    let data = null, size = 280, geom = null;
+
+    function draw() {
+      size = Math.max(200, Math.min(340, wrap.clientWidth || 280));
+      const ctx = D.fit(canvas, size, size);
+      if (!data) return;
+      const th = D.THEMES[data.theme] || D.THEMES.modern;
+      const cx = size / 2, cy = size / 2, rr = size * 0.36, s = rr / data.R;
+      geom = { cx: cx, cy: cy, rr: rr };
+      const XY = function (v) { const p = pl.xy(v); return [cx + p[0] * s, cy + p[1] * s]; };
+      const atAngle = function (deg, r) { const u = kind === 'frontal' ? [Math.cos(deg * DEG), Math.sin(deg * DEG)] : [Math.cos(deg * DEG), -Math.sin(deg * DEG)]; return [cx + u[0] * r, cy + u[1] * r]; };
+      // Ring and 30° ticks.
+      ctx.strokeStyle = th.ring; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 2 * Math.PI); ctx.stroke();
+      for (let a = 0; a < 360; a += 30) {
+        const p = atAngle(a, rr - 4), q = atAngle(a, rr + 4);
+        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+      }
+      // Lead axes and labels.
+      const LV = data.leadVectors;
+      pl.leads.forEach(function (k) {
+        const ang = pl.angle(LV[k]);
+        const sel = k === data.lead;
+        ctx.strokeStyle = sel ? th.leadSel : th.lead; ctx.lineWidth = sel ? 2 : 1;
+        const e = atAngle(ang, rr), o = atAngle(ang + 180, rr);
+        if (kind === 'frontal') { ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(o[0], o[1]); ctx.stroke(); ctx.setLineDash([]); }
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(e[0], e[1]); ctx.stroke();
+        const lp = atAngle(ang, rr + (kind === 'frontal' ? 26 : 16));
+        const txt = kind === 'frontal' ? k + ' ' + D.sign(Math.round(G.wrapDeg(ang))) + '°' : k;
+        D.label(ctx, txt, lp[0], lp[1], sel ? th.leadSel : th.leadText, { size: 12, weight: sel ? 700 : 600, halo: th.bg });
+      });
+      // Loops, traced as time passes.
+      ['p', 't', 'qrs'].forEach(function (w) { D.loop(ctx, data.loops[w], w, XY, th, data.now); });
+      // ST vector, when there is one worth showing.
+      if (data.st && G.norm(data.st) > 0.04) {
+        const q = XY(data.st);
+        if (Math.hypot(q[0] - cx, q[1] - cy) > 4) D.arrow(ctx, cx, cy, q[0], q[1], th.st, 2, 8);
+      }
+      // The chosen lead's reading: H's shadow on its axis.
+      if (pl.leads.indexOf(data.lead) >= 0) {
+        const u = G.unit(LV[data.lead]);
+        const h = XY(data.H), pr = XY(G.scale(u, G.dot(data.H, u)));
+        ctx.strokeStyle = th.leadSel;
+        ctx.setLineDash([2, 3]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(h[0], h[1]); ctx.lineTo(pr[0], pr[1]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.globalAlpha = 0.75; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(pr[0], pr[1]); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      // Mean QRS arrow (fixed length: its direction is the axis).
+      if (data.mean) {
+        const ang = pl.angle(data.mean), tip = atAngle(ang, rr * 0.82);
+        ctx.save(); ctx.globalAlpha = data.enabled ? 0.85 : 0.5;
+        D.arrow(ctx, cx, cy, tip[0], tip[1], th.mean, 4.5, 13);
+        ctx.restore();
+        handle.style.left = tip[0] + 'px';
+        handle.style.top = tip[1] + 'px';
+      }
+      handle.hidden = !data.enabled || !data.mean;
+      handle.setAttribute('aria-valuemin', data.min);
+      handle.setAttribute('aria-valuemax', data.max);
+      if (data.valueNow != null) handle.setAttribute('aria-valuenow', data.valueNow);
+      if (data.valueText) handle.setAttribute('aria-valuetext', data.valueText);
+      // H(t).
+      const t = XY(data.H);
+      D.arrow(ctx, cx, cy, t[0], t[1], th.h, 2.4, 10);
+      ctx.fillStyle = th.h; ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, 6.2832); ctx.fill();
+      canvas.setAttribute('aria-label', opts.describe ? opts.describe(data) : '');
+    }
+
+    function update(d) { data = d; draw(); }
+
+    // Dragging the handle: the angle from the centre to the pointer.
+    let dragging = null;
+    function angleAt(e) {
+      const r = canvas.getBoundingClientRect();
+      const x = e.clientX - r.left - geom.cx, y = e.clientY - r.top - geom.cy;
+      return kind === 'frontal' ? Math.atan2(y, x) / DEG : Math.atan2(-y, x) / DEG;
+    }
+    handle.addEventListener('pointerdown', function (e) {
+      if (!geom) return;
+      dragging = e.pointerId;
+      handle.setPointerCapture(e.pointerId);
+      handle.classList.add('dragging');
+      if (opts.onStart) opts.onStart();
+      e.preventDefault();
+    });
+    handle.addEventListener('pointermove', function (e) {
+      if (dragging !== e.pointerId) return;
+      opts.onDrag(G.wrapDeg(angleAt(e)));
+    });
+    const stop = function () { if (dragging != null) { dragging = null; handle.classList.remove('dragging'); if (opts.onEnd) opts.onEnd(); } };
+    handle.addEventListener('pointerup', stop);
+    handle.addEventListener('pointercancel', stop);
+    handle.addEventListener('keydown', function (e) {
+      const step = e.shiftKey ? 10 : 1;
+      let d = 0;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') d = step;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') d = -step;
+      else if (e.key === 'PageUp') d = 10; else if (e.key === 'PageDown') d = -10;
+      else return;
+      e.preventDefault();
+      if (opts.onStart) opts.onStart();
+      opts.onKey(d);
+    });
+
+    return { update: update, draw: draw, canvas: canvas, handle: handle };
+  }
+
+  return { create: create, PLANE: PLANE };
+});
+
+// ---- vectorview/trace.js ----
+/* vectorview/trace: a short moving window of one lead around the playhead,
+   with the P, QRS and T windows shaded in the colours of their loops, so the
+   deflection on paper and the loop that made it are seen together. */
+Vector.define('vectorview/trace', ['vectorview/draw'], function (D) {
+  'use strict';
+  const BEFORE = 1.4, AFTER = 0.6;   // seconds shown either side of the playhead
+
+  function draw(canvas, strip, lead, now, theme) {
+    const w = Math.max(200, canvas.parentNode.clientWidth || 300), h = 112;
+    const ctx = D.fit(canvas, w, h);
+    const th = D.THEMES[theme] || D.THEMES.modern;
+    const y = strip.clean[lead], fs = strip.fs;
+    let lo = 0, hi = 0;
+    for (let i = 0; i < y.length; i++) { if (y[i] < lo) lo = y[i]; if (y[i] > hi) hi = y[i]; }
+    const pad = 0.12 * (hi - lo || 1), top = 18, bot = h - 8;
+    const Y = function (v) { return bot - (v - (lo - pad)) / ((hi + pad) - (lo - pad)) * (bot - top); };
+    const t0 = now - BEFORE, t1 = now + AFTER;
+    const X = function (t) { return (t - t0) / (t1 - t0) * w; };
+    ctx.fillStyle = th.paper; ctx.fillRect(0, 0, w, h);
+    // 200 ms grid
+    ctx.strokeStyle = th.grid; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let g = Math.ceil(t0 / 0.2) * 0.2; g < t1; g += 0.2) { const x = Math.round(X(g)) + 0.5; ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    ctx.stroke();
+    const band = function (a, b, key, letter) {
+      if (b < t0 || a > t1) return;
+      ctx.fillStyle = th.band[key];
+      ctx.fillRect(X(a), 0, X(b) - X(a), h);
+      D.label(ctx, letter, (X(Math.max(a, t0)) + X(Math.min(b, t1))) / 2, 9, th[key], { size: 11, weight: 700 });
+    };
+    strip.atrial.forEach(function (a) { band(a.t, a.t + a.dur, 'p', 'P'); });
+    strip.beats.forEach(function (b) { band(b.qrsOn, b.qrsOff, 'qrs', 'QRS'); band(b.tOn, b.tEnd, 't', 'T'); });
+    // baseline and trace
+    ctx.strokeStyle = th.ring; ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(w, Y(0)); ctx.stroke();
+    ctx.strokeStyle = th.trace; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    const i0 = Math.max(0, Math.floor(t0 * fs)), i1 = Math.min(y.length - 1, Math.ceil(t1 * fs));
+    for (let i = i0; i <= i1; i++) { const x = X(i / fs), yy = Y(y[i]); if (i === i0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); }
+    ctx.stroke();
+    // playhead
+    const xp = X(now);
+    ctx.strokeStyle = th.leadSel; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(xp, 0); ctx.lineTo(xp, h); ctx.stroke();
+    const f = Math.max(0, Math.min(y.length - 1, now * fs)), i = Math.floor(f), a = f - i;
+    const v = y[i] * (1 - a) + y[Math.min(y.length - 1, i + 1)] * a;
+    ctx.fillStyle = th.leadSel; ctx.beginPath(); ctx.arc(xp, Y(v), 4, 0, 6.2832); ctx.fill();
+    D.label(ctx, lead, 8, h - 14, th.strong, { size: 12, weight: 700, align: 'left' });
+    return v;
+  }
+  return { draw: draw, BEFORE: BEFORE, AFTER: AFTER };
+});
+
 // ---- ecgpaper/paper.js ----
 /* ecgpaper/paper: the 12-lead on real ECG paper, drawn on a canvas.
    Grid: 1 mm minor and 5 mm major squares. At 25 mm/s one small square is
@@ -2392,12 +3101,14 @@ Vector.define('storage/store', [], function () {
 });
 
 // ---- ui/app.js ----
-/* ui/app: Phase 1 screen. One model drives everything: pick a preset or move a
-   parameter, and the strip is re-synthesised, re-measured, redrawn and checked
-   against its criteria. */
+/* ui/app: the screen. One model drives everything: pick a preset, move a
+   parameter or drag the mean QRS arrow, and the strip is re-synthesised,
+   re-measured, redrawn and checked against its criteria. The vector view and
+   the paper share one playhead. */
 Vector.define('ui/app', ['model/physiology', 'model/synth', 'model/measure', 'model/geometry', 'criteria', 'curriculum/presets',
-  'ecgpaper/paper', 'ecgpaper/calipers', 'game/challenges', 'storage/store', 'model/rhythm'],
-function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH) {
+  'ecgpaper/paper', 'ecgpaper/calipers', 'game/challenges', 'storage/store', 'model/rhythm',
+  'vectorview/math', 'vectorview/view3d', 'vectorview/planes', 'vectorview/trace', 'vectorview/draw'],
+function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD) {
   'use strict';
 
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -2434,7 +3145,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH) {
       { key: 'qrs', label: 'QRS', unit: 'ms', min: 70, max: 200, step: 2 },
       { key: 'qtc', label: 'QTc target (Fridericia)', unit: 'ms', min: 320, max: 620, step: 5 },
       { key: 'axis', label: 'Frontal QRS axis', unit: '°', min: -180, max: 180, step: 1 },
-      { key: 'transition', label: 'Precordial transition', unit: '', min: 1.5, max: 5, step: 0.5, show: function (v) { return 'V' + v; } }
+      { key: 'transition', label: 'Precordial transition', unit: '', min: 1.5, max: 5, step: 0.1, show: function (v) { return 'V' + (+v).toFixed(1); } }
     ] },
     { group: 'Conduction', items: [
       { key: 'conduction.rbbb', label: 'Right bundle branch block', type: 'check' },
@@ -2473,8 +3184,12 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH) {
       calMode: 'off',
       march: false,
       strip: null, m: null, lay: null,
-      challenge: null
+      challenge: null,
+      t: store.get('vvTime', 1.0), lead: store.get('vvLead', 'II'), vvRate: store.get('vvRate', 0.25),
+      cyc: [], LV: null, targets: null, R: 1, trTable: null
     };
+    if (G.LEADS.indexOf(S.lead) < 0) S.lead = 'II';
+    const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (!PRE.BY_ID[S.presetId]) S.presetId = 'normal';
     let theme = STORE.getTheme();
     document.documentElement.setAttribute('data-theme', theme);
@@ -2533,10 +3248,74 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH) {
     ]);
     main.appendChild(toolbar);
 
+    // ---------- the heart vector ----------
+    const vvCanvas = el('canvas', { class: 'vv-3d', tabindex: '0', role: 'img' });
+    const viewBtns = {};
+    Object.keys(V3.VIEWS).forEach(function (k) {
+      viewBtns[k] = el('button', { class: 'chip', type: 'button', 'aria-pressed': k === 'angled' ? 'true' : 'false', onclick: function () { setView(k); }, text: V3.VIEWS[k].label });
+    });
+    const frontWrap = el('div', { class: 'vv-plane-wrap' });
+    const horizWrap = el('div', { class: 'vv-plane-wrap' });
+    const frontNote = el('p', { class: 'vv-note' });
+    const horizNote = el('p', { class: 'vv-note' });
+    const playBtn = el('button', { class: 'btn go vv-play', type: 'button', onclick: function () { setPlaying(!wantPlay, true); } });
+    const rateSel = el('select', { id: 'vv-rate', onchange: function () { S.vvRate = +rateSel.value; store.set('vvRate', S.vvRate); } },
+      [['1', 'Real time'], ['0.5', '½ speed'], ['0.25', '¼ speed'], ['0.1', '1/10 speed']].map(function (o) { return el('option', { value: o[0], text: o[1] }); }));
+    const scrub = el('input', { type: 'range', id: 'vv-scrub', min: 0, max: 10, step: 0.002, 'aria-label': 'Playhead: time in the strip', oninput: function () { S.t = +scrub.value; renderVV(); } });
+    const timeOut = el('output', { class: 'vv-time', for: 'vv-scrub' });
+    const chips = {};
+    G.LEADS.forEach(function (k) { chips[k] = el('button', { class: 'chip', type: 'button', 'aria-pressed': 'false', onclick: function () { selectLead(k); }, text: k }); });
+    const readout = el('p', { class: 'vv-readout' });
+    const traceCanvas = el('canvas', { class: 'vv-trace', role: 'img' });
+    let vvMain = null;
+    const key = function (cls, text) { return el('span', { class: 'vv-key ' + cls }, [el('i', { 'aria-hidden': 'true' }), text]); };
+    main.appendChild(el('section', { class: 'card vv-card', 'aria-labelledby': 'vv-title' }, [
+      el('div', { class: 'vv-head' }, [
+        el('h2', { id: 'vv-title', text: 'The heart vector' }),
+        el('p', { class: 'vv-intro', text: 'The arrow is the heart’s electrical vector at one instant. As the heart activates, its tip traces a loop: P, then QRS, then T. Every lead records the arrow’s shadow on that lead’s own axis, so an arrow pointing toward a lead’s positive end writes an upward deflection. Drag the thick QRS-axis arrow in either plane and all twelve leads on the paper change with it.' })
+      ]),
+      el('div', { class: 'vv-grid' }, [
+        vvMain = el('div', { class: 'vv-main' }, [
+          el('div', { class: 'vv-3d-wrap' }, [vvCanvas]),
+          el('div', { class: 'row vv-views', role: 'group', 'aria-label': 'Viewpoint' }, Object.keys(viewBtns).map(function (k) { return viewBtns[k]; })),
+          el('p', { class: 'vv-legend' }, [key('p', 'P loop'), key('qrs', 'QRS loop'), key('t', 'T loop'), key('h', 'Vector now'), key('mean', 'Mean QRS axis'), key('st', 'ST vector')])
+        ]),
+        el('div', { class: 'vv-side' }, [
+          el('figure', { class: 'vv-plane' }, [
+            el('figcaption', {}, [el('h3', { text: 'Frontal plane' }), el('span', { class: 'small', text: 'Facing the patient: their left on the right, feet at the bottom.' })]),
+            frontWrap, frontNote
+          ]),
+          el('figure', { class: 'vv-plane' }, [
+            el('figcaption', {}, [el('h3', { text: 'Horizontal plane' }), el('span', { class: 'small', text: 'Seen from the feet: front of the chest at the top, their left on the right.' })]),
+            horizWrap, horizNote
+          ])
+        ])
+      ]),
+      el('div', { class: 'vv-trace-wrap' }, [traceCanvas])
+    ]));
+    const vvControls = [
+      el('div', { class: 'vv-transport' }, [
+        playBtn,
+        el('button', { class: 'btn icon', type: 'button', 'aria-label': 'Previous beat', onclick: function () { jumpBeat(-1); }, text: '⏮' }),
+        el('button', { class: 'btn icon', type: 'button', 'aria-label': 'Next beat', onclick: function () { jumpBeat(1); }, text: '⏭' }),
+        field('Speed', rateSel),
+        el('div', { class: 'vv-scrub' }, [scrub]),
+        timeOut
+      ]),
+      el('div', { class: 'vv-leads', role: 'group', 'aria-label': 'Lead to follow' }, [el('span', { class: 'small', text: 'Follow a lead:' })].concat(G.LEADS.map(function (k) { return chips[k]; }))),
+      readout
+    ];
+    vvControls.forEach(function (n) { vvMain.appendChild(n); });
+
     // Paper
     const canvas = el('canvas', { role: 'img', id: 'paper' });
     const calLayer = el('div', { class: 'cal-layer' });
-    const paperInner = el('div', { class: 'paper-inner' }, [canvas, calLayer]);
+    const phCols = el('div', { class: 'ph-line' });
+    const phRhythm = el('div', { class: 'ph-line' });
+    const phHandle = el('button', { class: 'ph-handle', type: 'button', role: 'slider', 'aria-label': 'Playhead on the rhythm strip', 'aria-valuemin': '0', 'aria-valuemax': '10' });
+    const leadBox = el('div', { class: 'lead-box' });
+    const phLayer = el('div', { class: 'ph-layer' }, [leadBox, phCols, phRhythm, phHandle]);
+    const paperInner = el('div', { class: 'paper-inner' }, [canvas, phLayer, calLayer]);
     const scroller = el('div', { class: 'paper-scroll', tabindex: '0', 'aria-label': 'ECG paper. Scroll sideways to see all of it; tap a lead to enlarge it.' }, [paperInner]);
     const calStatus = el('p', { class: 'cal-status', 'aria-live': 'polite' });
     const stripTitle = el('h2', { class: 'strip-title' });
@@ -2544,7 +3323,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH) {
     main.appendChild(el('section', { class: 'card paper-card', 'aria-label': 'Twelve-lead ECG' }, [
       el('div', { class: 'paper-head' }, [el('div', {}, [stripTitle, stripSummary]), calStatus]),
       scroller,
-      el('p', { class: 'small', text: 'Tap or click a lead to enlarge it. With calipers on, drag the round arms, or focus one and use the arrow keys (Shift moves 1 mm).' })
+      el('p', { class: 'small', text: 'Tap or click a lead to enlarge it (the vector view follows that lead too). The line across the paper is the playhead: drag its handle on the rhythm strip to move through the beat. With calipers on, drag the round arms, or focus one and use the arrow keys (Shift moves 1 mm).' })
     ]));
     const cal = CAL.create(calLayer, function (r) {
       calStatus.textContent = r ? (r.mode === 'time' ? 'Calipers: ' + Math.round(r.ms) + ' ms (' + Math.round(r.bpm) + ' per minute)' : 'Calipers: ' + r.mV.toFixed(2) + ' mV (' + r.mm.toFixed(1) + ' mm)') : '';
@@ -2566,7 +3345,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH) {
       if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6) return;
       const r = canvas.getBoundingClientRect();
       const seg = PAPER.segmentAt(S.lay, (e.clientX - r.left) / pxPerMm(), (e.clientY - r.top) / pxPerMm());
-      if (seg) openLead(seg.lead);
+      if (seg) { selectLead(seg.lead); openLead(seg.lead); }
     });
 
     // Challenge
@@ -2702,6 +3481,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH) {
       params.seed = S.seed;
       S.strip = SY.synthesize(params);
       S.m = ME.measure(S.strip);
+      prepVV();
       redraw();
       updateText();
     }
@@ -2720,6 +3500,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH) {
       S.lay = PAPER.draw(canvas, S.strip, { pxPerMm: ppm, dpr: Math.min(3, window.devicePixelRatio || 1), theme: theme, speed: S.speed, gain: S.gain });
       cal.setGeometry(S.lay, ppm);
       cal.setAnchor((scroller.scrollLeft + 24) / ppm);
+      renderVV();
     }
 
     function setCalMode(m) { S.calMode = m; calSel.value = m; cal.setMode(m); }
@@ -2784,6 +3565,187 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH) {
       document.documentElement.setAttribute('data-theme', theme);
       setThemeLabel();
       redraw();
+    }
+
+    // ---------- the vector view ----------
+    const view3 = V3.create(vvCanvas, { onView: function () { describe3d(); } });
+    const front = PL.create(frontWrap, 'frontal', {
+      handleLabel: 'Mean QRS axis, frontal plane',
+      onDrag: function (deg) { setFrontal(Math.round(deg)); },
+      onKey: function (d) { const k = S.targets && S.targets.frontal; if (k) setFrontal(G.wrapDeg(getPath(S.params, k.key) + d)); },
+      describe: function (d) { return 'Frontal plane with the six limb-lead axes. Mean QRS axis ' + VD.sign(VM.frontalDeg(d.mean)) + ' degrees.'; }
+    });
+    const horiz = PL.create(horizWrap, 'horizontal', {
+      handleLabel: 'Mean QRS direction, horizontal plane (precordial transition)',
+      onStart: function () { S.trTable = VM.transitionTable(S.params); },
+      onDrag: function (deg) { if (S.trTable) setTransition(VM.transitionForAngle(S.trTable, deg)); },
+      onKey: function (d) { setTransition(S.params.transition + (Math.abs(d) > 1 ? 0.5 : 0.1) * Math.sign(d)); },
+      describe: function (d) { return 'Horizontal plane with the six precordial lead directions. Mean QRS points ' + VD.sign(VM.horizontalDeg(d.mean)) + ' degrees from the patient’s left toward the front.'; }
+    });
+
+    // Strip-wide facts the view needs; called after every re-synthesis.
+    function prepVV() {
+      const strip = S.strip;
+      S.cyc = VM.cycles(strip);
+      S.LV = VM.effectiveLeadVectors(strip.params.reversal);
+      S.targets = VM.dragTargets(strip);
+      let R = 0.4;
+      strip.beats.forEach(function (b) {
+        VM.path(strip, b.qrsOn, b.qrsOff).forEach(function (p) { R = Math.max(R, G.norm(p.v)); });
+      });
+      S.R = R * 1.08;
+      frontNote.textContent = S.targets.frontal ? 'Drag the arrow’s round handle, or focus it and use the arrow keys, to set the axis.' : S.targets.frontalWhy;
+      horizNote.textContent = S.targets.horizontal ? 'Drag the handle to move the transition earlier (toward V1) or later (toward V6).' : S.targets.horizontalWhy;
+      scrub.max = strip.duration;
+      if (S.t >= strip.duration) S.t = 0;
+    }
+
+    function setFrontal(deg) {
+      const tg = S.targets && S.targets.frontal;
+      if (!tg) return;
+      deg = Math.round(G.wrapDeg(deg));
+      setParam(tg.key, deg);
+    }
+    function setTransition(tr) {
+      if (!(S.targets && S.targets.horizontal)) return;
+      tr = Math.round(Math.max(1.5, Math.min(5, tr)) * 10) / 10;
+      if (tr === S.params.transition) return;
+      setParam('transition', tr);
+    }
+    // Change one parameter as if its control had been moved (so the control shows it too).
+    function setParam(key, v) {
+      const inp = document.getElementById('p-' + key.replace(/\./g, '-'));
+      if (inp) { inp.value = v; inp.dispatchEvent(new Event('input')); }
+      else { setPath(S.params, key, v); afterParam(false); }
+    }
+
+    function selectLead(k) {
+      S.lead = k;
+      store.set('vvLead', k);
+      Object.keys(chips).forEach(function (c) { chips[c].setAttribute('aria-pressed', c === k ? 'true' : 'false'); });
+      renderVV();
+    }
+    function setView(k) {
+      view3.setView(k);
+      Object.keys(viewBtns).forEach(function (c) { viewBtns[c].setAttribute('aria-pressed', c === k ? 'true' : 'false'); });
+    }
+    function describe3d() {
+      if (!S.strip) return;
+      const c = VM.cycleAt(S.cyc, S.t), l = VM.loopsFor(S.strip, c, S.t);
+      const mean = l.qrs ? VM.meanOf(l.qrs.pts, S.strip.fs) : null;
+      const txt = 'The heart vector in three dimensions, with its P, QRS and T loops and the lead axes. ' +
+        (mean ? 'Mean QRS axis ' + VD.sign(VM.frontalDeg(mean)) + ' degrees in the frontal plane. ' : '') +
+        'Drag sideways or use the arrow keys to turn it. ' + view3.describe();
+      if (vvCanvas.getAttribute('aria-label') !== txt) vvCanvas.setAttribute('aria-label', txt);
+    }
+
+    let lastCycle = null;
+    function renderVV() {
+      const strip = S.strip;
+      if (!strip || !S.LV) return;
+      const t = S.t;
+      const c = VM.cycleAt(S.cyc, t);
+      const loops = VM.loopsFor(strip, c, t);
+      const H = VM.sampleAt(strip, t);
+      const mean = loops.qrs ? VM.meanOf(loops.qrs.pts, strip.fs) : null;
+      const common = { theme: theme, R: S.R, k: 1, loops: loops, H: H, now: t, mean: mean, st: loops.st, lead: S.lead, leadVectors: S.LV };
+      view3.update(common);
+      const tg = S.targets;
+      const fdeg = mean ? Math.round(VM.frontalDeg(mean)) : null;
+      front.update(Object.assign({}, common, { enabled: !!tg.frontal, min: -180, max: 180, valueNow: fdeg, valueText: fdeg == null ? '' : 'Mean QRS axis ' + VD.sign(fdeg) + ' degrees' }));
+      horiz.update(Object.assign({}, common, { enabled: !!tg.horizontal, min: 1.5, max: 5, valueNow: S.params.transition, valueText: 'Transition near V' + S.params.transition.toFixed(1) }));
+      const v = TR.draw(traceCanvas, strip, S.lead, t, theme);
+      readout.textContent = t.toFixed(2) + ' s  ·  ' + VM.phaseAt(strip, t) + '  ·  vector ' + G.norm(H).toFixed(2) + ' mV  ·  lead ' + S.lead + ' ' + VD.sign(v, 2) + ' mV';
+      traceCanvas.setAttribute('aria-label', 'Lead ' + S.lead + ' around the playhead, with the P, QRS and T windows shaded.');
+      if (document.activeElement !== scrub) scrub.value = t;
+      timeOut.textContent = t.toFixed(2) + ' s';
+      placePlayhead();
+      if (c !== lastCycle) { lastCycle = c; describe3d(); }
+    }
+
+    function placePlayhead() {
+      const lay = S.lay;
+      if (!lay) return;
+      const ppm = pxPerMm(), t = S.t, colT = S.strip.duration / 4;
+      const col = Math.min(3, Math.floor(t / colT));
+      const top0 = lay.segs[0].base - lay.rowH * 0.62;
+      const x = (lay.x0 + col * lay.colW + (t - col * colT) * lay.speed) * ppm;
+      phCols.style.transform = 'translate(' + x + 'px,' + top0 * ppm + 'px)';
+      phCols.style.height = 3 * lay.rowH * ppm + 'px';
+      const rTop = lay.rhythm.base - lay.rowH * 0.62;
+      const xr = (lay.x0 + t * lay.speed) * ppm;
+      phRhythm.style.transform = 'translate(' + xr + 'px,' + rTop * ppm + 'px)';
+      phRhythm.style.height = lay.rowH * ppm + 'px';
+      phHandle.style.transform = 'translate(' + xr + 'px,' + (rTop + lay.rowH) * ppm + 'px)';
+      phHandle.setAttribute('aria-valuenow', t.toFixed(2));
+      phHandle.setAttribute('aria-valuetext', t.toFixed(2) + ' seconds, ' + VM.phaseAt(S.strip, t));
+      const seg = lay.segs.filter(function (sg) { return sg.lead === S.lead && !sg.rhythm; })[0];
+      if (seg) {
+        const top = seg.base - lay.rowH * 0.62;
+        leadBox.style.transform = 'translate(' + seg.x * ppm + 'px,' + top * ppm + 'px)';
+        leadBox.style.width = seg.w * ppm + 'px';
+        leadBox.style.height = lay.rowH * ppm + 'px';
+      }
+    }
+    // Drag the playhead along the rhythm strip.
+    let phDrag = null;
+    phHandle.addEventListener('pointerdown', function (e) { phDrag = e.pointerId; phHandle.setPointerCapture(e.pointerId); e.preventDefault(); });
+    phHandle.addEventListener('pointermove', function (e) {
+      if (phDrag !== e.pointerId || !S.lay) return;
+      const r = paperInner.getBoundingClientRect();
+      const mm = (e.clientX - r.left) / pxPerMm();
+      S.t = Math.max(0, Math.min(S.strip.duration - 0.002, (mm - S.lay.x0) / S.lay.speed));
+      renderVV();
+    });
+    const phStop = function () { phDrag = null; };
+    phHandle.addEventListener('pointerup', phStop);
+    phHandle.addEventListener('pointercancel', phStop);
+    phHandle.addEventListener('keydown', function (e) {
+      const step = e.shiftKey ? 0.2 : 0.04;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') S.t = Math.min(S.strip.duration - 0.002, S.t + step);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') S.t = Math.max(0, S.t - step);
+      else return;
+      e.preventDefault(); renderVV();
+    });
+
+    function jumpBeat(dir) {
+      const starts = S.cyc.map(function (c) { return Math.max(0, c.start - 0.03); });
+      let t = S.t;
+      if (dir > 0) { const n = starts.filter(function (x) { return x > S.t + 0.01; })[0]; t = n != null ? n : (starts[0] || 0); }
+      else { const p = starts.filter(function (x) { return x < S.t - 0.05; }); t = p.length ? p[p.length - 1] : (starts[starts.length - 1] || 0); }
+      S.t = t;
+      renderVV();
+    }
+
+    // Play loop: runs only while wanted and while the vector card is on screen.
+    let wantPlay = false, onScreen = true, raf = 0, lastNow = 0, savedAt = 0;
+    function setPlaying(on, byUser) {
+      wantPlay = on;
+      playBtn.textContent = on ? 'Pause' : 'Play';
+      playBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (byUser) store.set('vvPaused', !on);
+      run();
+    }
+    function run() {
+      const go = wantPlay && onScreen;
+      if (go && !raf) { lastNow = performance.now(); raf = requestAnimationFrame(tick); }
+      if (!go && raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+    function tick(now) {
+      raf = 0;
+      if (!(wantPlay && onScreen)) return;
+      const dt = Math.min(0.1, (now - lastNow) / 1000);
+      lastNow = now;
+      if (!phDrag && !(document.activeElement === scrub && scrub.matches(':active'))) {
+        S.t += dt * S.vvRate;
+        if (S.t >= S.strip.duration) S.t -= S.strip.duration;
+      }
+      renderVV();
+      if (now - savedAt > 2000) { savedAt = now; store.set('vvTime', Math.round(S.t * 1000) / 1000); }
+      raf = requestAnimationFrame(tick);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; run(); }).observe(vvCanvas);
     }
     function setThemeLabel() { $('#theme-btn').textContent = theme === 'terminal' ? 'Light mode' : 'Dark mode'; }
 
@@ -2868,10 +3830,14 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH) {
     speedSel.value = String(S.speed);
     gainSel.value = String(S.gain);
     setThemeLabel();
+    rateSel.value = String(S.vvRate);
     loadPreset(S.presetId, S.seed);
+    selectLead(S.lead);
     showStats();
+    // Plays by itself unless the person asked for reduced motion or paused it last time.
+    setPlaying(!reducedMotion && !store.get('vvPaused', false), false);
     let rt = 0;
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); }, 120); });
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); else renderVV(); }, 120); });
   }
 
   return { start: start };

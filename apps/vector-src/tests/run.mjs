@@ -126,5 +126,73 @@ test('Every criterion is used by at least one preset', () => {
   assert(!unused.length, 'unused: ' + unused.join(', '));
 });
 
+// ---------- vector view ----------
+const VM = V.require('vectorview/math');
+const PH = V.require('model/physiology');
+test('Vector view: H projected on each drawn lead axis equals the lead on paper (every cable arrangement)', () => {
+  for (const rev of Object.keys(G.REVERSALS)) {
+    const { s } = run({ rate: 75, axis: 35, reversal: rev, st: { lad: 0.2 } });
+    const LV = VM.effectiveLeadVectors(rev);
+    for (const k of G.LEADS) {
+      for (let i = 0; i < s.H.x.length; i += 11) {
+        const v = LV[k][0] * s.H.x[i] + LV[k][1] * s.H.y[i] + LV[k][2] * s.H.z[i];
+        assert(Math.abs(v - s.clean[k][i]) < 1e-5, `${rev} ${k} sample ${i}: ${v} vs ${s.clean[k][i]}`);
+      }
+    }
+  }
+  const LV = VM.effectiveLeadVectors('none');
+  for (const k of G.LEADS) for (let j = 0; j < 3; j++) assert(Math.abs(LV[k][j] - G.LEAD_VECTORS[k][j]) < 1e-6, 'cables correct: ' + k);
+  near(Math.atan2(VM.effectiveLeadVectors('LA-RA').I[1], VM.effectiveLeadVectors('LA-RA').I[0]) / G.DEG, 180, 1e-6, 'arm swap turns lead I round');
+});
+test('Vector view: the mean QRS arrow drawn in the frontal plane matches the measured axis (+/- 4 deg)', () => {
+  for (const id of ['normal', 'lafb', 'lpfb', 'rbbb', 'lbbb', 'lvh', 'rvh', 'vt', 'paced', 'af']) {
+    const p = PRE.BY_ID[id];
+    const { s, m } = run(p.params);
+    const cyc = VM.cycles(s);
+    const c = cyc[Math.floor(cyc.length / 2)];
+    const l = VM.loopsFor(s, c, c.beat.qrsOn);
+    const d = Math.abs(G.wrapDeg(VM.frontalDeg(VM.meanOf(l.qrs.pts, s.fs)) - m.axis));
+    assert(d <= 4, `${id}: drawn ${VM.frontalDeg(VM.meanOf(l.qrs.pts, s.fs)).toFixed(1)}, measured ${m.axis.toFixed(1)}`);
+  }
+});
+test('Vector view: dragging the frontal arrow to an angle gives that measured axis (+/- 5 deg)', () => {
+  for (const [id, angles] of [['normal', [-75, -30, 0, 45, 100, 160]], ['vt', [-150, -90, 30]], ['paced', [-80, -40]]]) {
+    for (const a of angles) {
+      const params = PH.merge(PH.DEFAULTS, JSON.parse(JSON.stringify(PRE.BY_ID[id].params)));
+      const tg = VM.dragTargets(S.synthesize(params)).frontal;
+      assert(tg, id + ' has a frontal target');
+      tg.key.split('.').reduce((o, k, i, ks) => (i === ks.length - 1 ? (o[k] = a) : o[k]), params);
+      const m = M.measure(S.synthesize(params));
+      near(G.wrapDeg(m.axis - a), 0, 5, `${id} axis ${a}`);
+    }
+  }
+  assert(!VM.dragTargets(S.synthesize(PRE.BY_ID.chb.params)).frontal, 'fixed escape focus has no frontal target');
+});
+test('Vector view: the horizontal drag table is monotonic and lands on the transition asked for', () => {
+  for (const base of [{}, { axis: 0 }, { axis: 30, lvh: 0.5 }, { axis: -30, transition: 2 }]) {
+    const params = PH.merge(PH.DEFAULTS, base);
+    const tab = VM.transitionTable(params);
+    for (let i = 1; i < tab.length; i++) assert(tab[i].angle < tab[i - 1].angle, `angle falls as the transition moves later (${tab[i].transition})`);
+    for (const tr of [1.5, 2.5, 3.5, 4.5]) {
+      const row = tab.find((r) => Math.abs(r.transition - tr) < 1e-9);
+      assert(Math.abs(VM.transitionForAngle(tab, row.angle) - tr) < 1e-9, 'round trip ' + tr);
+      const m = M.measure(S.synthesize(PH.merge(params, { transition: VM.transitionForAngle(tab, row.angle) })));
+      assert(m.transition === 'V' + Math.ceil(tr), `transition ${tr}: measured ${m.transition}`);
+    }
+    assert(VM.dragTargets(S.synthesize(params)).horizontal, 'horizontal drag on for ' + JSON.stringify(base));
+  }
+  assert(!VM.dragTargets(S.synthesize(PH.merge(PH.DEFAULTS, { axis: 90 }))).horizontal, 'switched off when the axis is vertical');
+});
+test('Vector view: every beat has a cycle, and the playhead names the wave under it', () => {
+  const { s } = run({ rate: 70 });
+  const cyc = VM.cycles(s);
+  assert(cyc.length === s.beats.length, 'one cycle per beat');
+  const b = s.beats[2];
+  assert(VM.phaseAt(s, (b.qrsOn + b.qrsOff) / 2) === 'QRS', 'QRS');
+  assert(VM.phaseAt(s, (b.tOn + b.tEnd) / 2) === 'T wave', 'T wave');
+  assert(VM.phaseAt(s, cyc[2].p.t + 0.03) === 'P wave', 'P wave');
+  assert(VM.cycleAt(cyc, b.qrsOn) === cyc[2], 'cycleAt');
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

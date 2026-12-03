@@ -111,7 +111,9 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
   const LOOPS = {
     normal: function () { return [
       k(0.14, 0.045, [-0.12, 0.08, 0.30], 'septal'),        // septum, left to right and forward
-      k(0.44, 0.095, [1.30, 1.00, -0.95], 'main'),          // LV free wall: left, inferior, back
+      k(0.28, 0.06, [0.35, 0.25, 0.30], 'sweep'),           // apex: the loop swings left and forward...
+      k(0.44, 0.08, [1.20, 0.95, -0.55], 'main'),           // LV free wall: left, inferior, back
+      k(0.60, 0.07, [0.45, 0.10, -0.75], 'sweep'),          // ...then back round posteriorly
       k(0.78, 0.07, [-0.25, -0.30, -0.45], 'terminal')];     // basal, posterior-superior
     },
     lafb: function () { return [
@@ -185,7 +187,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     else ks = LOOPS.normal();
     // Left ventricular hypertrophy: larger leftward-posterior forces. CLINICIAN REVIEW
     if (r.lvh > 0) ks.forEach(function (kk) {
-      if (kk.role === 'main') kk.v = [kk.v[0] * (1 + 1.1 * r.lvh), kk.v[1] * (1 + 0.2 * r.lvh), kk.v[2] * (1 + 1.4 * r.lvh)];
+      if (kk.role === 'main' || kk.role === 'sweep') kk.v = [kk.v[0] * (1 + 1.1 * r.lvh), kk.v[1] * (1 + 0.2 * r.lvh), kk.v[2] * (1 + 1.4 * r.lvh)];
     });
     if (r.rvh > 0 && !c.lbbb) ks.forEach(function (kk) { if (kk.role === 'main') kk.v = G.scale(kk.v, 0.6 + 0.6 * r.rvh); });
     // Right bundle branch block: the left ventricle finishes first, then slow right-ventricular forces.

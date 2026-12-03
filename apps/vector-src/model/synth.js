@@ -71,7 +71,7 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
         K.addWave(buf, { dur: 0.16, kernels: [{ t: 0.5, w: 0.1667, v: G.scale(uDir, uAmp) }] }, v.t + rep.tOn + rep.tDur + 0.015);
       }
       beats.push({
-        qrsOn: v.t, qrsOff: v.t + qrs.dur, tOn: v.t + rep.tOn, tEnd: v.t + qt, kind: v.kind,
+        qrsOn: v.t, qrsOff: v.t + qrs.dur, tOn: v.t + rep.tOn, tEnd: v.t + qt, tOff: v.t + rep.tOn + rep.tDur, kind: v.kind,
         pr: v.pr != null ? v.pr : null, rr: rr
       });
     });
@@ -106,7 +106,9 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
     return {
       fs: fs, duration: duration, params: r, leads: leads, clean: clean, H: H,
       beats: beats.filter(inWindow),
-      atrial: sched.atrial.filter(function (a) { return a.t >= -0.3 && a.t < duration; }),
+      atrial: sched.atrial.filter(function (a) { return a.t >= -0.3 && a.t < duration; }).map(function (a) {
+        return { t: a.t, kind: a.kind, dur: pCache[a.kind] ? pCache[a.kind].dur : 0 };
+      }),
       spikes: sched.spikes.filter(function (s) { return s.t >= 0 && s.t < duration; }),
       flutter: sched.flutter, fib: sched.fib
     };
