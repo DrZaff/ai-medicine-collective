@@ -5,8 +5,8 @@
 Vector.define('ui/app', ['model/physiology', 'model/synth', 'model/measure', 'model/geometry', 'criteria', 'curriculum/presets',
   'ecgpaper/paper', 'ecgpaper/calipers', 'game/challenges', 'storage/store', 'model/rhythm',
   'vectorview/math', 'vectorview/view3d', 'vectorview/planes', 'vectorview/trace', 'vectorview/draw',
-  'heart/scene', 'heart/activation'],
-function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC) {
+  'heart/scene', 'heart/activation', 'ui/curriculum', 'game/quiz'],
+function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC, CU, QZ) {
   'use strict';
 
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -144,6 +144,13 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       ]),
       el('button', { class: 'btn', type: 'button', onclick: function () { S.seed = 1 + Math.floor(Math.random() * 9999); store.set('seed', S.seed); regen(); }, text: 'New strip' })
     ]);
+    // ---------- lessons (Tiers 1-3) ----------
+    const learn = CU.create({
+      el: el, store: store, reducedMotion: reducedMotion,
+      theme: function () { return theme; },
+      study: function (presetId, seed, focus) { study(presetId, seed, focus); }
+    });
+    main.appendChild(learn.card);
     main.appendChild(toolbar);
 
     // ---------- the 3D heart ----------
@@ -194,11 +201,13 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     const readout = el('p', { class: 'vv-readout' });
     const traceCanvas = el('canvas', { class: 'vv-trace', role: 'img' });
     let vvMain = null, keyP = null, keyT = null;
+    const vvLessonNote = el('p', { class: 'vv-lesson-note', hidden: true, role: 'status' });
     const gainNote = el('p', { class: 'vv-note vv-gain-note', text: 'The P and T loops are much smaller than the QRS loop, so they are drawn magnified by the factor shown, and the arrow grows by the same factor while it traces them. Voltages in the readout are true.' });
     const key = function (cls, text) { return el('span', { class: 'vv-key ' + cls }, [el('i', { 'aria-hidden': 'true' }), text]); };
     main.appendChild(el('section', { class: 'card vv-card', 'aria-labelledby': 'vv-title' }, [
       el('div', { class: 'vv-head' }, [
         el('h2', { id: 'vv-title', text: 'The heart vector' }),
+        vvLessonNote,
         el('p', { class: 'vv-intro', text: 'The arrow is the heart’s electrical vector at one instant. As the heart activates, its tip traces a loop: P, then QRS, then T. Every lead records the arrow’s shadow on that lead’s own axis, so an arrow pointing toward a lead’s positive end writes an upward deflection. Drag the thick QRS-axis arrow in either plane and all twelve leads on the paper change with it.' })
       ]),
       el('div', { class: 'vv-grid' }, [
@@ -494,6 +503,23 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       setThemeLabel();
       if (heart) heart.setTheme(theme);
       redraw();
+      learn.redraw();
+    }
+
+    // A lesson asks to show a strip: load it, and if it names a lead and a phase,
+    // pause on that moment in the vector view.
+    function study(presetId, seed, focus) {
+      loadPreset(presetId, seed);
+      vvLessonNote.hidden = !focus;
+      if (focus) {
+        selectLead(focus.lead);
+        setPlaying(false, false);
+        S.t = QZ.focusTime(S.strip, focus.phase);
+        renderVV();
+        vvLessonNote.textContent = 'From the lesson: lead ' + focus.lead + ' is highlighted and the playhead is paused on the ' + ({ p: 'P wave', qrs: 'QRS', st: 'ST segment', t: 'T wave' })[focus.phase] + '. ' + (focus.note || '') + ' Press Play or step through the beats to watch it happen.';
+      }
+      const target = focus ? document.querySelector('.vv-card') : document.querySelector('.paper-card');
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     }
 
     // ---------- the vector view ----------
@@ -829,7 +855,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     // Plays by itself unless the person asked for reduced motion or paused it last time.
     setPlaying(!reducedMotion && !store.get('vvPaused', false), false);
     let rt = 0;
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); else renderVV(); }, 120); });
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); else renderVV(); learn.redraw(); }, 120); });
   }
 
   return { start: start };

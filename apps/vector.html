@@ -173,6 +173,76 @@ input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--brand);
 .disclaimer { font-weight: 700; margin: 0 0 6px; }
 .foot .row { margin-top: 12px; }
 
+/* === LESSONS === */
+.learn-head p { margin: 0 0 12px; max-width: 72ch; }
+.tier-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+.tier-tab { min-height: 48px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: 600 15px/1.2 var(--font); cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.tier-tab .tier-n { font: 600 12px/1 ui-monospace, Menlo, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.tier-tab[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.tier-tab[aria-selected="true"] .tier-n { color: inherit; opacity: 0.8; }
+.tier-blurb { margin: 6px 0 12px; max-width: 72ch; }
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.topic-tile { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--soft); color: var(--ink); font: 15px/1.4 var(--font); cursor: pointer; min-width: 0; }
+.topic-tile:hover { border-color: var(--accent); }
+.topic-tile.current { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+.topic-title { font-weight: 700; }
+.topic-short { color: var(--muted); font-size: 14px; }
+.topic-best { margin-top: auto; padding-top: 4px; font: 600 13px/1.3 ui-monospace, Menlo, monospace; color: var(--brand); }
+.topic-best.none { color: var(--muted); font-weight: 500; }
+.topic-best.full::before { content: "\2605  "; }
+.lesson { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); outline: none; }
+.lesson-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.eyebrow-in { font: 600 12px/1.4 ui-monospace, Menlo, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+.lesson-title { font: 600 24px/1.2 var(--font-head); text-transform: var(--head-case); letter-spacing: var(--head-track); margin: 0; }
+.lesson h4 { font-size: 17px; margin: 18px 0 6px; }
+.lesson-body p { max-width: 72ch; margin: 10px 0; }
+.lesson-strips .row { margin: 8px 0; }
+.focus-box { margin: 12px 0 4px; padding: 12px 14px; border-radius: 12px; background: var(--soft); border-left: 4px solid var(--vv-mean); display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.focus-box p { margin: 0; flex: 1 1 320px; min-width: 0; max-width: 72ch; }
+.vignette { margin: 16px 0; padding: 12px 16px; border-radius: 12px; border: 1.5px dashed var(--line); font-style: italic; max-width: 80ch; }
+.vignette p { margin: 0; }
+.next-step { margin: 16px 0; padding: 12px 16px; border-radius: 12px; background: var(--soft); border-left: 4px solid var(--brand); }
+.next-step h4 { margin-top: 2px; }
+.next-step ul { margin: 6px 0; padding-left: 20px; max-width: 76ch; }
+.next-step li { margin: 6px 0; }
+.review-tag { margin: 8px 0 0; }
+.sources { margin: 6px 0; padding-left: 20px; font-size: 14px; color: var(--muted); }
+.sources li { margin: 4px 0; overflow-wrap: anywhere; }
+.lesson-criteria .criteria { margin-top: 8px; }
+.quiz { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.quiz-progress { font: 600 13px/1.4 ui-monospace, Menlo, monospace; color: var(--muted); margin: 0; }
+.quiz-q { font-size: 18px; margin: 6px 0 10px; }
+.quiz-scroll { margin: 8px 0 12px; }
+.quiz-paper { display: block; }
+.quiz-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.quiz-opt { text-align: left; min-height: 48px; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: 600 15px/1.35 var(--font); cursor: pointer; }
+.quiz-opt:hover:not(:disabled) { border-color: var(--accent); }
+.quiz-opt:disabled { cursor: default; opacity: 0.75; }
+.quiz-opt.right { border-color: var(--pass); background: color-mix(in srgb, var(--pass) 12%, var(--card)); opacity: 1; }
+.quiz-opt.right::before { content: "\2713  "; color: var(--pass); }
+.quiz-opt.wrong { border-color: var(--fail); background: color-mix(in srgb, var(--fail) 10%, var(--card)); opacity: 1; }
+.quiz-opt.wrong::before { content: "\2717  "; color: var(--fail); }
+.quiz-feedback p { max-width: 76ch; }
+.quiz-feedback .verdict { font-weight: 700; margin: 12px 0 4px; }
+.quiz-feedback .verdict.ok { color: var(--pass); }
+.quiz-feedback .verdict.no { color: var(--fail); }
+.quiz-score { font: 700 34px/1.1 var(--font-head); color: var(--brand); margin: 6px 0; }
+.return-lesson { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; box-shadow: 0 4px 18px rgb(0 0 0 / 0.25); background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.vv-lesson-note { margin: 0 0 10px; padding: 10px 14px; border-radius: 10px; background: var(--soft); border-left: 4px solid var(--vv-mean); max-width: 80ch; }
+[data-theme="terminal"] .tier-tab, [data-theme="terminal"] .topic-tile, [data-theme="terminal"] .quiz-opt { border-radius: 2px; background: #000; border-color: var(--line); }
+[data-theme="terminal"] .tier-tab { text-transform: uppercase; letter-spacing: 0.06em; font-size: 14px; }
+[data-theme="terminal"] .tier-tab[aria-selected="true"] { background: transparent; border-color: var(--brand); color: var(--brand); box-shadow: 0 0 8px rgb(0 255 102 / 0.35); }
+[data-theme="terminal"] .topic-tile:hover, [data-theme="terminal"] .quiz-opt:hover:not(:disabled) { border-color: var(--accent); box-shadow: 0 0 8px rgb(0 255 102 / 0.35); }
+[data-theme="terminal"] .topic-title { color: var(--brand); }
+[data-theme="terminal"] .focus-box, [data-theme="terminal"] .next-step, [data-theme="terminal"] .vignette, [data-theme="terminal"] .vv-lesson-note { border-radius: 2px; }
+[data-theme="terminal"] .return-lesson { background: #000; color: #ffe600; border-color: #ffe600; }
+[data-theme="terminal"] .quiz-opt.right { background: rgb(0 255 102 / 0.08); }
+[data-theme="terminal"] .quiz-opt.wrong { background: rgb(255 85 85 / 0.08); }
+@media (max-width: 480px) {
+  .topic-grid, .quiz-options { grid-template-columns: minmax(0, 1fr); }
+  .tier-tab { flex: 1 1 auto; justify-content: center; }
+}
+
 /* === VECTOR VIEW === */
 .vv-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
 .vv-intro { margin: 0; max-width: 78ch; }
@@ -2461,6 +2531,625 @@ Vector.define('curriculum/presets', [], function () {
   return { LIST: P, BY_ID: BY_ID };
 });
 
+// ---- curriculum/topics.js ----
+/* curriculum/topics: the lessons of Tiers 1-3.
+
+   Each topic: { id, tier, title, short, presets (strips to study, first is the
+   main one), focus { lead, phase, note } (where the vector view explains it),
+   teach (paragraphs), criteria (ids in criteria.js, shown with their sources),
+   vignette (an invented case: no real patient is behind any of them),
+   next { points, sources } ("What would you do next?": a pointer, not a
+   protocol), confusers (presets offered as wrong answers), concepts (written
+   questions, each with the reason and where to look) }.
+
+   Management pointers summarise the cited guidelines from the authors'
+   knowledge on 2026-12-03; doses and thresholds must be checked against the
+   current guideline by a physician before release. CLINICIAN REVIEW */
+Vector.define('curriculum/topics', [], function () {
+  'use strict';
+
+  // Short answer labels for diagnosis questions (the preset titles give too much away).
+  const LABELS = {
+    'normal': 'Normal sinus rhythm', 'sinus-brady': 'Sinus bradycardia', 'sinus-tachy': 'Sinus tachycardia',
+    'sinus-arrhythmia': 'Sinus arrhythmia', 'early-repol': 'Early repolarisation pattern', 'athlete': "Athlete's heart",
+    'juvenile-t': 'Juvenile T-wave pattern', 'avb1': 'First-degree AV block', 'mobitz1': 'Mobitz I (Wenckebach)',
+    'mobitz2': 'Mobitz II', 'avb-2to1': '2:1 AV block', 'chb': 'Complete heart block', 'chb-junctional': 'Complete heart block',
+    'rbbb': 'Right bundle branch block', 'lbbb': 'Left bundle branch block', 'lafb': 'Left anterior fascicular block',
+    'lpfb': 'Left posterior fascicular block', 'bifascicular': 'Bifascicular block', 'trifascicular': "Bifascicular block with first-degree AV block",
+    'af': 'Atrial fibrillation', 'flutter': 'Atrial flutter', 'mat': 'Multifocal atrial tachycardia', 'avnrt': 'AVNRT',
+    'avrt': 'Orthodromic AVRT', 'wpw': 'Wolff-Parkinson-White pattern', 'pac': 'Premature atrial complexes',
+    'pvc': 'Premature ventricular complexes', 'junctional': 'Junctional rhythm', 'vt': 'Ventricular tachycardia',
+    'svt-aberrant': 'SVT with aberrancy', 'torsades': 'Torsades de pointes', 'vf': 'Ventricular fibrillation',
+    'asystole': 'Asystole', 'paced': 'Ventricular pacing', 'paced-ddd': 'Dual-chamber pacing', 'lvh': 'Left ventricular hypertrophy',
+    'rvh': 'Right ventricular hypertrophy', 'long-qt': 'Long QT', 'stemi-inferior': 'Inferior STEMI', 'stemi-anterior': 'Anterior STEMI'
+  };
+
+  const TIERS = [
+    { n: 1, title: 'Foundations', blurb: 'How to read any ECG, where each lead looks from, and the normal patterns that are not disease.' },
+    { n: 2, title: 'Rhythms', blurb: 'Fast, slow, early and chaotic: from sinus variants to cardiac arrest.' },
+    { n: 3, title: 'Conduction', blurb: 'Where the signal is delayed or stopped, and what that means for the patient.' }
+  ];
+
+  const T = [
+    // ======================= TIER 1: FOUNDATIONS =======================
+    { id: 'systematic-read', tier: 1, title: 'The systematic read', short: 'Rate, rhythm, axis, intervals, P, QRS, ST, T: every time, in order.',
+      presets: ['normal', 'sinus-brady', 'sinus-tachy'],
+      focus: { lead: 'II', phase: 'qrs', note: 'Lead II runs along the normal mean QRS direction, so the QRS loop points almost straight at it.' },
+      teach: [
+        'Read every ECG in the same order, even when one finding jumps out: the first abnormality you see is rarely the only one. Rate, rhythm, axis, intervals (PR, QRS, QT), then P waves, QRS complexes, ST segments and T waves.',
+        'Rate: at 25 mm/s, 300 divided by the number of large squares between two R waves, or the number of QRS complexes in the 10-second strip times 6 when the rhythm is irregular. Rhythm: is there a P before every QRS, a QRS after every P, and is the R-R regular?',
+        'Intervals: PR 120-200 ms (3-5 small squares), QRS under 110 ms, QTc under about 450 ms in men and 460 ms in women. Measure the QT in the lead with the longest one, usually II or V2-V3.',
+        'All of it is one vector in time. The P loop is the atria, the QRS loop the ventricles depolarising, the T loop the ventricles recovering. Each lead is a shadow of that vector on its own axis: positive when the vector points toward the lead, negative when it points away.'
+      ],
+      criteria: ['rate.normal', 'rhythm.regular', 'p.sinus', 'pr.normal', 'qrs.narrow', 'axis.normal', 'qtc.normal'],
+      vignette: 'Invented case: a 34-year-old has a pre-operative ECG before a knee operation. They feel well. The resident on the ward has 60 seconds and wants to be sure nothing is missed.',
+      next: { points: [
+        'Compare with a previous ECG whenever one exists: "new" changes the meaning of almost every finding.',
+        'Interpret the ECG with the clinical question in mind; a normal ECG does not rule out acute coronary syndrome, and serial ECGs are part of chest pain work-up.'
+      ], sources: ['kligfield2007', 'mason2007'] },
+      confusers: ['sinus-brady', 'sinus-tachy', 'avb1', 'sinus-arrhythmia'],
+      concepts: [
+        { q: 'The R-R interval is 4 large squares at 25 mm/s. What is the rate?', options: ['75 bpm', '60 bpm', '100 bpm', '50 bpm'], answer: 0,
+          why: '300 / 4 = 75. One large square is 200 ms, so 4 squares is 800 ms, and 60 / 0.8 s = 75 per minute.', focus: { lead: 'II', phase: 'qrs' } },
+        { q: 'Which interval is measured from the start of the P wave to the start of the QRS?', options: ['PR interval', 'PR segment', 'QT interval', 'RR interval'], answer: 0,
+          why: 'The PR interval includes the P wave itself: atrial depolarisation plus the AV node delay. The PR segment is only the flat part after the P.', focus: { lead: 'II', phase: 'p' } },
+        { q: 'A lead records a positive deflection when the heart vector points...', options: ['toward that lead\'s positive pole', 'away from that lead', 'at right angles to that lead', 'toward the right arm'], answer: 0,
+          why: 'Each lead is the projection (dot product) of the heart vector on the lead\'s axis. Pointing toward the positive pole gives a positive deflection; at right angles gives none.', focus: { lead: 'II', phase: 'qrs' } }
+      ] },
+
+    { id: 'lead-geometry', tier: 1, title: 'Lead geometry', short: 'Six limb leads in the frontal plane, six chest leads in the horizontal plane.',
+      presets: ['normal'],
+      focus: { lead: 'aVL', phase: 'qrs', note: 'Watch the QRS loop sweep past aVL at -30 degrees: early forces point toward it, later ones away.' },
+      teach: [
+        'The limb leads look at the heart in the frontal plane from six angles 30 degrees apart (the hexaxial system): I at 0, II at +60, III at +120, aVF at +90, aVL at -30 and aVR at -150 degrees.',
+        'The chest leads look in the horizontal plane, from V1 at the right sternal edge round to V6 in the left mid-axillary line. Normally the QRS is mostly negative in V1 and mostly positive in V6; the lead where it turns from mostly negative to mostly positive is the transition, usually V3 or V4.',
+        'Contiguous leads look at the same territory: II, III and aVF (inferior), I, aVL, V5 and V6 (lateral), V1 to V4 (septal and anterior). aVR looks into the cavity from the right shoulder, so in a normal ECG everything in it is negative.',
+        'Lead I = LA - RA, II = LL - RA, III = LL - LA, so II = I + III (Einthoven). Swapping two cables does not change the heart; it changes which projection you are reading.'
+      ],
+      criteria: ['axis.normal'],
+      vignette: 'Invented case: a medical student asks why aVR is "always upside down" on a normal tracing. The resident turns the vector view to the frontal plane to show them.',
+      next: { points: [
+        'When a finding fits no anatomy (for example, lead I completely inverted with an upright P in aVR), suspect cable reversal and repeat the ECG before diagnosing disease.'
+      ], sources: ['batchvarov2007', 'kligfield2007'] },
+      confusers: ['reversal', 'lafb', 'lpfb', 'rvh'],
+      concepts: [
+        { q: 'Which three leads look at the inferior wall?', options: ['II, III and aVF', 'I, aVL and V6', 'V1, V2 and V3', 'aVR, V1 and III'], answer: 0,
+          why: 'II (+60), III (+120) and aVF (+90) all point downward toward the diaphragmatic surface of the heart.', focus: { lead: 'aVF', phase: 'qrs' } },
+        { q: 'In a normal ECG, the QRS in aVR is...', options: ['mostly negative', 'mostly positive', 'isoelectric', 'absent'], answer: 0,
+          why: 'aVR sits at -150 degrees, almost opposite the normal mean QRS at about +60, so the QRS points away from it.', focus: { lead: 'aVR', phase: 'qrs' } },
+        { q: 'Lead I measures +0.4 mV and lead III +0.6 mV at the same instant. Lead II is...', options: ['+1.0 mV', '+0.2 mV', '-0.2 mV', '+0.5 mV'], answer: 0,
+          why: 'Einthoven\'s law: II = I + III at every instant, because (LL - RA) = (LA - RA) + (LL - LA).', focus: { lead: 'II', phase: 'qrs' } }
+      ] },
+
+    { id: 'axis', tier: 1, title: 'Axis from I and aVF', short: 'Two leads give the quadrant; the most isoelectric lead gives the angle.',
+      presets: ['normal', 'lafb', 'lpfb', 'rvh'],
+      focus: { lead: 'I', phase: 'qrs', note: 'Lead I says left or right, aVF says up or down. Drag the arrow in the frontal plane and watch both change sign.' },
+      teach: [
+        'Lead I is horizontal (0 degrees) and aVF vertical (+90). A positive QRS in both puts the axis between 0 and +90: normal. Positive in I and negative in aVF: between 0 and -90, so look at II; if II is also mostly negative, the axis is beyond -30 and that is left axis deviation.',
+        'Negative in I and positive in aVF: right axis deviation (+90 to +180). Negative in both: extreme axis (northwest), which in an adult suggests ventricular rhythm or cable reversal.',
+        'For the exact angle, find the limb lead whose QRS is most isoelectric (as much up as down): the axis is at right angles to it, on the side of the leads where the QRS is positive.',
+        'Causes of left axis deviation: left anterior fascicular block, inferior myocardial infarction, ventricular pacing and some LVH. Right axis deviation: RV hypertrophy or strain, left posterior fascicular block, lateral infarction, and it is normal in infants and young children.'
+      ],
+      criteria: ['axis.normal', 'axis.lafb', 'axis.lpfb', 'axis.rvh'],
+      vignette: 'Invented case: a 61-year-old with hypertension has a routine ECG. The QRS is positive in I and negative in II, III and aVF. Their old ECG from three years ago looked the same.',
+      next: { points: [
+        'Isolated left anterior fascicular block needs no treatment; look for the company it keeps (bundle branch block, long PR, structural heart disease).',
+        'New right axis deviation with tachycardia and dyspnoea should make you think of acute right heart strain, such as pulmonary embolism.',
+        'Before calling left posterior fascicular block, exclude right ventricular hypertrophy and lateral infarction.'
+      ], sources: ['surawicz2009', 'hancock2009'] },
+      confusers: ['normal', 'lafb', 'lpfb', 'rvh'],
+      concepts: [
+        { q: 'QRS positive in I, negative in aVF and negative in II. The axis is...', options: ['Left axis deviation (beyond -30)', 'Normal', 'Right axis deviation', 'Extreme (northwest) axis'], answer: 0,
+          why: 'Positive I and negative aVF put the axis between 0 and -90. Negative II (axis +60, perpendicular at -30) places it beyond -30: left axis deviation.', focus: { lead: 'II', phase: 'qrs' } },
+        { q: 'The QRS is isoelectric in aVL (-30) and positive in II. The axis is about...', options: ['+60', '-30', '+150', '-120'], answer: 0,
+          why: 'The axis is perpendicular to the isoelectric lead: -30 + 90 = +60, on the side where II is positive.', focus: { lead: 'aVL', phase: 'qrs' } },
+        { q: 'Which of these does NOT cause right axis deviation?', options: ['Left anterior fascicular block', 'RV hypertrophy', 'Left posterior fascicular block', 'Normal infant ECG'], answer: 0,
+          why: 'LAFB pushes the late forces up and to the left, giving left axis deviation (-45 to -90).', focus: { lead: 'aVF', phase: 'qrs' } }
+      ] },
+
+    { id: 'adult-variants', tier: 1, title: "Early repolarisation and athlete's heart", short: 'Findings in healthy, fit hearts that should not start a work-up on their own.',
+      presets: ['early-repol', 'athlete'],
+      focus: { lead: 'V4', phase: 'st', note: 'In early repolarisation the ST vector points the same way as the QRS and T: compare it with the injury vector of a STEMI.' },
+      teach: [
+        'The early repolarisation pattern is J-point elevation of 0.1 mV or more in two contiguous inferior or lateral leads, with a notch or slur at the end of the QRS. It is common in young, fit people, especially men, and usually comes with tall, concordant T waves and a slow sinus rate.',
+        'What it is not: ST elevation with reciprocal depression (other than in aVR and V1), dynamic change over minutes, or ST elevation that is convex and territorial. Those point to injury.',
+        'Regular endurance training changes the ECG. The international athlete criteria list as normal: sinus bradycardia (30 bpm or more), sinus arrhythmia, first-degree AV block (PR up to 400 ms), Mobitz I, isolated QRS voltage for LVH, incomplete RBBB, early repolarisation and juvenile T waves under 16.',
+        'They list as abnormal, needing work-up even in an athlete: T inversion beyond V2 in adults (except V1-V4 inversion after J-point elevation and convex ST elevation, a normal pattern in some Black athletes), ST depression, pathological Q waves, complete LBBB, QRS of 140 ms or more, Mobitz II or complete heart block, pre-excitation, long QT, and Brugada type 1.'
+      ],
+      criteria: ['er.j', 'er.notch', 'st.noDepression', 'lvh.sokolow', 'pr.long'],
+      vignette: 'Invented case: a 22-year-old college rower has a screening ECG. Rate 46, PR 214 ms, tall QRS voltage and J-point notching in V4-V6. They have no symptoms and no family history of sudden death.',
+      next: { points: [
+        'Isolated training-related findings in an asymptomatic athlete need no further tests.',
+        'Any abnormal finding from the international criteria, symptoms such as exertional syncope or chest pain, or a family history of sudden cardiac death, needs evaluation (often echocardiography and cardiology review).',
+        'Early repolarisation with unexplained syncope or a family history of sudden death deserves specialist review; the pattern alone in an asymptomatic person does not.'
+      ], sources: ['drezner2017', 'macfarlane2015'] },
+      confusers: ['stemi-inferior', 'stemi-anterior', 'lvh', 'normal'],
+      concepts: [
+        { q: 'Which finding in an athlete is NOT a normal training effect?', options: ['ST depression in V5-V6', 'Sinus bradycardia at 44 bpm', 'First-degree AV block (PR 230 ms)', 'Isolated Sokolow-Lyon LVH voltage'], answer: 0,
+          why: 'ST depression is never a training effect: it needs evaluation. The others are on the list of normal training-related findings.', focus: { lead: 'V5', phase: 'st' } },
+        { q: 'Early repolarisation is defined by J-point elevation in...', options: ['two contiguous inferior or lateral leads', 'V1 and V2 only', 'aVR only', 'any single lead'], answer: 0,
+          why: 'The 2015 consensus definition uses the inferior and lateral leads and excludes V1-V3, where J elevation has other meanings (Brugada pattern, normal male pattern).', focus: { lead: 'II', phase: 'st' } }
+      ] },
+
+    { id: 'peds-variants', tier: 1, title: "Children's ECGs: juvenile T waves and sinus arrhythmia", short: 'For Med/Peds: what changes with age and is still normal.',
+      presets: ['juvenile-t', 'sinus-arrhythmia'],
+      focus: { lead: 'V2', phase: 't', note: 'In the juvenile pattern the T loop points backward, so the right chest leads see it moving away.' },
+      teach: [
+        'Normal values change with age. Heart rate is faster in children; the axis starts rightward in the newborn (right ventricular dominance) and moves left through childhood; intervals are shorter. Use age-specific limits (for example Rijnbeek 2001) rather than adult numbers.',
+        'In children the T wave is normally inverted in V1 and often in V2 and V3 (the juvenile pattern). An upright T in V1 after the first week of life until adolescence can be a sign of right ventricular hypertrophy.',
+        'The juvenile pattern usually fades during adolescence. In athletes under 16, T inversion in V1 to V3 is regarded as normal; beyond V3, or after 16, it needs evaluation.',
+        'Sinus arrhythmia is the normal rise in heart rate with each breath in and fall with each breath out. It is most marked in children and young adults; the P waves and PR stay identical, which separates it from wandering atrial pacemakers and atrial ectopy.'
+      ],
+      criteria: ['juvenile.t', 'sinus.arrhythmia', 'p.sinus'],
+      vignette: 'Invented case: a 9-year-old has an ECG before starting a stimulant for ADHD. The family is worried by the computer report "T wave abnormality, consider anterior ischaemia". The rhythm also speeds and slows with breathing.',
+      next: { points: [
+        'An isolated juvenile T pattern and sinus arrhythmia in a well child need no further tests. Read the ECG yourself: computer statements often use adult criteria.',
+        'Refer when T inversion extends beyond V3, appears with symptoms (exertional syncope, chest pain), a murmur, or a family history of cardiomyopathy or sudden death.'
+      ], sources: ['rijnbeek2001', 'drezner2017'] },
+      confusers: ['stemi-anterior', 'rvh', 'normal', 'sinus-brady'],
+      concepts: [
+        { q: 'In a healthy 8-year-old, the T wave in V1 is usually...', options: ['inverted', 'upright and tall', 'absent', 'peaked'], answer: 0,
+          why: 'The T in V1 is inverted from the first week of life through childhood. An upright T in V1 in that window can point to RV hypertrophy.', focus: { lead: 'V1', phase: 't' } },
+        { q: 'What separates sinus arrhythmia from a wandering atrial pacemaker?', options: ['The P waves keep one shape', 'The rate varies', 'The QRS is narrow', 'It is faster on inspiration'], answer: 0,
+          why: 'In sinus arrhythmia every P comes from the sinus node, so its shape and the PR stay the same; only the timing varies.', focus: { lead: 'II', phase: 'p' } }
+      ] },
+
+    // ======================= TIER 2: RHYTHMS =======================
+    { id: 'sinus-variants', tier: 2, title: 'Sinus rhythm and its variants', short: 'Sinus bradycardia, sinus tachycardia and sinus arrhythmia.',
+      presets: ['sinus-tachy', 'sinus-brady', 'sinus-arrhythmia'],
+      focus: { lead: 'II', phase: 'p', note: 'The sinus P loop points down and to the left, so P is upright in I and II and inverted in aVR.' },
+      teach: [
+        'Sinus rhythm means each beat starts in the sinus node: a P wave upright in I and II and inverted in aVR (P axis 0 to +75), before every QRS, with a constant PR.',
+        'Sinus tachycardia (over 100) is almost always a response: pain, fever, hypovolaemia, anaemia, hypoxia, sepsis, pulmonary embolism, thyrotoxicosis, drugs or withdrawal. The rate rises and falls gradually, and rarely exceeds 220 minus the age.',
+        'Sinus bradycardia is normal in sleep and in trained people; otherwise think of drugs (beta-blockers, calcium-channel blockers, digoxin), hypothyroidism, raised intracranial pressure, hypothermia and sinus node disease.',
+        'At fast rates the P can sit on the preceding T wave; at very fast rates sinus tachycardia can look like SVT. A sudden start and stop, or a rate that does not change at all, favour re-entry.'
+      ],
+      criteria: ['p.sinus', 'rate.tachy', 'rate.brady', 'sinus.arrhythmia'],
+      vignette: 'Invented case: a 72-year-old on day 2 after a hip replacement has a heart rate of 122. They are short of breath and their oxygen saturation has dropped. The ECG shows upright P waves in II before every QRS.',
+      next: { points: [
+        'Sinus tachycardia: treat the cause, not the rate. Look for hypovolaemia, bleeding, sepsis, pain, hypoxia and pulmonary embolism.',
+        'Symptomatic bradycardia (hypotension, altered mental state, signs of shock, ischaemic chest pain, acute heart failure): atropine first, then transcutaneous pacing or an adrenaline or dopamine infusion if it fails (ACLS bradycardia algorithm).',
+        'Asymptomatic sinus bradycardia needs no treatment; review the drug list.'
+      ], sources: ['panchal2020', 'kusumoto2018'] },
+      confusers: ['avnrt', 'flutter', 'junctional', 'mat'],
+      concepts: [
+        { q: 'A 70-year-old has a regular narrow tachycardia at 150 after surgery. Why should atrial flutter cross your mind?', options: ['Flutter at 300 with 2:1 block runs at 150', 'Flutter is always irregular', 'Flutter only occurs in the young', 'Sinus tachycardia never reaches 150'], answer: 0,
+          why: 'Typical flutter has an atrial rate near 300; with 2:1 conduction the ventricles beat at 150. One flutter wave can hide in the T wave, so look for a second one.', focus: { lead: 'II', phase: 'p' } },
+        { q: 'Which is NOT a usual cause of sinus bradycardia?', options: ['Hyperthyroidism', 'Beta-blockers', 'Hypothermia', 'Raised intracranial pressure'], answer: 0,
+          why: 'Hyperthyroidism speeds the sinus node. Hypothyroidism slows it.', focus: { lead: 'II', phase: 'p' } }
+      ] },
+
+    { id: 'af', tier: 2, title: 'Atrial fibrillation', short: 'Irregularly irregular, with no organised P waves.',
+      presets: ['af'],
+      focus: { lead: 'V1', phase: 'p', note: 'Between beats the vector wanders in small, shapeless loops: fibrillation waves, not P waves.' },
+      teach: [
+        'In atrial fibrillation the atria are activated by many wandering wavelets at 350-600 per minute. There are no P waves, only a fine or coarse wavy baseline best seen in V1 and II.',
+        'The AV node lets through an unpredictable share of these impulses, so the R-R intervals are irregularly irregular: no two in a row are reliably the same. The QRS itself is normal unless there is bundle branch block or pre-excitation.',
+        'A very fast, irregular, wide and bizarre AF (rates over 250 in places, changing QRS width) suggests pre-excitation: AF conducting down an accessory pathway.',
+        'Irregularly irregular rhythms that are not AF: multifocal atrial tachycardia (distinct P waves) and sinus rhythm with frequent ectopics.'
+      ],
+      criteria: ['af.pattern', 'qrs.narrow'],
+      vignette: 'Invented case: a 78-year-old presents with palpitations for two days. BP 128/76. Heart rate about 112 and irregular. They have hypertension and diabetes.',
+      next: { points: [
+        'Unstable (hypotension, ischaemia, acute heart failure, shock): synchronised cardioversion.',
+        'Stable: rate control with a beta-blocker or a non-dihydropyridine calcium-channel blocker (avoid the latter in heart failure with reduced ejection fraction); consider rhythm control, especially early in the illness.',
+        'Assess stroke risk (CHA2DS2-VASc is still the common tool) and bleeding risk; anticoagulate when the annual stroke risk is high enough, usually with a DOAC.',
+        'Pre-excited AF: avoid AV-nodal blockers (adenosine, beta-blockers, calcium-channel blockers, digoxin); use cardioversion or procainamide or ibutilide.'
+      ], sources: ['joglar2023', 'page2015'] },
+      confusers: ['mat', 'flutter', 'pac', 'sinus-arrhythmia'],
+      concepts: [
+        { q: 'Which lead usually shows fibrillation waves best?', options: ['V1', 'aVL', 'V6', 'I'], answer: 0,
+          why: 'V1 sits close to the right atrium and looks along the axis of much atrial activity, so f waves are often clearest there (and in II).', focus: { lead: 'V1', phase: 'p' } },
+        { q: 'AF with a very fast, irregular, wide and changing QRS. Which drug should you avoid?', options: ['Any AV-nodal blocker, e.g. diltiazem', 'Procainamide', 'Synchronised cardioversion', 'Ibutilide'], answer: 0,
+          why: 'This is pre-excited AF. Blocking the AV node pushes more impulses down the accessory pathway and can cause VF.', focus: { lead: 'II', phase: 'qrs' } }
+      ] },
+
+    { id: 'flutter', tier: 2, title: 'Atrial flutter', short: 'A sawtooth at about 300 per minute, conducted in a ratio.',
+      presets: ['flutter'],
+      focus: { lead: 'II', phase: 'p', note: 'Typical flutter turns counter-clockwise round the tricuspid valve: the wave runs up the septum, so inferior leads see it moving away.' },
+      teach: [
+        'Typical (cavotricuspid isthmus-dependent) flutter is one large re-entrant circuit around the tricuspid valve. The atria fire at about 240-350 per minute, usually near 300.',
+        'Counter-clockwise flutter, the common form, gives negative sawtooth waves in II, III and aVF with no flat baseline between them, and positive flutter waves in V1.',
+        'The AV node conducts in a ratio: 2:1 (ventricular rate about 150), 3:1, 4:1 (about 75), or variably, which makes the rhythm irregular in a patterned way. A regular narrow tachycardia at 150 is flutter until proven otherwise.',
+        'Turn the ECG upside down or look at the inferior leads to see the sawtooth; adenosine or vagal manoeuvres slow the ventricular response briefly and unmask the waves without stopping the flutter.'
+      ],
+      criteria: ['flutter.rate', 'qrs.narrow'],
+      vignette: 'Invented case: a 66-year-old with COPD notices palpitations. The ECG shows narrow complexes at a varying rate and a sawtooth baseline in II, III and aVF.',
+      next: { points: [
+        'Unstable: synchronised cardioversion (flutter often converts at lower energy than AF).',
+        'Stable: rate control (beta-blocker or non-dihydropyridine calcium-channel blocker) is often harder than in AF; cardioversion is effective.',
+        'Anticoagulation follows the same rules as atrial fibrillation.',
+        'Recurrent typical flutter: catheter ablation of the cavotricuspid isthmus is first-line and usually curative.'
+      ], sources: ['page2015', 'joglar2023'] },
+      confusers: ['af', 'sinus-tachy', 'mat', 'avnrt'],
+      concepts: [
+        { q: 'Typical flutter at 300 per minute with 2:1 block. The ventricular rate is...', options: ['150', '300', '100', '75'], answer: 0,
+          why: 'Every second flutter wave conducts: 300 / 2 = 150 per minute.', focus: { lead: 'II', phase: 'qrs' } },
+        { q: 'In typical counter-clockwise flutter, the flutter waves in II, III and aVF are...', options: ['negative, sawtooth', 'positive and rounded', 'absent', 'only seen in aVL'], answer: 0,
+          why: 'The wavefront runs up the interatrial septum, away from the inferior leads, so they record negative flutter waves.', focus: { lead: 'III', phase: 'p' } }
+      ] },
+
+    { id: 'mat', tier: 2, title: 'Multifocal atrial tachycardia', short: 'Three or more P-wave shapes at over 100 per minute.',
+      presets: ['mat'],
+      focus: { lead: 'II', phase: 'p', note: 'Step through the beats: each P loop points a different way because each comes from a different focus.' },
+      teach: [
+        'Several atrial foci fire in turn. Each makes its own P-wave shape and its own PR interval, and the rate is over 100. The rhythm is irregular, which makes it easy to mistake for AF.',
+        'The key: every QRS has a P wave in front of it, there is an isoelectric baseline between them, and you can count at least three distinct P morphologies in one lead.',
+        'MAT is a marker of illness: classically decompensated COPD or other lung disease, but also hypoxia, heart failure, sepsis, hypomagnesaemia, hypokalaemia and theophylline toxicity.',
+        'With a rate under 100 the same pattern is called wandering atrial pacemaker (multifocal atrial rhythm).'
+      ],
+      criteria: ['mat.p', 'rate.tachy'],
+      vignette: 'Invented case: a 74-year-old with a COPD exacerbation is tachycardic at 115 on the respiratory ward. The monitor calls it "AF", but the 12-lead shows P waves of several shapes.',
+      next: { points: [
+        'Treat the underlying illness: oxygen, bronchodilators, infection, and correct potassium and magnesium.',
+        'Cardioversion does not work and AV-nodal ablation is rarely needed.',
+        'If rate control is needed, a non-dihydropyridine calcium-channel blocker, or a beta-blocker when there is no bronchospasm, may help.'
+      ], sources: ['page2015'] },
+      confusers: ['af', 'sinus-tachy', 'flutter', 'pac'],
+      concepts: [
+        { q: 'What separates MAT from atrial fibrillation?', options: ['Distinct P waves of at least three shapes before each QRS', 'An irregular rhythm', 'A rate over 100', 'A narrow QRS'], answer: 0,
+          why: 'Both are irregular, fast and narrow. Only MAT has true P waves, each followed by a QRS, with a flat baseline between them.', focus: { lead: 'II', phase: 'p' } }
+      ] },
+
+    { id: 'svt', tier: 2, title: 'SVT: AVNRT and AVRT', short: 'Regular, narrow, sudden: re-entry through the AV node.',
+      presets: ['avnrt', 'avrt'],
+      focus: { lead: 'II', phase: 'qrs', note: 'In AVNRT atria and ventricles activate almost together, so the retrograde P loop hides inside the QRS loop.' },
+      teach: [
+        'Re-entrant SVT starts and stops suddenly and is strikingly regular, usually 150-250 per minute, with a narrow QRS unless there is bundle branch block.',
+        'AVNRT, the commonest, uses two pathways inside the AV node. Atria and ventricles are activated almost simultaneously, so the retrograde P is hidden in the QRS or peeks out at its end as a pseudo-r\' in V1 or pseudo-S in the inferior leads.',
+        'Orthodromic AVRT goes down the AV node and back up an accessory pathway. The retrograde P comes later, usually in the ST segment about 70 ms or more after the QRS (a short RP tachycardia with a visible P).',
+        'In sinus rhythm the same patient may show pre-excitation (WPW pattern) if the pathway also conducts forward, or nothing at all if it conducts only backward (a concealed pathway).'
+      ],
+      criteria: ['svt.narrow', 'rate.tachy'],
+      vignette: 'Invented case: a 27-year-old feels their heart "switch on" while lifting a box. Rate 180, regular, narrow QRS, BP 118/70. They have had shorter episodes before that stopped by themselves.',
+      next: { points: [
+        'Unstable: synchronised cardioversion.',
+        'Stable: vagal manoeuvres first (the modified Valsalva with leg raise works best), then adenosine 6 mg rapid IV push with a flush, then 12 mg if needed. Record a rhythm strip while giving it.',
+        'Children: vagal manoeuvres (ice to the face in infants), then adenosine 0.1 mg/kg (max 6 mg), then 0.2 mg/kg (max 12 mg).',
+        'If adenosine fails or the SVT recurs: a non-dihydropyridine calcium-channel blocker or beta-blocker. Recurrent SVT: catheter ablation is first-line.'
+      ], sources: ['page2015', 'panchal2020', 'topjian2020'] },
+      confusers: ['sinus-tachy', 'flutter', 'af', 'vt'],
+      concepts: [
+        { q: 'Where is the retrograde P wave in typical AVNRT?', options: ['Hidden in or at the end of the QRS', 'Well before the QRS', 'In the middle of the T wave, 300 ms after the QRS', 'There is no atrial activation'], answer: 0,
+          why: 'In typical (slow-fast) AVNRT the atria and ventricles are activated at nearly the same time, so the P falls inside the QRS.', focus: { lead: 'V1', phase: 'qrs' } },
+        { q: 'A regular narrow tachycardia stops abruptly with adenosine. This makes which diagnosis likely?', options: ['AV-node-dependent re-entry (AVNRT or AVRT)', 'Atrial flutter', 'Sinus tachycardia', 'Atrial fibrillation'], answer: 0,
+          why: 'Adenosine blocks the AV node for a few seconds. Re-entry that needs the AV node stops; flutter and atrial tachycardias only slow briefly; sinus tachycardia slows then returns.', focus: { lead: 'II', phase: 'qrs' } }
+      ] },
+
+    { id: 'wpw', tier: 2, title: 'Wolff-Parkinson-White', short: 'Short PR, delta wave, wide QRS: the ventricles start early.',
+      presets: ['wpw'],
+      focus: { lead: 'V4', phase: 'qrs', note: 'The QRS loop starts with a slow, early segment pointing along the accessory pathway: the delta wave.' },
+      teach: [
+        'An accessory pathway (bundle of Kent) bypasses the AV node. The ventricle near it starts depolarising early and slowly, muscle to muscle: a short PR (under 120 ms) and a slurred upstroke, the delta wave.',
+        'The rest of the ventricles are then activated normally through the His-Purkinje system, so the QRS is a fusion beat: wide (often over 110-120 ms) but with a normal end. The ST-T changes are secondary, pointing away from the delta wave.',
+        'The delta wave direction tells you roughly where the pathway lies. A positive delta and R wave in V1 suggest a left-sided pathway; negative suggests right-sided.',
+        'WPW pattern is the ECG finding; WPW syndrome is the pattern plus tachycardia. The danger is atrial fibrillation conducting rapidly down the pathway, which can degenerate into VF.'
+      ],
+      criteria: ['wpw.pr', 'wpw.delta', 'wpw.qrs'],
+      vignette: 'Invented case: a 19-year-old has an ECG at a sports physical. PR 114 ms, QRS 142 ms with a slurred upstroke in most leads. They have never had palpitations.',
+      next: { points: [
+        'Symptomatic WPW: refer for electrophysiology study and catheter ablation.',
+        'Asymptomatic pre-excitation: risk stratification (exercise test for abrupt loss of pre-excitation, or EP study) is reasonable, especially in athletes and high-risk occupations.',
+        'Pre-excited AF: avoid AV-nodal blockers; cardioversion if unstable, procainamide or ibutilide if stable. Orthodromic AVRT can be treated like other SVT.'
+      ], sources: ['page2015'] },
+      confusers: ['lbbb', 'avb1', 'normal', 'rbbb'],
+      concepts: [
+        { q: 'In WPW, the PR shortens and the QRS widens. Why by about the same amount?', options: ['The delta wave takes the time the AV node delay would have', 'The QT lengthens', 'The P wave gets wider', 'The atria conduct faster'], answer: 0,
+          why: 'Ventricular activation starts early through the pathway, during what would have been the PR segment, and that slow early part becomes the start of the QRS.', focus: { lead: 'II', phase: 'qrs' } },
+        { q: 'Which drug is dangerous in pre-excited atrial fibrillation?', options: ['Verapamil', 'Procainamide', 'Ibutilide', 'Synchronised cardioversion'], answer: 0,
+          why: 'Verapamil (and other AV-nodal blockers) can speed conduction down the accessory pathway and precipitate VF.', focus: { lead: 'II', phase: 'qrs' } }
+      ] },
+
+    { id: 'junctional', tier: 2, title: 'Junctional rhythm', short: 'A narrow escape from the AV junction, with no P before it.',
+      presets: ['junctional'],
+      focus: { lead: 'II', phase: 'st', note: 'After the QRS a small loop points up and to the right: the atria activated backward from the junction.' },
+      teach: [
+        'When the sinus node slows or fails, the AV junction takes over at its intrinsic rate of 40-60 per minute. The QRS is narrow because the ventricles are activated normally from above.',
+        'The atria are activated backward (retrograde), giving a P inverted in II, III and aVF. It can come just before the QRS with a short PR (under 120 ms), be hidden in the QRS, or follow it.',
+        'An accelerated junctional rhythm (60-100) or junctional tachycardia (over 100) suggests a trigger: digoxin toxicity, myocarditis, cardiac surgery, inferior MI, or catecholamines.',
+        'Junctional rhythm is a symptom of something else: the question is always why the sinus node is quiet.'
+      ],
+      criteria: ['junctional.p', 'qrs.narrow', 'rate.brady'],
+      vignette: 'Invented case: an 81-year-old on digoxin and metoprolol is found to have a regular pulse of 48. The ECG shows narrow complexes with an inverted P just after each QRS in II.',
+      next: { points: [
+        'Look for the cause: AV-nodal and sinus-slowing drugs (beta-blockers, calcium-channel blockers, digoxin), inferior ischaemia, hyperkalaemia, sinus node disease.',
+        'Symptomatic and unstable: follow the ACLS bradycardia algorithm (atropine, then pacing or an adrenaline or dopamine infusion).',
+        'Suspected digoxin toxicity: check level and potassium; digoxin-specific antibody fragments for life-threatening toxicity.'
+      ], sources: ['panchal2020', 'kusumoto2018'] },
+      confusers: ['sinus-brady', 'chb', 'avnrt', 'avb-2to1'],
+      concepts: [
+        { q: 'A retrograde P wave in junctional rhythm is...', options: ['inverted in II, III and aVF', 'upright in II, III and aVF', 'always before the QRS with PR 160 ms', 'twice as wide as a sinus P'], answer: 0,
+          why: 'The atria are activated from below, so the P vector points upward, away from the inferior leads.', focus: { lead: 'II', phase: 'st' } }
+      ] },
+
+    { id: 'ectopy', tier: 2, title: 'Premature beats: PACs and PVCs', short: 'Early beats, and what the pause after them tells you.',
+      presets: ['pvc', 'pac'],
+      focus: { lead: 'V1', phase: 'qrs', note: 'A PVC\'s QRS loop is large and slow and points away from its origin; its T loop points the opposite way.' },
+      teach: [
+        'A premature atrial complex (PAC) is an early P wave of a different shape, followed by a normal QRS. Because it usually resets the sinus node, the pause after it is less than compensatory. A very early PAC may not conduct (a blocked PAC) or conduct with aberrancy (a wide QRS).',
+        'A premature ventricular complex (PVC) is an early, wide QRS (120 ms or more) with no P in front of it and a T wave pointing the other way. The sinus node keeps its schedule, so the pause after it is fully compensatory: pre plus post equals two sinus cycles.',
+        'Patterns: bigeminy (every second beat), trigeminy (every third), couplets, and non-sustained VT (three or more in a row, lasting under 30 seconds).',
+        'Where a PVC comes from shows in its shape. Left bundle branch block shape with an inferior axis points to the right ventricular outflow tract, the commonest site in a normal heart.'
+      ],
+      criteria: ['pvc.present', 'pvc.compensatory', 'pac.present', 'pac.noncomp'],
+      vignette: 'Invented case: a 45-year-old feels "skipped beats" after a week of night shifts and a lot of coffee. Their ECG shows every third beat early, wide and without a P wave.',
+      next: { points: [
+        'PACs and infrequent PVCs in a normal heart are usually benign: reassure, reduce triggers (caffeine, alcohol, stimulants, sleep loss).',
+        'Frequent PVCs: check potassium and magnesium, look for ischaemia and structural heart disease (echocardiogram), and measure the burden with ambulatory monitoring. A high burden (about 10% or more) can cause cardiomyopathy.',
+        'Symptomatic or high-burden PVCs: beta-blockers or calcium-channel blockers, antiarrhythmics, or catheter ablation.'
+      ], sources: ['alkhatib2017', 'page2015'] },
+      confusers: ['af', 'mobitz1', 'sinus-arrhythmia', 'avb-2to1'],
+      concepts: [
+        { q: 'After a PVC, the R-R before plus the R-R after equal two normal cycles. This is called...', options: ['a full compensatory pause', 'a non-compensatory pause', 'sinus arrest', 'reset of the sinus node'], answer: 0,
+          why: 'The PVC does not reach the sinus node, so the next sinus beat comes on time; the beat right after the PVC is blocked by refractory tissue.', focus: { lead: 'II', phase: 'qrs' } },
+        { q: 'Why is the T wave of a PVC opposite its QRS?', options: ['Abnormal (secondary) repolarisation follows the slow activation', 'It is a sign of ischaemia', 'Hyperkalaemia', 'The QT is long'], answer: 0,
+          why: 'Muscle-to-muscle activation makes the regions that depolarise first also repolarise first, so the T vector points opposite the QRS. This is expected, not ischaemia.', focus: { lead: 'V1', phase: 't' } }
+      ] },
+
+    { id: 'wct', tier: 2, title: 'Wide-complex tachycardia: VT or SVT with aberrancy?', short: 'Brugada and Vereckei criteria, and the safe default.',
+      presets: ['vt', 'svt-aberrant'],
+      focus: { lead: 'aVR', phase: 'qrs', note: 'In VT the loop starts by pointing up and to the right, toward aVR; with aberrancy it starts normally and only the end is slow.' },
+      teach: [
+        'A regular wide-complex tachycardia is VT until proven otherwise, especially in anyone with structural heart disease or previous MI, where about 80% of them are VT. Haemodynamic stability does not make it SVT.',
+        'Brugada (1991): (1) no RS complex in any chest lead means VT; (2) an RS interval (R onset to S nadir) over 100 ms in any chest lead means VT; (3) AV dissociation means VT; (4) morphology criteria in V1-V2 and V6. If none is met, SVT with aberrancy is likely.',
+        'Vereckei (2008), aVR only: (1) an initial R wave in aVR means VT; (2) an initial r or q wider than 40 ms means VT; (3) a notch on the downstroke of a negative-onset QRS means VT; (4) vi/vt of 1 or less (the voltage covered in the first 40 ms compared with the last 40 ms) means VT. Otherwise SVT.',
+        'The logic of both: aberrancy starts normally through the His-Purkinje system (fast early forces) and only the late part is slow. VT starts in muscle, so the early forces are slow and can point anywhere, including toward aVR.'
+      ],
+      criteria: ['vt.rate', 'vt.avr', 'wct.brugada.vt', 'wct.brugada.svt', 'wct.vereckei.svt'],
+      vignette: 'Invented case: a 64-year-old with a previous anterior MI has palpitations and light-headedness. Rate 170, QRS 170 ms, regular. BP 104/66 and they are talking to you.',
+      next: { points: [
+        'Pulseless: treat as VF (CPR and defibrillation). Unstable with a pulse: synchronised cardioversion.',
+        'Stable regular monomorphic wide-complex tachycardia: treat as VT if in doubt. Adenosine may be considered only if it is regular and monomorphic. Procainamide, amiodarone (150 mg IV over 10 minutes) or sotalol are options; expert consultation.',
+        'Never give verapamil or diltiazem to a wide-complex tachycardia of uncertain origin.'
+      ], sources: ['panchal2020', 'alkhatib2017', 'brugada1991', 'vereckei2008'] },
+      confusers: ['svt-aberrant', 'vt', 'avnrt', 'lbbb'],
+      concepts: [
+        { q: 'A stable patient with a previous MI has a regular wide-complex tachycardia. The safest working diagnosis is...', options: ['Ventricular tachycardia', 'SVT with aberrancy', 'Sinus tachycardia with LBBB', 'Atrial flutter'], answer: 0,
+          why: 'After an MI most wide-complex tachycardias are VT, and treating VT as SVT (for example with verapamil) can be fatal. Stability does not exclude VT.', focus: { lead: 'aVR', phase: 'qrs' } },
+        { q: 'In the Brugada algorithm, an RS interval over 100 ms in a chest lead means...', options: ['VT', 'SVT with aberrancy', 'Pre-excitation', 'Hyperkalaemia'], answer: 0,
+          why: 'A slow start of activation (long R onset to S nadir) means activation began in muscle, not through the conduction system.', focus: { lead: 'V3', phase: 'qrs' } },
+        { q: 'Vereckei step 1: an initial R wave in aVR suggests VT because...', options: ['activation starts low and spreads up toward the right shoulder', 'aVR is always positive in SVT', 'the atria are activated backward', 'the QRS is narrow'], answer: 0,
+          why: 'Normal and aberrant conduction start in the septum and move away from aVR. An early force toward aVR means activation started at the apex or inferior wall: a ventricular origin.', focus: { lead: 'aVR', phase: 'qrs' } }
+      ] },
+
+    { id: 'torsades', tier: 2, title: 'Long QT and torsades de pointes', short: 'A long QT, a pause, then polymorphic VT that twists.',
+      presets: ['torsades', 'long-qt'],
+      focus: { lead: 'II', phase: 'qrs', note: 'The QRS axis turns round slowly: in any one lead the complexes shrink through zero and come back the other way up.' },
+      teach: [
+        'Torsades de pointes is polymorphic VT in the setting of a long QT. The QRS axis rotates, so in a given lead the complexes swell and shrink and appear to twist around the baseline. The rate is usually 160-250.',
+        'It is often pause-dependent: a PVC, a compensatory pause, then a long-QT beat, then torsades (short-long-short). Many episodes stop by themselves; some degenerate into VF.',
+        'Risk rises as the QTc rises; QTc over 500 ms, or an increase of more than 60 ms on a drug, is the usual alarm. Causes: drugs (antiarrhythmics, some antibiotics, antipsychotics, methadone, ondansetron and many others), low potassium or magnesium, bradycardia, female sex and congenital long QT.',
+        'Polymorphic VT with a normal QT is a different problem: think ischaemia first.'
+      ],
+      criteria: ['tdp.pattern', 'qtc.500'],
+      vignette: 'Invented case: a 58-year-old on methadone and a new macrolide is found to have a QTc of 540 ms and a potassium of 3.1. On the monitor they then have runs of a fast, twisting wide rhythm and faint.',
+      next: { points: [
+        'Pulseless torsades: CPR and unsynchronised defibrillation, as for VF.',
+        'Give IV magnesium sulfate (1-2 g) even if the serum magnesium is normal; keep potassium in the high-normal range.',
+        'Stop every QT-prolonging drug. For recurrent pause-dependent torsades, raise the heart rate (temporary pacing, or isoproterenol if there is no ischaemia and no congenital long QT).'
+      ], sources: ['drew2010', 'alkhatib2017', 'panchal2020'] },
+      confusers: ['vf', 'vt', 'af', 'svt-aberrant'],
+      concepts: [
+        { q: 'First drug for torsades de pointes with a pulse?', options: ['IV magnesium sulfate', 'Amiodarone', 'Procainamide', 'Sotalol'], answer: 0,
+          why: 'Magnesium suppresses the early afterdepolarisations that trigger torsades. Amiodarone, procainamide and sotalol lengthen the QT and can make it worse.', focus: { lead: 'II', phase: 'qrs' } },
+        { q: 'Which pattern often triggers torsades?', options: ['Short-long-short R-R sequence', 'A gradual increase in rate', 'A short QT', 'Sinus arrhythmia'], answer: 0,
+          why: 'A pause lengthens the next beat\'s repolarisation further; an early beat landing on that long T wave sets off the arrhythmia.', focus: { lead: 'II', phase: 't' } }
+      ] },
+
+    { id: 'arrest', tier: 2, title: 'Cardiac arrest rhythms: VF, asystole and PEA', short: 'Shockable or not: the rhythm sets the next two minutes.',
+      presets: ['vf', 'asystole'],
+      focus: { lead: 'II', phase: 'qrs', note: 'In VF the vector never settles into loops: no part of the ventricles works in step with the rest.' },
+      teach: [
+        'Ventricular fibrillation: chaotic, irregular deflections of varying shape and size with no identifiable QRS, P or T. Coarse VF responds better to defibrillation than fine VF, which can look like asystole.',
+        'Pulseless VT and VF are the shockable rhythms. Asystole and pulseless electrical activity (PEA) are not.',
+        'Asystole: no ventricular activity. Confirm in a second lead, turn the gain up and check that the leads are connected: fine VF and a loose lead can both look flat. P-wave asystole (ventricular standstill) shows P waves with no QRS.',
+        'PEA is an organised rhythm on the monitor without a pulse. The ECG can look nearly normal; the rhythm does not tell you it is PEA, the pulse check does. Look for the reversible causes (the Hs and Ts).'
+      ],
+      criteria: ['vf.pattern', 'asystole'],
+      vignette: 'Invented case: a 59-year-old collapses in the hospital car park. A nurse starts compressions; the defibrillator pads show a chaotic, irregular trace with no recognisable complexes.',
+      next: { points: [
+        'VF or pulseless VT: high-quality CPR, defibrillate as soon as possible (biphasic energy per the manufacturer, often 120-200 J), resume CPR at once. Adrenaline 1 mg every 3-5 minutes after the second shock; amiodarone 300 mg (then 150 mg) or lidocaine for refractory VF.',
+        'Asystole or PEA: CPR, adrenaline 1 mg as soon as possible and every 3-5 minutes, and search for reversible causes (hypovolaemia, hypoxia, acidosis, hyper- or hypokalaemia, hypothermia, tension pneumothorax, tamponade, toxins, thrombosis).',
+        'Children: 2 J/kg for the first shock, 4 J/kg for the second, adrenaline 0.01 mg/kg (PALS).'
+      ], sources: ['panchal2020', 'topjian2020'] },
+      confusers: ['torsades', 'vt', 'af', 'chb'],
+      concepts: [
+        { q: 'Which rhythm is NOT shockable?', options: ['Asystole', 'Ventricular fibrillation', 'Pulseless VT', 'Pulseless torsades'], answer: 0,
+          why: 'Shocks treat disorganised or re-entrant ventricular activity. Asystole has nothing to reorganise; it needs CPR, adrenaline and the reversible causes.', focus: { lead: 'II', phase: 'qrs' } },
+        { q: 'The monitor shows a flat line. Before calling asystole you should...', options: ['check a second lead, the gain and the connections', 'shock once to be sure', 'give amiodarone', 'stop CPR for one minute'], answer: 0,
+          why: 'Fine VF can look flat in one lead, and a disconnected lead is flat too. Check quickly without long pauses in compressions.', focus: { lead: 'II', phase: 'qrs' } }
+      ] },
+
+    // ======================= TIER 3: CONDUCTION =======================
+    { id: 'avb1', tier: 3, title: 'First-degree AV block', short: 'Every P conducts, but late.',
+      presets: ['avb1'],
+      focus: { lead: 'II', phase: 'p', note: 'The P loop finishes, then the vector waits at the origin for longer than usual before the QRS loop starts.' },
+      teach: [
+        'PR over 200 ms with every P wave followed by a QRS. It is a delay, not a block: usually in the AV node, sometimes in the His-Purkinje system.',
+        'With a narrow QRS the delay is almost always in the AV node. With a bundle branch block, part of it may be lower down.',
+        'Common causes: increased vagal tone (athletes, sleep), AV-nodal drugs, inferior ischaemia, degenerative conduction disease, myocarditis, Lyme disease, and electrolyte disorders.',
+        'A very long PR (over 300 ms) can make the atria contract against closed AV valves and cause symptoms like pacemaker syndrome.'
+      ],
+      criteria: ['pr.long', 'p.sinus', 'qrs.narrow'],
+      vignette: 'Invented case: a 66-year-old on diltiazem for rate control has a routine ECG. PR 280 ms, every P conducted, narrow QRS. They feel well.',
+      next: { points: [
+        'Usually no treatment: review drugs that slow the AV node and look for reversible causes.',
+        'Pacing is reasonable only for marked first-degree block (usually PR over 300 ms) with symptoms clearly due to it.',
+        'With bifascicular block or a new conduction problem after an MI, watch for progression.'
+      ], sources: ['kusumoto2018'] },
+      confusers: ['normal', 'mobitz1', 'wpw', 'junctional'],
+      concepts: [
+        { q: 'PR 260 ms, every P conducted, narrow QRS. Where is the delay most likely?', options: ['AV node', 'Right bundle branch', 'Left anterior fascicle', 'Sinus node'], answer: 0,
+          why: 'Most of the normal PR is AV node delay, and a narrow QRS means the bundles below conduct normally.', focus: { lead: 'II', phase: 'p' } }
+      ] },
+
+    { id: 'mobitz', tier: 3, title: 'Second-degree AV block: Mobitz I and II', short: 'The PR before the dropped beat tells you where the block is.',
+      presets: ['mobitz1', 'mobitz2'],
+      focus: { lead: 'II', phase: 'p', note: 'Step through a group of beats: in Mobitz I the wait at the origin grows each beat until a P loop has no QRS loop after it.' },
+      teach: [
+        'Mobitz I (Wenckebach): the PR lengthens from beat to beat until a P wave is not conducted; the PR after the pause is the shortest. The R-R intervals shorten through the group (the increments get smaller), giving grouped beating.',
+        'Mobitz I is usually in the AV node, often vagal or drug-related, and rarely progresses. It is normal in sleep and in athletes.',
+        'Mobitz II: the PR is constant before and after a P that suddenly fails to conduct. The block is below the AV node (His-Purkinje), so the QRS is usually wide, and it can progress to complete heart block without warning.',
+        'Compare the PR right before and right after the dropped P: if they are the same, think Mobitz II.'
+      ],
+      criteria: ['avb.mobitz1', 'avb.mobitz2'],
+      vignette: 'Invented case: a 74-year-old with known RBBB has two episodes of near-fainting. The ECG shows a constant PR of 170 ms, then a P wave with no QRS after it, every fourth beat.',
+      next: { points: [
+        'Mobitz I: usually observe; review AV-nodal drugs. Atropine if symptomatic.',
+        'Mobitz II: a permanent pacemaker is recommended even without symptoms when no reversible cause is found. Keep transcutaneous pacing ready; atropine is unlikely to help an infranodal block.',
+        'Look for reversible causes in both (ischaemia, drugs, hyperkalaemia, Lyme disease).'
+      ], sources: ['kusumoto2018', 'panchal2020'] },
+      confusers: ['avb-2to1', 'pac', 'chb', 'avb1'],
+      concepts: [
+        { q: 'The PR is 180, 240, 280 ms, then a P is dropped, then the PR is 180 ms again. This is...', options: ['Mobitz I', 'Mobitz II', 'Complete heart block', 'First-degree AV block'], answer: 0,
+          why: 'Progressive PR lengthening ending in a dropped beat, with a shorter PR after the pause, is Wenckebach.', focus: { lead: 'II', phase: 'p' } },
+        { q: 'Why does Mobitz II need a pacemaker even when the patient feels well?', options: ['The block is below the AV node and can suddenly become complete', 'It always causes AF', 'It means an MI', 'Atropine cures it'], answer: 0,
+          why: 'Infranodal block has unreliable, slow escape rhythms and can progress to complete heart block and asystole without warning.', focus: { lead: 'V1', phase: 'qrs' } }
+      ] },
+
+    { id: 'avb-2to1', tier: 3, title: '2:1 AV block: which one is it?', short: 'With only one PR before each drop, Mobitz I and II look the same.',
+      presets: ['avb-2to1'],
+      focus: { lead: 'II', phase: 'p', note: 'Every second P loop has no QRS loop after it; the conducted PR is constant, so the PR trend cannot tell you the level.' },
+      teach: [
+        '2:1 AV block conducts every other P. There is never more than one conducted PR in a row, so you cannot see whether the PR lengthens before the drop: it is neither Mobitz I nor Mobitz II by definition.',
+        'Clues to the level: a narrow QRS and a long PR in the conducted beats favour the AV node; a wide QRS (bundle branch block) and a normal PR favour infranodal block.',
+        'Manoeuvres: atropine or exercise speeds the atria and improves AV-nodal conduction (the block may become 3:2 Wenckebach), but can make infranodal block worse. Vagal manoeuvres do the opposite.',
+        'Longer recordings often reveal the answer: a stretch of Wenckebach elsewhere means a nodal block.'
+      ],
+      criteria: ['avb.2to1', 'qrs.narrow'],
+      vignette: 'Invented case: a 70-year-old is dizzy. The atrial rate is 84 and the ventricular rate 42, with every second P not conducted. The QRS is narrow and the conducted PR is 170 ms.',
+      next: { points: [
+        'Treat symptomatic bradycardia per ACLS (atropine, then pacing or an infusion).',
+        'Look for reversible causes and get a longer recording (telemetry, ambulatory monitor) to find the level.',
+        'If the level is infranodal, or it cannot be determined and the patient has symptoms, pacing is usually indicated; an EP study can settle doubtful cases.'
+      ], sources: ['kusumoto2018', 'panchal2020'] },
+      confusers: ['mobitz1', 'mobitz2', 'sinus-brady', 'chb'],
+      concepts: [
+        { q: 'In 2:1 block, which finding favours an infranodal (His-Purkinje) level?', options: ['A wide QRS with bundle branch block', 'A narrow QRS', 'A long conducted PR', 'Improvement with atropine'], answer: 0,
+          why: 'Disease low in the conduction system often shows as bundle branch block. Narrow QRS, long PR and response to atropine favour the AV node.', focus: { lead: 'V1', phase: 'qrs' } }
+      ] },
+
+    { id: 'chb', tier: 3, title: 'Complete heart block', short: 'Atria and ventricles each keep their own time.',
+      presets: ['chb', 'chb-junctional'],
+      focus: { lead: 'II', phase: 'p', note: 'P loops come and go at their own rate; QRS loops come at theirs, and the gap between them keeps changing.' },
+      teach: [
+        'No atrial impulse reaches the ventricles. The P waves march through at their own regular rate and the QRS complexes at theirs, slower, so the PR varies at random: AV dissociation with an atrial rate faster than the ventricular rate.',
+        'The escape rhythm shows the level. A narrow escape at 40-60 comes from the junction (block in the AV node, often reversible, e.g. inferior MI or drugs). A wide escape at 20-40 comes from the ventricles (block below the His bundle): slower, less reliable and more dangerous.',
+        'Not all AV dissociation is heart block. If the ventricular rate is faster than the atrial rate (an accelerated junctional rhythm or VT), the atria are not being blocked: they are being outrun.',
+        'Causes: degenerative conduction disease, inferior or anterior MI, drugs, hyperkalaemia, Lyme disease, infiltrative disease, cardiac surgery and congenital block (maternal anti-Ro antibodies).'
+      ],
+      criteria: ['avb.complete'],
+      vignette: 'Invented case: an 83-year-old is brought in after a fall. Pulse 36, BP 92/50, drowsy. The ECG shows P waves at 78 and wide QRS complexes at 36, unrelated to each other.',
+      next: { points: [
+        'Unstable: transcutaneous pacing, or an adrenaline (2-10 mcg/min) or dopamine (5-20 mcg/kg/min) infusion; atropine may be tried but often fails in infranodal block. Arrange transvenous pacing.',
+        'Treat reversible causes: hyperkalaemia, drug toxicity (beta-blockers, calcium-channel blockers, digoxin), ischaemia, Lyme disease.',
+        'Without a reversible cause, a permanent pacemaker is indicated.'
+      ], sources: ['panchal2020', 'kusumoto2018'] },
+      confusers: ['avb-2to1', 'mobitz2', 'junctional', 'sinus-brady'],
+      concepts: [
+        { q: 'P waves at 80, QRS at 36, wide, and the PR varies at random. The escape focus is...', options: ['ventricular', 'junctional', 'sinus', 'atrial'], answer: 0,
+          why: 'A wide escape at 20-40 per minute comes from the ventricles: the block is below the His bundle.', focus: { lead: 'II', phase: 'qrs' } }
+      ] },
+
+    { id: 'bbb', tier: 3, title: 'Bundle branch blocks', short: 'RBBB and LBBB: which ventricle is late, and how it shows.',
+      presets: ['rbbb', 'lbbb'],
+      focus: { lead: 'V1', phase: 'qrs', note: 'In RBBB the loop ends with a slow segment pointing right and forward (the R\' in V1); in LBBB the whole loop is slow and points left and backward.' },
+      teach: [
+        'Right bundle branch block: the left ventricle activates normally, then the right ventricle late and slowly. The late force points right and anterior: rsR\' in V1-V2, a wide S in I and V6, QRS 120 ms or more. The T is opposite the terminal force in V1-V3.',
+        'Left bundle branch block: the septum activates right to left (so the normal small septal q in I, V5 and V6 disappears), then the left ventricle slowly. Broad, notched R in I, aVL, V5 and V6; QS or rS in V1-V2; QRS 120 ms or more (strict criteria: 140 ms in men, 130 ms in women, with mid-QRS notching).',
+        'Both have secondary ST-T changes pointing opposite the main QRS deflection. That is expected, and it is why LBBB hides ischaemia (Sgarbossa criteria look for changes in the wrong direction).',
+        'QRS 110-119 ms with the same shape: incomplete bundle branch block.'
+      ],
+      criteria: ['rbbb.v1', 'rbbb.s', 'lbbb.lateral', 'lbbb.v1', 'lbbb.strict'],
+      vignette: 'Invented case: a 67-year-old with exertional breathlessness has a new ECG: QRS 155 ms, broad notched R waves in I, aVL, V5 and V6, QS in V1. Their ECG a year ago had a narrow QRS.',
+      next: { points: [
+        'New LBBB: echocardiography to look for structural heart disease. With symptoms of ischaemia, follow the ACS pathway and use Sgarbossa-type criteria; new LBBB alone is no longer treated as a STEMI equivalent.',
+        'LBBB with heart failure and reduced ejection fraction: consider cardiac resynchronisation therapy.',
+        'Isolated RBBB in a well person is usually benign; new RBBB with chest pain or breathlessness should prompt you to consider pulmonary embolism or anterior ischaemia.'
+      ], sources: ['surawicz2009', 'kusumoto2018', 'strauss2011'] },
+      confusers: ['wpw', 'lvh', 'vt', 'paced'],
+      concepts: [
+        { q: 'rsR\' in V1 and a wide S in I and V6 with QRS 140 ms is...', options: ['RBBB', 'LBBB', 'LAFB', 'WPW'], answer: 0,
+          why: 'The late, slow right ventricular force points right and forward: an R\' in V1 and a slurred S in the left-sided leads.', focus: { lead: 'V1', phase: 'qrs' } },
+        { q: 'Why is there no septal q wave in V6 in LBBB?', options: ['The septum is activated from right to left', 'The left ventricle is hypertrophied', 'The right bundle is blocked too', 'The atria are enlarged'], answer: 0,
+          why: 'Normally the septum is activated left to right, giving a small q in the left leads. In LBBB it is activated from the right, so the first force already points left.', focus: { lead: 'V6', phase: 'qrs' } }
+      ] },
+
+    { id: 'fascicular', tier: 3, title: 'Fascicular blocks', short: 'LAFB and LPFB: axis shifts with a nearly normal QRS width.',
+      presets: ['lafb', 'lpfb'],
+      focus: { lead: 'aVL', phase: 'qrs', note: 'In LAFB the loop starts down and right, then swings up and left: a small r then deep S inferiorly, q then tall R in aVL.' },
+      teach: [
+        'The left bundle divides into an anterior and a posterior fascicle. Block of one makes the left ventricle activate from the other, swinging the frontal axis without widening the QRS much (usually under 120 ms).',
+        'Left anterior fascicular block: axis -45 to -90, qR in aVL (R peak time 45 ms or more), rS in II, III and aVF. It is common, often from degenerative disease, hypertension or ischaemia.',
+        'Left posterior fascicular block: axis +90 to +180, rS in I and aVL, qR in III and aVF. It is rare and is a diagnosis of exclusion: first rule out RV hypertrophy, a vertical heart in a thin person, and lateral MI.',
+        'A fascicular block on its own causes no symptoms. Its importance is what it says about the rest of the conduction system.'
+      ],
+      criteria: ['axis.lafb', 'lafb.morph', 'axis.lpfb', 'lpfb.morph'],
+      vignette: 'Invented case: a 72-year-old with hypertension has an axis of -60 with qR in aVL and rS in II, III and aVF. QRS 100 ms. No symptoms.',
+      next: { points: [
+        'Isolated LAFB or LPFB: no treatment. Look for associated disease (hypertension, ischaemia, cardiomyopathy).',
+        'LPFB: exclude RVH, lateral infarction and a vertical heart before naming it.',
+        'With RBBB or a long PR, see bifascicular block.'
+      ], sources: ['surawicz2009', 'kusumoto2018'] },
+      confusers: ['normal', 'rvh', 'lbbb', 'stemi-inferior'],
+      concepts: [
+        { q: 'Axis -65, qR in aVL, rS in II, III and aVF, QRS 100 ms. This is...', options: ['Left anterior fascicular block', 'Left posterior fascicular block', 'Left bundle branch block', 'Inferior MI'], answer: 0,
+          why: 'Marked left axis with qR in aVL and rS inferiorly, without a wide QRS, is LAFB. An inferior MI would show Q waves (QS or Qr), not an initial r, in the inferior leads.', focus: { lead: 'aVF', phase: 'qrs' } }
+      ] },
+
+    { id: 'bifascicular', tier: 3, title: 'Bifascicular and "trifascicular" block', short: 'Two of three fascicles blocked: who needs a pacemaker?',
+      presets: ['bifascicular', 'trifascicular'],
+      focus: { lead: 'V1', phase: 'qrs', note: 'The loop combines RBBB\'s late rightward force with LAFB\'s superior swing.' },
+      teach: [
+        'Bifascicular block: RBBB with LAFB (common) or RBBB with LPFB (less common). Only one fascicle still conducts to the ventricles. LBBB alone is sometimes counted too.',
+        '"Trifascicular block" is often used for bifascicular block plus first-degree AV block. The name is loose: the long PR is usually in the AV node, not proof that the last fascicle is diseased. True trifascicular block is alternating bundle branch block.',
+        'Most asymptomatic people with bifascicular block progress to complete heart block only slowly. Syncope changes everything: it may be intermittent complete heart block.',
+        'Alternating bundle branch block (RBBB on one ECG, LBBB on another) means disease in all three fascicles and needs a pacemaker.'
+      ],
+      criteria: ['rbbb.v1', 'axis.lafb', 'pr.long'],
+      vignette: 'Invented case: a 79-year-old fainted without warning while sitting. Their ECG shows RBBB with left axis deviation and a PR of 240 ms. Between attacks they feel well.',
+      next: { points: [
+        'Asymptomatic bifascicular block (with or without first-degree AV block): no pacing.',
+        'Syncope with bifascicular block: look for intermittent high-grade block (prolonged monitoring, or an EP study: an HV interval of 70 ms or more, or infranodal block, supports pacing).',
+        'Alternating bundle branch block: permanent pacemaker.'
+      ], sources: ['kusumoto2018'] },
+      confusers: ['rbbb', 'lafb', 'lbbb', 'mobitz2'],
+      concepts: [
+        { q: 'An asymptomatic person has RBBB, LAFB and a PR of 240 ms. They need...', options: ['No pacemaker; follow up and investigate any syncope', 'An immediate permanent pacemaker', 'Atropine', 'An ICD'], answer: 0,
+          why: 'Without symptoms or documented high-grade block, pacing is not indicated. Syncope or alternating bundle branch block would change that.', focus: { lead: 'V1', phase: 'qrs' } }
+      ] },
+
+    { id: 'paced', tier: 3, title: 'Paced rhythms', short: 'Spikes, capture and what a paced QRS should look like.',
+      presets: ['paced', 'paced-ddd'],
+      focus: { lead: 'V1', phase: 'qrs', note: 'A right ventricular apical lead starts activation low on the right: the loop runs up and to the left, LBBB-like with a superior axis.' },
+      teach: [
+        'A pacing spike is a narrow vertical line. After an atrial spike you should see a P wave; after a ventricular spike, a wide QRS (capture). The paced QRS from the right ventricular apex looks like LBBB with left axis deviation, with secondary ST-T changes.',
+        'Dual-chamber (DDD) pacing: atrial spike, P, a programmed AV delay, ventricular spike, QRS. If the patient\'s own P or QRS comes first, the pacemaker holds back (sensing), so not every beat needs a spike.',
+        'Problems: failure to capture (a spike with no P or QRS after it), failure to pace (an expected spike missing), undersensing (spikes landing on top of the patient\'s own beats) and oversensing (pauses because the device sees noise as beats).',
+        'Conduction-system pacing (His bundle or left bundle area) gives a much narrower QRS than RV apical pacing.'
+      ],
+      criteria: ['paced.v', 'paced.av'],
+      vignette: 'Invented case: an 86-year-old with a pacemaker for complete heart block feels faint. Their ECG shows ventricular spikes at 70 per minute, but some spikes are not followed by a QRS.',
+      next: { points: [
+        'Failure to capture or sense: get the device interrogated (cardiology or the manufacturer\'s representative); check electrolytes, ischaemia and lead position (chest X-ray).',
+        'If the patient is unstable from loss of capture, use transcutaneous pacing.',
+        'A magnet over most pacemakers gives asynchronous pacing at a fixed rate; it does not interrogate or reprogram the device.',
+        'Ischaemia in a paced rhythm: use modified Sgarbossa-type criteria, as for LBBB.'
+      ], sources: ['kusumoto2018'] },
+      confusers: ['lbbb', 'vt', 'chb', 'avb1'],
+      concepts: [
+        { q: 'A pacing spike with no QRS after it, while the ventricles are not refractory, is...', options: ['Failure to capture', 'Failure to sense', 'Oversensing', 'Normal pacing'], answer: 0,
+          why: 'The device fired but the myocardium did not respond. Causes include lead displacement, a rising threshold (ischaemia, electrolytes, drugs) and battery depletion.', focus: { lead: 'II', phase: 'qrs' } },
+        { q: 'Why does a right ventricular apical paced QRS look like LBBB?', options: ['The right ventricle is activated first and the left ventricle late', 'The left bundle is diseased', 'The pacemaker is in the left ventricle', 'It is a fusion beat'], answer: 0,
+          why: 'Activation starts at the right ventricular apex and spreads slowly to the left ventricle, just as in LBBB, and upward, giving a superior axis.', focus: { lead: 'V1', phase: 'qrs' } }
+      ] }
+  ];
+
+  const BY_ID = {};
+  T.forEach(function (t) { if (BY_ID[t.id]) throw new Error('Duplicate topic ' + t.id); BY_ID[t.id] = t; });
+  return { TIERS: TIERS, LIST: T, BY_ID: BY_ID, LABELS: LABELS };
+});
+
 // ---- vectorview/math.js ----
 /* vectorview/math: the arithmetic behind the vector view, kept free of the
    DOM so the tests can check it.
@@ -4379,6 +5068,157 @@ Vector.define('game/challenges', ['curriculum/presets'], function (PRE) {
   return { TYPES: TYPES, POOL: POOL, score: score, pick: pick, grade: grade, typeValid: typeValid };
 });
 
+// ---- game/quiz.js ----
+/* game/quiz: the questions at the end of each topic.
+
+   Pure functions: given a topic and a random source, build a short set of
+   questions. Strip questions use a synthetic strip from one of the topic's
+   presets, on a seed whose strip has been checked to meet that preset's
+   criteria, and every number in an answer comes from the app's own
+   measurement of that strip. Every answer carries the reason and where to look
+   in the vector view (lead and phase), so the feedback can show why, not only
+   right or wrong. */
+Vector.define('game/quiz', ['model/synth', 'model/measure', 'criteria', 'curriculum/presets', 'curriculum/topics'], function (SY, ME, C, PRE, TOP) {
+  'use strict';
+
+  const AXIS_BINS = [
+    { id: 'normal', label: 'Normal (-30 to +90)', test: function (a) { return a >= -30 && a <= 90; } },
+    { id: 'lad', label: 'Left axis deviation (-30 to -90)', test: function (a) { return a < -30 && a >= -90; } },
+    { id: 'rad', label: 'Right axis deviation (+90 to +180)', test: function (a) { return a > 90 && a <= 180; } },
+    { id: 'extreme', label: 'Extreme axis (-90 to -180)', test: function (a) { return a < -90 && a >= -180; } }
+  ];
+  const BOUNDS = [-30, 90, -90, 180, -180];
+
+  function shuffle(a, rand) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function withOptions(q, right, wrong, rand) {
+    const opts = shuffle([right].concat(wrong), rand);
+    q.options = opts;
+    q.answer = opts.indexOf(right);
+    return q;
+  }
+  function label(id) { return TOP.LABELS[id] || (PRE.BY_ID[id] ? PRE.BY_ID[id].title : id); }
+
+  // A seed whose strip meets the preset's own criteria (or null if none of the tries does).
+  function validStrip(presetId, rand, tries) {
+    const p = PRE.BY_ID[presetId];
+    for (let k = 0; k < (tries || 12); k++) {
+      const seed = 1 + Math.floor(rand() * 9999);
+      const strip = SY.synthesize(Object.assign(JSON.parse(JSON.stringify(p.params)), { seed: seed }));
+      const m = ME.measure(strip);
+      const r = C.evaluate(p.criteria, m, { sex: p.sex || 'M' });
+      if (r.every(function (x) { return x.pass; })) return { preset: presetId, seed: seed, strip: strip, m: m, results: r };
+    }
+    return null;
+  }
+
+  function dxQuestion(topic, s, rand) {
+    const right = label(s.preset);
+    const wrong = [];
+    shuffle(topic.confusers.concat(topic.presets).slice(), rand).forEach(function (id) {
+      const l = label(id);
+      if (wrong.length < 3 && l !== right && wrong.indexOf(l) < 0) wrong.push(l);
+    });
+    const why = s.results.map(function (r) { return r.title + ': ' + r.value + '.'; }).join(' ');
+    return withOptions({
+      kind: 'dx', prompt: 'What is the main finding on this ECG?', strip: { preset: s.preset, seed: s.seed },
+      why: PRE.BY_ID[s.preset].summary + ' Measured on this strip: ' + why, focus: topic.focus,
+      sources: s.results.map(function (r) { return r.source; })
+    }, right, wrong, rand);
+  }
+
+  function rateQuestion(topic, s, rand) {
+    const m = s.m;
+    if (m.rate == null || !(m.rate > 15)) return null;
+    const truth = Math.round(m.rate / 5) * 5;
+    const cand = [Math.round(truth / 2 / 5) * 5, Math.round(truth * 1.5 / 5) * 5, truth + 30, truth - 30, truth + 60, Math.round(truth * 2 / 5) * 5];
+    const wrong = [];
+    shuffle(cand, rand).forEach(function (x) {
+      if (wrong.length < 3 && x >= 20 && Math.abs(x - truth) >= 20 && wrong.every(function (w) { return Math.abs(w - x) >= 15; })) wrong.push(x);
+    });
+    if (wrong.length < 3) return null;
+    const howTo = m.chaotic
+      ? 'There are no separate beats to count, so the rate comes from the repeating cycle: about ' + Math.round(m.chaos.cycleMs) + ' ms per complex, and 60000 / ' + Math.round(m.chaos.cycleMs) + ' = ' + Math.round(m.rate) + ' per minute.'
+      : 'Count the QRS complexes in the 10-second rhythm strip (' + m.rhythm.qrsCount + ') and multiply by 6, or divide 300 by the large squares between two R waves. The measured mean R-R gives ' + Math.round(m.rate) + ' per minute.';
+    return withOptions({
+      kind: 'rate', prompt: 'About how fast is the ventricular rate?', strip: { preset: s.preset, seed: s.seed },
+      why: howTo, focus: { lead: 'II', phase: 'qrs', note: 'Each QRS loop is one ventricular beat.' }
+    }, truth + ' per minute', wrong.map(function (x) { return x + ' per minute'; }), rand);
+  }
+
+  function axisQuestion(topic, s, rand) {
+    const a = s.m.axis;
+    if (a == null || s.m.chaotic) return null;
+    if (BOUNDS.some(function (b) { return Math.abs(a - b) < 10; })) return null;   // too close to a boundary to ask fairly
+    const bin = AXIS_BINS.filter(function (b) { return b.test(a); })[0];
+    if (!bin) return null;
+    const I = s.m.leads.I.area, F = s.m.leads.aVF.area;
+    const sign = function (x) { return x >= 0 ? 'positive' : 'negative'; };
+    return withOptions({
+      kind: 'axis', prompt: 'Where is the frontal QRS axis?', strip: { preset: s.preset, seed: s.seed },
+      why: 'The QRS is ' + sign(I) + ' in lead I and ' + sign(F) + ' in aVF; the measured axis is ' + Math.round(a) + ' degrees.' +
+        (bin.id === 'lad' ? ' Lead II is negative too, which puts it beyond -30.' : ''),
+      focus: { lead: 'I', phase: 'qrs', note: 'Lead I says left or right, aVF says up or down.' }
+    }, bin.label, AXIS_BINS.filter(function (b) { return b !== bin; }).map(function (b) { return b.label; }), rand);
+  }
+
+  function conceptQuestion(topic, c, rand) {
+    const right = c.options[c.answer];
+    return withOptions({ kind: 'concept', prompt: c.q, why: c.why, focus: c.focus || topic.focus, strip: null },
+      right, c.options.filter(function (o, i) { return i !== c.answer; }), rand);
+  }
+
+  /* A set of n questions for a topic: diagnosis from a strip, a rate or axis
+     question on a strip, and the topic's written questions, interleaved. */
+  function build(topicId, rand, n) {
+    const topic = TOP.BY_ID[topicId];
+    if (!topic) throw new Error('Unknown topic ' + topicId);
+    n = n || 5;
+    const strips = [];
+    shuffle(topic.presets.slice(), rand).forEach(function (id) { const s = validStrip(id, rand); if (s) strips.push(s); });
+    const concepts = shuffle(topic.concepts.slice(), rand);
+    const qs = [];
+    let si = 0, ci = 0, k = 0;
+    const plan = ['dx', 'concept', 'measure', 'dx', 'concept', 'concept'];
+    while (qs.length < n && k < 20) {
+      const kind = plan[k % plan.length]; k++;
+      let q = null;
+      if (kind === 'dx' && strips.length) q = dxQuestion(topic, strips[si++ % strips.length], rand);
+      else if (kind === 'measure' && strips.length) {
+        const s = strips[si % strips.length];
+        q = rand() < 0.5 ? (axisQuestion(topic, s, rand) || rateQuestion(topic, s, rand)) : (rateQuestion(topic, s, rand) || axisQuestion(topic, s, rand));
+      } else if (kind === 'concept' && ci < concepts.length) q = conceptQuestion(topic, concepts[ci++], rand);
+      if (!q && strips.length && kind !== 'dx') q = dxQuestion(topic, strips[si++ % strips.length], rand);
+      if (q) { q.topic = topicId; qs.push(q); }
+    }
+    return qs;
+  }
+
+  function grade(q, choice) {
+    return { correct: choice === q.answer, answer: q.options[q.answer], why: q.why };
+  }
+
+  /* The moment in a strip that shows a phase best: a beat near the middle. */
+  function focusTime(strip, phase) {
+    const beats = strip.beats.filter(function (b) { return b.qrsOn > 0.3 && b.tOff < strip.duration - 0.2; });
+    if (!beats.length) return strip.duration / 2;
+    const mid = strip.duration / 2;
+    const b = beats.slice().sort(function (x, y) { return Math.abs(x.qrsOn - mid) - Math.abs(y.qrsOn - mid); })[0];
+    if (phase === 'p') {
+      const prev = strip.beats[strip.beats.indexOf(b) - 1];
+      const a = strip.atrial.filter(function (x) { return x.t < b.qrsOn - 0.04 && (!prev || x.t > prev.qrsOff); }).pop();
+      return a ? a.t + a.dur * 0.5 : b.qrsOn - 0.02;
+    }
+    if (phase === 'st') return b.tOn - b.qrsOff > 0.03 ? (b.qrsOff + b.tOn) / 2 : b.qrsOff + 0.02;
+    if (phase === 't') return b.tEnd - b.tOn > 0.02 ? b.tOn + 0.55 * (b.tEnd - b.tOn) : b.qrsOff;
+    return b.qrsOn + 0.4 * (b.qrsOff - b.qrsOn);
+  }
+
+  return { build: build, grade: grade, focusTime: focusTime, validStrip: validStrip, AXIS_BINS: AXIS_BINS };
+});
+
 // ---- storage/store.js ----
 /* storage/store: a small key-value interface (get / set / export / import as
    a JSON file). Today it keeps everything in this browser's localStorage under
@@ -4428,6 +5268,269 @@ Vector.define('storage/store', [], function () {
   return { create: create, getTheme: getTheme, setTheme: setTheme };
 });
 
+// ---- ui/curriculum.js ----
+/* ui/curriculum: the Lessons card. Tier tabs, a tile per topic, the lesson
+   (teaching text, criteria with their sources, an invented case, "What would
+   you do next?") and its challenge. Strip questions draw their own 12-lead;
+   after each answer "See why in the vector view" loads that strip into the
+   main viewer with the lead and the moment that explain it, paused. */
+Vector.define('ui/curriculum', ['curriculum/topics', 'curriculum/presets', 'criteria', 'game/quiz', 'model/synth', 'model/rhythm', 'ecgpaper/paper'],
+function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
+  'use strict';
+
+  const PHASE_WORD = { p: 'P wave', qrs: 'QRS', st: 'ST segment', t: 'T wave' };
+
+  /* api: { el, store, theme() -> 'modern'|'terminal', study(presetId, seed, focus), reducedMotion } */
+  function create(api) {
+    const el = api.el, store = api.store;
+    const rand = RH.rng((Date.now() & 0xffffff) + 7);
+    let tier = store.get('lessonTier', 1);
+    let topic = null, quiz = null, qi = 0, score = 0, answered = false, drawn = null;
+
+    const tabs = {}, panelId = 'lesson-tiles';
+    const tabRow = el('div', { class: 'tier-tabs', role: 'tablist', 'aria-label': 'Tiers' });
+    TOP.TIERS.forEach(function (t) {
+      tabs[t.n] = el('button', { class: 'tier-tab', type: 'button', role: 'tab', id: 'tier-tab-' + t.n, 'aria-controls': panelId,
+        onclick: function () { setTier(t.n, true); }, onkeydown: tabKey }, [el('span', { class: 'tier-n', text: 'Tier ' + t.n }), el('span', { text: t.title })]);
+      tabRow.appendChild(tabs[t.n]);
+    });
+    const blurb = el('p', { class: 'small tier-blurb' });
+    const tiles = el('div', { class: 'topic-grid', id: panelId, role: 'tabpanel' });
+    const lesson = el('div', { class: 'lesson', hidden: true, tabindex: '-1' });
+    const back = el('button', { class: 'btn return-lesson', type: 'button', hidden: true, onclick: returnToLesson, text: '‹ Back to the lesson' });
+
+    const card = el('section', { class: 'card learn', 'aria-labelledby': 'learn-title' }, [
+      el('div', { class: 'learn-head' }, [
+        el('h2', { id: 'learn-title', text: 'Lessons' }),
+        el('p', { class: 'small', text: 'Tiers 1 to 3: foundations, rhythms and conduction. Each topic teaches, shows the strips, gives a short challenge, and points to what you would do next. Every tracing is synthetic and every case is invented.' })
+      ]),
+      tabRow, blurb, tiles, lesson
+    ]);
+    document.body.appendChild(back);
+
+    function tabKey(e) {
+      const n = TOP.TIERS.length;
+      let k = null;
+      if (e.key === 'ArrowRight') k = tier % n + 1;
+      else if (e.key === 'ArrowLeft') k = (tier + n - 2) % n + 1;
+      if (k) { e.preventDefault(); setTier(k, true); tabs[k].focus(); }
+    }
+    function best() { return store.get('topicBest', {}); }
+
+    function setTier(n, fromUser) {
+      tier = n;
+      store.set('lessonTier', n);
+      Object.keys(tabs).forEach(function (k) {
+        const on = +k === n;
+        tabs[k].setAttribute('aria-selected', on ? 'true' : 'false');
+        tabs[k].tabIndex = on ? 0 : -1;
+      });
+      tiles.setAttribute('aria-labelledby', 'tier-tab-' + n);
+      blurb.textContent = TOP.TIERS.filter(function (t) { return t.n === n; })[0].blurb;
+      tiles.textContent = '';
+      const b = best();
+      TOP.LIST.filter(function (t) { return t.tier === n; }).forEach(function (t) {
+        const sc = b[t.id];
+        tiles.appendChild(el('button', { class: 'topic-tile' + (topic && topic.id === t.id ? ' current' : ''), type: 'button', onclick: function () { openTopic(t.id, true); } }, [
+          el('span', { class: 'topic-title', text: t.title }),
+          el('span', { class: 'topic-short', text: t.short }),
+          el('span', { class: 'topic-best' + (sc != null ? (sc.score === sc.of ? ' full' : '') : ' none'), text: sc != null ? 'Best ' + sc.score + ' / ' + sc.of : 'Not tried yet' })
+        ]));
+      });
+      if (fromUser && topic && topic.tier !== n) closeTopic();
+    }
+
+    function sourceList(keys) {
+      const seen = [];
+      keys.forEach(function (k) { if (seen.indexOf(k) < 0) seen.push(k); });
+      return el('ol', { class: 'sources' }, seen.map(function (k) { return el('li', { text: CR.SOURCES[k] }); }));
+    }
+
+    function openTopic(id, focusIt) {
+      topic = TOP.BY_ID[id];
+      if (!topic) return;
+      store.set('lessonTopic', id);
+      if (topic.tier !== tier) setTier(topic.tier, false);
+      Array.prototype.forEach.call(tiles.children, function (b, i) { b.classList.toggle('current', TOP.LIST.filter(function (t) { return t.tier === tier; })[i].id === id); });
+      quiz = null;
+      lesson.textContent = '';
+      lesson.hidden = false;
+      const crit = topic.criteria.map(function (id) { const c = CR.BY_ID[id]; return { title: c.title, rule: c.rule, sourceText: CR.SOURCES[c.source] }; });
+      lesson.appendChild(el('div', { class: 'lesson-top' }, [
+        el('div', {}, [
+          el('p', { class: 'eyebrow-in', text: 'Tier ' + topic.tier + ' · ' + TOP.TIERS[topic.tier - 1].title }),
+          el('h3', { class: 'lesson-title', text: topic.title })
+        ]),
+        el('button', { class: 'btn', type: 'button', onclick: closeTopic, text: 'All topics' })
+      ]));
+      lesson.appendChild(el('div', { class: 'lesson-body' }, topic.teach.map(function (p) { return el('p', { text: p }); })));
+
+      // The strips, and where the vector view explains it.
+      lesson.appendChild(el('div', { class: 'lesson-strips' }, [
+        el('h4', { text: 'Study the strips' }),
+        el('p', { class: 'small', text: 'Loads the strip onto the paper and into the heart and vector views below.' }),
+        el('div', { class: 'row' }, topic.presets.map(function (pid) {
+          return el('button', { class: 'btn', type: 'button', onclick: function () { go(pid, null, null); }, text: PRE.BY_ID[pid].title });
+        })),
+        el('div', { class: 'focus-box' }, [
+          el('p', {}, [el('strong', { text: 'Look here: ' }), 'lead ' + topic.focus.lead + ', ' + PHASE_WORD[topic.focus.phase] + '. ' + topic.focus.note]),
+          el('button', { class: 'btn go', type: 'button', onclick: function () { go(topic.presets[0], null, topic.focus); }, text: 'Show me in the vector view' })
+        ])
+      ]));
+
+      // Criteria and their sources.
+      lesson.appendChild(el('details', { class: 'lesson-criteria' }, [
+        el('summary', { text: 'Criteria used here, with sources' }),
+        el('ul', { class: 'criteria' }, crit.map(function (c) {
+          return el('li', { class: 'none' }, [
+            el('strong', { text: c.title }), el('p', { class: 'rule', text: c.rule }), el('p', { class: 'source', text: 'Source: ' + c.sourceText })
+          ]);
+        }))
+      ]));
+
+      lesson.appendChild(el('aside', { class: 'vignette' }, [el('p', { text: topic.vignette })]));
+      lesson.appendChild(el('aside', { class: 'next-step' }, [
+        el('h4', { text: 'What would you do next?' }),
+        el('ul', {}, topic.next.points.map(function (p) { return el('li', { text: p }); })),
+        el('p', { class: 'small review-tag', text: 'Educational pointer, not a protocol: doses and thresholds summarise the guidelines below and await clinician review. Follow your local protocols and the current guideline.' }),
+        el('details', {}, [el('summary', { text: 'Sources' }), sourceList(topic.next.sources)])
+      ]));
+
+      const quizBox = el('div', { class: 'quiz', 'aria-live': 'polite' });
+      lesson.appendChild(quizBox);
+      if (io) { io.disconnect(); io.observe(quizBox); }
+      showQuizStart(quizBox);
+      if (focusIt) { lesson.focus({ preventScroll: true }); lesson.scrollIntoView({ behavior: api.reducedMotion ? 'auto' : 'smooth', block: 'start' }); }
+    }
+    function closeTopic() {
+      topic = null; quiz = null;
+      lesson.hidden = true; lesson.textContent = '';
+      store.set('lessonTopic', null);
+      setTier(tier, false);
+      tiles.scrollIntoView({ behavior: api.reducedMotion ? 'auto' : 'smooth', block: 'nearest' });
+    }
+
+    function showQuizStart(box) {
+      box.textContent = '';
+      const sc = best()[topic.id];
+      box.appendChild(el('h4', { text: 'Challenge' }));
+      box.appendChild(el('p', { class: 'small', text: 'Five questions: diagnoses on fresh synthetic strips, a measurement, and the ideas behind them. ' + (sc ? 'Your best: ' + sc.score + ' / ' + sc.of + ' (kept in this browser).' : '') }));
+      box.appendChild(el('button', { class: 'btn go', type: 'button', onclick: function () { startQuiz(box); }, text: 'Start the challenge' }));
+    }
+    function startQuiz(box) {
+      box.textContent = '';
+      box.appendChild(el('p', { class: 'small', text: 'Building strips…' }));
+      setTimeout(function () {
+        quiz = QZ.build(topic.id, rand, 5); qi = 0; score = 0;
+        showQuestion(box);
+      }, 20);
+    }
+
+    function stripCanvas(q) {
+      const p = PRE.BY_ID[q.strip.preset];
+      const strip = SY.synthesize(Object.assign(JSON.parse(JSON.stringify(p.params)), { seed: q.strip.seed }));
+      const canvas = el('canvas', { class: 'quiz-paper', role: 'img' });
+      const wrap = el('div', { class: 'paper-scroll quiz-scroll', tabindex: '0', 'aria-label': 'Twelve-lead ECG for this question. Scroll sideways to see all of it.' }, [canvas]);
+      drawn = { canvas: canvas, wrap: wrap, strip: strip };
+      return wrap;
+    }
+    function drawPaper() {
+      if (!drawn || !drawn.wrap.isConnected) return;
+      const lay = PAPER.layout(drawn.strip, 25, 10);
+      const w = drawn.wrap.clientWidth || 600;
+      const ppm = Math.max(2.8, Math.min(5, (w - 2) / lay.width));
+      PAPER.draw(drawn.canvas, drawn.strip, { pxPerMm: ppm, dpr: Math.min(3, window.devicePixelRatio || 1), theme: api.theme(), speed: 25, gain: 10 });
+      drawn.canvas.setAttribute('aria-label', 'Twelve-lead ECG at 25 mm/s and 10 mm/mV, with a lead II rhythm strip. The diagnosis is hidden until you answer.');
+    }
+
+    function showQuestion(box) {
+      const q = quiz[qi];
+      answered = false; drawn = null;
+      box.textContent = '';
+      box.appendChild(el('p', { class: 'quiz-progress', text: 'Question ' + (qi + 1) + ' of ' + quiz.length + ' · score ' + score }));
+      box.appendChild(el('h4', { class: 'quiz-q', text: q.prompt }));
+      if (q.strip) { box.appendChild(stripCanvas(q)); drawPaper(); }
+      const opts = el('div', { class: 'quiz-options', role: 'group', 'aria-label': 'Answers' });
+      const fb = el('div', { class: 'quiz-feedback' });
+      q.options.forEach(function (o, i) {
+        opts.appendChild(el('button', { class: 'quiz-opt', type: 'button', onclick: function () { answer(box, opts, fb, i); }, text: o }));
+      });
+      box.appendChild(opts);
+      box.appendChild(fb);
+      const first = opts.querySelector('button');
+      if (first && qi > 0) first.focus({ preventScroll: true });
+    }
+
+    function answer(box, opts, fb, i) {
+      if (answered) return;
+      answered = true;
+      const q = quiz[qi], g = QZ.grade(q, i);
+      if (g.correct) score++;
+      Array.prototype.forEach.call(opts.children, function (b, k) {
+        b.disabled = true;
+        if (k === q.answer) b.classList.add('right');
+        else if (k === i) b.classList.add('wrong');
+        if (k === i) b.setAttribute('aria-pressed', 'true');
+      });
+      fb.textContent = '';
+      fb.appendChild(el('p', { class: 'verdict ' + (g.correct ? 'ok' : 'no'), text: g.correct ? 'Correct.' : 'Not quite. The answer is: ' + g.answer + '.' }));
+      fb.appendChild(el('p', { text: g.why }));
+      const f = q.focus;
+      fb.appendChild(el('p', { class: 'small', text: 'Why, in the vector: lead ' + f.lead + ', ' + PHASE_WORD[f.phase] + '. ' + (f.note || topic.focus.note) }));
+      const last = qi === quiz.length - 1;
+      fb.appendChild(el('div', { class: 'row' }, [
+        el('button', { class: 'btn', type: 'button', onclick: function () { go(q.strip ? q.strip.preset : topic.presets[0], q.strip ? q.strip.seed : null, f); }, text: 'See why in the vector view' }),
+        el('button', { class: 'btn go', type: 'button', onclick: function () { if (last) finish(box); else { qi++; showQuestion(box); } }, text: last ? 'See my score' : 'Next question' })
+      ]));
+      fb.querySelector('.btn.go').focus({ preventScroll: true });
+    }
+
+    function finish(box) {
+      const b = best(), prev = b[topic.id];
+      const isBest = !prev || score > prev.score;
+      if (isBest) { b[topic.id] = { score: score, of: quiz.length }; store.set('topicBest', b); }
+      box.textContent = '';
+      box.appendChild(el('p', { class: 'quiz-score', text: score + ' / ' + quiz.length }));
+      box.appendChild(el('p', { text: (score === quiz.length ? 'Full marks. ' : '') + (isBest ? 'Saved as your best for this topic (in this browser).' : 'Your best is ' + prev.score + ' / ' + prev.of + '.') }));
+      box.appendChild(el('div', { class: 'row' }, [
+        el('button', { class: 'btn go', type: 'button', onclick: function () { startQuiz(box); }, text: 'New questions' }),
+        el('button', { class: 'btn', type: 'button', onclick: closeTopic, text: 'All topics' })
+      ]));
+      setTier(tier, false);
+      box.querySelector('.btn.go').focus({ preventScroll: true });
+    }
+
+    let returnTo = null;
+    function go(presetId, seed, focus) {
+      returnTo = document.activeElement;
+      api.study(presetId, seed, focus);
+      back.hidden = false;
+    }
+    function returnToLesson() {
+      back.hidden = true;
+      const target = lesson.hidden ? tiles : lesson;
+      target.scrollIntoView({ behavior: api.reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      if (returnTo && returnTo.isConnected) returnTo.focus({ preventScroll: true });
+    }
+    // Once the challenge is back on screen, the return button is not needed.
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+      if (es[es.length - 1].isIntersecting && !back.hidden) back.hidden = true;
+    }, { threshold: 0.15 }) : null;
+
+    setTier(tier, false);
+    const last = store.get('lessonTopic', null);
+    if (last && TOP.BY_ID[last]) openTopic(last, false);
+
+    return {
+      card: card,
+      redraw: function () { drawPaper(); },
+      openTopic: openTopic
+    };
+  }
+
+  return { create: create };
+});
+
 // ---- ui/app.js ----
 /* ui/app: the screen. One model drives everything: pick a preset, move a
    parameter or drag the mean QRS arrow, and the strip is re-synthesised,
@@ -4436,8 +5539,8 @@ Vector.define('storage/store', [], function () {
 Vector.define('ui/app', ['model/physiology', 'model/synth', 'model/measure', 'model/geometry', 'criteria', 'curriculum/presets',
   'ecgpaper/paper', 'ecgpaper/calipers', 'game/challenges', 'storage/store', 'model/rhythm',
   'vectorview/math', 'vectorview/view3d', 'vectorview/planes', 'vectorview/trace', 'vectorview/draw',
-  'heart/scene', 'heart/activation'],
-function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC) {
+  'heart/scene', 'heart/activation', 'ui/curriculum', 'game/quiz'],
+function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC, CU, QZ) {
   'use strict';
 
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -4575,6 +5678,13 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       ]),
       el('button', { class: 'btn', type: 'button', onclick: function () { S.seed = 1 + Math.floor(Math.random() * 9999); store.set('seed', S.seed); regen(); }, text: 'New strip' })
     ]);
+    // ---------- lessons (Tiers 1-3) ----------
+    const learn = CU.create({
+      el: el, store: store, reducedMotion: reducedMotion,
+      theme: function () { return theme; },
+      study: function (presetId, seed, focus) { study(presetId, seed, focus); }
+    });
+    main.appendChild(learn.card);
     main.appendChild(toolbar);
 
     // ---------- the 3D heart ----------
@@ -4625,11 +5735,13 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     const readout = el('p', { class: 'vv-readout' });
     const traceCanvas = el('canvas', { class: 'vv-trace', role: 'img' });
     let vvMain = null, keyP = null, keyT = null;
+    const vvLessonNote = el('p', { class: 'vv-lesson-note', hidden: true, role: 'status' });
     const gainNote = el('p', { class: 'vv-note vv-gain-note', text: 'The P and T loops are much smaller than the QRS loop, so they are drawn magnified by the factor shown, and the arrow grows by the same factor while it traces them. Voltages in the readout are true.' });
     const key = function (cls, text) { return el('span', { class: 'vv-key ' + cls }, [el('i', { 'aria-hidden': 'true' }), text]); };
     main.appendChild(el('section', { class: 'card vv-card', 'aria-labelledby': 'vv-title' }, [
       el('div', { class: 'vv-head' }, [
         el('h2', { id: 'vv-title', text: 'The heart vector' }),
+        vvLessonNote,
         el('p', { class: 'vv-intro', text: 'The arrow is the heart’s electrical vector at one instant. As the heart activates, its tip traces a loop: P, then QRS, then T. Every lead records the arrow’s shadow on that lead’s own axis, so an arrow pointing toward a lead’s positive end writes an upward deflection. Drag the thick QRS-axis arrow in either plane and all twelve leads on the paper change with it.' })
       ]),
       el('div', { class: 'vv-grid' }, [
@@ -4925,6 +6037,23 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       setThemeLabel();
       if (heart) heart.setTheme(theme);
       redraw();
+      learn.redraw();
+    }
+
+    // A lesson asks to show a strip: load it, and if it names a lead and a phase,
+    // pause on that moment in the vector view.
+    function study(presetId, seed, focus) {
+      loadPreset(presetId, seed);
+      vvLessonNote.hidden = !focus;
+      if (focus) {
+        selectLead(focus.lead);
+        setPlaying(false, false);
+        S.t = QZ.focusTime(S.strip, focus.phase);
+        renderVV();
+        vvLessonNote.textContent = 'From the lesson: lead ' + focus.lead + ' is highlighted and the playhead is paused on the ' + ({ p: 'P wave', qrs: 'QRS', st: 'ST segment', t: 'T wave' })[focus.phase] + '. ' + (focus.note || '') + ' Press Play or step through the beats to watch it happen.';
+      }
+      const target = focus ? document.querySelector('.vv-card') : document.querySelector('.paper-card');
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     }
 
     // ---------- the vector view ----------
@@ -5260,7 +6389,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     // Plays by itself unless the person asked for reduced motion or paused it last time.
     setPlaying(!reducedMotion && !store.get('vvPaused', false), false);
     let rt = 0;
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); else renderVV(); }, 120); });
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); else renderVV(); learn.redraw(); }, 120); });
   }
 
   return { start: start };

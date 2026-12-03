@@ -333,5 +333,63 @@ test('Phase 4 rhythms: the delta wave lengthens the initial QRS slur and the PR 
   assert(a.pr - b.pr >= 50 && b.qrs - a.qrs >= 40, 'PR ' + a.pr + ' -> ' + b.pr + ', QRS ' + a.qrs + ' -> ' + b.qrs);
 });
 
+// ---------- curriculum and quiz (phase 4) ----------
+const TOP = V.require('curriculum/topics');
+const QZ = V.require('game/quiz');
+const rngOf = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+test('Topics: Tiers 1-3 are covered, and every preset, criterion and source they name exists', () => {
+  assert(TOP.LIST.length >= 20, 'topic count ' + TOP.LIST.length);
+  [1, 2, 3].forEach((n) => assert(TOP.LIST.some((t) => t.tier === n), 'tier ' + n));
+  for (const t of TOP.LIST) {
+    t.presets.concat(t.confusers).forEach((id) => assert(PRE.BY_ID[id], t.id + ': unknown preset ' + id));
+    t.criteria.forEach((id) => assert(C.BY_ID[id], t.id + ': unknown criterion ' + id));
+    t.next.sources.forEach((k) => assert(C.SOURCES[k], t.id + ': unknown source ' + k));
+    assert(/^Invented case:/.test(t.vignette), t.id + ': vignette must say it is invented');
+    assert(t.teach.length >= 2 && t.next.points.length >= 1, t.id + ': teaching text and a next step');
+    assert(G.LEADS.includes(t.focus.lead) && ['p', 'qrs', 'st', 't'].includes(t.focus.phase), t.id + ': focus');
+    t.concepts.forEach((c, i) => {
+      assert(c.answer >= 0 && c.answer < c.options.length && new Set(c.options).size === c.options.length, t.id + ' concept ' + i + ': answer and options');
+      assert(c.why && c.why.length > 20, t.id + ' concept ' + i + ': explains why');
+    });
+    t.presets.forEach((id) => assert(TOP.LABELS[id], t.id + ': answer label for ' + id));
+  }
+});
+test('Topics: every Tier 1-3 rhythm preset is taught somewhere', () => {
+  const taught = new Set(TOP.LIST.flatMap((t) => t.presets));
+  const groups = ['Normal and rate', 'Normal variants', 'AV conduction', 'Bundle branches and fascicles', 'Rhythms'];
+  PRE.LIST.filter((p) => groups.includes(p.group)).forEach((p) => assert(taught.has(p.id), 'not taught: ' + p.id));
+});
+test('Quiz: every topic builds 5 answerable questions; strip answers come from strips that meet their criteria', () => {
+  for (const t of TOP.LIST) {
+    const qs = QZ.build(t.id, rngOf(t.id.length * 97 + 3), 5);
+    assert(qs.length === 5, t.id + ': got ' + qs.length + ' questions');
+    for (const q of qs) {
+      assert(q.options.length >= 2 && q.answer >= 0 && q.answer < q.options.length, t.id + ': answer index');
+      assert(new Set(q.options).size === q.options.length, t.id + ': duplicate options ' + q.options.join('|'));
+      assert(q.why && q.focus && G.LEADS.includes(q.focus.lead), t.id + ': feedback with a place to look');
+      if (q.strip) {
+        const p = PRE.BY_ID[q.strip.preset];
+        const m = M.measure(S.synthesize(Object.assign({}, p.params, { seed: q.strip.seed })));
+        const bad = C.evaluate(p.criteria, m, { sex: 'M' }).filter((x) => !x.pass);
+        assert(!bad.length, t.id + ' ' + q.strip.preset + ' seed ' + q.strip.seed + ': ' + bad.map((x) => x.id).join(','));
+        if (q.kind === 'rate') assert(Math.abs(parseInt(q.options[q.answer], 10) - m.rate) <= 3, t.id + ': rate answer matches the measurement');
+        if (q.kind === 'axis') assert(QZ.AXIS_BINS.find((b) => b.label === q.options[q.answer]).test(m.axis), t.id + ': axis answer matches the measurement');
+      }
+    }
+    assert(QZ.grade(qs[0], qs[0].answer).correct && !QZ.grade(qs[0], (qs[0].answer + 1) % qs[0].options.length).correct, t.id + ': grading');
+  }
+});
+test('Quiz: "see why" lands the playhead inside the phase it names', () => {
+  const s = S.synthesize({ rate: 72 });
+  const inBeat = (t, f) => s.beats.some(f);
+  assert(VM.phaseAt(s, QZ.focusTime(s, 'p')) === 'P wave', 'P: ' + VM.phaseAt(s, QZ.focusTime(s, 'p')));
+  assert(VM.phaseAt(s, QZ.focusTime(s, 'qrs')) === 'QRS', 'QRS');
+  assert(VM.phaseAt(s, QZ.focusTime(s, 'st')) === 'ST segment', 'ST: ' + VM.phaseAt(s, QZ.focusTime(s, 'st')));
+  assert(VM.phaseAt(s, QZ.focusTime(s, 't')) === 'T wave', 'T');
+  const vf = S.synthesize({ rhythm: 'vf' });
+  const t = QZ.focusTime(vf, 'qrs');
+  assert(t > 0 && t < vf.duration, 'VF focus inside the strip');
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -8,6 +8,7 @@
 "model/measure.js",
 "criteria.js",
 "curriculum/presets.js",
+"curriculum/topics.js",
 "vectorview/math.js",
 "vectorview/draw.js",
 "vectorview/view3d.js",
@@ -19,6 +20,8 @@
 "ecgpaper/paper.js",
 "ecgpaper/calipers.js",
 "game/challenges.js",
+"game/quiz.js",
 "storage/store.js",
+"ui/curriculum.js",
 "ui/app.js"
 ]
