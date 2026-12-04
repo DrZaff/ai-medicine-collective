@@ -55,6 +55,9 @@ Vector.define('criteria', [], function () {
     ommen2024: 'Ommen SR, Ho CY, Asif IM, et al. 2024 AHA/ACC/AMSSM/HRS/PACES/SCMR guideline for the management of hypertrophic cardiomyopathy. Circulation 2024;149:e1156-e1204.',
     konstantinides2019: 'Konstantinides SV, Meyer G, Becattini C, et al. 2019 ESC guidelines for the diagnosis and management of acute pulmonary embolism. Eur Heart J 2020;41:543-603.',
     rodger2000: 'Rodger M, Makropoulos D, Turek M, et al. Diagnostic value of the electrocardiogram in suspected pulmonary embolism. Am J Cardiol 2000;86:807-9.',
+    lindner2020: 'Lindner G, Burdmann EA, Clase CM, et al. Acute hyperkalemia in the emergency department: a summary from a Kidney Disease: Improving Global Outcomes conference. Eur J Emerg Med 2020;27:329-37. CLINICIAN REVIEW: confirm citation.',
+    lavonas2023: 'Lavonas EJ, Akpunonu PD, Arens AM, et al. 2023 American Heart Association focused update on the management of patients with cardiac arrest or life-threatening toxicity due to poisoning. Circulation 2023;148:e149-e184. CLINICIAN REVIEW: confirm citation.',
+    zeppenfeld2022: 'Zeppenfeld K, Tfelt-Hansen J, de Riva M, et al. 2022 ESC guidelines for the management of patients with ventricular arrhythmias and the prevention of sudden cardiac death. Eur Heart J 2022;43:3997-4126.',
     vector: 'Vector teaching threshold: no single guideline number exists for this feature. CLINICIAN REVIEW'
   };
 

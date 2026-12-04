@@ -14,7 +14,9 @@ Vector.define('vectorview/math', ['model/geometry', 'model/kernels', 'model/phys
      so pushing the three unit vectors through the electrode and cable code
      gives each lead's direction. With cables correct this equals
      G.LEAD_VECTORS; with a reversal, lead I points the other way, and so on. */
-  function effectiveLeadVectors(reversal) {
+  /* extras: right-sided or posterior leads to add (they come straight from
+     H in the model, so their vectors are fixed and cable swaps leave them be). */
+  function effectiveLeadVectors(reversal, extras) {
     const basis = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
     const e = {};
     const tmp = {};
@@ -25,6 +27,7 @@ Vector.define('vectorview/math', ['model/geometry', 'model/kernels', 'model/phys
     const leads = G.leadsFromElectrodes(e, reversal || 'none');
     const out = {};
     G.LEADS.forEach(function (k) { out[k] = [leads[k][0], leads[k][1], leads[k][2]]; });
+    (extras || []).forEach(function (k) { if (G.EXTRA_VECTORS[k]) out[k] = G.EXTRA_VECTORS[k].slice(); });
     return out;
   }
 

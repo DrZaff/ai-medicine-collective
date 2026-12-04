@@ -366,7 +366,8 @@ test('Quiz: every topic builds 5 answerable questions; strip answers come from s
     for (const q of qs) {
       assert(q.options.length >= 2 && q.answer >= 0 && q.answer < q.options.length, t.id + ': answer index');
       assert(new Set(q.options).size === q.options.length, t.id + ': duplicate options ' + q.options.join('|'));
-      assert(q.why && q.focus && G.LEADS.includes(q.focus.lead), t.id + ': feedback with a place to look');
+      const shown = (l) => G.LEADS.includes(l) || (G.EXTRA.includes(l) && !!PRE.BY_ID[t.presets[0]].params.leadSet);
+      assert(q.why && q.focus && shown(q.focus.lead), t.id + ': feedback with a place to look');
       if (q.strip) {
         const p = PRE.BY_ID[q.strip.preset];
         const m = M.measure(S.synthesize(Object.assign({}, p.params, { seed: q.strip.seed })));

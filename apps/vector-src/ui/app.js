@@ -86,7 +86,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       t: store.get('vvTime', 1.0), lead: store.get('vvLead', 'II'), vvRate: store.get('vvRate', 0.25),
       cyc: [], LV: null, targets: null, R: 1, trTable: null
     };
-    if (G.LEADS.indexOf(S.lead) < 0) S.lead = 'II';
+    if (G.LEADS.indexOf(S.lead) < 0 && G.EXTRA.indexOf(S.lead) < 0) S.lead = 'II';
     const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (!PRE.BY_ID[S.presetId]) S.presetId = 'normal';
     let theme = STORE.getTheme();
@@ -128,6 +128,8 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     const noiseBoxes = ['wander', 'hum', 'muscle'].map(function (k) {
       return el('input', { type: 'checkbox', id: 'noise-' + k, onchange: function (e) { S.params.noise[k] = e.target.checked; regen(true); } });
     });
+    const setSel = el('select', { id: 'lead-set', onchange: function () { S.params.leadSet = setSel.value; regen(); } });   // a view choice: the diagnosis stays
+    Object.keys(PAPER.LEAD_SETS).forEach(function (k) { setSel.appendChild(el('option', { value: k, text: PAPER.LEAD_SETS[k].label })); });
     const revSel = el('select', { id: 'reversal', onchange: function () { S.params.reversal = revSel.value; markCustom(); regen(); } });
     Object.keys(G.REVERSALS).forEach(function (k) { revSel.appendChild(el('option', { value: k, text: k === 'none' ? 'Cables correct' : 'Swap ' + k.replace('-', ' and ') })); });
 
@@ -203,7 +205,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     const scrub = el('input', { type: 'range', id: 'vv-scrub', min: 0, max: 10, step: 0.002, 'aria-label': 'Playhead: time in the strip', oninput: function () { S.t = +scrub.value; renderVV(); } });
     const timeOut = el('output', { class: 'vv-time', for: 'vv-scrub' });
     const chips = {};
-    G.LEADS.forEach(function (k) { chips[k] = el('button', { class: 'chip', type: 'button', 'aria-pressed': 'false', onclick: function () { selectLead(k); }, text: k }); });
+    G.LEADS.concat(G.EXTRA).forEach(function (k) { chips[k] = el('button', { class: 'chip', type: 'button', 'aria-pressed': 'false', onclick: function () { selectLead(k); }, text: k }); });
     const readout = el('p', { class: 'vv-readout' });
     const traceCanvas = el('canvas', { class: 'vv-trace', role: 'img' });
     let vvMain = null, keyP = null, keyT = null;
@@ -243,7 +245,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
         el('div', { class: 'vv-scrub' }, [scrub]),
         timeOut
       ]),
-      el('div', { class: 'vv-leads', role: 'group', 'aria-label': 'Lead to follow' }, [el('span', { class: 'small', text: 'Follow a lead:' })].concat(G.LEADS.map(function (k) { return chips[k]; }))),
+      el('div', { class: 'vv-leads', role: 'group', 'aria-label': 'Lead to follow' }, [el('span', { class: 'small', text: 'Follow a lead:' })].concat(G.LEADS.concat(G.EXTRA).map(function (k) { return chips[k]; }))),
       readout,
       el('div', { class: 'vv-trace-wrap' }, [traceCanvas]),
       gainNote
@@ -309,9 +311,10 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     const critList = el('ul', { class: 'criteria' });
     const critHead = el('h2', { text: 'Criteria for this strip' });
     const noiseNote = el('p', { class: 'small', hidden: true, text: 'Noise is on. The numbers come from the same strip without noise, which is also what the challenges grade against.' });
+    const localNote = el('p', { class: 'small', hidden: true, text: 'This strip has a local potential from the right ventricular outflow tract (the Brugada pattern or an epsilon wave). It shows in V1-V3 (and V3R-V4R) only: a single heart vector cannot carry it, so the vector and heart views leave it out.' });
     main.appendChild(el('div', { class: 'grid' }, [
       el('section', { class: 'card', 'aria-labelledby': 'meas-title' }, [
-        el('h2', { id: 'meas-title', text: 'What the app measures' }), measTable, noiseNote,
+        el('h2', { id: 'meas-title', text: 'What the app measures' }), measTable, noiseNote, localNote,
         el('details', {}, [el('summary', { text: 'Lead by lead' }), el('div', { class: 'table-scroll' }, [leadTable])])
       ]),
       el('section', { class: 'card', 'aria-label': 'Criteria and sources' }, [critHead, critList])
@@ -320,7 +323,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     const paramsWrap = el('div', { class: 'params' });
     const noiseFs = el('fieldset', { class: 'pgroup' }, [el('legend', { text: 'Noise and technique' })].concat(
       ['Baseline wander', '60 Hz hum', 'Muscle tremor'].map(function (lbl, i) { return el('label', { class: 'check' }, [noiseBoxes[i], ' ' + lbl]); }),
-      [field('Limb cables', revSel)]));
+      [field('Limb cables', revSel), field('Chest leads', setSel)]));
     main.appendChild(el('section', { class: 'card', 'aria-labelledby': 'param-title' }, [
       el('div', { class: 'row between' }, [
         el('h2', { id: 'param-title', text: 'Parameters' }),
@@ -414,6 +417,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       S.seed = seed != null ? seed : (p.params.seed || 1);
       presetSel.value = id;
       revSel.value = S.params.reversal;
+      setSel.value = S.params.leadSet;
       store.set('preset', id);
       buildParams();
       regen();
@@ -453,6 +457,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       stripTitle.textContent = p ? p.title : 'Custom strip';
       stripSummary.textContent = p ? p.summary : 'Your own parameters. All twelve leads follow from the same heart vector.';
       noiseNote.hidden = !(S.params.noise.wander || S.params.noise.hum || S.params.noise.muscle);
+      localNote.hidden = !S.strip.local;
       const rows = [
         ['Ventricular rate', fmt(m.rate, '/min')],
         ['Atrial rate', m.atrialRate ? fmt(m.atrialRate, '/min') : (m.atrialCycle ? fmt(60000 / m.atrialCycle, '/min (flutter waves)') : '—')],
@@ -470,7 +475,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       rows.forEach(function (r) { measTable.appendChild(el('tr', {}, [el('th', { scope: 'row', text: r[0] }), el('td', { text: r[1] })])); });
       leadTable.textContent = '';
       leadTable.appendChild(el('tr', {}, ['Lead', 'QRS', 'R mV', 'S mV', 'ST at J', 'T mV'].map(function (h) { return el('th', { scope: 'col', text: h }); })));
-      G.LEADS.forEach(function (k) {
+      G.LEADS.concat(PAPER.extrasFor(S.params.leadSet)).forEach(function (k) {
         const l = m.leads[k] || {};
         leadTable.appendChild(el('tr', {}, [k, l.pattern || '—', fmt(l.r, '', 2), fmt(l.s, '', 2), fmt(l.stJ, '', 2), fmt(l.t, '', 2)].map(function (t, i) { return el(i ? 'td' : 'th', { text: t, scope: i ? null : 'row' }); })));
       });
@@ -549,7 +554,10 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     function prepVV() {
       const strip = S.strip;
       S.cyc = VM.cycles(strip);
-      S.LV = VM.effectiveLeadVectors(strip.params.reversal);
+      const extras = PAPER.extrasFor(strip.params.leadSet);
+      S.LV = VM.effectiveLeadVectors(strip.params.reversal, extras);
+      G.EXTRA.forEach(function (k) { chips[k].hidden = extras.indexOf(k) < 0; });
+      if (!S.LV[S.lead]) { S.lead = 'II'; Object.keys(chips).forEach(function (c) { chips[c].setAttribute('aria-pressed', c === 'II' ? 'true' : 'false'); }); }
       S.targets = VM.dragTargets(strip);
       let R = 0.4;
       strip.beats.forEach(function (b) {

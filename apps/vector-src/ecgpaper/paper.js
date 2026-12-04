@@ -10,6 +10,19 @@ Vector.define('ecgpaper/paper', [], function () {
   'use strict';
   const GRID = [['I', 'aVR', 'V1', 'V4'], ['II', 'aVL', 'V2', 'V5'], ['III', 'aVF', 'V3', 'V6']];
   const RHYTHM_LEAD = 'II';
+  /* Extra chest leads replace the standard ones in the fourth and third
+     columns: right-sided V3R-V6R for right ventricular infarction, posterior
+     V7-V9 for posterior infarction (Thygesen 2018 recommends both). */
+  const LEAD_SETS = {
+    standard: { label: 'Standard (V1-V6)', swap: {} },
+    right: { label: 'Right-sided (V3R-V6R)', swap: { V3: 'V3R', V4: 'V4R', V5: 'V5R', V6: 'V6R' } },
+    posterior: { label: 'Posterior (V7-V9)', swap: { V4: 'V7', V5: 'V8', V6: 'V9' } }
+  };
+  function gridFor(set) {
+    const sw = (LEAD_SETS[set] || LEAD_SETS.standard).swap;
+    return GRID.map(function (row) { return row.map(function (k) { return sw[k] || k; }); });
+  }
+  function extrasFor(set) { const sw = (LEAD_SETS[set] || LEAD_SETS.standard).swap; return Object.keys(sw).map(function (k) { return sw[k]; }); }
   const ROW_H = 32;          // mm per row
   const TOP = 3, LEFT = 3, RIGHT = 4, BOTTOM = 3;
 
@@ -28,7 +41,7 @@ Vector.define('ecgpaper/paper', [], function () {
     const rows = 4;
     const height = TOP + rows * ROW_H + BOTTOM;
     const segs = [];
-    GRID.forEach(function (row, r) {
+    gridFor(strip.params && strip.params.leadSet).forEach(function (row, r) {
       row.forEach(function (lead, c) {
         segs.push({ lead: lead, row: r, col: c, x: x0 + c * colW, w: colW, t0: c * colT, t1: (c + 1) * colT, base: baseline(r) });
       });
@@ -171,5 +184,5 @@ Vector.define('ecgpaper/paper', [], function () {
     ctx.fillText(lead, (lay.x0 + 1) * k, 2 * k);
   }
 
-  return { GRID: GRID, RHYTHM_LEAD: RHYTHM_LEAD, THEMES: THEMES, layout: layout, draw: draw, drawSingle: drawSingle, segmentAt: segmentAt };
+  return { GRID: GRID, LEAD_SETS: LEAD_SETS, gridFor: gridFor, extrasFor: extrasFor, RHYTHM_LEAD: RHYTHM_LEAD, THEMES: THEMES, layout: layout, draw: draw, drawSingle: drawSingle, segmentAt: segmentAt };
 });

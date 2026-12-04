@@ -50,7 +50,9 @@ Vector.define('vectorview/planes', ['vectorview/draw', 'model/geometry'], functi
       }
       // Lead axes and labels.
       const LV = data.leadVectors;
-      pl.leads.forEach(function (k) {
+      // Right-sided and posterior leads join the horizontal plane when the paper shows them.
+      const shown = kind === 'horizontal' ? pl.leads.concat(G.EXTRA.filter(function (k) { return LV[k]; })) : pl.leads;
+      shown.forEach(function (k) {
         const ang = pl.angle(LV[k]);
         const sel = k === data.lead;
         ctx.strokeStyle = sel ? th.leadSel : th.lead; ctx.lineWidth = sel ? 2 : 1;
@@ -69,7 +71,7 @@ Vector.define('vectorview/planes', ['vectorview/draw', 'model/geometry'], functi
         if (Math.hypot(q[0] - cx, q[1] - cy) > 4) D.arrow(ctx, cx, cy, q[0], q[1], th.st, 2, 8);
       }
       // The chosen lead's reading: H's shadow on its axis.
-      if (pl.leads.indexOf(data.lead) >= 0) {
+      if (shown.indexOf(data.lead) >= 0) {
         const u = G.unit(LV[data.lead]);
         const h = XY(data.H), pr = XY(G.scale(u, G.dot(data.H, u)));
         ctx.strokeStyle = th.leadSel;

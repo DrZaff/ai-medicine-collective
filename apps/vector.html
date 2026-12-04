@@ -535,7 +535,7 @@ Vector.define('model/geometry', [], function () {
   ['V3', 'V4', 'V5', 'V6'].forEach(function (k) { const v = LEAD_VECTORS[k]; EXTRA_VECTORS[k + 'R'] = [-v[0], v[1], v[2]]; });
   (function () {
     const v6 = LEAD_VECTORS.V6, m = Math.hypot(v6[0], v6[2]);
-    [['V7', -45, 0.9], ['V8', -70, 0.85], ['V9', -95, 0.8]].forEach(function (a) {
+    [['V7', -45, 0.9], ['V8', -65, 0.85], ['V9', -82, 0.8]].forEach(function (a) {
       const r = a[1] * DEG;
       EXTRA_VECTORS[a[0]] = [m * a[2] * Math.cos(r), v6[1], m * a[2] * Math.sin(r)];
     });
@@ -780,6 +780,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     paced: { mode: 'VVI', axis: -70 },
     noise: { wander: false, hum: false, muscle: false },
     reversal: 'none',
+    leadSet: 'standard',   // chest leads on the paper: 'standard', 'right' (V3R-V6R) or 'posterior' (V7-V9)
     seed: 1
   };
 
@@ -2305,6 +2306,9 @@ Vector.define('criteria', [], function () {
     ommen2024: 'Ommen SR, Ho CY, Asif IM, et al. 2024 AHA/ACC/AMSSM/HRS/PACES/SCMR guideline for the management of hypertrophic cardiomyopathy. Circulation 2024;149:e1156-e1204.',
     konstantinides2019: 'Konstantinides SV, Meyer G, Becattini C, et al. 2019 ESC guidelines for the diagnosis and management of acute pulmonary embolism. Eur Heart J 2020;41:543-603.',
     rodger2000: 'Rodger M, Makropoulos D, Turek M, et al. Diagnostic value of the electrocardiogram in suspected pulmonary embolism. Am J Cardiol 2000;86:807-9.',
+    lindner2020: 'Lindner G, Burdmann EA, Clase CM, et al. Acute hyperkalemia in the emergency department: a summary from a Kidney Disease: Improving Global Outcomes conference. Eur J Emerg Med 2020;27:329-37. CLINICIAN REVIEW: confirm citation.',
+    lavonas2023: 'Lavonas EJ, Akpunonu PD, Arens AM, et al. 2023 American Heart Association focused update on the management of patients with cardiac arrest or life-threatening toxicity due to poisoning. Circulation 2023;148:e149-e184. CLINICIAN REVIEW: confirm citation.',
+    zeppenfeld2022: 'Zeppenfeld K, Tfelt-Hansen J, de Riva M, et al. 2022 ESC guidelines for the management of patients with ventricular arrhythmias and the prevention of sudden cardiac death. Eur Heart J 2022;43:3997-4126.',
     vector: 'Vector teaching threshold: no single guideline number exists for this feature. CLINICIAN REVIEW'
   };
 
@@ -2866,12 +2870,12 @@ Vector.define('curriculum/presets', [], function () {
       params: { rate: 78, st: { lcx: 0.26 } },
       criteria: ['stemi.lateral', 'st.recip.inferior'],
       summary: 'ST elevation in I, aVL, V5 and V6 with reciprocal depression in III and aVF.' },
-    { id: 'stemi-posterior', title: 'Posterior STEMI', group: 'Ischaemia', leadSet: 'posterior',
-      params: { rate: 70, st: { posterior: 0.22 } },
+    { id: 'stemi-posterior', title: 'Posterior STEMI', group: 'Ischaemia',
+      params: { rate: 70, st: { posterior: 0.22 }, leadSet: 'posterior' },
       criteria: ['post.v13', 'post.v79'],
       summary: 'ST depression in V1-V3 from the front; the posterior leads V7-V9 show the elevation itself.' },
-    { id: 'stemi-rv', title: 'Inferior STEMI with right ventricular infarct', group: 'Ischaemia', leadSet: 'right',
-      params: { rate: 58, st: { rca: 0.24, rv: 0.12 } },
+    { id: 'stemi-rv', title: 'Inferior STEMI with right ventricular infarct', group: 'Ischaemia',
+      params: { rate: 58, st: { rca: 0.24, rv: 0.12 }, leadSet: 'right' },
       criteria: ['stemi.inferior', 'rv.iii', 'rv.v4r'],
       summary: 'Inferior ST elevation, III more than II, and ST elevation in the right-sided leads V3R-V4R.' },
     { id: 'wellens-a', title: 'Wellens pattern, type A', group: 'Ischaemia',
@@ -2957,7 +2961,7 @@ Vector.define('curriculum/presets', [], function () {
 });
 
 // ---- curriculum/topics.js ----
-/* curriculum/topics: the lessons of Tiers 1-3.
+/* curriculum/topics: the lessons of Tiers 1-5.
 
    Each topic: { id, tier, title, short, presets (strips to study, first is the
    main one), focus { lead, phase, note } (where the vector view explains it),
@@ -2986,13 +2990,24 @@ Vector.define('curriculum/topics', [], function () {
     'pvc': 'Premature ventricular complexes', 'junctional': 'Junctional rhythm', 'vt': 'Ventricular tachycardia',
     'svt-aberrant': 'SVT with aberrancy', 'torsades': 'Torsades de pointes', 'vf': 'Ventricular fibrillation',
     'asystole': 'Asystole', 'paced': 'Ventricular pacing', 'paced-ddd': 'Dual-chamber pacing', 'lvh': 'Left ventricular hypertrophy',
-    'rvh': 'Right ventricular hypertrophy', 'long-qt': 'Long QT', 'stemi-inferior': 'Inferior STEMI', 'stemi-anterior': 'Anterior STEMI'
+    'rvh': 'Right ventricular hypertrophy', 'long-qt': 'Long QT', 'stemi-inferior': 'Inferior STEMI', 'stemi-anterior': 'Anterior STEMI',
+    'stemi-lateral': 'Lateral STEMI', 'stemi-posterior': 'Posterior STEMI', 'stemi-rv': 'Inferior STEMI with right ventricular infarct',
+    'wellens-a': 'Wellens pattern (type A)', 'wellens-b': 'Wellens pattern (type B)', 'dewinter': 'de Winter T waves',
+    'lbbb-concordant': 'LBBB with concordant ST elevation', 'lbbb-smith': 'LBBB with excessive discordant ST elevation',
+    'pericarditis': 'Acute pericarditis', 'lv-aneurysm': 'LV aneurysm (old anterior infarct)', 'takotsubo': 'Takotsubo cardiomyopathy',
+    'hyperk-peaked': 'Hyperkalaemia', 'hyperk-wide': 'Hyperkalaemia', 'hyperk-sine': 'Severe hyperkalaemia (sine wave)',
+    'hypok': 'Hypokalaemia', 'hypoca': 'Hypocalcaemia', 'hyperca': 'Hypercalcaemia', 'lae': 'Left atrial abnormality',
+    'digoxin': 'Digoxin effect', 'tca': 'Sodium-channel blocker toxicity (tricyclic)', 'hypothermia': 'Hypothermia',
+    'brugada': 'Brugada pattern (type 1)', 'arvc': 'Arrhythmogenic RV cardiomyopathy', 'hcm': 'Hypertrophic cardiomyopathy',
+    'pe': 'Acute right heart strain (PE)', 'peds-newborn': 'Normal newborn ECG', 'peds-child': 'Normal young child ECG'
   };
 
   const TIERS = [
     { n: 1, title: 'Foundations', blurb: 'How to read any ECG, where each lead looks from, and the normal patterns that are not disease.' },
     { n: 2, title: 'Rhythms', blurb: 'Fast, slow, early and chaotic: from sinus variants to cardiac arrest.' },
-    { n: 3, title: 'Conduction', blurb: 'Where the signal is delayed or stopped, and what that means for the patient.' }
+    { n: 3, title: 'Conduction', blurb: 'Where the signal is delayed or stopped, and what that means for the patient.' },
+    { n: 4, title: 'Ischaemia', blurb: 'STEMI by territory, the walls the 12 leads miss, occlusions without ST elevation, infarction in LBBB, and the mimics.' },
+    { n: 5, title: 'Everything else', blurb: 'Electrolytes, drugs and toxins, cold, inherited and structural disease, pulmonary embolism and children by age.' }
   ];
 
   const T = [
@@ -3567,6 +3582,342 @@ Vector.define('curriculum/topics', [], function () {
           why: 'The device fired but the myocardium did not respond. Causes include lead displacement, a rising threshold (ischaemia, electrolytes, drugs) and battery depletion.', focus: { lead: 'II', phase: 'qrs' } },
         { q: 'Why does a right ventricular apical paced QRS look like LBBB?', options: ['The right ventricle is activated first and the left ventricle late', 'The left bundle is diseased', 'The pacemaker is in the left ventricle', 'It is a fusion beat'], answer: 0,
           why: 'Activation starts at the right ventricular apex and spreads slowly to the left ventricle, just as in LBBB, and upward, giving a superior axis.', focus: { lead: 'V1', phase: 'qrs' } }
+      ] },
+
+    // ======================= TIER 4: ISCHAEMIA =======================
+    { id: 'stemi', tier: 4, title: 'STEMI by territory', short: 'Which leads lift, which drop, and which artery that points to.',
+      presets: ['stemi-anterior', 'stemi-inferior', 'stemi-lateral'],
+      focus: { lead: 'V2', phase: 'st', note: 'The ST vector points toward the injured wall: forward and left in anterior injury, so V1-V4 lift and the inferior leads, facing away, drop.' },
+      teach: [
+        'ST elevation at the J point in two contiguous leads: 1 mm (0.1 mV) or more in every lead except V2-V3, where the threshold is 2 mm in men aged 40 or more, 2.5 mm in men under 40 and 1.5 mm in women (Fourth universal definition). New, and with symptoms, it means an occluded coronary artery until proven otherwise.',
+        'Territories: anterior (V1-V4, left anterior descending), lateral (I, aVL, V5-V6, diagonal or circumflex) and inferior (II, III, aVF, the right coronary in most people, the circumflex in the rest). Injured muscle pulls the ST vector toward itself, so leads facing it lift and leads facing away drop.',
+        'Reciprocal ST depression is the far side\'s view of the same vector: aVL in inferior STEMI, III and aVF in lateral or anterior STEMI. It makes injury more likely and the common mimics (pericarditis, early repolarisation) less likely.',
+        'In inferior STEMI, more elevation in III than in II points to the right coronary: record V4R. The earliest sign is often a hyperacute T wave: broad, tall and symmetric, out of proportion to its QRS.'
+      ],
+      criteria: ['stemi.anterior', 'stemi.inferior', 'stemi.lateral', 'st.recip.inferior', 'st.recip.avl'],
+      vignette: 'Invented case: a 61-year-old with diabetes has had 40 minutes of crushing central chest pain and is sweating. The first ECG is taken 8 minutes after arrival.',
+      next: { points: [
+        'Activate the catheterisation team. Primary PCI aims for first medical contact to device within 90 minutes (120 minutes with transfer); if that cannot be met, fibrinolysis within 30 minutes of arrival when there is no contraindication.',
+        'Aspirin loading dose and anticoagulation; a P2Y12 inhibitor according to the interventional plan. Nitrates only without hypotension, right ventricular infarction or recent phosphodiesterase-5 inhibitor use.',
+        'An ECG within 10 minutes of arrival for chest pain, and serial ECGs when the first is not diagnostic but the story is.'
+      ], sources: ['rao2025', 'thygesen2018'] },
+      confusers: ['pericarditis', 'early-repol', 'lv-aneurysm', 'takotsubo', 'stemi-posterior'],
+      concepts: [
+        { q: 'ST elevation in II, III and aVF with ST depression in aVL. Which artery is most likely occluded?', options: ['Right coronary artery', 'Left anterior descending', 'Left main', 'First diagonal'], answer: 0,
+          why: 'Inferior injury pulls the ST vector downward; aVL looks from above and to the left, so it records the reciprocal depression. The right coronary supplies the inferior wall in most people.', focus: { lead: 'III', phase: 'st' } },
+        { q: 'What is the ST elevation threshold in V2-V3 for a 55-year-old man?', options: ['2 mm (0.2 mV)', '1 mm (0.1 mV)', '1.5 mm (0.15 mV)', '2.5 mm (0.25 mV)'], answer: 0,
+          why: 'V2-V3 normally sit higher than other leads. The Fourth universal definition uses 2 mm for men aged 40 or more, 2.5 mm for men under 40 and 1.5 mm for women; 1 mm everywhere else.', focus: { lead: 'V2', phase: 'st' } },
+        { q: 'Why does reciprocal ST depression make STEMI more likely?', options: ['It is the far side of one localised injury vector', 'It shows a second infarct', 'It only happens with old infarcts', 'It means the cables are reversed'], answer: 0,
+          why: 'Localised injury makes an ST vector pointing at the injured wall; leads on the far side record it upside down. Diffuse processes such as pericarditis have no single direction, so they rarely depress the ST outside aVR and V1.', focus: { lead: 'aVF', phase: 'st' } }
+      ] },
+
+    { id: 'posterior-rv', tier: 4, title: 'Posterior and right ventricular infarction', short: 'The walls the standard 12 leads cannot see: V7-V9 and V4R.',
+      presets: ['stemi-posterior', 'stemi-rv'],
+      focus: { lead: 'V2', phase: 'st', note: 'A posterior injury vector points backward: V1-V3 at the front record ST depression, and V7-V9 on the back record elevation.' },
+      teach: [
+        'No standard lead faces the back of the heart. Posterior infarction shows only indirectly: horizontal ST depression in V1-V3, often with tall R waves and upright T waves there, the mirror image of Q waves and ST elevation.',
+        'Posterior leads V7-V9 sit on the back in the horizontal plane of V6: posterior axillary line, mid-scapular line and left paraspinal. ST elevation of 0.5 mm (0.05 mV) or more in V7-V9 confirms posterior infarction (1 mm in men under 40).',
+        'Right ventricular infarction comes with proximal right coronary occlusion. Clues on the standard ECG: inferior STEMI with more elevation in III than in II, and ST elevation in V1. Right-sided leads V3R-V6R mirror V3-V6 onto the right chest; ST elevation of 0.5 mm or more in V4R (1 mm in men under 30) is the key sign.',
+        'Vector can draw either set: choose Chest leads under Noise and technique in the Parameters card. The extra leads are computed from the same heart vector.'
+      ],
+      criteria: ['post.v13', 'post.v79', 'stemi.inferior', 'rv.iii', 'rv.v4r'],
+      vignette: 'Invented case: a 67-year-old has had chest pressure for an hour. The 12-lead shows ST depression in V1-V3 and little else. The nurse asks whether this is "just ischaemia".',
+      next: { points: [
+        'ST depression greatest in V1-V3 with ongoing symptoms: record V7-V9. Posterior STEMI is treated as a STEMI, with emergency reperfusion.',
+        'Inferior STEMI: record V4R. With right ventricular involvement avoid nitrates and diuretics, give IV fluid for hypotension when the lungs are clear, and watch for high-grade AV block.'
+      ], sources: ['rao2025', 'thygesen2018'] },
+      confusers: ['stemi-inferior', 'rvh', 'wellens-b', 'stemi-anterior'],
+      concepts: [
+        { q: 'Chest pain with ST depression in V1-V3 and upright T waves. What next?', options: ['Record V7-V9', 'Wait for the troponin', 'Record V4R', 'Give a diuretic'], answer: 0,
+          why: 'This is posterior injury seen from the front, upside down. V7-V9 face the posterior wall; 0.5 mm of ST elevation there confirms a posterior STEMI.', focus: { lead: 'V2', phase: 'st' } },
+        { q: 'Inferior STEMI with ST elevation in V4R. Which drug needs particular care?', options: ['Nitroglycerin', 'Aspirin', 'Heparin', 'Oxygen for low saturations'], answer: 0,
+          why: 'A right ventricular infarct makes cardiac output depend on preload. Nitrates and diuretics reduce preload and can cause sudden hypotension.', focus: { lead: 'III', phase: 'st' } },
+        { q: 'Where is V8 placed?', options: ['Mid-scapular line, level with V6', 'Right mid-clavicular line', 'Fourth right intercostal space', 'On the left arm'], answer: 0,
+          why: 'V7 posterior axillary line, V8 mid-scapular line, V9 left paraspinal border, all in the horizontal plane of V6.', focus: { lead: 'V8', phase: 'st' } }
+      ] },
+
+    { id: 'omi-patterns', tier: 4, title: 'Occlusion without ST elevation: Wellens and de Winter', short: 'Two LAD patterns that need the cath lab without classic ST elevation.',
+      presets: ['wellens-b', 'wellens-a', 'dewinter'],
+      focus: { lead: 'V2', phase: 't', note: 'In Wellens type B the T vector has swung backward, away from V2-V3, while the QRS is unchanged.' },
+      teach: [
+        'Not every dangerous coronary lesion lifts the ST segment. Recognising these patterns gets the patient to angiography before the infarct completes.',
+        'Wellens syndrome (de Zwaan 1982): after chest pain has settled, T waves in V2-V3 are biphasic, up then down (type A, about a quarter), or deeply and symmetrically inverted (type B, about three quarters), with little or no ST elevation, preserved R waves and no Q waves. It marks a critical proximal LAD stenosis that has reperfused; untreated, many go on to an anterior infarct.',
+        'de Winter T waves (2008): 1-3 mm of upsloping ST depression at the J point in the precordial leads running into tall, symmetric T waves, usually with slight ST elevation in aVR. Seen in about 2% of acute LAD occlusions, it is an occlusion and is treated as a STEMI.',
+        'A stress test is dangerous in Wellens syndrome: it can provoke the occlusion.'
+      ],
+      criteria: ['wellens.a', 'wellens.b', 'wellens.noste', 'dewinter.j', 'dewinter.t', 'dewinter.avr'],
+      vignette: 'Invented case: a 49-year-old smoker had two 15-minute episodes of chest pain yesterday. Pain-free now, with a normal first troponin, they have the ECG below.',
+      next: { points: [
+        'Wellens pattern: treat as a critical unstable lesion. Admit, antiplatelet and anticoagulant therapy, early invasive angiography; no stress test.',
+        'de Winter pattern with symptoms: a STEMI equivalent; activate the catheterisation team.',
+        'Repeat the ECG if pain returns: Wellens T waves can "pseudo-normalise" and then progress to ST elevation.'
+      ], sources: ['rao2025', 'dezwaan1982', 'dewinter2008'] },
+      confusers: ['juvenile-t', 'pe', 'stemi-anterior', 'hyperk-peaked', 'lvh'],
+      concepts: [
+        { q: 'Pain-free now, with deeply inverted symmetric T waves in V2-V3 and preserved R waves. Best next step?', options: ['Early coronary angiography', 'An exercise stress test', 'Discharge if the troponin is normal', 'Thrombolysis now'], answer: 0,
+          why: 'This is Wellens syndrome: a critical proximal LAD stenosis. Stress testing can provoke occlusion; the lesion needs angiography.', focus: { lead: 'V2', phase: 't' } },
+        { q: 'Chest pain, upsloping ST depression in V2-V5 running into tall symmetric T waves. This is...', options: ['A STEMI equivalent (de Winter)', 'Hyperkalaemia', 'Digoxin effect', 'Benign early repolarisation'], answer: 0,
+          why: 'de Winter T waves mark acute proximal LAD occlusion without ST elevation. The peaked T waves of hyperkalaemia have no J-point depression.', focus: { lead: 'V3', phase: 'st' } }
+      ] },
+
+    { id: 'lbbb-ischaemia', tier: 4, title: 'Infarction in LBBB: Sgarbossa and Smith', short: 'Reading ST segments when the QRS is already abnormal.',
+      presets: ['lbbb-concordant', 'lbbb-smith', 'lbbb'],
+      focus: { lead: 'V2', phase: 'st', note: 'In LBBB the ST vector normally points opposite the QRS. Injury makes it point the same way as the QRS, or much further away than the QRS explains.' },
+      teach: [
+        'LBBB changes repolarisation: the ST segment and T wave point opposite to the main QRS deflection (appropriate discordance). That hides infarction and also mimics it.',
+        'Sgarbossa (1996): concordant ST elevation of 1 mm or more in any lead with a positive QRS (5 points); concordant ST depression of 1 mm or more in V1, V2 or V3 (3 points); discordant ST elevation of 5 mm or more where the QRS is negative (2 points). A score of 3 or more was very specific for infarction, but insensitive.',
+        'Smith (2012) replaced the fixed 5 mm with a ratio: discordant ST elevation that is 25% or more of the depth of the preceding S wave. The modified rule is much more sensitive with similar specificity.',
+        'The same rules are used, with caution, for right ventricular paced rhythms.'
+      ],
+      criteria: ['sgarbossa.concordant', 'sgarbossa.v13', 'smith.ratio', 'smith.none'],
+      vignette: 'Invented case: a 72-year-old with a known LBBB has 30 minutes of chest pain and breathlessness. A colleague says "it is a bundle branch block, so we cannot read the ST segments".',
+      next: { points: [
+        'LBBB alone, even new, is no longer treated as a STEMI equivalent. Apply Sgarbossa or modified Sgarbossa with the clinical picture: a positive rule with symptoms means emergency angiography.',
+        'Shock or acute heart failure with LBBB and suspected ACS also warrants emergency angiography.',
+        'Compare with an old ECG; serial ECGs and troponin when the rules are negative but concern persists.'
+      ], sources: ['rao2025', 'sgarbossa1996', 'smith2012'] },
+      confusers: ['paced', 'vt', 'stemi-anterior', 'lvh'],
+      concepts: [
+        { q: 'In LBBB, V2 has 3 mm of ST elevation after a 9 mm S wave. By the modified Sgarbossa rule this is...', options: ['Positive: 3 is more than 25% of 9', 'Negative: under 5 mm', 'Normal appropriate discordance', 'Unreadable in LBBB'], answer: 0,
+          why: 'Smith\'s rule compares the discordant ST elevation with its S wave: 3 / 9 = 0.33, which is 0.25 or more. The original 5 mm rule would have missed it.', focus: { lead: 'V2', phase: 'st' } },
+        { q: 'Which finding in LBBB is the most specific for acute infarction?', options: ['Concordant ST elevation of 1 mm or more', 'Discordant T inversion in V6', 'A QRS of 150 ms', 'Left axis deviation'], answer: 0,
+          why: 'In uncomplicated LBBB the ST segment goes against the QRS. ST elevation in the same direction as a positive QRS was the strongest Sgarbossa criterion (5 points).', focus: { lead: 'V5', phase: 'st' } }
+      ] },
+
+    { id: 'mimics', tier: 4, title: 'STEMI mimics', short: 'Pericarditis, LV aneurysm, Takotsubo and early repolarisation.',
+      presets: ['pericarditis', 'lv-aneurysm', 'takotsubo', 'early-repol'],
+      focus: { lead: 'II', phase: 'st', note: 'In pericarditis the ST vector follows the mean QRS direction, down and to the left, and the PR segment moves the other way; aVR shows both upside down.' },
+      teach: [
+        'Pericarditis: widespread concave ST elevation (often I, II, aVF, V2-V6) without reciprocal depression except in aVR and V1, PR depression (PR elevation in aVR) and no Q waves. More elevation in II than in III argues against inferior STEMI. The ESC diagnosis needs two of: pericarditic chest pain, a rub, new widespread ST elevation or PR depression, and a new or worsening effusion.',
+        'Left ventricular aneurysm after an old anterior infarct: persistent ST elevation with QS waves in V1-V4 and small T waves. Smith\'s T/QRS rule: if T amplitude is under 0.36 of the QRS amplitude in every lead V1-V4, aneurysm is likely; a ratio over 0.36 in any of them favours acute infarction.',
+        'Takotsubo (stress) cardiomyopathy: anterior ST elevation, often in older women after emotional or physical stress. ST depression in aVR without ST elevation in V1 favoured Takotsubo over anterior STEMI in the derivation study (Kosuge 2010), less so in later studies; angiography still decides.',
+        'Early repolarisation and LVH with strain also lift anterior ST segments. When in doubt: compare with old ECGs, repeat the ECG and involve cardiology. A "mimic" label should never delay a reperfusion decision.'
+      ],
+      criteria: ['peri.diffuse', 'peri.pr', 'peri.norecip', 'aneurysm.ratio', 'acute.ratio', 'tako.kosuge', 'tako.ste'],
+      vignette: 'Invented case: a 26-year-old had a flu-like illness last week and now has sharp chest pain, worse lying flat and better sitting forward. The ECG shows widespread ST elevation.',
+      next: { points: [
+        'Pericarditis: aspirin or an NSAID (for example ibuprofen 600 mg three times daily) with gastric protection, plus colchicine for about 3 months to cut recurrence; echocardiogram; restrict exercise. A raised troponin means myopericarditis.',
+        'Possible aneurysm: find an old ECG with the same pattern, troponin and echocardiogram. If unsure, it is an acute infarct until proven otherwise.',
+        'Possible Takotsubo: manage as ACS with emergency angiography; the diagnosis is made once the coronaries are seen.'
+      ], sources: ['adler2015', 'smith2005', 'kosuge2010', 'rao2025'] },
+      confusers: ['stemi-anterior', 'stemi-inferior', 'lvh', 'stemi-lateral'],
+      concepts: [
+        { q: 'Which feature favours pericarditis over inferior STEMI?', options: ['More ST elevation in II than in III', 'ST depression in aVL', 'Q waves in III', 'More ST elevation in III than in II'], answer: 0,
+          why: 'The pericarditis ST vector follows the mean QRS (about +60°), nearest to II. Right coronary injury points further right (toward III, +120°) and depresses aVL.', focus: { lead: 'II', phase: 'st' } },
+        { q: 'QS waves and 2 mm of ST elevation in V1-V4, with T waves about a quarter of the QRS size. This suggests...', options: ['An old infarct with LV aneurysm', 'A hyperacute anterior STEMI', 'Pericarditis', 'Brugada pattern'], answer: 0,
+          why: 'T waves small relative to the QRS (T/QRS under 0.36 in every lead V1-V4) favour aneurysm. Acute infarction makes large T waves.', focus: { lead: 'V2', phase: 't' } },
+        { q: 'PR-segment elevation in aVR suggests...', options: ['Atrial injury from pericarditis', 'Posterior STEMI', 'Hypokalaemia', 'First-degree AV block'], answer: 0,
+          why: 'Inflamed atrial epicardium makes an atrial injury current pointing down and left, so the PR segment drops in II and rises in aVR.', focus: { lead: 'aVR', phase: 'p' } }
+      ] },
+
+    // ======================= TIER 5: EVERYTHING ELSE =======================
+    { id: 'potassium', tier: 5, title: 'Potassium: high and low', short: 'Peaked T, wide QRS, sine wave; and the U waves of low potassium.',
+      presets: ['hyperk-peaked', 'hyperk-wide', 'hyperk-sine', 'hypok'],
+      focus: { lead: 'V3', phase: 't', note: 'High potassium speeds repolarisation: the T loop becomes long and narrow, which writes a tall, peaked T.' },
+      teach: [
+        'Hyperkalaemia changes the ECG roughly in order as potassium rises: tall, narrow, peaked T waves; then a long PR and a flat, widening P; then a wide QRS; then a sine wave, and finally VF or asystole. The order is unreliable: a dangerous level can come with a nearly normal ECG, and the first sign may be bradycardia or block.',
+        'Peaked T waves are tall for their QRS, narrow-based and symmetric, best seen in V2-V4. Wide-QRS hyperkalaemia can be mistaken for bundle branch block or VT.',
+        'Hypokalaemia: flat T waves, ST depression and prominent U waves, which can merge with the T and look like a long QT (really a QU interval). It raises the risk of torsades, especially with low magnesium and QT-prolonging drugs.'
+      ],
+      criteria: ['k.peaked', 'k.wide', 'k.sine', 'k.u'],
+      vignette: 'Invented case: a 68-year-old on dialysis missed two sessions. They feel weak, the heart rate is 48 and the monitor shows broad complexes. The potassium is running on the blood gas machine.',
+      next: { points: [
+        'Hyperkalaemia with ECG changes: IV calcium at once to stabilise the membrane (for example calcium gluconate 10% 30 mL, or calcium chloride 10% 10 mL through a good line), repeated if the ECG does not improve. Calcium does not lower the potassium.',
+        'Shift potassium into cells: IV insulin 10 units with glucose (watch for hypoglycaemia for hours) and nebulised salbutamol (albuterol). Remove it: dialysis, potassium binders, and loop diuretics if the kidneys work.',
+        'Hypokalaemia: replace potassium and magnesium; stop QT-prolonging drugs; monitor the rhythm.'
+      ], sources: ['lindner2020', 'panchal2020', 'diercks2004'] },
+      confusers: ['stemi-anterior', 'early-repol', 'lbbb', 'vt', 'long-qt', 'dewinter'],
+      concepts: [
+        { q: 'Potassium 7.4 mmol/L with peaked T waves. First drug?', options: ['IV calcium', 'IV insulin with glucose', 'Sodium bicarbonate', 'Furosemide'], answer: 0,
+          why: 'Calcium stabilises the cardiac membrane within minutes. It does not lower the potassium, so shifting and removal must follow.', focus: { lead: 'V3', phase: 't' } },
+        { q: 'Which ECG finding is typical of hypokalaemia?', options: ['Prominent U waves', 'Peaked T waves', 'A short QT', 'Osborn waves'], answer: 0,
+          why: 'Low potassium prolongs late repolarisation, producing U waves that can rival or exceed the T.', focus: { lead: 'V2', phase: 't' } },
+        { q: 'A normal ECG in a patient with a potassium of 7.0 means...', options: ['Nothing reassuring: dangerous levels can come with a near-normal ECG', 'The result must be a laboratory error', 'No treatment is needed', 'The patient also has hypercalcaemia'], answer: 0,
+          why: 'The ECG is insensitive for hyperkalaemia. Treat the level and the patient, not only the tracing; recheck the sample if haemolysis is possible.', focus: { lead: 'II', phase: 't' } }
+      ] },
+
+    { id: 'calcium', tier: 5, title: 'Calcium and the ST segment', short: 'Low calcium lengthens the ST segment, high calcium shortens it.',
+      presets: ['hypoca', 'hyperca'],
+      focus: { lead: 'II', phase: 'st', note: 'Calcium sets the length of the ST segment; the T wave itself hardly changes.' },
+      teach: [
+        'Calcium mainly changes the plateau of the action potential, which is the ST segment on the ECG. Low calcium lengthens the ST segment and so the QT, with a T wave of normal shape. High calcium shortens the ST segment: the T seems to rise straight off the QRS and the QT is short.',
+        'That helps with a long QT: a long ST with a normal T suggests hypocalcaemia; a wide, abnormal T suggests drugs, hypokalaemia or congenital long QT.',
+        'Severe hypercalcaemia can also bring J waves, bradycardia and AV block.'
+      ],
+      criteria: ['ca.longST', 'ca.shortST', 'qtc.long', 'qtc.short'],
+      vignette: 'Invented case: a 52-year-old two days after a thyroidectomy has tingling round the mouth and cramping hands. Their ECG shows a long QT.',
+      next: { points: [
+        'Symptomatic hypocalcaemia (tetany, seizures, arrhythmia or a long QT): IV calcium gluconate with cardiac monitoring; correct magnesium too.',
+        'Severe or symptomatic hypercalcaemia: IV fluids, then a bisphosphonate or calcitonin, and look for the cause (hyperparathyroidism and cancer account for most).'
+      ], sources: ['diercks2004', 'rautaharju2009'] },
+      confusers: ['long-qt', 'hypok', 'digoxin', 'normal'],
+      concepts: [
+        { q: 'A long QT made of a long, flat ST segment with a normal-looking T suggests...', options: ['Hypocalcaemia', 'Hypercalcaemia', 'Hyperkalaemia', 'Digoxin effect'], answer: 0,
+          why: 'Low calcium prolongs the plateau (phase 2) of the action potential, which is the ST segment. The T keeps its shape.', focus: { lead: 'II', phase: 'st' } },
+        { q: 'Which electrolyte disturbance shortens the QT?', options: ['Hypercalcaemia', 'Hypocalcaemia', 'Hypokalaemia', 'Hypomagnesaemia'], answer: 0,
+          why: 'High calcium shortens the plateau, so the ST segment almost disappears and the QT is short.', focus: { lead: 'II', phase: 'st' } }
+      ] },
+
+    { id: 'digoxin', tier: 5, title: 'Digoxin: effect and toxicity', short: 'A scooped ST is the drug working; arrhythmias are the poison.',
+      presets: ['digoxin'],
+      focus: { lead: 'V5', phase: 'st', note: 'Digoxin shortens repolarisation and pulls the early ST vector away from the QRS: a scooped sag in the leads with tall R waves.' },
+      teach: [
+        'Digoxin effect is expected at therapeutic levels and is not toxicity: sagging, scooped ST depression (the "reverse tick"), a flat or inverted T, a short QT and sometimes a U wave, best seen where the R waves are tall (V5-V6).',
+        'Toxicity shows as arrhythmias that combine extra automaticity with AV block: frequent PVCs and bigeminy, atrial tachycardia with block, accelerated junctional rhythm, AV block of any degree, and bidirectional VT, which is close to diagnostic. Regular, slow ventricular beats in someone with AF on digoxin suggest complete heart block with a junctional escape.',
+        'Toxicity is more likely with renal impairment, low potassium or magnesium, high calcium, and interacting drugs (amiodarone, verapamil, some macrolides). In acute overdose, a high potassium marks severity.'
+      ],
+      criteria: ['dig.scoop', 'qtc.short'],
+      vignette: 'Invented case: an 84-year-old with AF and heart failure on digoxin has had nausea, poor appetite and yellow-tinged vision for three days. Their creatinine has doubled since last month.',
+      next: { points: [
+        'Digoxin effect alone needs no treatment. Suspected toxicity: stop digoxin, check the level, potassium, magnesium and renal function, and monitor the rhythm.',
+        'Life-threatening toxicity (ventricular arrhythmias, high-grade block with poor perfusion, or marked hyperkalaemia in acute overdose): digoxin-specific antibody fragments (Fab).',
+        'Correct low potassium and magnesium. Avoid electrical cardioversion where possible, and use the lowest energy if it is needed.'
+      ], sources: ['lavonas2023', 'ma2001'] },
+      confusers: ['hypok', 'hyperca', 'lvh', 'stemi-posterior', 'normal'],
+      concepts: [
+        { q: 'Which arrhythmia is almost specific for digoxin toxicity?', options: ['Bidirectional VT', 'Atrial flutter with 2:1 block', 'Torsades de pointes', 'Sinus tachycardia'], answer: 0,
+          why: 'Beat-to-beat alternation of the QRS axis in VT is rare outside digoxin toxicity (and catecholaminergic polymorphic VT).', focus: { lead: 'II', phase: 'qrs' } },
+        { q: 'Scooped ST depression in V5-V6 and a short QT in a patient on digoxin who feels well. This is...', options: ['Digoxin effect: expected, not toxicity', 'Digoxin toxicity: give Fab', 'Lateral STEMI', 'Hyperkalaemia'], answer: 0,
+          why: 'The ST and QT changes follow the drug\'s action on repolarisation and appear at therapeutic levels. Toxicity is a clinical and rhythm diagnosis.', focus: { lead: 'V5', phase: 'st' } }
+      ] },
+
+    { id: 'tca', tier: 5, title: 'Tricyclics and sodium-channel blockers', short: 'A wide QRS and a terminal R in aVR: give bicarbonate.',
+      presets: ['tca'],
+      focus: { lead: 'aVR', phase: 'qrs', note: 'Sodium-channel block slows the last part of ventricular activation, which points up and to the right: a terminal R in aVR and a terminal S in I.' },
+      teach: [
+        'Tricyclic antidepressants and other sodium-channel blockers (flecainide, large doses of diphenhydramine, cocaine, some antimalarials) slow conduction through the ventricles. The ECG shows sinus tachycardia (the anticholinergic effect), a wide QRS, a rightward terminal 40 ms (a terminal R in aVR, an S in I and aVL) and sometimes a long QT.',
+        'In Boehnert 1985, a QRS of 100 ms or more predicted seizures, and 160 ms or more ventricular arrhythmias. Liebelt 1995 added a terminal R in aVR of 3 mm or more. The ECG predicted these better than the serum level.',
+        'Sodium-channel block can also unmask a Brugada pattern. The rhythms to fear: wide-complex tachycardia, bradycardia with a wide QRS, and hypotension.'
+      ],
+      criteria: ['rate.tachy', 'tca.qrs', 'tca.avr'],
+      vignette: 'Invented case: a 19-year-old is brought in drowsy after taking an unknown number of amitriptyline tablets. The pupils are dilated, the skin is dry, the heart rate is 124 and the QRS on the monitor looks broad.',
+      next: { points: [
+        'QRS of 100 ms or more, or a ventricular arrhythmia: IV sodium bicarbonate boluses (for example 1-2 mEq/kg), repeated to narrow the QRS, keeping the arterial pH no higher than about 7.55. Hyperventilate if intubated.',
+        'Benzodiazepines for seizures; avoid physostigmine and class IA and IC antiarrhythmics. Seek toxicology advice; lipid emulsion or ECMO for refractory cases.',
+        'Serial ECGs and monitoring for at least 6 hours; any ECG change or symptoms means admission.'
+      ], sources: ['lavonas2023', 'boehnert1985', 'liebelt1995'] },
+      confusers: ['sinus-tachy', 'rbbb', 'hyperk-wide', 'vt', 'brugada'],
+      concepts: [
+        { q: 'In tricyclic overdose, which finding predicted seizures in the original study?', options: ['A QRS of 100 ms or more', 'A QTc over 440 ms', 'A PR over 200 ms', 'Sinus tachycardia'], answer: 0,
+          why: 'Boehnert and Lovejoy found that the limb-lead QRS duration predicted seizures (100 ms or more) and ventricular arrhythmias (160 ms or more) better than the drug level.', focus: { lead: 'II', phase: 'qrs' } },
+        { q: 'Treatment for a widening QRS in tricyclic toxicity?', options: ['Sodium bicarbonate', 'Calcium gluconate', 'Amiodarone', 'Physostigmine'], answer: 0,
+          why: 'The sodium load and the rise in pH both help the blocked sodium channels. Amiodarone and physostigmine can make things worse.', focus: { lead: 'aVR', phase: 'qrs' } }
+      ] },
+
+    { id: 'hypothermia', tier: 5, title: 'Hypothermia: Osborn waves', short: 'Slow, long and humped: the ECG of a cold heart.',
+      presets: ['hypothermia'],
+      focus: { lead: 'V4', phase: 'qrs', note: 'The Osborn wave is a hump at the end of the QRS: a late force in the direction of the J-point vector, growing as the temperature falls.' },
+      teach: [
+        'Hypothermia slows everything: sinus bradycardia, then longer PR, QRS and QT. The Osborn (J) wave, a positive hump at the J point, is clearest in the inferior and lateral chest leads and grows as the core temperature falls; it usually appears below about 32 °C.',
+        'Shivering often blurs the baseline. As the temperature falls, AF with a slow ventricular response is common, and below about 28 °C the heart is prone to VF and asystole, sometimes provoked by rough handling.',
+        'Osborn-like J waves also appear with high calcium, brain injury and early repolarisation, in patients who are warm.'
+      ],
+      criteria: ['rate.brady', 'osborn.j', 'qtc.long'],
+      vignette: 'Invented case: a 77-year-old is found on the kitchen floor of an unheated house the morning after a fall. The core temperature is 29.5 °C, the heart rate 44, and they are confused.',
+      next: { points: [
+        'Handle gently and keep horizontal; remove wet clothes; active external rewarming for moderate hypothermia, internal rewarming or ECMO for severe hypothermia with instability.',
+        'The bradycardia usually responds to rewarming; atropine and pacing are rarely needed. In arrest, continue CPR during rewarming; ECMO rewarming is preferred where available.',
+        'Check glucose and potassium, and look for the cause of the fall (sepsis, hypothyroidism, drugs, stroke).'
+      ], sources: ['panchal2020', 'mattu2002'] },
+      confusers: ['sinus-brady', 'early-repol', 'brugada', 'hyperca', 'stemi-inferior'],
+      concepts: [
+        { q: 'A hump at the J point in a cold patient, growing as they get colder, is...', options: ['An Osborn wave', 'A delta wave', 'An epsilon wave', 'A U wave'], answer: 0,
+          why: 'The Osborn wave sits where the QRS meets the ST segment. A delta wave starts the QRS (pre-excitation), an epsilon wave follows the QRS in V1-V3 (ARVC), and a U wave follows the T.', focus: { lead: 'V4', phase: 'qrs' } },
+        { q: 'In severe hypothermia, the bradycardia is best treated by...', options: ['Rewarming', 'Atropine', 'Immediate transcutaneous pacing', 'Isoproterenol'], answer: 0,
+          why: 'The slow rate follows the cold and roughly matches the body\'s lower needs. It improves with rewarming; drugs work poorly in the cold.', focus: { lead: 'II', phase: 'qrs' } }
+      ] },
+
+    { id: 'brugada', tier: 5, title: 'Brugada syndrome', short: 'Coved ST elevation in V1-V2: a sodium-channel disease with sudden death risk.',
+      presets: ['brugada'],
+      focus: { lead: 'V1', phase: 'st', note: 'The type 1 pattern comes from the right ventricular outflow tract under V1-V2. It is a local potential: drawn on V1-V3 only, it is not part of the single heart vector shown here.' },
+      teach: [
+        'Type 1 Brugada pattern: coved ST elevation of 2 mm or more at its peak in one or more of V1-V2, falling into an inverted T. It can come and go, or show only when V1-V2 are recorded one or two intercostal spaces higher.',
+        'Brugada syndrome is the type 1 pattern with arrhythmic syncope, nocturnal agonal breathing, documented VF or polymorphic VT, or a family history of sudden death. It is often linked to SCN5A sodium-channel variants and is commoner in men and in Southeast Asia.',
+        'Fever, sodium-channel blockers (flecainide, procainamide, tricyclics, cocaine) and some anaesthetics unmask or worsen it. The saddleback (type 2) pattern is not diagnostic on its own.',
+        'Mimics: RBBB, early repolarisation, ARVC, pectus excavatum and a V1 placed too high.'
+      ],
+      criteria: ['brugada.type1', 'brugada.local'],
+      vignette: 'Invented case: a 34-year-old man with a fever faints while queuing at the pharmacy. His uncle died suddenly in his sleep at 41.',
+      next: { points: [
+        'Treat fever promptly; avoid drugs that worsen Brugada syndrome; refer to electrophysiology and screen first-degree relatives.',
+        'An ICD is recommended after aborted cardiac arrest or sustained VT, and considered for arrhythmic syncope with a spontaneous type 1 pattern.',
+        'Electrical storm: isoproterenol; quinidine or catheter ablation for recurrent episodes.'
+      ], sources: ['priori2013', 'zeppenfeld2022'] },
+      confusers: ['rbbb', 'early-repol', 'arvc', 'stemi-anterior', 'pericarditis'],
+      concepts: [
+        { q: 'Which pattern is diagnostic of Brugada syndrome when it appears spontaneously with symptoms?', options: ['Coved ST elevation of 2 mm or more in V1-V2 with a negative T', 'Saddleback ST elevation in V2', 'RSR\' in V1 with a QRS of 130 ms', 'Diffuse concave ST elevation'], answer: 0,
+          why: 'Only the type 1 (coved) pattern is diagnostic. A saddleback (type 2) pattern needs a drug challenge or other evidence.', focus: { lead: 'V1', phase: 'st' } },
+        { q: 'A patient with Brugada syndrome has a fever of 39.5 °C. What should you do?', options: ['Bring the fever down promptly and record an ECG', 'Give flecainide', 'Nothing: fever does not matter', 'Give procainamide'], answer: 0,
+          why: 'The faulty sodium channels work worse when hot, so fever can unmask a type 1 pattern and trigger VF. Sodium-channel blockers are contraindicated.', focus: { lead: 'V1', phase: 'st' } }
+      ] },
+
+    { id: 'cardiomyopathy', tier: 5, title: 'Cardiomyopathies: HCM and ARVC', short: 'Two causes of sudden death in the young that the ECG often flags first.',
+      presets: ['hcm', 'arvc', 'lvh'],
+      focus: { lead: 'V5', phase: 'qrs', note: 'A thick septum adds a large early force pointing right and forward: deep, narrow Q waves in the lateral leads, on top of the big QRS loop of hypertrophy.' },
+      teach: [
+        'Hypertrophic cardiomyopathy: most patients have an abnormal ECG. Common findings: LVH voltage, repolarisation changes, deep narrow Q waves in the lateral and inferior leads from septal hypertrophy, and left atrial enlargement. Apical HCM gives giant negative T waves in V2-V5. A normal ECG does not exclude HCM.',
+        'Arrhythmogenic right ventricular cardiomyopathy: inverted T waves in V1-V3 (or beyond) in someone over 14 without complete RBBB, and the epsilon wave (a small, reproducible wave between the end of the QRS and the T in V1-V3) are major task force criteria. Also look for a long terminal activation in V1-V3 and PVCs with an LBBB shape.',
+        'Both are leading causes of sudden death in young athletes. The International criteria for athletes separate training effects (isolated voltage criteria for LVH, early repolarisation) from findings that need work-up (T inversion beyond V2 in most athletes over 16, pathological Q waves, epsilon waves).'
+      ],
+      criteria: ['lvh.sokolow', 'hcm.q', 'arvc.t', 'arvc.epsilon'],
+      vignette: 'Invented case: a 17-year-old footballer has a pre-participation ECG after a cousin was diagnosed with a "thick heart". He is well and has never fainted.',
+      next: { points: [
+        'Suspected HCM or ARVC: echocardiogram and cardiac MRI, ambulatory monitoring, cardiology referral and screening of first-degree relatives (with genetic testing where available).',
+        'HCM: an ICD after cardiac arrest or sustained VT, and considered for risk factors (unexplained syncope, a wall of 30 mm or more, sudden death in a relative, an apical aneurysm, extensive late gadolinium enhancement, an ejection fraction under 50%).',
+        'ARVC: avoid competitive and high-intensity endurance sport; beta-blockers; an ICD according to risk.'
+      ], sources: ['ommen2024', 'marcus2010', 'drezner2017', 'zeppenfeld2022'] },
+      confusers: ['rvh', 'juvenile-t', 'stemi-lateral', 'wellens-b', 'brugada'],
+      concepts: [
+        { q: 'Deep, narrow Q waves in I, aVL, V5 and V6 in a 20-year-old with a murmur suggest...', options: ['Hypertrophic cardiomyopathy', 'An old lateral infarct', 'A normal athlete\'s heart', 'WPW'], answer: 0,
+          why: 'A thick septum adds a large early force directed away from the lateral leads, writing narrow, deep Q waves. Infarct Q waves are usually wide.', focus: { lead: 'V5', phase: 'qrs' } },
+        { q: 'A small wave just after the QRS in V1-V2, with inverted T waves in V1-V3, suggests...', options: ['ARVC (epsilon wave)', 'Brugada syndrome', 'WPW (delta wave)', 'Hypothermia (Osborn wave)'], answer: 0,
+          why: 'Epsilon waves are late potentials from slowly conducting, scarred right ventricular muscle: a major task force criterion for ARVC.', focus: { lead: 'V1', phase: 'qrs' } }
+      ] },
+
+    { id: 'pe', tier: 5, title: 'Pulmonary embolism and right heart strain', short: 'S1 Q3 T3 is famous and rare; tachycardia and anterior T inversion are commoner.',
+      presets: ['pe'],
+      focus: { lead: 'III', phase: 't', note: 'A sudden pressure load on the right ventricle shifts the late forces rightward and turns the T vector away from it: S in I, Q and inverted T in III, inverted T in V1-V3.' },
+      teach: [
+        'The ECG is neither sensitive nor specific for pulmonary embolism, and a normal ECG does not rule it out. It helps by suggesting other diagnoses, showing right ventricular strain and adding to risk assessment.',
+        'Sinus tachycardia is the commonest abnormality. Right ventricular strain: T inversion in V1-V4, a new incomplete or complete RBBB, right axis deviation, and the S1 Q3 T3 pattern (an S wave in I, a Q wave and inverted T in III).',
+        'S1 Q3 T3 is well known but uncommon and non-specific. In a study of patients with suspected PE (Rodger 2000), T inversion in V1-V4 and other right-sided signs were among the findings more common when PE was confirmed.'
+      ],
+      criteria: ['rate.tachy', 'pe.s1q3t3', 'pe.tv13'],
+      vignette: 'Invented case: a 45-year-old four days after a hip operation has sudden breathlessness and a heart rate of 112. Oxygen saturation is 89% on room air.',
+      next: { points: [
+        'Assess clinical probability (Wells or revised Geneva) and haemodynamics. Unstable: bedside echocardiogram, then systemic thrombolysis (or surgical or catheter treatment) if right ventricular dysfunction supports PE.',
+        'Stable: CT pulmonary angiography, starting anticoagulation meanwhile if probability is high and bleeding risk acceptable. Troponin, BNP and right ventricular size grade intermediate risk.'
+      ], sources: ['konstantinides2019', 'rodger2000'] },
+      confusers: ['sinus-tachy', 'rvh', 'wellens-b', 'rbbb', 'stemi-inferior'],
+      concepts: [
+        { q: 'The commonest ECG finding in pulmonary embolism is...', options: ['Sinus tachycardia', 'S1 Q3 T3', 'Complete RBBB', 'Atrial flutter'], answer: 0,
+          why: 'S1 Q3 T3 gets the attention but is uncommon. Tachycardia is the most frequent finding, and many patients have a normal ECG.', focus: { lead: 'II', phase: 'qrs' } },
+        { q: 'A normal ECG in a patient with a high clinical probability of PE means...', options: ['PE is still possible: go on to imaging', 'PE is excluded', 'Only a D-dimer is needed', 'The cause is anxiety'], answer: 0,
+          why: 'The ECG is insensitive for PE. Probability scores, D-dimer and imaging make the diagnosis.', focus: { lead: 'V1', phase: 't' } }
+      ] },
+
+    { id: 'peds-ages', tier: 5, title: 'Children\'s ECGs by age', short: 'For Med/Peds: right-sided at birth, left-sided by school age.',
+      presets: ['peds-newborn', 'peds-child', 'juvenile-t'],
+      focus: { lead: 'V1', phase: 'qrs', note: 'At birth the right ventricle is as thick as the left, so the QRS vector points right and forward: a tall R in V1 and a right axis that would be abnormal in an adult.' },
+      teach: [
+        'Normal values change with age, so read a child\'s ECG against tables for that age (Rijnbeek 2001 and others). The heart rate is fastest in infancy and falls to adult values in adolescence; the PR and QRS lengthen as the heart grows.',
+        'At birth the right ventricle is as thick as the left. A newborn\'s ECG has right axis deviation and a dominant R wave in V1. Over the first months the left ventricle takes over: the axis moves left and V1 becomes rS.',
+        'After the first week the T wave in V1 turns negative, and T inversion in V1-V3 is normal through childhood (the juvenile T pattern). An upright T in V1 from about one week until adolescence suggests right ventricular hypertrophy.',
+        'Sinus arrhythmia is often marked in children and is normal. CLINICIAN REVIEW: the newborn and child limits used here are broad teaching limits, not percentile tables.'
+      ],
+      criteria: ['peds.newbornRate', 'peds.newborn', 'peds.childRate', 'juvenile.t'],
+      vignette: 'Invented case: a healthy 3-day-old has an ECG because of a soft murmur. The machine report reads "right axis deviation, right ventricular hypertrophy".',
+      next: { points: [
+        'Read against age-specific normal values, not adult limits; a report using adult criteria will over-call right ventricular hypertrophy in a newborn.',
+        'Values outside the range for age, symptoms or a pathological murmur: echocardiogram and paediatric cardiology referral.',
+        'In paediatric cardiac arrest follow PALS: weight-based shocks (2 J/kg, then 4 J/kg) and adrenaline 0.01 mg/kg.'
+      ], sources: ['rijnbeek2001', 'topjian2020'] },
+      confusers: ['rvh', 'normal', 'wpw', 'sinus-tachy', 'pe'],
+      concepts: [
+        { q: 'A 3-day-old has an axis of +130° and a tall R in V1. This is...', options: ['Normal for age', 'Right ventricular hypertrophy', 'Limb lead reversal', 'Left posterior fascicular block'], answer: 0,
+          why: 'At birth the right ventricle is as thick as the left, so a rightward, anterior QRS vector is normal. It moves left over the first months.', focus: { lead: 'V1', phase: 'qrs' } },
+        { q: 'In a 6-year-old the T wave in V1 is upright. This may suggest...', options: ['Right ventricular hypertrophy', 'A normal juvenile pattern', 'Hypokalaemia', 'Pericarditis'], answer: 0,
+          why: 'From the first week and through childhood the T in V1 is normally negative. An upright T there is a classic sign of right ventricular hypertrophy.', focus: { lead: 'V1', phase: 't' } }
       ] }
   ];
 
@@ -3592,7 +3943,9 @@ Vector.define('vectorview/math', ['model/geometry', 'model/kernels', 'model/phys
      so pushing the three unit vectors through the electrode and cable code
      gives each lead's direction. With cables correct this equals
      G.LEAD_VECTORS; with a reversal, lead I points the other way, and so on. */
-  function effectiveLeadVectors(reversal) {
+  /* extras: right-sided or posterior leads to add (they come straight from
+     H in the model, so their vectors are fixed and cable swaps leave them be). */
+  function effectiveLeadVectors(reversal, extras) {
     const basis = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
     const e = {};
     const tmp = {};
@@ -3603,6 +3956,7 @@ Vector.define('vectorview/math', ['model/geometry', 'model/kernels', 'model/phys
     const leads = G.leadsFromElectrodes(e, reversal || 'none');
     const out = {};
     G.LEADS.forEach(function (k) { out[k] = [leads[k][0], leads[k][1], leads[k][2]]; });
+    (extras || []).forEach(function (k) { if (G.EXTRA_VECTORS[k]) out[k] = G.EXTRA_VECTORS[k].slice(); });
     return out;
   }
 
@@ -4132,7 +4486,9 @@ Vector.define('vectorview/planes', ['vectorview/draw', 'model/geometry'], functi
       }
       // Lead axes and labels.
       const LV = data.leadVectors;
-      pl.leads.forEach(function (k) {
+      // Right-sided and posterior leads join the horizontal plane when the paper shows them.
+      const shown = kind === 'horizontal' ? pl.leads.concat(G.EXTRA.filter(function (k) { return LV[k]; })) : pl.leads;
+      shown.forEach(function (k) {
         const ang = pl.angle(LV[k]);
         const sel = k === data.lead;
         ctx.strokeStyle = sel ? th.leadSel : th.lead; ctx.lineWidth = sel ? 2 : 1;
@@ -4151,7 +4507,7 @@ Vector.define('vectorview/planes', ['vectorview/draw', 'model/geometry'], functi
         if (Math.hypot(q[0] - cx, q[1] - cy) > 4) D.arrow(ctx, cx, cy, q[0], q[1], th.st, 2, 8);
       }
       // The chosen lead's reading: H's shadow on its axis.
-      if (pl.leads.indexOf(data.lead) >= 0) {
+      if (shown.indexOf(data.lead) >= 0) {
         const u = G.unit(LV[data.lead]);
         const h = XY(data.H), pr = XY(G.scale(u, G.dot(data.H, u)));
         ctx.strokeStyle = th.leadSel;
@@ -5092,6 +5448,19 @@ Vector.define('ecgpaper/paper', [], function () {
   'use strict';
   const GRID = [['I', 'aVR', 'V1', 'V4'], ['II', 'aVL', 'V2', 'V5'], ['III', 'aVF', 'V3', 'V6']];
   const RHYTHM_LEAD = 'II';
+  /* Extra chest leads replace the standard ones in the fourth and third
+     columns: right-sided V3R-V6R for right ventricular infarction, posterior
+     V7-V9 for posterior infarction (Thygesen 2018 recommends both). */
+  const LEAD_SETS = {
+    standard: { label: 'Standard (V1-V6)', swap: {} },
+    right: { label: 'Right-sided (V3R-V6R)', swap: { V3: 'V3R', V4: 'V4R', V5: 'V5R', V6: 'V6R' } },
+    posterior: { label: 'Posterior (V7-V9)', swap: { V4: 'V7', V5: 'V8', V6: 'V9' } }
+  };
+  function gridFor(set) {
+    const sw = (LEAD_SETS[set] || LEAD_SETS.standard).swap;
+    return GRID.map(function (row) { return row.map(function (k) { return sw[k] || k; }); });
+  }
+  function extrasFor(set) { const sw = (LEAD_SETS[set] || LEAD_SETS.standard).swap; return Object.keys(sw).map(function (k) { return sw[k]; }); }
   const ROW_H = 32;          // mm per row
   const TOP = 3, LEFT = 3, RIGHT = 4, BOTTOM = 3;
 
@@ -5110,7 +5479,7 @@ Vector.define('ecgpaper/paper', [], function () {
     const rows = 4;
     const height = TOP + rows * ROW_H + BOTTOM;
     const segs = [];
-    GRID.forEach(function (row, r) {
+    gridFor(strip.params && strip.params.leadSet).forEach(function (row, r) {
       row.forEach(function (lead, c) {
         segs.push({ lead: lead, row: r, col: c, x: x0 + c * colW, w: colW, t0: c * colT, t1: (c + 1) * colT, base: baseline(r) });
       });
@@ -5253,7 +5622,7 @@ Vector.define('ecgpaper/paper', [], function () {
     ctx.fillText(lead, (lay.x0 + 1) * k, 2 * k);
   }
 
-  return { GRID: GRID, RHYTHM_LEAD: RHYTHM_LEAD, THEMES: THEMES, layout: layout, draw: draw, drawSingle: drawSingle, segmentAt: segmentAt };
+  return { GRID: GRID, LEAD_SETS: LEAD_SETS, gridFor: gridFor, extrasFor: extrasFor, RHYTHM_LEAD: RHYTHM_LEAD, THEMES: THEMES, layout: layout, draw: draw, drawSingle: drawSingle, segmentAt: segmentAt };
 });
 
 // ---- ecgpaper/calipers.js ----
@@ -5824,6 +6193,8 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
     { id: 'tier1', title: 'Foundations', text: 'Score at least 4 of 5 on every Tier 1 topic.', test: function (s, c) { return tierDone(1, c); } },
     { id: 'tier2', title: 'Rhythm reader', text: 'Score at least 4 of 5 on every Tier 2 topic.', test: function (s, c) { return tierDone(2, c); } },
     { id: 'tier3', title: 'Conduction expert', text: 'Score at least 4 of 5 on every Tier 3 topic.', test: function (s, c) { return tierDone(3, c); } },
+    { id: 'tier4', title: 'Occlusion hunter', text: 'Score at least 4 of 5 on every Tier 4 topic.', test: function (s, c) { return tierDone(4, c); } },
+    { id: 'tier5', title: 'Wide differential', text: 'Score at least 4 of 5 on every Tier 5 topic.', test: function (s, c) { return tierDone(5, c); } },
     { id: 'sprint10', title: 'Quick read', text: 'Get 10 right in one 60-second sprint.', test: function (s) { return s.counts.sprintBest >= 10; } },
     { id: 'caliper90', title: 'Steady hands', text: 'Score 90 or more in a caliper challenge.', test: function (s) { return s.counts.caliperBest >= 90; } },
     { id: 'curious', title: 'Asks why', text: 'Open "See why in the vector view" 10 times.', test: function (s) { return s.counts.seeWhy >= 10; } },
@@ -6391,7 +6762,7 @@ function (TOP, PRE, CR, QZ, RH, RN) {
     const card = el('section', { class: 'card learn', 'aria-labelledby': 'learn-title' }, [
       el('div', { class: 'learn-head' }, [
         el('h2', { id: 'learn-title', text: 'Lessons' }),
-        el('p', { class: 'small', text: 'Tiers 1 to 3: foundations, rhythms and conduction. Each topic teaches, shows the strips, gives a short challenge, and points to what you would do next. Every tracing is synthetic and every case is invented.' })
+        el('p', { class: 'small', text: 'Five tiers: foundations, rhythms, conduction, ischaemia, and everything else from potassium to Brugada. Each topic teaches, shows the strips, gives a short challenge, and points to what you would do next. Every tracing is synthetic and every case is invented.' })
       ]),
       tabRow, blurb, tiles, lesson
     ]);
@@ -6637,7 +7008,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       t: store.get('vvTime', 1.0), lead: store.get('vvLead', 'II'), vvRate: store.get('vvRate', 0.25),
       cyc: [], LV: null, targets: null, R: 1, trTable: null
     };
-    if (G.LEADS.indexOf(S.lead) < 0) S.lead = 'II';
+    if (G.LEADS.indexOf(S.lead) < 0 && G.EXTRA.indexOf(S.lead) < 0) S.lead = 'II';
     const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (!PRE.BY_ID[S.presetId]) S.presetId = 'normal';
     let theme = STORE.getTheme();
@@ -6679,6 +7050,8 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     const noiseBoxes = ['wander', 'hum', 'muscle'].map(function (k) {
       return el('input', { type: 'checkbox', id: 'noise-' + k, onchange: function (e) { S.params.noise[k] = e.target.checked; regen(true); } });
     });
+    const setSel = el('select', { id: 'lead-set', onchange: function () { S.params.leadSet = setSel.value; regen(); } });   // a view choice: the diagnosis stays
+    Object.keys(PAPER.LEAD_SETS).forEach(function (k) { setSel.appendChild(el('option', { value: k, text: PAPER.LEAD_SETS[k].label })); });
     const revSel = el('select', { id: 'reversal', onchange: function () { S.params.reversal = revSel.value; markCustom(); regen(); } });
     Object.keys(G.REVERSALS).forEach(function (k) { revSel.appendChild(el('option', { value: k, text: k === 'none' ? 'Cables correct' : 'Swap ' + k.replace('-', ' and ') })); });
 
@@ -6754,7 +7127,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     const scrub = el('input', { type: 'range', id: 'vv-scrub', min: 0, max: 10, step: 0.002, 'aria-label': 'Playhead: time in the strip', oninput: function () { S.t = +scrub.value; renderVV(); } });
     const timeOut = el('output', { class: 'vv-time', for: 'vv-scrub' });
     const chips = {};
-    G.LEADS.forEach(function (k) { chips[k] = el('button', { class: 'chip', type: 'button', 'aria-pressed': 'false', onclick: function () { selectLead(k); }, text: k }); });
+    G.LEADS.concat(G.EXTRA).forEach(function (k) { chips[k] = el('button', { class: 'chip', type: 'button', 'aria-pressed': 'false', onclick: function () { selectLead(k); }, text: k }); });
     const readout = el('p', { class: 'vv-readout' });
     const traceCanvas = el('canvas', { class: 'vv-trace', role: 'img' });
     let vvMain = null, keyP = null, keyT = null;
@@ -6794,7 +7167,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
         el('div', { class: 'vv-scrub' }, [scrub]),
         timeOut
       ]),
-      el('div', { class: 'vv-leads', role: 'group', 'aria-label': 'Lead to follow' }, [el('span', { class: 'small', text: 'Follow a lead:' })].concat(G.LEADS.map(function (k) { return chips[k]; }))),
+      el('div', { class: 'vv-leads', role: 'group', 'aria-label': 'Lead to follow' }, [el('span', { class: 'small', text: 'Follow a lead:' })].concat(G.LEADS.concat(G.EXTRA).map(function (k) { return chips[k]; }))),
       readout,
       el('div', { class: 'vv-trace-wrap' }, [traceCanvas]),
       gainNote
@@ -6860,9 +7233,10 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     const critList = el('ul', { class: 'criteria' });
     const critHead = el('h2', { text: 'Criteria for this strip' });
     const noiseNote = el('p', { class: 'small', hidden: true, text: 'Noise is on. The numbers come from the same strip without noise, which is also what the challenges grade against.' });
+    const localNote = el('p', { class: 'small', hidden: true, text: 'This strip has a local potential from the right ventricular outflow tract (the Brugada pattern or an epsilon wave). It shows in V1-V3 (and V3R-V4R) only: a single heart vector cannot carry it, so the vector and heart views leave it out.' });
     main.appendChild(el('div', { class: 'grid' }, [
       el('section', { class: 'card', 'aria-labelledby': 'meas-title' }, [
-        el('h2', { id: 'meas-title', text: 'What the app measures' }), measTable, noiseNote,
+        el('h2', { id: 'meas-title', text: 'What the app measures' }), measTable, noiseNote, localNote,
         el('details', {}, [el('summary', { text: 'Lead by lead' }), el('div', { class: 'table-scroll' }, [leadTable])])
       ]),
       el('section', { class: 'card', 'aria-label': 'Criteria and sources' }, [critHead, critList])
@@ -6871,7 +7245,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     const paramsWrap = el('div', { class: 'params' });
     const noiseFs = el('fieldset', { class: 'pgroup' }, [el('legend', { text: 'Noise and technique' })].concat(
       ['Baseline wander', '60 Hz hum', 'Muscle tremor'].map(function (lbl, i) { return el('label', { class: 'check' }, [noiseBoxes[i], ' ' + lbl]); }),
-      [field('Limb cables', revSel)]));
+      [field('Limb cables', revSel), field('Chest leads', setSel)]));
     main.appendChild(el('section', { class: 'card', 'aria-labelledby': 'param-title' }, [
       el('div', { class: 'row between' }, [
         el('h2', { id: 'param-title', text: 'Parameters' }),
@@ -6965,6 +7339,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       S.seed = seed != null ? seed : (p.params.seed || 1);
       presetSel.value = id;
       revSel.value = S.params.reversal;
+      setSel.value = S.params.leadSet;
       store.set('preset', id);
       buildParams();
       regen();
@@ -7004,6 +7379,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       stripTitle.textContent = p ? p.title : 'Custom strip';
       stripSummary.textContent = p ? p.summary : 'Your own parameters. All twelve leads follow from the same heart vector.';
       noiseNote.hidden = !(S.params.noise.wander || S.params.noise.hum || S.params.noise.muscle);
+      localNote.hidden = !S.strip.local;
       const rows = [
         ['Ventricular rate', fmt(m.rate, '/min')],
         ['Atrial rate', m.atrialRate ? fmt(m.atrialRate, '/min') : (m.atrialCycle ? fmt(60000 / m.atrialCycle, '/min (flutter waves)') : '—')],
@@ -7021,7 +7397,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       rows.forEach(function (r) { measTable.appendChild(el('tr', {}, [el('th', { scope: 'row', text: r[0] }), el('td', { text: r[1] })])); });
       leadTable.textContent = '';
       leadTable.appendChild(el('tr', {}, ['Lead', 'QRS', 'R mV', 'S mV', 'ST at J', 'T mV'].map(function (h) { return el('th', { scope: 'col', text: h }); })));
-      G.LEADS.forEach(function (k) {
+      G.LEADS.concat(PAPER.extrasFor(S.params.leadSet)).forEach(function (k) {
         const l = m.leads[k] || {};
         leadTable.appendChild(el('tr', {}, [k, l.pattern || '—', fmt(l.r, '', 2), fmt(l.s, '', 2), fmt(l.stJ, '', 2), fmt(l.t, '', 2)].map(function (t, i) { return el(i ? 'td' : 'th', { text: t, scope: i ? null : 'row' }); })));
       });
@@ -7100,7 +7476,10 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     function prepVV() {
       const strip = S.strip;
       S.cyc = VM.cycles(strip);
-      S.LV = VM.effectiveLeadVectors(strip.params.reversal);
+      const extras = PAPER.extrasFor(strip.params.leadSet);
+      S.LV = VM.effectiveLeadVectors(strip.params.reversal, extras);
+      G.EXTRA.forEach(function (k) { chips[k].hidden = extras.indexOf(k) < 0; });
+      if (!S.LV[S.lead]) { S.lead = 'II'; Object.keys(chips).forEach(function (c) { chips[c].setAttribute('aria-pressed', c === 'II' ? 'true' : 'false'); }); }
       S.targets = VM.dragTargets(strip);
       let R = 0.4;
       strip.beats.forEach(function (b) {

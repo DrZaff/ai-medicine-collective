@@ -89,7 +89,7 @@ Vector.define('model/geometry', [], function () {
   ['V3', 'V4', 'V5', 'V6'].forEach(function (k) { const v = LEAD_VECTORS[k]; EXTRA_VECTORS[k + 'R'] = [-v[0], v[1], v[2]]; });
   (function () {
     const v6 = LEAD_VECTORS.V6, m = Math.hypot(v6[0], v6[2]);
-    [['V7', -45, 0.9], ['V8', -70, 0.85], ['V9', -95, 0.8]].forEach(function (a) {
+    [['V7', -45, 0.9], ['V8', -65, 0.85], ['V9', -82, 0.8]].forEach(function (a) {
       const r = a[1] * DEG;
       EXTRA_VECTORS[a[0]] = [m * a[2] * Math.cos(r), v6[1], m * a[2] * Math.sin(r)];
     });

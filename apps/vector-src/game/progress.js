@@ -123,6 +123,8 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
     { id: 'tier1', title: 'Foundations', text: 'Score at least 4 of 5 on every Tier 1 topic.', test: function (s, c) { return tierDone(1, c); } },
     { id: 'tier2', title: 'Rhythm reader', text: 'Score at least 4 of 5 on every Tier 2 topic.', test: function (s, c) { return tierDone(2, c); } },
     { id: 'tier3', title: 'Conduction expert', text: 'Score at least 4 of 5 on every Tier 3 topic.', test: function (s, c) { return tierDone(3, c); } },
+    { id: 'tier4', title: 'Occlusion hunter', text: 'Score at least 4 of 5 on every Tier 4 topic.', test: function (s, c) { return tierDone(4, c); } },
+    { id: 'tier5', title: 'Wide differential', text: 'Score at least 4 of 5 on every Tier 5 topic.', test: function (s, c) { return tierDone(5, c); } },
     { id: 'sprint10', title: 'Quick read', text: 'Get 10 right in one 60-second sprint.', test: function (s) { return s.counts.sprintBest >= 10; } },
     { id: 'caliper90', title: 'Steady hands', text: 'Score 90 or more in a caliper challenge.', test: function (s) { return s.counts.caliperBest >= 90; } },
     { id: 'curious', title: 'Asks why', text: 'Open "See why in the vector view" 10 times.', test: function (s) { return s.counts.seeWhy >= 10; } },

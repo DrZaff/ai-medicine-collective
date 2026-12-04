@@ -29,7 +29,7 @@ function (TOP, PRE, CR, QZ, RH, RN) {
     const card = el('section', { class: 'card learn', 'aria-labelledby': 'learn-title' }, [
       el('div', { class: 'learn-head' }, [
         el('h2', { id: 'learn-title', text: 'Lessons' }),
-        el('p', { class: 'small', text: 'Tiers 1 to 3: foundations, rhythms and conduction. Each topic teaches, shows the strips, gives a short challenge, and points to what you would do next. Every tracing is synthetic and every case is invented.' })
+        el('p', { class: 'small', text: 'Five tiers: foundations, rhythms, conduction, ischaemia, and everything else from potassium to Brugada. Each topic teaches, shows the strips, gives a short challenge, and points to what you would do next. Every tracing is synthetic and every case is invented.' })
       ]),
       tabRow, blurb, tiles, lesson
     ]);

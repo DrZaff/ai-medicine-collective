@@ -58,6 +58,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     paced: { mode: 'VVI', axis: -70 },
     noise: { wander: false, hum: false, muscle: false },
     reversal: 'none',
+    leadSet: 'standard',   // chest leads on the paper: 'standard', 'right' (V3R-V6R) or 'posterior' (V7-V9)
     seed: 1
   };
 
