@@ -1,0 +1,31 @@
+:: AI MEDICINE COLLECTIVE ::
+Weekly digest, Nov 28 - Dec 04, 2026
+
+[[AMC:NOTE]]
+// THE ONE THING
+Exploring the use of generative AI in postgraduate GP training: a qualitative study of resident doctors' experiences and perceptions
+GP residents are both learners and practising clinicians, so how they use AI in real patient care is a direct test of whether training programmes are keeping up. The findings come from a small, single-region sample, but they give programme directors a starting list of gaps to address in AI guidance.
+https://link.springer.com/article/10.1186/s12909-026-10938-9
+
+// AI VS PHYSICIAN
+This week: AI helped improve
+CT-based AI risk support for cystic renal masses: multicenter validation, reader study, and a randomized implementation study
+This study goes past reader accuracy and asks whether AI assistance changed real treatment decisions. That is the kind of evidence learners should look for before trusting an imaging tool. The authors present the tool as an addition to Bosniak classification and clinical judgement, not a replacement.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13755345/
+
+// TOOL OF THE WEEK
+HEART Score Calculator
+Clinical micro-app that calculates the HEART score, built with ClinicalToolsDEV. Opens in the browser on phone or computer.
+https://www.aimedicinecollective.com/hub.html?project=0707470a-6a02-4f6c-b753-caee52b37fb5
+
+// FROM THE COLLECTIVE
+[[AMC:COLLECTIVE]]
+
+// ONE ASK
+[[AMC:ASK]]Send this week's AI vs physician study to a colleague who would argue with it. https://www.aimedicinecollective.com/blog.html[[/AMC:ASK]]
+
+Every briefing: https://www.aimedicinecollective.com/blog.html
+Summaries are AI-drafted and reviewed by the Collective before publishing; always check the original source.
+
+On Instagram: @aimedicinecollective (https://www.instagram.com/aimedicinecollective/)
+You get this as a member. Reply to this email to reach us. To stop it, untick "Email me the weekly digest" under Your profile on your account page: https://www.aimedicinecollective.com/account.html#profile
