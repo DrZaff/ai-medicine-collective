@@ -147,6 +147,11 @@ const CREATION_BADGES = {
 // Games group with their gameplay screenshots. Add a new game here as well.
 const SITE_GAMES = [
   {
+    title: "Medical Crossword", href: "games/crossword/", image: "images/games/crossword.webp",
+    description: "Every clue comes from medicine. A new puzzle every Friday, plus random puzzles at three levels.",
+    alt: "The Medical Crossword in play: an 11 by 11 grid with the current clue highlighted",
+  },
+  {
     title: "Bearcat Pinball", href: "games/bearcat-pinball.html", image: "images/games/bearcat-pinball.webp",
     description: "Night shift pinball. Ride the Medevac ramp, admit to the ICU and work your way from MS1 to Attending.",
     alt: "Bearcat Pinball in play: red pop bumpers and the Bearcat mascot on the playfield",
@@ -160,11 +165,6 @@ const SITE_GAMES = [
     title: "Hospital Kombat", href: "games/hospital-kombat.html", image: "images/games/hospital-kombat.webp",
     description: "Pick a specialty and fight. Nine fighters, five hospital stages and a Final Procedure for each.",
     alt: "Hospital Kombat in play: a cardiologist and a hospitalist trading punches in an operating room",
-  },
-  {
-    title: "Hospital Tycoon", href: "games/hospital-tycoon.html", image: "images/games/hospital-tycoon.webp",
-    description: "Build a hospital floor by floor, hire specialists, balance RVUs and patient care, and survive five years of crises.",
-    alt: "Hospital Tycoon in play: a two-floor hospital with busy wards",
   },
 ];
 
