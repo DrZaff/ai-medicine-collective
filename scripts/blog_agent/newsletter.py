@@ -3,9 +3,11 @@
   1. The one thing        the week's most useful item, in two sentences
   2. AI vs physician      the week's strongest head-to-head study (others go to 'Also')
   3. Tool of the week     one tool from the hub
-  4. From the Collective  who published what (public part; the members-only
+  4. Crossword           this week's medical crossword: 2-3 teaser clues and a
+                          button to solve it on the site (games/crossword/)
+  5. From the Collective  who published what (public part; the members-only
                           part is added when an admin sends it)
-  5. One ask              a single thing to do this week (a different one each week)
+  6. One ask              a single thing to do this week (a different one each week)
 
 Writes newsletter/YYYY-MM-DD.html (email-ready, inline styles), .txt (plain
 text), .json (the suggested subject line) and .leads.json (the same issue
@@ -45,6 +47,8 @@ ROOT = Path(__file__).resolve().parents[2]
 POSTS_DIR = ROOT / "blog" / "posts"
 OUT_DIR = ROOT / "newsletter"
 SITE_URL = "https://www.aimedicinecollective.com"
+CROSSWORD_FILE = ROOT / "games" / "crossword" / "weekly.json"
+CROSSWORD_URL = f"{SITE_URL}/games/crossword/"
 
 # Public by design (see CLAUDE.md): the same address and publishable key the
 # site's own pages use. They can only read what signed-out visitors can.
@@ -178,6 +182,43 @@ def source_rank(item: dict) -> int:
     return 0
 
 
+def crossword_for(end: dt.date) -> dict | None:
+    """This week's puzzle from games/crossword/weekly.json: the one dated in the
+    seven days up to `end` (a new week unlocks every Friday), with 2-3 teaser
+    clues. A week can name its teasers ("teasers": ["9A", "23D"]); otherwise
+    two Across and one Down clue of a middling length are picked. Never the
+    answers: only number, direction, clue and length leave this function."""
+    try:
+        data = json.loads(CROSSWORD_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    puzzles = data.get("puzzles") or []
+    current = next((p for p in puzzles
+                    if end - dt.timedelta(days=6) <= dt.date.fromisoformat(p["date"]) <= end), None)
+    if not current:
+        return None
+    entries = current.get("entries") or []
+    by_key = {f'{e["num"]}{e["dir"]}': e for e in entries}
+    chosen = [by_key[k] for k in current.get("teasers") or [] if k in by_key][:3]
+    if not chosen:
+        fair = [e for e in entries if 4 <= e["len"] <= 7 and 12 <= len(e["clue"]) <= 55]
+        across = [e for e in fair if e["dir"] == "A"]
+        down = [e for e in fair if e["dir"] == "D"]
+        chosen = ([across[0], across[len(across) // 2]] if len(across) > 1 else across[:1]) + down[len(down) // 2:][:1]
+    teasers = [{"label": f'{e["num"]} {"Across" if e["dir"] == "A" else "Down"}',
+                "clue": e["clue"], "len": e["len"]} for e in chosen]
+    week = current["week"]
+    return {
+        "week": week,
+        "first": week == 1,
+        "difficulty": str(current.get("difficulty", "")).capitalize(),
+        "size": current.get("size"),
+        "teasers": teasers,
+        "url": f"{CROSSWORD_URL}#week-{week}",
+        "last_url": f"{CROSSWORD_URL}#week-{week - 1}" if week > 1 else None,
+    }
+
+
 def build(end: dt.date, days: int, lead_url: str | None = None, tools: list | None = None) -> dict:
     """lead_url: the item to lead with (default: the strongest med-ed item).
     tools: the published tools, if already fetched."""
@@ -232,6 +273,7 @@ def build(end: dt.date, days: int, lead_url: str | None = None, tools: list | No
         "start": start, "end": end, "week": week, "items": week_items, "tools": tools,
         "one_thing": one_thing, "versus": versus_week,
         "also": also, "tool": tool, "published_lines": published_lines,
+        "crossword": crossword_for(end),
         "subject": subject_line(headline, end),
     }
 
@@ -347,6 +389,25 @@ def render_html(d: dict) -> str:
             "</td></tr></table>",
         ]
 
+    puzzle = d.get("crossword")
+    if puzzle:
+        out += [RULE, f'<p style="{LABEL}">This week&rsquo;s crossword</p>']
+        if puzzle["first"]:
+            out.append(f'<p style="{P}">New: a medical crossword, with every clue from the world of medicine. '
+                       "A fresh puzzle unlocks on the site every Friday, and the archive keeps the old ones.</p>")
+        out.append(f'<p style="margin:0 0 14px;font-family:{SERIF};font-size:15px;font-style:italic;color:{GREEN};">'
+                   f'Week {puzzle["week"]} &middot; {e(puzzle["difficulty"])} &middot; {puzzle["size"]}&times;{puzzle["size"]}</p>')
+        for teaser in puzzle["teasers"]:
+            out.append(f'<p style="margin:0 0 10px;font-family:{SERIF};font-size:17px;line-height:1.5;color:{INK};">'
+                       f'<span style="font-family:{SANS};font-size:13px;font-weight:bold;color:{GREEN};">{e(teaser["label"])}</span>'
+                       f'&nbsp; {e(teaser["clue"])} ({teaser["len"]})</p>')
+        out.append(f'<p style="margin:20px 0 14px;"><a href="{e(puzzle["url"])}" style="display:inline-block;padding:12px 26px;background:{GREEN};'
+                   f'font-family:{SANS};font-size:13px;font-weight:bold;letter-spacing:1px;color:#ffffff;text-decoration:none;">SOLVE IT ONLINE</a></p>')
+        if puzzle["last_url"]:
+            out.append(f'<p style="margin:0;font-family:{SANS};font-size:13px;line-height:1.6;color:{MUTED};">'
+                       f'Last week&rsquo;s answers: <a href="{e(puzzle["last_url"])}" style="color:{GREEN};">open Week {puzzle["week"] - 1}</a> '
+                       "and choose Reveal, then Puzzle.</p>")
+
     ask_text, ask_href, ask_link = weekly_ask(end)
     out += [RULE, f'<p style="{LABEL}">From the Collective</p>']
     for line in d["published_lines"]:
@@ -409,6 +470,18 @@ def render_text(d: dict) -> str:
     if tool:
         lines += ["// TOOL OF THE WEEK", tool["title"], short(tool.get("description"), 200),
                   f"{SITE_URL}/hub.html?project={tool['id']}", ""]
+    puzzle = d.get("crossword")
+    if puzzle:
+        lines.append("// THIS WEEK'S CROSSWORD")
+        if puzzle["first"]:
+            lines.append("New: a medical crossword, with every clue from the world of medicine. "
+                         "A fresh puzzle unlocks on the site every Friday.")
+        lines.append(f'Week {puzzle["week"]} - {puzzle["difficulty"]} - {puzzle["size"]}x{puzzle["size"]}')
+        lines += [f'{t["label"]}: {t["clue"]} ({t["len"]})' for t in puzzle["teasers"]]
+        lines.append(f'Solve it online: {puzzle["url"]}')
+        if puzzle["last_url"]:
+            lines.append(f"Last week's answers: {puzzle['last_url']} (choose Reveal, then Puzzle)")
+        lines.append("")
     lines.append("// FROM THE COLLECTIVE")
     lines += d["published_lines"]
     lines += [TEXT_COLLECTIVE, ""]
