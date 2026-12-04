@@ -243,6 +243,90 @@ input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--brand);
   .tier-tab { flex: 1 1 auto; justify-content: center; }
 }
 
+/* === PROGRESS === */
+.stats { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: 4px 0 8px; }
+.stat { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--soft); min-width: 0; }
+.stat-num, .lvl-num { font: 700 30px/1 var(--font-head); color: var(--brand); min-width: 1.2em; text-align: center; }
+.lvl-num { display: inline-grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: 50%; background: var(--brand); color: var(--brand-ink); font-size: 24px; }
+.stat-label { font-size: 14px; color: var(--muted); line-height: 1.35; min-width: 0; }
+.lvl-meta { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.lvl-title { font-weight: 700; }
+.xp-bar { display: block; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.xp-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--brand)); transition: width 0.4s ease; }
+.xp-text { margin: 0; }
+.sub-head { font: 600 18px/1.3 var(--font-head); text-transform: var(--head-case); letter-spacing: var(--head-track); margin: 18px 0 8px; }
+.mode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mode-tile { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; min-height: 48px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: 15px/1.4 var(--font); cursor: pointer; min-width: 0; }
+.mode-tile:hover { border-color: var(--accent); }
+.mode-title { font-weight: 700; color: var(--brand); }
+.mode-sub { color: var(--muted); font-size: 14px; }
+.practice { margin-top: 12px; }
+.opt-key { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-right: 8px; border-radius: 6px; border: 1px solid var(--line); font: 600 12px/1 ui-monospace, Menlo, monospace; color: var(--muted); vertical-align: 1px; }
+.reward { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.xp-chip, .reward-note { display: inline-block; padding: 3px 10px; border-radius: 999px; font: 600 13px/1.4 ui-monospace, Menlo, monospace; background: var(--soft); color: var(--brand); border: 1px solid var(--line); }
+.reward-note.level, .reward-note.badge-new { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.answer-review { padding-left: 22px; margin: 6px 0 12px; }
+.answer-review li { margin: 0 0 12px; max-width: 80ch; }
+.answer-review li p { margin: 2px 0; }
+.answer-review li.ok strong { color: var(--pass); }
+.answer-review li.no strong { color: var(--fail); }
+.answer-review details { margin: 2px 0 6px; }
+.mastery { display: flex; flex-direction: column; gap: 10px; }
+.m-tier-name { margin: 0 0 6px; font: 600 12px/1.4 ui-monospace, Menlo, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.m-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.m-cell { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 600 13px/1.25 var(--font); text-align: left; cursor: pointer; min-width: 0; }
+.m-cell:hover { border-color: var(--accent); }
+.m-name { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.m-val { font: 600 12px/1 ui-monospace, Menlo, monospace; flex: none; }
+.m-cell.m1 { background: color-mix(in srgb, var(--brand) 8%, var(--card)); }
+.m-cell.m2 { background: color-mix(in srgb, var(--brand) 20%, var(--card)); }
+.m-cell.m3 { background: color-mix(in srgb, var(--brand) 36%, var(--card)); }
+.m-cell.m4 { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.m-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.m-legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; border: 1px solid var(--line); vertical-align: -1px; background: var(--card); }
+.m-legend .m1::before { background: color-mix(in srgb, var(--brand) 8%, var(--card)); }
+.m-legend .m2::before { background: color-mix(in srgb, var(--brand) 20%, var(--card)); }
+.m-legend .m3::before { background: color-mix(in srgb, var(--brand) 36%, var(--card)); }
+.m-legend .m4::before { background: var(--brand); }
+.badges { margin-top: 16px; }
+.badges summary { font-weight: 700; cursor: pointer; min-height: 32px; }
+.badge-grid { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.badge { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--line); color: var(--muted); }
+.badge.on { border-style: solid; border-color: var(--accent); background: var(--soft); color: var(--ink); }
+.badge-icon { grid-row: span 2; font-size: 22px; line-height: 1; color: var(--muted); }
+.badge.on .badge-icon { color: var(--brand); }
+.badge-title { font-weight: 700; }
+.badge-text { font-size: 13px; line-height: 1.4; }
+[data-theme="terminal"] .stat, [data-theme="terminal"] .mode-tile, [data-theme="terminal"] .m-cell, [data-theme="terminal"] .badge { border-radius: 2px; }
+[data-theme="terminal"] .stat { background: transparent; border: 1px solid var(--line); }
+[data-theme="terminal"] .lvl-num { border-radius: 2px; background: transparent; color: var(--brand); border: 1px solid var(--brand); box-shadow: 0 0 8px rgb(0 255 102 / 0.35); }
+[data-theme="terminal"] .xp-bar { border-radius: 0; background: rgb(0 255 102 / 0.12); }
+[data-theme="terminal"] .xp-fill { border-radius: 0; background: var(--brand); box-shadow: 0 0 8px rgb(0 255 102 / 0.5); }
+[data-theme="terminal"] .mode-tile { background: #000; }
+[data-theme="terminal"] .mode-tile:hover, [data-theme="terminal"] .m-cell:hover { border-color: var(--accent); box-shadow: 0 0 8px rgb(0 255 102 / 0.35); }
+[data-theme="terminal"] .mode-title { text-transform: uppercase; letter-spacing: 0.06em; }
+[data-theme="terminal"] .opt-key { border-radius: 2px; }
+[data-theme="terminal"] .xp-chip, [data-theme="terminal"] .reward-note { border-radius: 2px; background: transparent; border-color: var(--accent); }
+[data-theme="terminal"] .reward-note.level, [data-theme="terminal"] .reward-note.badge-new { background: transparent; color: #ffe600; border-color: #ffe600; }
+[data-theme="terminal"] .m-cell { background: #000; }
+[data-theme="terminal"] .m-cell.m1, [data-theme="terminal"] .m-legend .m1::before { background: rgb(0 255 102 / 0.06); }
+[data-theme="terminal"] .m-cell.m2, [data-theme="terminal"] .m-legend .m2::before { background: rgb(0 255 102 / 0.14); }
+[data-theme="terminal"] .m-cell.m3, [data-theme="terminal"] .m-legend .m3::before { background: rgb(0 255 102 / 0.26); }
+[data-theme="terminal"] .m-cell.m4 { background: rgb(0 255 102 / 0.42); color: var(--ink); border-color: var(--brand); box-shadow: 0 0 8px rgb(0 255 102 / 0.35); }
+[data-theme="terminal"] .m-legend .m4::before { background: rgb(0 255 102 / 0.42); }
+[data-theme="terminal"] .badge.on { background: transparent; }
+@media (max-width: 720px) {
+  .stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .stat.level { grid-column: 1 / -1; }
+  .mode-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .m-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .m-cell { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 6px 8px; }
+  .stat-num { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .xp-fill { transition: none; } }
+
 /* === VECTOR VIEW === */
 .vv-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
 .vv-intro { margin: 0; max-width: 78ch; }
@@ -5125,7 +5209,7 @@ Vector.define('game/quiz', ['model/synth', 'model/measure', 'criteria', 'curricu
     return withOptions({
       kind: 'dx', prompt: 'What is the main finding on this ECG?', strip: { preset: s.preset, seed: s.seed },
       why: PRE.BY_ID[s.preset].summary + ' Measured on this strip: ' + why, focus: topic.focus,
-      sources: s.results.map(function (r) { return r.source; })
+      sources: s.results.map(function (r) { return r.source; }), card: 'dx:' + topic.id + ':' + s.preset
     }, right, wrong, rand);
   }
 
@@ -5166,7 +5250,7 @@ Vector.define('game/quiz', ['model/synth', 'model/measure', 'criteria', 'curricu
 
   function conceptQuestion(topic, c, rand) {
     const right = c.options[c.answer];
-    return withOptions({ kind: 'concept', prompt: c.q, why: c.why, focus: c.focus || topic.focus, strip: null },
+    return withOptions({ kind: 'concept', prompt: c.q, why: c.why, focus: c.focus || topic.focus, strip: null, card: 'c:' + topic.id + ':' + topic.concepts.indexOf(c) },
       right, c.options.filter(function (o, i) { return i !== c.answer; }), rand);
   }
 
@@ -5196,6 +5280,59 @@ Vector.define('game/quiz', ['model/synth', 'model/measure', 'criteria', 'curricu
     return qs;
   }
 
+  /* Spaced-repetition cards. Ids are stable: "dx:<topic>:<preset>" (name the
+     finding on a fresh strip of that preset) and "c:<topic>:<n>" (the topic's
+     nth written question). Rate and axis questions earn XP but are not cards,
+     since their strip changes every time. */
+  function cardsFor(topicId) {
+    const t = TOP.BY_ID[topicId];
+    if (!t) return [];
+    return t.presets.map(function (p) { return 'dx:' + t.id + ':' + p; })
+      .concat(t.concepts.map(function (c, i) { return 'c:' + t.id + ':' + i; }));
+  }
+  function allCards() { return TOP.LIST.reduce(function (a, t) { return a.concat(cardsFor(t.id)); }, []); }
+
+  // The question for one card, or null if the card no longer exists.
+  function question(cardId, rand) {
+    const p = String(cardId).split(':');
+    const t = TOP.BY_ID[p[1]];
+    if (!t) return null;
+    let q = null;
+    if (p[0] === 'dx' && t.presets.indexOf(p[2]) >= 0) {
+      const s = validStrip(p[2], rand);
+      if (s) q = dxQuestion(t, s, rand);
+    } else if (p[0] === 'c' && t.concepts[+p[2]]) q = conceptQuestion(t, t.concepts[+p[2]], rand);
+    if (q) q.topic = t.id;
+    return q;
+  }
+
+  /* One sprint question: name the finding on a fresh strip, from any topic
+     in the chosen tiers. Built one at a time, so the sprint can start at once. */
+  function sprintQuestion(rand, tiers) {
+    const pool = TOP.LIST.filter(function (t) { return !tiers || tiers.indexOf(t.tier) >= 0; });
+    for (let k = 0; k < 6; k++) {
+      const t = pool[Math.floor(rand() * pool.length)];
+      const q = question('dx:' + t.id + ':' + t.presets[Math.floor(rand() * t.presets.length)], rand);
+      if (q) return q;
+    }
+    return null;
+  }
+
+  /* One mixed-practice question: a topic chosen with weights (weaker topics
+     come up more often), then one of its cards. */
+  function mixedQuestion(rand, weightOf) {
+    const w = TOP.LIST.map(function (t) { return Math.max(0.05, weightOf ? weightOf(t.id) : 1); });
+    const sum = w.reduce(function (a, x) { return a + x; }, 0);
+    for (let k = 0; k < 6; k++) {
+      let r = rand() * sum, i = 0;
+      while (i < w.length - 1 && r >= w[i]) { r -= w[i]; i++; }
+      const ids = cardsFor(TOP.LIST[i].id);
+      const q = question(ids[Math.floor(rand() * ids.length)], rand);
+      if (q) return q;
+    }
+    return null;
+  }
+
   function grade(q, choice) {
     return { correct: choice === q.answer, answer: q.options[q.answer], why: q.why };
   }
@@ -5216,7 +5353,202 @@ Vector.define('game/quiz', ['model/synth', 'model/measure', 'criteria', 'curricu
     return b.qrsOn + 0.4 * (b.qrsOff - b.qrsOn);
   }
 
-  return { build: build, grade: grade, focusTime: focusTime, validStrip: validStrip, AXIS_BINS: AXIS_BINS };
+  return { build: build, grade: grade, focusTime: focusTime, validStrip: validStrip, AXIS_BINS: AXIS_BINS,
+    cardsFor: cardsFor, allCards: allCards, question: question, sprintQuestion: sprintQuestion, mixedQuestion: mixedQuestion };
+});
+
+// ---- game/progress.js ----
+/* game/progress: XP, levels, daily streaks, spaced repetition, badges and
+   mastery. Pure functions on a plain state object, so they can be tested and
+   saved through storage/store (key "progress") and exported with everything
+   else. Dates are the person's local calendar days as "YYYY-MM-DD".
+
+   Spaced repetition is SM-2 (Wozniak 1990, the SuperMemo 2 algorithm): each
+   card keeps an ease factor (at least 1.3), a repetition count and an
+   interval in days; a right answer is graded 4, a wrong one 2, so a miss
+   sends the card back to tomorrow. */
+Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
+  'use strict';
+
+  const XP = { right: 10, tried: 2, perfect: 25, streakDay: 10, caliperPer: 10 };
+  const Q_RIGHT = 4, Q_WRONG = 2;
+
+  function blank() {
+    return { v: 1, xp: 0, days: { last: null, streak: 0, best: 0 }, cards: {}, topics: {}, badges: {},
+      counts: { answers: 0, right: 0, seeWhy: 0, reviews: 0, perfect: 0, sprintBest: 0, caliperBest: 0 } };
+  }
+  function normalise(s) {
+    const b = blank();
+    if (!s || typeof s !== 'object' || s.v !== 1) return b;
+    ['days', 'counts'].forEach(function (k) { s[k] = Object.assign({}, b[k], s[k] || {}); });
+    ['cards', 'topics', 'badges'].forEach(function (k) { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
+    if (!(s.xp >= 0)) s.xp = 0;
+    return s;
+  }
+
+  // ---------- dates ----------
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dayNum(key) { const p = key.split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
+  function addDays(key, n) { const d = new Date((dayNum(key) + n) * 864e5); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); }
+  function daysBetween(a, b) { return dayNum(b) - dayNum(a); }
+
+  // ---------- levels ----------
+  // Reaching level L+1 takes 50·L·(L+1) XP in all: 100, 300, 600, 1000 ...
+  function xpForLevel(level) { return 50 * (level - 1) * level; }
+  const TITLES = [[1, 'Student'], [3, 'Intern'], [5, 'Resident'], [8, 'Senior resident'], [12, 'Fellow'], [16, 'Attending'], [20, 'Electrophysiologist']];
+  function levelFor(xp) {
+    let L = 1;
+    while (xpForLevel(L + 1) <= xp) L++;
+    const floor = xpForLevel(L), next = xpForLevel(L + 1);
+    let title = TITLES[0][1];
+    TITLES.forEach(function (t) { if (L >= t[0]) title = t[1]; });
+    return { level: L, title: title, floor: floor, next: next, into: xp - floor, need: next - floor };
+  }
+
+  // ---------- streak ----------
+  function touchDay(s, today) {
+    const d = s.days;
+    if (d.last === today) return { streak: d.streak, extended: false };
+    d.streak = d.last && daysBetween(d.last, today) === 1 ? d.streak + 1 : 1;
+    d.last = today;
+    d.best = Math.max(d.best, d.streak);
+    return { streak: d.streak, extended: true };
+  }
+  // The streak shown today: it only breaks once a whole day has been missed.
+  function currentStreak(s, today) {
+    const d = s.days;
+    if (!d.last) return 0;
+    const gap = daysBetween(d.last, today);
+    return gap <= 1 ? d.streak : 0;
+  }
+
+  // ---------- SM-2 ----------
+  function sm2(card, q, today) {
+    const c = Object.assign({ ef: 2.5, n: 0, iv: 0, due: today, lapses: 0, seen: 0, right: 0 }, card || {});
+    c.seen++;
+    if (q >= 3) {
+      c.right++;
+      c.iv = c.n === 0 ? 1 : c.n === 1 ? 6 : Math.round(c.iv * c.ef);
+      c.n++;
+    } else {
+      if (c.n > 0) c.lapses++;
+      c.n = 0; c.iv = 1;
+    }
+    c.ef = Math.max(1.3, c.ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+    c.ef = Math.round(c.ef * 1000) / 1000;
+    c.due = addDays(today, c.iv);
+    c.last = today;
+    return c;
+  }
+  function dueCards(s, today, limit) {
+    return Object.keys(s.cards).filter(function (id) { return s.cards[id].due <= today; })
+      .sort(function (a, b) { const x = s.cards[a], y = s.cards[b]; return x.due < y.due ? -1 : x.due > y.due ? 1 : x.ef - y.ef; })
+      .slice(0, limit || 1e9);
+  }
+  function topicOfCard(id) { return id.split(':')[1]; }
+
+  // ---------- mastery ----------
+  /* 0-100 per topic: 70 from the last ten answers (you need at least five
+     for full credit) and 30 from how well its cards are spaced (an interval
+     of three weeks or more counts as known). */
+  function mastery(s, topicId, cardIds) {
+    const h = (s.topics[topicId] && s.topics[topicId].hist) || [];
+    const recent = h.slice(-10);
+    const right = recent.reduce(function (a, x) { return a + x; }, 0);
+    const acc = recent.length ? right / Math.max(5, recent.length) : 0;
+    const ids = cardIds && cardIds.length ? cardIds : Object.keys(s.cards).filter(function (id) { return topicOfCard(id) === topicId; });
+    const known = ids.length ? ids.reduce(function (a, id) { const c = s.cards[id]; return a + (c ? Math.min(1, c.iv / 21) * (c.n > 0 ? 1 : 0) : 0); }, 0) / ids.length : 0;
+    return Math.round(70 * acc + 30 * known);
+  }
+  function masteryBand(v, tried) {
+    if (!tried) return { n: 0, label: 'Not started' };
+    if (v >= 90) return { n: 4, label: 'Mastered' };
+    if (v >= 70) return { n: 3, label: 'Strong' };
+    if (v >= 40) return { n: 2, label: 'Practising' };
+    return { n: 1, label: 'Learning' };
+  }
+
+  // ---------- badges ----------
+  function tierDone(n, ctx) {
+    const best = ctx.topicBest || {};
+    return TOP.LIST.filter(function (t) { return t.tier === n; }).every(function (t) { const b = best[t.id]; return b && b.score >= 4; });
+  }
+  const BADGES = [
+    { id: 'first', title: 'First beat', text: 'Answer your first question.', test: function (s) { return s.counts.answers >= 1; } },
+    { id: 'perfect', title: 'Clean sweep', text: 'Score full marks in a topic challenge.', test: function (s) { return s.counts.perfect >= 1; } },
+    { id: 'streak3', title: 'Three in a row', text: 'Practise on three days running.', test: function (s) { return s.days.best >= 3; } },
+    { id: 'streak7', title: 'A week of rhythm', text: 'Practise seven days running.', test: function (s) { return s.days.best >= 7; } },
+    { id: 'streak30', title: 'Sinus rhythm', text: 'Practise thirty days running.', test: function (s) { return s.days.best >= 30; } },
+    { id: 'tier1', title: 'Foundations', text: 'Score at least 4 of 5 on every Tier 1 topic.', test: function (s, c) { return tierDone(1, c); } },
+    { id: 'tier2', title: 'Rhythm reader', text: 'Score at least 4 of 5 on every Tier 2 topic.', test: function (s, c) { return tierDone(2, c); } },
+    { id: 'tier3', title: 'Conduction expert', text: 'Score at least 4 of 5 on every Tier 3 topic.', test: function (s, c) { return tierDone(3, c); } },
+    { id: 'sprint10', title: 'Quick read', text: 'Get 10 right in one 60-second sprint.', test: function (s) { return s.counts.sprintBest >= 10; } },
+    { id: 'caliper90', title: 'Steady hands', text: 'Score 90 or more in a caliper challenge.', test: function (s) { return s.counts.caliperBest >= 90; } },
+    { id: 'curious', title: 'Asks why', text: 'Open "See why in the vector view" 10 times.', test: function (s) { return s.counts.seeWhy >= 10; } },
+    { id: 'reviewer', title: 'Spaced out', text: 'Answer 20 review cards.', test: function (s) { return s.counts.reviews >= 20; } },
+    { id: 'code', title: 'Code ready', text: 'Full marks on the cardiac arrest rhythms topic.', test: function (s, c) { const b = (c.topicBest || {}).arrest; return !!b && b.score === b.of; } }
+  ];
+  function checkBadges(s, ctx, today) {
+    const got = [];
+    BADGES.forEach(function (b) {
+      if (!s.badges[b.id] && b.test(s, ctx || {})) { s.badges[b.id] = today; got.push(b); }
+    });
+    return got;
+  }
+
+  // ---------- events ----------
+  function gain(s, xp, ctx, today, before) {
+    s.xp += xp;
+    const L0 = levelFor(before).level, L1 = levelFor(s.xp).level;
+    return { xp: xp, total: s.xp, levelUp: L1 > L0 ? levelFor(s.xp) : null, badges: checkBadges(s, ctx, today) };
+  }
+
+  /* One answer. ev: { topic, card (or null), correct, mode: 'lesson'|'review'|'sprint'|'mixed' } */
+  function answer(s, ev, ctx, today) {
+    const before = s.xp;
+    let xp = ev.correct ? XP.right : XP.tried;
+    const day = touchDay(s, today);
+    if (day.extended && day.streak >= 2) xp += XP.streakDay;
+    s.counts.answers++;
+    if (ev.correct) s.counts.right++;
+    if (ev.mode === 'review') s.counts.reviews++;
+    if (ev.topic) {
+      const t = s.topics[ev.topic] || (s.topics[ev.topic] = { hist: [] });
+      t.hist.push(ev.correct ? 1 : 0);
+      if (t.hist.length > 20) t.hist = t.hist.slice(-20);
+    }
+    if (ev.card) s.cards[ev.card] = sm2(s.cards[ev.card], ev.correct ? Q_RIGHT : Q_WRONG, today);
+    const r = gain(s, xp, ctx, today, before);
+    r.streak = day.extended && day.streak >= 2 ? day.streak : 0;
+    return r;
+  }
+  /* A finished set. set: { mode, score, of } */
+  function finishSet(s, set, ctx, today) {
+    const before = s.xp;
+    let xp = 0;
+    if (set.mode === 'lesson' && set.of >= 5 && set.score === set.of) { s.counts.perfect++; xp += XP.perfect; }
+    if (set.mode === 'sprint') s.counts.sprintBest = Math.max(s.counts.sprintBest, set.score);
+    return gain(s, xp, ctx, today, before);
+  }
+  function caliper(s, score, ctx, today) {
+    const before = s.xp;
+    touchDay(s, today);
+    s.counts.caliperBest = Math.max(s.counts.caliperBest, score);
+    return gain(s, Math.round(score / XP.caliperPer), ctx, today, before);
+  }
+  function seeWhy(s, ctx, today) {
+    s.counts.seeWhy++;
+    return gain(s, 0, ctx, today, s.xp);
+  }
+
+  return {
+    XP: XP, BADGES: BADGES, blank: blank, normalise: normalise,
+    dayKey: dayKey, addDays: addDays, daysBetween: daysBetween,
+    levelFor: levelFor, xpForLevel: xpForLevel, touchDay: touchDay, currentStreak: currentStreak,
+    sm2: sm2, dueCards: dueCards, topicOfCard: topicOfCard, mastery: mastery, masteryBand: masteryBand,
+    checkBadges: checkBadges, answer: answer, finishSet: finishSet, caliper: caliper, seeWhy: seeWhy
+  };
 });
 
 // ---- storage/store.js ----
@@ -5268,24 +5600,441 @@ Vector.define('storage/store', [], function () {
   return { create: create, getTheme: getTheme, setTheme: setTheme };
 });
 
-// ---- ui/curriculum.js ----
-/* ui/curriculum: the Lessons card. Tier tabs, a tile per topic, the lesson
-   (teaching text, criteria with their sources, an invented case, "What would
-   you do next?") and its challenge. Strip questions draw their own 12-lead;
-   after each answer "See why in the vector view" loads that strip into the
-   main viewer with the lead and the moment that explain it, paused. */
-Vector.define('ui/curriculum', ['curriculum/topics', 'curriculum/presets', 'criteria', 'game/quiz', 'model/synth', 'model/rhythm', 'ecgpaper/paper'],
-function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
+// ---- ui/runner.js ----
+/* ui/runner: asks a run of questions in a box, one at a time. Used by the
+   lesson challenges and by the practice modes (daily review, sprint, mixed).
+   Strip questions draw their own 12-lead. Every answer shows the verdict,
+   the reason and where to look, with "See why in the vector view", which
+   loads that strip into the main viewer paused on the moment that explains
+   it. Keys 1 to 4 pick an answer.
+
+   Also here: the floating "Back to where you were" button that "See why"
+   leaves behind, shared by every card that uses the runner. */
+Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper'], function (PRE, SY, PAPER) {
   'use strict';
 
   const PHASE_WORD = { p: 'P wave', qrs: 'QRS', st: 'ST segment', t: 'T wave' };
 
-  /* api: { el, store, theme() -> 'modern'|'terminal', study(presetId, seed, focus), reducedMotion } */
+  /* The "See why" link and the button that brings you back. */
+  function studyLink(el, study, reducedMotion, onUse) {
+    const back = el('button', { class: 'btn return-lesson', type: 'button', hidden: true, text: '‹ Back to the question' });
+    document.body.appendChild(back);
+    let returnTo = null, home = null;
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+      if (es[es.length - 1].isIntersecting && !back.hidden) back.hidden = true;
+    }, { threshold: 0.15 }) : null;
+    back.addEventListener('click', function () {
+      back.hidden = true;
+      const target = (returnTo && returnTo.isConnected) ? (returnTo.closest('.quiz, .lesson, .card') || returnTo) : home;
+      if (target && target.isConnected) target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      if (returnTo && returnTo.isConnected) returnTo.focus({ preventScroll: true });
+    });
+    function go(presetId, seed, focus, label) {
+      returnTo = document.activeElement;
+      home = returnTo && returnTo.closest ? returnTo.closest('.quiz, .lesson, .card') : null;
+      back.textContent = '‹ ' + (label || 'Back to the question');
+      study(presetId, seed, focus);
+      back.hidden = false;
+      if (io && home) { io.disconnect(); setTimeout(function () { io.observe(home); }, 900); }
+      if (onUse) onUse();
+    }
+    return { go: go };
+  }
+
+  /* api: { el, theme(), go(presetId, seed, focus), reducedMotion } */
+  function create(api) {
+    const el = api.el;
+    let drawn = null;
+
+    function drawPaper() {
+      if (!drawn || !drawn.wrap.isConnected) return;
+      const lay = PAPER.layout(drawn.strip, 25, 10);
+      const w = drawn.wrap.clientWidth || 600;
+      const ppm = Math.max(2.8, Math.min(5, (w - 2) / lay.width));
+      PAPER.draw(drawn.canvas, drawn.strip, { pxPerMm: ppm, dpr: Math.min(3, window.devicePixelRatio || 1), theme: api.theme(), speed: 25, gain: 10 });
+      drawn.canvas.setAttribute('aria-label', 'Twelve-lead ECG at 25 mm/s and 10 mm/mV, with a lead II rhythm strip. The diagnosis is hidden until you answer.');
+    }
+    function stripCanvas(q) {
+      const p = PRE.BY_ID[q.strip.preset];
+      const strip = SY.synthesize(Object.assign(JSON.parse(JSON.stringify(p.params)), { seed: q.strip.seed }));
+      const canvas = el('canvas', { class: 'quiz-paper', role: 'img' });
+      const wrap = el('div', { class: 'paper-scroll quiz-scroll', tabindex: '0', 'aria-label': 'Twelve-lead ECG for this question. Scroll sideways to see all of it.' }, [canvas]);
+      drawn = { canvas: canvas, wrap: wrap, strip: strip };
+      return wrap;
+    }
+    function seeWhy(q, fallbackPreset) {
+      const pid = q.strip ? q.strip.preset : fallbackPreset;
+      api.go(pid, q.strip ? q.strip.seed : null, q.focus);
+    }
+    function whereLine(q, fallbackNote) {
+      const f = q.focus;
+      return 'Why, in the vector: lead ' + f.lead + ', ' + PHASE_WORD[f.phase] + '. ' + (f.note || fallbackNote || '');
+    }
+
+    /* A reward line: "+10 XP", a new level, a streak, new badges. */
+    function rewardView(r) {
+      if (!r) return null;
+      const bits = [];
+      if (r.xp) bits.push(el('span', { class: 'xp-chip', text: '+' + r.xp + ' XP' }));
+      if (r.streak) bits.push(el('span', { class: 'reward-note', text: 'Day ' + r.streak + ' of your streak' }));
+      if (r.levelUp) bits.push(el('span', { class: 'reward-note level', text: 'Level ' + r.levelUp.level + ': ' + r.levelUp.title }));
+      (r.badges || []).forEach(function (b) { bits.push(el('span', { class: 'reward-note badge-new', text: 'Badge: ' + b.title })); });
+      return bits.length ? el('p', { class: 'reward' }, bits) : null;
+    }
+
+    /* opts: {
+         label,                      shown above each question
+         total,                      number of questions, or null for a timed run
+         next(i) -> question|null,   the ith question (null ends the run)
+         timeLimit,                  seconds, for a sprint
+         onAnswer(q, correct) -> reward
+         onFinish(results) -> { reward, note }
+         actions: [{ text, go, onclick }] on the results screen
+         reviewAll,                  list every answer on the results screen, not only misses
+         presetFor(q)                a preset for "See why" on a written question
+       } */
+    function run(box, opts) {
+      const results = [];
+      let i = 0, q = null, answered = false, done = false, deadline = 0, timer = 0, liveTime = null;
+
+      function left() { return Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); }
+      function clock(s) { return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
+      function progressText() {
+        const right = results.filter(function (r) { return r.correct; }).length;
+        if (opts.timeLimit) return opts.label + ' · ' + clock(left()) + ' left · ' + right + ' right';
+        return opts.label + ' · question ' + (i + 1) + ' of ' + opts.total + ' · ' + right + ' right';
+      }
+      function tick() {
+        if (done) return;
+        if (liveTime && liveTime.isConnected) liveTime.textContent = progressText();
+        if (left() <= 0) {
+          clearInterval(timer);
+          if (!answered) finish();
+          else { const nb = box.querySelector('.quiz-feedback .btn.go'); if (nb) nb.textContent = 'See my results'; }
+        }
+      }
+
+      function show() {
+        q = opts.next(i);
+        if (!q) { finish(); return; }
+        answered = false; drawn = null;
+        box.textContent = '';
+        liveTime = el('p', { class: 'quiz-progress', text: progressText() });
+        box.appendChild(liveTime);
+        box.appendChild(el('h4', { class: 'quiz-q', text: q.prompt }));
+        if (q.strip) { box.appendChild(stripCanvas(q)); drawPaper(); }
+        const opts2 = el('div', { class: 'quiz-options', role: 'group', 'aria-label': 'Answers (keys 1 to ' + q.options.length + ')' });
+        const fb = el('div', { class: 'quiz-feedback' });
+        q.options.forEach(function (o, k) {
+          opts2.appendChild(el('button', { class: 'quiz-opt', type: 'button', onclick: function () { answer(opts2, fb, k); } }, [
+            el('span', { class: 'opt-key', 'aria-hidden': 'true', text: String(k + 1) }), o]));
+        });
+        box.appendChild(opts2);
+        box.appendChild(fb);
+        box.onkeydown = function (e) {
+          if (answered || e.altKey || e.ctrlKey || e.metaKey) return;
+          const k = parseInt(e.key, 10);
+          if (k >= 1 && k <= q.options.length) { e.preventDefault(); answer(opts2, fb, k - 1); }
+        };
+        const first = opts2.querySelector('button');
+        if (first && (i > 0 || opts.focusFirst)) first.focus({ preventScroll: i === 0 });
+      }
+
+      function answer(optsEl, fb, k) {
+        if (answered || done) return;
+        answered = true;
+        const correct = k === q.answer;
+        results.push({ q: q, choice: k, correct: correct });
+        Array.prototype.forEach.call(optsEl.children, function (b, n) {
+          b.disabled = true;
+          if (n === q.answer) b.classList.add('right');
+          else if (n === k) b.classList.add('wrong');
+          if (n === k) b.setAttribute('aria-pressed', 'true');
+        });
+        const reward = opts.onAnswer ? opts.onAnswer(q, correct) : null;
+        fb.textContent = '';
+        fb.appendChild(el('p', { class: 'verdict ' + (correct ? 'ok' : 'no'), text: correct ? 'Correct.' : 'Not quite. The answer is: ' + q.options[q.answer] + '.' }));
+        const rv = rewardView(reward);
+        if (rv) fb.appendChild(rv);
+        fb.appendChild(el('p', { text: q.why }));
+        fb.appendChild(el('p', { class: 'small', text: whereLine(q) }));
+        const timeUp = opts.timeLimit && left() <= 0;
+        const last = timeUp || (opts.total && i >= opts.total - 1);
+        const row = el('div', { class: 'row' }, [
+          el('button', { class: 'btn', type: 'button', onclick: function () { seeWhy(q, opts.presetFor ? opts.presetFor(q) : null); }, text: 'See why in the vector view' }),
+          el('button', { class: 'btn go', type: 'button', onclick: function () { if (last || (opts.timeLimit && left() <= 0)) finish(); else { i++; show(); } }, text: last ? 'See my results' : 'Next question' })
+        ]);
+        fb.appendChild(row);
+        row.querySelector('.btn.go').focus({ preventScroll: true });
+        if (liveTime) liveTime.textContent = progressText();
+      }
+
+      function finish() {
+        if (done) return;
+        done = true; drawn = null;
+        clearInterval(timer);
+        box.onkeydown = null;
+        const right = results.filter(function (r) { return r.correct; }).length;
+        const end = opts.onFinish ? opts.onFinish(results) : null;
+        box.textContent = '';
+        box.appendChild(el('p', { class: 'quiz-progress', text: opts.label + ' · results' }));
+        box.appendChild(el('p', { class: 'quiz-score', text: right + ' / ' + results.length }));
+        if (end && end.note) box.appendChild(el('p', { text: end.note }));
+        const rv = rewardView(end && end.reward);
+        if (rv) box.appendChild(rv);
+        const list = opts.reviewAll ? results : results.filter(function (r) { return !r.correct; });
+        if (list.length) {
+          box.appendChild(el('h4', { text: opts.reviewAll ? 'Every answer, with the reason' : 'Worth another look' }));
+          box.appendChild(el('ol', { class: 'answer-review' }, list.map(function (r) {
+            return el('li', { class: r.correct ? 'ok' : 'no' }, [
+              r.q.kind === 'concept' ? el('p', { class: 'small', text: r.q.prompt }) : null,
+              el('p', {}, [el('strong', { text: (r.correct ? '✓ ' : '✗ ') + r.q.options[r.q.answer] }),
+                r.correct ? '' : el('span', { class: 'small', text: ' (you chose: ' + r.q.options[r.choice] + ')' })]),
+              el('details', {}, [el('summary', { text: 'Why' }), el('p', { text: r.q.why }), el('p', { class: 'small', text: whereLine(r.q) })]),
+              el('button', { class: 'btn', type: 'button', onclick: function () { seeWhy(r.q, opts.presetFor ? opts.presetFor(r.q) : null); }, text: 'See why in the vector view' })
+            ]);
+          })));
+        } else if (results.length) box.appendChild(el('p', { text: 'Every answer right.' }));
+        const acts = (opts.actions || []).map(function (a) { return el('button', { class: 'btn' + (a.go ? ' go' : ''), type: 'button', onclick: a.onclick, text: a.text }); });
+        if (acts.length) box.appendChild(el('div', { class: 'row' }, acts));
+        const f = box.querySelector('.btn.go') || box.querySelector('.btn');
+        if (f) f.focus({ preventScroll: true });
+      }
+
+      if (opts.timeLimit) { deadline = Date.now() + opts.timeLimit * 1000; timer = setInterval(tick, 250); }
+      show();
+      return { stop: function () { done = true; clearInterval(timer); } };
+    }
+
+    return { run: run, redraw: drawPaper, rewardView: rewardView };
+  }
+
+  return { create: create, studyLink: studyLink, PHASE_WORD: PHASE_WORD };
+});
+
+// ---- ui/progress.js ----
+/* ui/progress: the "Your progress" card, and the one place progress is
+   recorded. Level and XP, the daily streak, cards due for review, three
+   practice modes (daily review, a 60-second sprint, mixed practice), badges
+   and a mastery map of every topic. Everything is kept through the store
+   (key "progress"), so it is saved to and loaded from the progress file with
+   the rest. */
+Vector.define('ui/progress', ['game/progress', 'game/quiz', 'curriculum/topics', 'model/rhythm', 'ui/runner'],
+function (PG, QZ, TOP, RH, RN) {
+  'use strict';
+
+  const REVIEW_MAX = 10, MIXED_N = 10, SPRINT_S = 60;
+
+  /* api: { el, store, theme(), go(presetId, seed, focus), reducedMotion, openTopic(id) } */
+  function create(api) {
+    const el = api.el, store = api.store;
+    const rand = RH.rng((Date.now() & 0xffffff) + 31);
+    const runner = RN.create({ el: el, theme: api.theme, go: api.go, reducedMotion: api.reducedMotion });
+    let active = null;
+
+    function today() { return PG.dayKey(new Date()); }
+    function state() { return PG.normalise(store.get('progress', null)); }
+    function save(s) { store.set('progress', s); }
+    function ctx() { return { topicBest: store.get('topicBest', {}) }; }
+    function change(fn) { const s = state(); const r = fn(s); save(s); refresh(); return r; }
+
+    // ---------- recording (used by the lessons, the modes and the calipers) ----------
+    function answer(q, correct, mode) {
+      return change(function (s) { return PG.answer(s, { topic: q.topic, card: q.card || null, correct: correct, mode: mode }, ctx(), today()); });
+    }
+    function finishSet(set) { return change(function (s) { return PG.finishSet(s, set, ctx(), today()); }); }
+    function caliper(score) { return change(function (s) { return PG.caliper(s, score, ctx(), today()); }); }
+    function seeWhy() { change(function (s) { return PG.seeWhy(s, ctx(), today()); }); }
+
+    // ---------- the card ----------
+    const lvlNum = el('span', { class: 'lvl-num' });
+    const lvlTitle = el('span', { class: 'lvl-title' });
+    const xpFill = el('span', { class: 'xp-fill' });
+    const xpBar = el('span', { class: 'xp-bar', role: 'progressbar', 'aria-label': 'XP toward the next level', 'aria-valuemin': '0' }, [xpFill]);
+    const xpText = el('span', { class: 'small xp-text' });
+    const streakNum = el('span', { class: 'stat-num' });
+    const streakText = el('span', { class: 'stat-label' });
+    const dueNum = el('span', { class: 'stat-num' });
+    const dueText = el('span', { class: 'stat-label' });
+
+    const modeBtns = {};
+    function modeTile(id, title, text, fn) {
+      const sub = el('span', { class: 'mode-sub', text: text });
+      modeBtns[id] = { btn: el('button', { class: 'mode-tile', type: 'button', onclick: fn }, [el('span', { class: 'mode-title', text: title }), sub]), sub: sub };
+      return modeBtns[id].btn;
+    }
+    const modes = el('div', { class: 'mode-grid' }, [
+      modeTile('review', 'Daily review', '', startReview),
+      modeTile('sprint', 'Diagnosis sprint', SPRINT_S + ' seconds: name the finding on as many strips as you can.', startSprint),
+      modeTile('mixed', 'Mixed practice', MIXED_N + ' questions from every tier; weaker topics come up more often.', startMixed)
+    ]);
+    const box = el('div', { class: 'quiz practice', 'aria-live': 'polite', hidden: true });
+    const badgeGrid = el('ul', { class: 'badge-grid' });
+    const badgeSum = el('summary');
+    const mapWrap = el('div', { class: 'mastery' });
+
+    const card = el('section', { class: 'card progress-card', 'aria-labelledby': 'progress-title' }, [
+      el('div', { class: 'learn-head' }, [
+        el('h2', { id: 'progress-title', text: 'Your progress' }),
+        el('p', { class: 'small', text: 'XP, a daily streak and spaced review: cards you miss come back tomorrow, cards you know come back later. Kept in this browser only; save it to a file at the foot of the page.' })
+      ]),
+      el('div', { class: 'stats' }, [
+        el('div', { class: 'stat level' }, [lvlNum, el('span', { class: 'lvl-meta' }, [lvlTitle, xpBar, xpText])]),
+        el('div', { class: 'stat' }, [streakNum, streakText]),
+        el('div', { class: 'stat' }, [dueNum, dueText])
+      ]),
+      el('h3', { class: 'sub-head', text: 'Practice' }),
+      modes, box,
+      el('h3', { class: 'sub-head', text: 'Mastery map' }),
+      el('p', { class: 'small', text: 'Each topic from your last ten answers and how well its review cards are spaced. Choose one to open its lesson.' }),
+      mapWrap,
+      el('p', { class: 'm-legend', 'aria-hidden': 'true' }, ['Not started', 'Learning', 'Practising', 'Strong', 'Mastered'].map(function (t, n) { return el('span', { class: 'm' + n, text: t }); })),
+      el('details', { class: 'badges' }, [badgeSum, badgeGrid])
+    ]);
+
+    function refresh() {
+      const s = state(), t = today(), L = PG.levelFor(s.xp);
+      lvlNum.textContent = String(L.level);
+      lvlNum.setAttribute('aria-label', 'Level ' + L.level);
+      lvlTitle.textContent = 'Level ' + L.level + ' · ' + L.title;
+      xpFill.style.width = Math.round(100 * L.into / L.need) + '%';
+      xpBar.setAttribute('aria-valuemax', String(L.need));
+      xpBar.setAttribute('aria-valuenow', String(L.into));
+      xpText.textContent = s.xp + ' XP · ' + (L.next - s.xp) + ' to level ' + (L.level + 1);
+      const st = PG.currentStreak(s, t);
+      streakNum.textContent = String(st);
+      streakText.textContent = (st === 1 ? 'day' : 'days') + ' in a row' + (s.days.last === t ? ' (today done)' : st ? ' (practise today to keep it)' : '') + (s.days.best > st ? ' · best ' + s.days.best : '');
+      const due = PG.dueCards(s, t).length;
+      dueNum.textContent = String(due);
+      dueText.textContent = (due === 1 ? 'card' : 'cards') + ' due for review';
+      modeBtns.review.sub.textContent = due ? 'Up to ' + REVIEW_MAX + ' of your ' + due + ' due cards, oldest first.' : Object.keys(s.cards).length ? 'Nothing due today. Cards come back when they are due.' : 'Cards join your review once you answer them anywhere.';
+
+      // Badges
+      const got = PG.BADGES.filter(function (b) { return s.badges[b.id]; }).length;
+      badgeSum.textContent = 'Badges · ' + got + ' of ' + PG.BADGES.length;
+      badgeGrid.textContent = '';
+      PG.BADGES.forEach(function (b) {
+        const on = s.badges[b.id];
+        badgeGrid.appendChild(el('li', { class: 'badge' + (on ? ' on' : '') }, [
+          el('span', { class: 'badge-icon', 'aria-hidden': 'true', text: on ? '★' : '☆' }),
+          el('span', { class: 'badge-title', text: b.title }),
+          el('span', { class: 'badge-text', text: b.text + (on ? ' Earned ' + on + '.' : '') })
+        ]));
+      });
+
+      // Mastery map
+      mapWrap.textContent = '';
+      TOP.TIERS.forEach(function (tier) {
+        const cells = TOP.LIST.filter(function (x) { return x.tier === tier.n; }).map(function (x) {
+          const v = PG.mastery(s, x.id, QZ.cardsFor(x.id));
+          const tried = !!(s.topics[x.id] && s.topics[x.id].hist.length);
+          const band = PG.masteryBand(v, tried);
+          return el('button', { class: 'm-cell m' + band.n, type: 'button', title: band.label, 'aria-label': x.title + ': ' + band.label + (tried ? ', ' + v + ' of 100' : '') + '. Open the lesson.',
+            onclick: function () { api.openTopic(x.id); } }, [
+            el('span', { class: 'm-name', text: x.title }),
+            el('span', { class: 'm-val', text: tried ? v + '%' : '—' })
+          ]);
+        });
+        mapWrap.appendChild(el('div', { class: 'm-tier' }, [el('p', { class: 'm-tier-name', text: 'Tier ' + tier.n + ' · ' + tier.title }), el('div', { class: 'm-grid' }, cells)]));
+      });
+    }
+
+    // ---------- modes ----------
+    function begin(label, fn) {
+      if (active) active.stop();
+      box.hidden = false;
+      box.textContent = '';
+      box.appendChild(el('p', { class: 'small', text: 'Building strips…' }));
+      box.scrollIntoView({ behavior: api.reducedMotion ? 'auto' : 'smooth', block: 'nearest' });
+      setTimeout(function () { active = fn(); }, 20);
+    }
+    function closeBox() { if (active) active.stop(); active = null; box.hidden = true; box.textContent = ''; modes.querySelector('button').focus({ preventScroll: true }); }
+    function again(fn) { return { text: 'Go again', go: true, onclick: fn }; }
+    const closeAct = { text: 'Close', onclick: closeBox };
+    function presetFor(q) { const t = TOP.BY_ID[q.topic]; return t ? t.presets[0] : 'normal'; }
+
+    function startReview() {
+      const ids = PG.dueCards(state(), today(), REVIEW_MAX);
+      if (!ids.length) {
+        box.hidden = false; box.textContent = '';
+        box.appendChild(el('p', { text: Object.keys(state().cards).length ? 'Nothing is due today. Try a sprint or mixed practice, or come back tomorrow.' : 'No cards yet. Every question you answer, in a lesson, a sprint or mixed practice, becomes a review card.' }));
+        box.appendChild(el('div', { class: 'row' }, [el('button', { class: 'btn go', type: 'button', onclick: startMixed, text: 'Mixed practice' }), el('button', { class: 'btn', type: 'button', onclick: closeBox, text: 'Close' })]));
+        box.querySelector('.btn.go').focus({ preventScroll: true });
+        return;
+      }
+      begin('Daily review', function () {
+        const qs = [];
+        ids.forEach(function (id) { const q = QZ.question(id, rand); if (q) qs.push(q); });
+        return runner.run(box, {
+          label: 'Daily review', total: qs.length, focusFirst: true, presetFor: presetFor,
+          next: function (i) { return qs[i] || null; },
+          onAnswer: function (q, ok) { return answer(q, ok, 'review'); },
+          onFinish: function (res) {
+            const left = PG.dueCards(state(), today()).length;
+            return { note: 'Right answers come back in a few days, then weeks; misses come back tomorrow. ' + (left ? left + ' still due.' : 'Nothing else due today.') };
+          },
+          actions: [again(startReview), closeAct]
+        });
+      });
+    }
+    function startSprint() {
+      begin('Sprint', function () {
+        const qs = [];
+        return runner.run(box, {
+          label: 'Sprint', total: null, timeLimit: SPRINT_S, focusFirst: true, reviewAll: true, presetFor: presetFor,
+          next: function (i) { if (!qs[i]) qs[i] = QZ.sprintQuestion(rand); return qs[i]; },
+          onAnswer: function (q, ok) { return answer(q, ok, 'sprint'); },
+          onFinish: function (res) {
+            const right = res.filter(function (r) { return r.correct; }).length;
+            const before = state().counts.sprintBest;
+            const reward = finishSet({ mode: 'sprint', score: right, of: res.length });
+            return { reward: reward, note: right > before ? 'A new best sprint.' : 'Your best sprint: ' + before + ' right.' };
+          },
+          actions: [again(startSprint), closeAct]
+        });
+      });
+    }
+    function startMixed() {
+      begin('Mixed practice', function () {
+        const s = state();
+        const weight = function (id) { return 1 + (100 - PG.mastery(s, id, QZ.cardsFor(id))) / 25; };
+        const qs = [];
+        return runner.run(box, {
+          label: 'Mixed practice', total: MIXED_N, focusFirst: true, presetFor: presetFor,
+          next: function (i) { if (!qs[i]) qs[i] = QZ.mixedQuestion(rand, weight); return qs[i]; },
+          onAnswer: function (q, ok) { return answer(q, ok, 'mixed'); },
+          actions: [again(startMixed), closeAct]
+        });
+      });
+    }
+
+    refresh();
+    return {
+      card: card, refresh: refresh, redraw: runner.redraw,
+      answer: answer, finishSet: finishSet, caliper: caliper, seeWhy: seeWhy, rewardView: runner.rewardView
+    };
+  }
+
+  return { create: create };
+});
+
+// ---- ui/curriculum.js ----
+/* ui/curriculum: the Lessons card. Tier tabs, a tile per topic, the lesson
+   (teaching text, criteria with their sources, an invented case, "What would
+   you do next?") and its challenge, asked by ui/runner. Answers count toward
+   XP, the streak and spaced review through ui/progress. */
+Vector.define('ui/curriculum', ['curriculum/topics', 'curriculum/presets', 'criteria', 'game/quiz', 'model/rhythm', 'ui/runner'],
+function (TOP, PRE, CR, QZ, RH, RN) {
+  'use strict';
+
+  const PHASE_WORD = { p: 'P wave', qrs: 'QRS', st: 'ST segment', t: 'T wave' };
+
+  /* api: { el, store, theme() -> 'modern'|'terminal', go(presetId, seed, focus, backLabel), progress, reducedMotion } */
   function create(api) {
     const el = api.el, store = api.store;
     const rand = RH.rng((Date.now() & 0xffffff) + 7);
     let tier = store.get('lessonTier', 1);
-    let topic = null, quiz = null, qi = 0, score = 0, answered = false, drawn = null;
+    let topic = null;
 
     const tabs = {}, panelId = 'lesson-tiles';
     const tabRow = el('div', { class: 'tier-tabs', role: 'tablist', 'aria-label': 'Tiers' });
@@ -5297,7 +6046,6 @@ function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
     const blurb = el('p', { class: 'small tier-blurb' });
     const tiles = el('div', { class: 'topic-grid', id: panelId, role: 'tabpanel' });
     const lesson = el('div', { class: 'lesson', hidden: true, tabindex: '-1' });
-    const back = el('button', { class: 'btn return-lesson', type: 'button', hidden: true, onclick: returnToLesson, text: '‹ Back to the lesson' });
 
     const card = el('section', { class: 'card learn', 'aria-labelledby': 'learn-title' }, [
       el('div', { class: 'learn-head' }, [
@@ -5306,7 +6054,7 @@ function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
       ]),
       tabRow, blurb, tiles, lesson
     ]);
-    document.body.appendChild(back);
+    const runner = RN.create({ el: el, theme: api.theme, go: api.go, reducedMotion: api.reducedMotion });
 
     function tabKey(e) {
       const n = TOP.TIERS.length;
@@ -5352,7 +6100,6 @@ function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
       store.set('lessonTopic', id);
       if (topic.tier !== tier) setTier(topic.tier, false);
       Array.prototype.forEach.call(tiles.children, function (b, i) { b.classList.toggle('current', TOP.LIST.filter(function (t) { return t.tier === tier; })[i].id === id); });
-      quiz = null;
       lesson.textContent = '';
       lesson.hidden = false;
       const crit = topic.criteria.map(function (id) { const c = CR.BY_ID[id]; return { title: c.title, rule: c.rule, sourceText: CR.SOURCES[c.source] }; });
@@ -5398,12 +6145,11 @@ function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
 
       const quizBox = el('div', { class: 'quiz', 'aria-live': 'polite' });
       lesson.appendChild(quizBox);
-      if (io) { io.disconnect(); io.observe(quizBox); }
       showQuizStart(quizBox);
       if (focusIt) { lesson.focus({ preventScroll: true }); lesson.scrollIntoView({ behavior: api.reducedMotion ? 'auto' : 'smooth', block: 'start' }); }
     }
     function closeTopic() {
-      topic = null; quiz = null;
+      topic = null;
       lesson.hidden = true; lesson.textContent = '';
       store.set('lessonTopic', null);
       setTier(tier, false);
@@ -5414,108 +6160,37 @@ function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
       box.textContent = '';
       const sc = best()[topic.id];
       box.appendChild(el('h4', { text: 'Challenge' }));
-      box.appendChild(el('p', { class: 'small', text: 'Five questions: diagnoses on fresh synthetic strips, a measurement, and the ideas behind them. ' + (sc ? 'Your best: ' + sc.score + ' / ' + sc.of + ' (kept in this browser).' : '') }));
+      box.appendChild(el('p', { class: 'small', text: 'Five questions: diagnoses on fresh synthetic strips, a measurement, and the ideas behind them. 10 XP for each right answer, 25 more for full marks. ' + (sc ? 'Your best: ' + sc.score + ' / ' + sc.of + ' (kept in this browser).' : '') }));
       box.appendChild(el('button', { class: 'btn go', type: 'button', onclick: function () { startQuiz(box); }, text: 'Start the challenge' }));
     }
     function startQuiz(box) {
       box.textContent = '';
       box.appendChild(el('p', { class: 'small', text: 'Building strips…' }));
       setTimeout(function () {
-        quiz = QZ.build(topic.id, rand, 5); qi = 0; score = 0;
-        showQuestion(box);
+        const t = topic, quiz = QZ.build(t.id, rand, 5);
+        runner.run(box, {
+          label: 'Challenge', total: quiz.length,
+          next: function (i) { return quiz[i] || null; },
+          presetFor: function () { return t.presets[0]; },
+          onAnswer: function (q, ok) { return api.progress ? api.progress.answer(q, ok, 'lesson') : null; },
+          onFinish: function (res) {
+            const score = res.filter(function (r) { return r.correct; }).length;
+            const b = best(), prev = b[t.id];
+            const isBest = !prev || score > prev.score;
+            if (isBest) { b[t.id] = { score: score, of: quiz.length }; store.set('topicBest', b); }
+            const reward = api.progress ? api.progress.finishSet({ mode: 'lesson', score: score, of: quiz.length }) : null;
+            setTier(tier, false);
+            return { reward: reward, note: (score === quiz.length ? 'Full marks. ' : '') + (isBest ? 'Saved as your best for this topic (in this browser).' : 'Your best is ' + prev.score + ' / ' + prev.of + '.') };
+          },
+          actions: [
+            { text: 'New questions', go: true, onclick: function () { startQuiz(box); } },
+            { text: 'All topics', onclick: closeTopic }
+          ]
+        });
       }, 20);
     }
 
-    function stripCanvas(q) {
-      const p = PRE.BY_ID[q.strip.preset];
-      const strip = SY.synthesize(Object.assign(JSON.parse(JSON.stringify(p.params)), { seed: q.strip.seed }));
-      const canvas = el('canvas', { class: 'quiz-paper', role: 'img' });
-      const wrap = el('div', { class: 'paper-scroll quiz-scroll', tabindex: '0', 'aria-label': 'Twelve-lead ECG for this question. Scroll sideways to see all of it.' }, [canvas]);
-      drawn = { canvas: canvas, wrap: wrap, strip: strip };
-      return wrap;
-    }
-    function drawPaper() {
-      if (!drawn || !drawn.wrap.isConnected) return;
-      const lay = PAPER.layout(drawn.strip, 25, 10);
-      const w = drawn.wrap.clientWidth || 600;
-      const ppm = Math.max(2.8, Math.min(5, (w - 2) / lay.width));
-      PAPER.draw(drawn.canvas, drawn.strip, { pxPerMm: ppm, dpr: Math.min(3, window.devicePixelRatio || 1), theme: api.theme(), speed: 25, gain: 10 });
-      drawn.canvas.setAttribute('aria-label', 'Twelve-lead ECG at 25 mm/s and 10 mm/mV, with a lead II rhythm strip. The diagnosis is hidden until you answer.');
-    }
-
-    function showQuestion(box) {
-      const q = quiz[qi];
-      answered = false; drawn = null;
-      box.textContent = '';
-      box.appendChild(el('p', { class: 'quiz-progress', text: 'Question ' + (qi + 1) + ' of ' + quiz.length + ' · score ' + score }));
-      box.appendChild(el('h4', { class: 'quiz-q', text: q.prompt }));
-      if (q.strip) { box.appendChild(stripCanvas(q)); drawPaper(); }
-      const opts = el('div', { class: 'quiz-options', role: 'group', 'aria-label': 'Answers' });
-      const fb = el('div', { class: 'quiz-feedback' });
-      q.options.forEach(function (o, i) {
-        opts.appendChild(el('button', { class: 'quiz-opt', type: 'button', onclick: function () { answer(box, opts, fb, i); }, text: o }));
-      });
-      box.appendChild(opts);
-      box.appendChild(fb);
-      const first = opts.querySelector('button');
-      if (first && qi > 0) first.focus({ preventScroll: true });
-    }
-
-    function answer(box, opts, fb, i) {
-      if (answered) return;
-      answered = true;
-      const q = quiz[qi], g = QZ.grade(q, i);
-      if (g.correct) score++;
-      Array.prototype.forEach.call(opts.children, function (b, k) {
-        b.disabled = true;
-        if (k === q.answer) b.classList.add('right');
-        else if (k === i) b.classList.add('wrong');
-        if (k === i) b.setAttribute('aria-pressed', 'true');
-      });
-      fb.textContent = '';
-      fb.appendChild(el('p', { class: 'verdict ' + (g.correct ? 'ok' : 'no'), text: g.correct ? 'Correct.' : 'Not quite. The answer is: ' + g.answer + '.' }));
-      fb.appendChild(el('p', { text: g.why }));
-      const f = q.focus;
-      fb.appendChild(el('p', { class: 'small', text: 'Why, in the vector: lead ' + f.lead + ', ' + PHASE_WORD[f.phase] + '. ' + (f.note || topic.focus.note) }));
-      const last = qi === quiz.length - 1;
-      fb.appendChild(el('div', { class: 'row' }, [
-        el('button', { class: 'btn', type: 'button', onclick: function () { go(q.strip ? q.strip.preset : topic.presets[0], q.strip ? q.strip.seed : null, f); }, text: 'See why in the vector view' }),
-        el('button', { class: 'btn go', type: 'button', onclick: function () { if (last) finish(box); else { qi++; showQuestion(box); } }, text: last ? 'See my score' : 'Next question' })
-      ]));
-      fb.querySelector('.btn.go').focus({ preventScroll: true });
-    }
-
-    function finish(box) {
-      const b = best(), prev = b[topic.id];
-      const isBest = !prev || score > prev.score;
-      if (isBest) { b[topic.id] = { score: score, of: quiz.length }; store.set('topicBest', b); }
-      box.textContent = '';
-      box.appendChild(el('p', { class: 'quiz-score', text: score + ' / ' + quiz.length }));
-      box.appendChild(el('p', { text: (score === quiz.length ? 'Full marks. ' : '') + (isBest ? 'Saved as your best for this topic (in this browser).' : 'Your best is ' + prev.score + ' / ' + prev.of + '.') }));
-      box.appendChild(el('div', { class: 'row' }, [
-        el('button', { class: 'btn go', type: 'button', onclick: function () { startQuiz(box); }, text: 'New questions' }),
-        el('button', { class: 'btn', type: 'button', onclick: closeTopic, text: 'All topics' })
-      ]));
-      setTier(tier, false);
-      box.querySelector('.btn.go').focus({ preventScroll: true });
-    }
-
-    let returnTo = null;
-    function go(presetId, seed, focus) {
-      returnTo = document.activeElement;
-      api.study(presetId, seed, focus);
-      back.hidden = false;
-    }
-    function returnToLesson() {
-      back.hidden = true;
-      const target = lesson.hidden ? tiles : lesson;
-      target.scrollIntoView({ behavior: api.reducedMotion ? 'auto' : 'smooth', block: 'start' });
-      if (returnTo && returnTo.isConnected) returnTo.focus({ preventScroll: true });
-    }
-    // Once the challenge is back on screen, the return button is not needed.
-    const io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-      if (es[es.length - 1].isIntersecting && !back.hidden) back.hidden = true;
-    }, { threshold: 0.15 }) : null;
+    function go(presetId, seed, focus) { api.go(presetId, seed, focus, 'Back to the lesson'); }
 
     setTier(tier, false);
     const last = store.get('lessonTopic', null);
@@ -5523,7 +6198,8 @@ function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
 
     return {
       card: card,
-      redraw: function () { drawPaper(); },
+      redraw: function () { runner.redraw(); },
+      refresh: function () { setTier(tier, false); },
       openTopic: openTopic
     };
   }
@@ -5539,8 +6215,8 @@ function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
 Vector.define('ui/app', ['model/physiology', 'model/synth', 'model/measure', 'model/geometry', 'criteria', 'curriculum/presets',
   'ecgpaper/paper', 'ecgpaper/calipers', 'game/challenges', 'storage/store', 'model/rhythm',
   'vectorview/math', 'vectorview/view3d', 'vectorview/planes', 'vectorview/trace', 'vectorview/draw',
-  'heart/scene', 'heart/activation', 'ui/curriculum', 'game/quiz'],
-function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC, CU, QZ) {
+  'heart/scene', 'heart/activation', 'ui/curriculum', 'game/quiz', 'ui/runner', 'ui/progress'],
+function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC, CU, QZ, RN, UP) {
   'use strict';
 
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -5678,12 +6354,18 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       ]),
       el('button', { class: 'btn', type: 'button', onclick: function () { S.seed = 1 + Math.floor(Math.random() * 9999); store.set('seed', S.seed); regen(); }, text: 'New strip' })
     ]);
-    // ---------- lessons (Tiers 1-3) ----------
-    const learn = CU.create({
-      el: el, store: store, reducedMotion: reducedMotion,
+    // ---------- progress and lessons (Tiers 1-3) ----------
+    const link = RN.studyLink(el, function (presetId, seed, focus) { study(presetId, seed, focus); }, reducedMotion, function () { prog.seeWhy(); });
+    const prog = UP.create({
+      el: el, store: store, reducedMotion: reducedMotion, go: link.go,
       theme: function () { return theme; },
-      study: function (presetId, seed, focus) { study(presetId, seed, focus); }
+      openTopic: function (id) { learn.openTopic(id, true); }
     });
+    const learn = CU.create({
+      el: el, store: store, reducedMotion: reducedMotion, go: link.go, progress: prog,
+      theme: function () { return theme; }
+    });
+    main.appendChild(prog.card);
     main.appendChild(learn.card);
     main.appendChild(toolbar);
 
@@ -6038,6 +6720,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       if (heart) heart.setTheme(theme);
       redraw();
       learn.redraw();
+      prog.redraw();
     }
 
     // A lesson asks to show a strip: load it, and if it names a lead and a phase,
@@ -6050,7 +6733,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
         setPlaying(false, false);
         S.t = QZ.focusTime(S.strip, focus.phase);
         renderVV();
-        vvLessonNote.textContent = 'From the lesson: lead ' + focus.lead + ' is highlighted and the playhead is paused on the ' + ({ p: 'P wave', qrs: 'QRS', st: 'ST segment', t: 'T wave' })[focus.phase] + '. ' + (focus.note || '') + ' Press Play or step through the beats to watch it happen.';
+        vvLessonNote.textContent = 'Lead ' + focus.lead + ' is highlighted and the playhead is paused on the ' + ({ p: 'P wave', qrs: 'QRS', st: 'ST segment', t: 'T wave' })[focus.phase] + '. ' + (focus.note || '') + ' Press Play or step through the beats to watch it happen.';
       }
       const target = focus ? document.querySelector('.vv-card') : document.querySelector('.paper-card');
       target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
@@ -6337,6 +7020,8 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       const hist = store.get('caliperHistory', []);
       hist.push({ t: c.type.id, s: g.score, d: new Date().toISOString().slice(0, 10) });
       store.set('caliperHistory', hist.slice(-100));
+      const rv = prog.rewardView(prog.caliper(g.score));
+      if (rv) chResult.appendChild(rv);
       c.done = true;
       chCheck.hidden = true; chShow.hidden = false;
       updateText();
@@ -6373,7 +7058,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       f.text().then(function (t) {
-        try { store.importJSON(t); showStats(); alert('Progress loaded.'); } catch (err) { alert(err.message); }
+        try { store.importJSON(t); showStats(); prog.refresh(); learn.refresh(); alert('Progress loaded.'); } catch (err) { alert(err.message); }
       });
       e.target.value = '';
     }
@@ -6389,7 +7074,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     // Plays by itself unless the person asked for reduced motion or paused it last time.
     setPlaying(!reducedMotion && !store.get('vvPaused', false), false);
     let rt = 0;
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); else renderVV(); learn.redraw(); }, 120); });
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); else renderVV(); learn.redraw(); prog.redraw(); }, 120); });
   }
 
   return { start: start };

@@ -21,7 +21,10 @@
 "ecgpaper/calipers.js",
 "game/challenges.js",
 "game/quiz.js",
+"game/progress.js",
 "storage/store.js",
+"ui/runner.js",
+"ui/progress.js",
 "ui/curriculum.js",
 "ui/app.js"
 ]

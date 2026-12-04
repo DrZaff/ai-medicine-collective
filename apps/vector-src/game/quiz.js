@@ -54,7 +54,7 @@ Vector.define('game/quiz', ['model/synth', 'model/measure', 'criteria', 'curricu
     return withOptions({
       kind: 'dx', prompt: 'What is the main finding on this ECG?', strip: { preset: s.preset, seed: s.seed },
       why: PRE.BY_ID[s.preset].summary + ' Measured on this strip: ' + why, focus: topic.focus,
-      sources: s.results.map(function (r) { return r.source; })
+      sources: s.results.map(function (r) { return r.source; }), card: 'dx:' + topic.id + ':' + s.preset
     }, right, wrong, rand);
   }
 
@@ -95,7 +95,7 @@ Vector.define('game/quiz', ['model/synth', 'model/measure', 'criteria', 'curricu
 
   function conceptQuestion(topic, c, rand) {
     const right = c.options[c.answer];
-    return withOptions({ kind: 'concept', prompt: c.q, why: c.why, focus: c.focus || topic.focus, strip: null },
+    return withOptions({ kind: 'concept', prompt: c.q, why: c.why, focus: c.focus || topic.focus, strip: null, card: 'c:' + topic.id + ':' + topic.concepts.indexOf(c) },
       right, c.options.filter(function (o, i) { return i !== c.answer; }), rand);
   }
 
@@ -125,6 +125,59 @@ Vector.define('game/quiz', ['model/synth', 'model/measure', 'criteria', 'curricu
     return qs;
   }
 
+  /* Spaced-repetition cards. Ids are stable: "dx:<topic>:<preset>" (name the
+     finding on a fresh strip of that preset) and "c:<topic>:<n>" (the topic's
+     nth written question). Rate and axis questions earn XP but are not cards,
+     since their strip changes every time. */
+  function cardsFor(topicId) {
+    const t = TOP.BY_ID[topicId];
+    if (!t) return [];
+    return t.presets.map(function (p) { return 'dx:' + t.id + ':' + p; })
+      .concat(t.concepts.map(function (c, i) { return 'c:' + t.id + ':' + i; }));
+  }
+  function allCards() { return TOP.LIST.reduce(function (a, t) { return a.concat(cardsFor(t.id)); }, []); }
+
+  // The question for one card, or null if the card no longer exists.
+  function question(cardId, rand) {
+    const p = String(cardId).split(':');
+    const t = TOP.BY_ID[p[1]];
+    if (!t) return null;
+    let q = null;
+    if (p[0] === 'dx' && t.presets.indexOf(p[2]) >= 0) {
+      const s = validStrip(p[2], rand);
+      if (s) q = dxQuestion(t, s, rand);
+    } else if (p[0] === 'c' && t.concepts[+p[2]]) q = conceptQuestion(t, t.concepts[+p[2]], rand);
+    if (q) q.topic = t.id;
+    return q;
+  }
+
+  /* One sprint question: name the finding on a fresh strip, from any topic
+     in the chosen tiers. Built one at a time, so the sprint can start at once. */
+  function sprintQuestion(rand, tiers) {
+    const pool = TOP.LIST.filter(function (t) { return !tiers || tiers.indexOf(t.tier) >= 0; });
+    for (let k = 0; k < 6; k++) {
+      const t = pool[Math.floor(rand() * pool.length)];
+      const q = question('dx:' + t.id + ':' + t.presets[Math.floor(rand() * t.presets.length)], rand);
+      if (q) return q;
+    }
+    return null;
+  }
+
+  /* One mixed-practice question: a topic chosen with weights (weaker topics
+     come up more often), then one of its cards. */
+  function mixedQuestion(rand, weightOf) {
+    const w = TOP.LIST.map(function (t) { return Math.max(0.05, weightOf ? weightOf(t.id) : 1); });
+    const sum = w.reduce(function (a, x) { return a + x; }, 0);
+    for (let k = 0; k < 6; k++) {
+      let r = rand() * sum, i = 0;
+      while (i < w.length - 1 && r >= w[i]) { r -= w[i]; i++; }
+      const ids = cardsFor(TOP.LIST[i].id);
+      const q = question(ids[Math.floor(rand() * ids.length)], rand);
+      if (q) return q;
+    }
+    return null;
+  }
+
   function grade(q, choice) {
     return { correct: choice === q.answer, answer: q.options[q.answer], why: q.why };
   }
@@ -145,5 +198,6 @@ Vector.define('game/quiz', ['model/synth', 'model/measure', 'criteria', 'curricu
     return b.qrsOn + 0.4 * (b.qrsOff - b.qrsOn);
   }
 
-  return { build: build, grade: grade, focusTime: focusTime, validStrip: validStrip, AXIS_BINS: AXIS_BINS };
+  return { build: build, grade: grade, focusTime: focusTime, validStrip: validStrip, AXIS_BINS: AXIS_BINS,
+    cardsFor: cardsFor, allCards: allCards, question: question, sprintQuestion: sprintQuestion, mixedQuestion: mixedQuestion };
 });

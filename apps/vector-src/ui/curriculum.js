@@ -1,20 +1,19 @@
 /* ui/curriculum: the Lessons card. Tier tabs, a tile per topic, the lesson
    (teaching text, criteria with their sources, an invented case, "What would
-   you do next?") and its challenge. Strip questions draw their own 12-lead;
-   after each answer "See why in the vector view" loads that strip into the
-   main viewer with the lead and the moment that explain it, paused. */
-Vector.define('ui/curriculum', ['curriculum/topics', 'curriculum/presets', 'criteria', 'game/quiz', 'model/synth', 'model/rhythm', 'ecgpaper/paper'],
-function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
+   you do next?") and its challenge, asked by ui/runner. Answers count toward
+   XP, the streak and spaced review through ui/progress. */
+Vector.define('ui/curriculum', ['curriculum/topics', 'curriculum/presets', 'criteria', 'game/quiz', 'model/rhythm', 'ui/runner'],
+function (TOP, PRE, CR, QZ, RH, RN) {
   'use strict';
 
   const PHASE_WORD = { p: 'P wave', qrs: 'QRS', st: 'ST segment', t: 'T wave' };
 
-  /* api: { el, store, theme() -> 'modern'|'terminal', study(presetId, seed, focus), reducedMotion } */
+  /* api: { el, store, theme() -> 'modern'|'terminal', go(presetId, seed, focus, backLabel), progress, reducedMotion } */
   function create(api) {
     const el = api.el, store = api.store;
     const rand = RH.rng((Date.now() & 0xffffff) + 7);
     let tier = store.get('lessonTier', 1);
-    let topic = null, quiz = null, qi = 0, score = 0, answered = false, drawn = null;
+    let topic = null;
 
     const tabs = {}, panelId = 'lesson-tiles';
     const tabRow = el('div', { class: 'tier-tabs', role: 'tablist', 'aria-label': 'Tiers' });
@@ -26,7 +25,6 @@ function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
     const blurb = el('p', { class: 'small tier-blurb' });
     const tiles = el('div', { class: 'topic-grid', id: panelId, role: 'tabpanel' });
     const lesson = el('div', { class: 'lesson', hidden: true, tabindex: '-1' });
-    const back = el('button', { class: 'btn return-lesson', type: 'button', hidden: true, onclick: returnToLesson, text: '‹ Back to the lesson' });
 
     const card = el('section', { class: 'card learn', 'aria-labelledby': 'learn-title' }, [
       el('div', { class: 'learn-head' }, [
@@ -35,7 +33,7 @@ function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
       ]),
       tabRow, blurb, tiles, lesson
     ]);
-    document.body.appendChild(back);
+    const runner = RN.create({ el: el, theme: api.theme, go: api.go, reducedMotion: api.reducedMotion });
 
     function tabKey(e) {
       const n = TOP.TIERS.length;
@@ -81,7 +79,6 @@ function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
       store.set('lessonTopic', id);
       if (topic.tier !== tier) setTier(topic.tier, false);
       Array.prototype.forEach.call(tiles.children, function (b, i) { b.classList.toggle('current', TOP.LIST.filter(function (t) { return t.tier === tier; })[i].id === id); });
-      quiz = null;
       lesson.textContent = '';
       lesson.hidden = false;
       const crit = topic.criteria.map(function (id) { const c = CR.BY_ID[id]; return { title: c.title, rule: c.rule, sourceText: CR.SOURCES[c.source] }; });
@@ -127,12 +124,11 @@ function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
 
       const quizBox = el('div', { class: 'quiz', 'aria-live': 'polite' });
       lesson.appendChild(quizBox);
-      if (io) { io.disconnect(); io.observe(quizBox); }
       showQuizStart(quizBox);
       if (focusIt) { lesson.focus({ preventScroll: true }); lesson.scrollIntoView({ behavior: api.reducedMotion ? 'auto' : 'smooth', block: 'start' }); }
     }
     function closeTopic() {
-      topic = null; quiz = null;
+      topic = null;
       lesson.hidden = true; lesson.textContent = '';
       store.set('lessonTopic', null);
       setTier(tier, false);
@@ -143,108 +139,37 @@ function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
       box.textContent = '';
       const sc = best()[topic.id];
       box.appendChild(el('h4', { text: 'Challenge' }));
-      box.appendChild(el('p', { class: 'small', text: 'Five questions: diagnoses on fresh synthetic strips, a measurement, and the ideas behind them. ' + (sc ? 'Your best: ' + sc.score + ' / ' + sc.of + ' (kept in this browser).' : '') }));
+      box.appendChild(el('p', { class: 'small', text: 'Five questions: diagnoses on fresh synthetic strips, a measurement, and the ideas behind them. 10 XP for each right answer, 25 more for full marks. ' + (sc ? 'Your best: ' + sc.score + ' / ' + sc.of + ' (kept in this browser).' : '') }));
       box.appendChild(el('button', { class: 'btn go', type: 'button', onclick: function () { startQuiz(box); }, text: 'Start the challenge' }));
     }
     function startQuiz(box) {
       box.textContent = '';
       box.appendChild(el('p', { class: 'small', text: 'Building strips…' }));
       setTimeout(function () {
-        quiz = QZ.build(topic.id, rand, 5); qi = 0; score = 0;
-        showQuestion(box);
+        const t = topic, quiz = QZ.build(t.id, rand, 5);
+        runner.run(box, {
+          label: 'Challenge', total: quiz.length,
+          next: function (i) { return quiz[i] || null; },
+          presetFor: function () { return t.presets[0]; },
+          onAnswer: function (q, ok) { return api.progress ? api.progress.answer(q, ok, 'lesson') : null; },
+          onFinish: function (res) {
+            const score = res.filter(function (r) { return r.correct; }).length;
+            const b = best(), prev = b[t.id];
+            const isBest = !prev || score > prev.score;
+            if (isBest) { b[t.id] = { score: score, of: quiz.length }; store.set('topicBest', b); }
+            const reward = api.progress ? api.progress.finishSet({ mode: 'lesson', score: score, of: quiz.length }) : null;
+            setTier(tier, false);
+            return { reward: reward, note: (score === quiz.length ? 'Full marks. ' : '') + (isBest ? 'Saved as your best for this topic (in this browser).' : 'Your best is ' + prev.score + ' / ' + prev.of + '.') };
+          },
+          actions: [
+            { text: 'New questions', go: true, onclick: function () { startQuiz(box); } },
+            { text: 'All topics', onclick: closeTopic }
+          ]
+        });
       }, 20);
     }
 
-    function stripCanvas(q) {
-      const p = PRE.BY_ID[q.strip.preset];
-      const strip = SY.synthesize(Object.assign(JSON.parse(JSON.stringify(p.params)), { seed: q.strip.seed }));
-      const canvas = el('canvas', { class: 'quiz-paper', role: 'img' });
-      const wrap = el('div', { class: 'paper-scroll quiz-scroll', tabindex: '0', 'aria-label': 'Twelve-lead ECG for this question. Scroll sideways to see all of it.' }, [canvas]);
-      drawn = { canvas: canvas, wrap: wrap, strip: strip };
-      return wrap;
-    }
-    function drawPaper() {
-      if (!drawn || !drawn.wrap.isConnected) return;
-      const lay = PAPER.layout(drawn.strip, 25, 10);
-      const w = drawn.wrap.clientWidth || 600;
-      const ppm = Math.max(2.8, Math.min(5, (w - 2) / lay.width));
-      PAPER.draw(drawn.canvas, drawn.strip, { pxPerMm: ppm, dpr: Math.min(3, window.devicePixelRatio || 1), theme: api.theme(), speed: 25, gain: 10 });
-      drawn.canvas.setAttribute('aria-label', 'Twelve-lead ECG at 25 mm/s and 10 mm/mV, with a lead II rhythm strip. The diagnosis is hidden until you answer.');
-    }
-
-    function showQuestion(box) {
-      const q = quiz[qi];
-      answered = false; drawn = null;
-      box.textContent = '';
-      box.appendChild(el('p', { class: 'quiz-progress', text: 'Question ' + (qi + 1) + ' of ' + quiz.length + ' · score ' + score }));
-      box.appendChild(el('h4', { class: 'quiz-q', text: q.prompt }));
-      if (q.strip) { box.appendChild(stripCanvas(q)); drawPaper(); }
-      const opts = el('div', { class: 'quiz-options', role: 'group', 'aria-label': 'Answers' });
-      const fb = el('div', { class: 'quiz-feedback' });
-      q.options.forEach(function (o, i) {
-        opts.appendChild(el('button', { class: 'quiz-opt', type: 'button', onclick: function () { answer(box, opts, fb, i); }, text: o }));
-      });
-      box.appendChild(opts);
-      box.appendChild(fb);
-      const first = opts.querySelector('button');
-      if (first && qi > 0) first.focus({ preventScroll: true });
-    }
-
-    function answer(box, opts, fb, i) {
-      if (answered) return;
-      answered = true;
-      const q = quiz[qi], g = QZ.grade(q, i);
-      if (g.correct) score++;
-      Array.prototype.forEach.call(opts.children, function (b, k) {
-        b.disabled = true;
-        if (k === q.answer) b.classList.add('right');
-        else if (k === i) b.classList.add('wrong');
-        if (k === i) b.setAttribute('aria-pressed', 'true');
-      });
-      fb.textContent = '';
-      fb.appendChild(el('p', { class: 'verdict ' + (g.correct ? 'ok' : 'no'), text: g.correct ? 'Correct.' : 'Not quite. The answer is: ' + g.answer + '.' }));
-      fb.appendChild(el('p', { text: g.why }));
-      const f = q.focus;
-      fb.appendChild(el('p', { class: 'small', text: 'Why, in the vector: lead ' + f.lead + ', ' + PHASE_WORD[f.phase] + '. ' + (f.note || topic.focus.note) }));
-      const last = qi === quiz.length - 1;
-      fb.appendChild(el('div', { class: 'row' }, [
-        el('button', { class: 'btn', type: 'button', onclick: function () { go(q.strip ? q.strip.preset : topic.presets[0], q.strip ? q.strip.seed : null, f); }, text: 'See why in the vector view' }),
-        el('button', { class: 'btn go', type: 'button', onclick: function () { if (last) finish(box); else { qi++; showQuestion(box); } }, text: last ? 'See my score' : 'Next question' })
-      ]));
-      fb.querySelector('.btn.go').focus({ preventScroll: true });
-    }
-
-    function finish(box) {
-      const b = best(), prev = b[topic.id];
-      const isBest = !prev || score > prev.score;
-      if (isBest) { b[topic.id] = { score: score, of: quiz.length }; store.set('topicBest', b); }
-      box.textContent = '';
-      box.appendChild(el('p', { class: 'quiz-score', text: score + ' / ' + quiz.length }));
-      box.appendChild(el('p', { text: (score === quiz.length ? 'Full marks. ' : '') + (isBest ? 'Saved as your best for this topic (in this browser).' : 'Your best is ' + prev.score + ' / ' + prev.of + '.') }));
-      box.appendChild(el('div', { class: 'row' }, [
-        el('button', { class: 'btn go', type: 'button', onclick: function () { startQuiz(box); }, text: 'New questions' }),
-        el('button', { class: 'btn', type: 'button', onclick: closeTopic, text: 'All topics' })
-      ]));
-      setTier(tier, false);
-      box.querySelector('.btn.go').focus({ preventScroll: true });
-    }
-
-    let returnTo = null;
-    function go(presetId, seed, focus) {
-      returnTo = document.activeElement;
-      api.study(presetId, seed, focus);
-      back.hidden = false;
-    }
-    function returnToLesson() {
-      back.hidden = true;
-      const target = lesson.hidden ? tiles : lesson;
-      target.scrollIntoView({ behavior: api.reducedMotion ? 'auto' : 'smooth', block: 'start' });
-      if (returnTo && returnTo.isConnected) returnTo.focus({ preventScroll: true });
-    }
-    // Once the challenge is back on screen, the return button is not needed.
-    const io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-      if (es[es.length - 1].isIntersecting && !back.hidden) back.hidden = true;
-    }, { threshold: 0.15 }) : null;
+    function go(presetId, seed, focus) { api.go(presetId, seed, focus, 'Back to the lesson'); }
 
     setTier(tier, false);
     const last = store.get('lessonTopic', null);
@@ -252,7 +177,8 @@ function (TOP, PRE, CR, QZ, SY, RH, PAPER) {
 
     return {
       card: card,
-      redraw: function () { drawPaper(); },
+      redraw: function () { runner.redraw(); },
+      refresh: function () { setTier(tier, false); },
       openTopic: openTopic
     };
   }

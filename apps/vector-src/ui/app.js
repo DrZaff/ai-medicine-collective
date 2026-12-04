@@ -5,8 +5,8 @@
 Vector.define('ui/app', ['model/physiology', 'model/synth', 'model/measure', 'model/geometry', 'criteria', 'curriculum/presets',
   'ecgpaper/paper', 'ecgpaper/calipers', 'game/challenges', 'storage/store', 'model/rhythm',
   'vectorview/math', 'vectorview/view3d', 'vectorview/planes', 'vectorview/trace', 'vectorview/draw',
-  'heart/scene', 'heart/activation', 'ui/curriculum', 'game/quiz'],
-function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC, CU, QZ) {
+  'heart/scene', 'heart/activation', 'ui/curriculum', 'game/quiz', 'ui/runner', 'ui/progress'],
+function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC, CU, QZ, RN, UP) {
   'use strict';
 
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -144,12 +144,18 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       ]),
       el('button', { class: 'btn', type: 'button', onclick: function () { S.seed = 1 + Math.floor(Math.random() * 9999); store.set('seed', S.seed); regen(); }, text: 'New strip' })
     ]);
-    // ---------- lessons (Tiers 1-3) ----------
-    const learn = CU.create({
-      el: el, store: store, reducedMotion: reducedMotion,
+    // ---------- progress and lessons (Tiers 1-3) ----------
+    const link = RN.studyLink(el, function (presetId, seed, focus) { study(presetId, seed, focus); }, reducedMotion, function () { prog.seeWhy(); });
+    const prog = UP.create({
+      el: el, store: store, reducedMotion: reducedMotion, go: link.go,
       theme: function () { return theme; },
-      study: function (presetId, seed, focus) { study(presetId, seed, focus); }
+      openTopic: function (id) { learn.openTopic(id, true); }
     });
+    const learn = CU.create({
+      el: el, store: store, reducedMotion: reducedMotion, go: link.go, progress: prog,
+      theme: function () { return theme; }
+    });
+    main.appendChild(prog.card);
     main.appendChild(learn.card);
     main.appendChild(toolbar);
 
@@ -504,6 +510,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       if (heart) heart.setTheme(theme);
       redraw();
       learn.redraw();
+      prog.redraw();
     }
 
     // A lesson asks to show a strip: load it, and if it names a lead and a phase,
@@ -516,7 +523,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
         setPlaying(false, false);
         S.t = QZ.focusTime(S.strip, focus.phase);
         renderVV();
-        vvLessonNote.textContent = 'From the lesson: lead ' + focus.lead + ' is highlighted and the playhead is paused on the ' + ({ p: 'P wave', qrs: 'QRS', st: 'ST segment', t: 'T wave' })[focus.phase] + '. ' + (focus.note || '') + ' Press Play or step through the beats to watch it happen.';
+        vvLessonNote.textContent = 'Lead ' + focus.lead + ' is highlighted and the playhead is paused on the ' + ({ p: 'P wave', qrs: 'QRS', st: 'ST segment', t: 'T wave' })[focus.phase] + '. ' + (focus.note || '') + ' Press Play or step through the beats to watch it happen.';
       }
       const target = focus ? document.querySelector('.vv-card') : document.querySelector('.paper-card');
       target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
@@ -803,6 +810,8 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       const hist = store.get('caliperHistory', []);
       hist.push({ t: c.type.id, s: g.score, d: new Date().toISOString().slice(0, 10) });
       store.set('caliperHistory', hist.slice(-100));
+      const rv = prog.rewardView(prog.caliper(g.score));
+      if (rv) chResult.appendChild(rv);
       c.done = true;
       chCheck.hidden = true; chShow.hidden = false;
       updateText();
@@ -839,7 +848,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       f.text().then(function (t) {
-        try { store.importJSON(t); showStats(); alert('Progress loaded.'); } catch (err) { alert(err.message); }
+        try { store.importJSON(t); showStats(); prog.refresh(); learn.refresh(); alert('Progress loaded.'); } catch (err) { alert(err.message); }
       });
       e.target.value = '';
     }
@@ -855,7 +864,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     // Plays by itself unless the person asked for reduced motion or paused it last time.
     setPlaying(!reducedMotion && !store.get('vvPaused', false), false);
     let rt = 0;
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); else renderVV(); learn.redraw(); }, 120); });
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); else renderVV(); learn.redraw(); prog.redraw(); }, 120); });
   }
 
   return { start: start };

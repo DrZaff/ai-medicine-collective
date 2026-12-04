@@ -391,5 +391,107 @@ test('Quiz: "see why" lands the playhead inside the phase it names', () => {
   assert(t > 0 && t < vf.duration, 'VF focus inside the strip');
 });
 
+// ---------- progress (Phase 5) ----------
+const PG = V.require('game/progress');
+test('Progress: level curve (100, 300, 600 XP) and titles', () => {
+  assert(PG.levelFor(0).level === 1 && PG.levelFor(99).level === 1 && PG.levelFor(100).level === 2, 'level 2 at 100');
+  assert(PG.levelFor(299).level === 2 && PG.levelFor(300).level === 3 && PG.levelFor(600).level === 4, 'levels 3 and 4');
+  const L = PG.levelFor(150);
+  assert(L.into === 50 && L.need === 200 && L.next === 300, 'progress within a level');
+  assert(PG.levelFor(0).title === 'Student' && PG.levelFor(xpAt(5)).title === 'Resident', 'titles');
+  function xpAt(l) { return PG.xpForLevel(l); }
+});
+test('Progress: streak counts calendar days, across month and year ends', () => {
+  const s = PG.blank();
+  assert(PG.touchDay(s, '2026-11-30').streak === 1, 'first day');
+  assert(PG.touchDay(s, '2026-11-30').extended === false, 'same day twice');
+  assert(PG.touchDay(s, '2026-12-01').streak === 2, 'month end');
+  assert(PG.currentStreak(s, '2026-12-02') === 2 && PG.currentStreak(s, '2026-12-03') === 0, 'breaks after a missed day');
+  assert(PG.touchDay(s, '2026-12-03').streak === 1 && s.days.best === 2, 'gap resets, best kept');
+  const y = PG.blank(); PG.touchDay(y, '2026-12-31');
+  assert(PG.touchDay(y, '2027-01-01').streak === 2, 'year end');
+  assert(PG.daysBetween('2028-02-28', '2028-03-01') === 2, 'leap year');
+});
+test('Progress: SM-2 intervals 1, 6, then times the ease; a miss resets to tomorrow', () => {
+  let c = PG.sm2(null, 4, '2026-12-01');
+  assert(c.iv === 1 && c.due === '2026-12-02' && c.ef === 2.5, 'first: 1 day, ease unchanged at quality 4');
+  c = PG.sm2(c, 4, '2026-12-02'); assert(c.iv === 6 && c.due === '2026-12-08', 'second: 6 days');
+  c = PG.sm2(c, 4, '2026-12-08'); assert(c.iv === 15, 'third: 6 x 2.5 = 15, got ' + c.iv);
+  c = PG.sm2(c, 2, '2026-12-23');
+  assert(c.iv === 1 && c.n === 0 && c.lapses === 1 && Math.abs(c.ef - 2.18) < 1e-9, 'miss: back to 1 day, ease 2.5 - 0.32, got ' + c.ef);
+  for (let k = 0; k < 20; k++) c = PG.sm2(c, 2, '2026-12-24');
+  assert(c.ef === 1.3, 'ease never below 1.3');
+});
+test('Progress: due cards, oldest first; XP, badges and mastery from answers', () => {
+  const s = PG.blank();
+  const ctx = { topicBest: {} };
+  let r = PG.answer(s, { topic: 'af', card: 'dx:af:af', correct: true, mode: 'lesson' }, ctx, '2026-12-01');
+  assert(r.xp === 10 && r.badges.some((b) => b.id === 'first'), 'first right answer: 10 XP and the First beat badge');
+  r = PG.answer(s, { topic: 'af', card: 'c:af:0', correct: false, mode: 'lesson' }, ctx, '2026-12-01');
+  assert(r.xp === 2 && !r.badges.length, 'a miss earns 2 XP');
+  r = PG.answer(s, { topic: 'af', card: 'c:af:1', correct: true, mode: 'review' }, ctx, '2026-12-02');
+  assert(r.xp === 20 && r.streak === 2, 'next day: 10 + 10 for the streak');
+  assert(PG.dueCards(s, '2026-12-01').length === 0, 'nothing due on the day answered');
+  assert(PG.dueCards(s, '2026-12-02').join() === 'c:af:0,dx:af:af', 'due the next day; on the same day the harder card (lower ease) first: ' + PG.dueCards(s, '2026-12-02').join());
+  s.cards['dx:af:af'].due = '2026-11-20';
+  assert(PG.dueCards(s, '2026-12-02', 1).join() === 'dx:af:af', 'the oldest due card comes first, limit respected');
+  assert(PG.mastery(PG.blank(), 'af') === 0, 'no answers, no mastery');
+  const m3 = PG.mastery(s, 'af', ['dx:af:af', 'c:af:0', 'c:af:1']);
+  assert(m3 > 0 && m3 < 40, 'two of three right is still early: ' + m3);
+  for (let k = 0; k < 10; k++) PG.answer(s, { topic: 'af', card: null, correct: true, mode: 'mixed' }, ctx, '2026-12-02');
+  const m = PG.mastery(s, 'af', ['dx:af:af']);
+  assert(m >= 70 && m <= 100, 'ten right: at least 70, got ' + m);
+  assert(PG.masteryBand(0, false).n === 0 && PG.masteryBand(95, true).n === 4, 'bands');
+});
+test('Progress: set bonuses and badges (perfect, sprint, tier, code, calipers, see why, reviews)', () => {
+  const s = PG.blank(), t = '2026-12-01';
+  let r = PG.finishSet(s, { mode: 'lesson', score: 5, of: 5 }, {}, t);
+  assert(r.xp === 25 && r.badges.some((b) => b.id === 'perfect'), 'full marks: 25 XP and Clean sweep');
+  assert(PG.finishSet(s, { mode: 'lesson', score: 4, of: 5 }, {}, t).xp === 0, 'no bonus below full marks');
+  assert(PG.finishSet(s, { mode: 'sprint', score: 10, of: 12 }, {}, t).badges.some((b) => b.id === 'sprint10'), 'sprint 10');
+  const tier3 = Object.fromEntries(TOP.LIST.filter((x) => x.tier === 3).map((x) => [x.id, { score: 4, of: 5 }]));
+  assert(PG.checkBadges(s, { topicBest: tier3 }, t).map((b) => b.id).join() === 'tier3', 'tier 3 done at 4 of 5 on every topic');
+  tier3.avb1.score = 3;
+  const s2 = PG.blank();
+  assert(!PG.checkBadges(s2, { topicBest: tier3 }, t).length, 'one topic short: no tier badge');
+  assert(PG.checkBadges(s2, { topicBest: { arrest: { score: 5, of: 5 } } }, t).some((b) => b.id === 'code'), 'Code ready');
+  assert(PG.caliper(s2, 92, {}, t).badges.some((b) => b.id === 'caliper90') && s2.xp >= 9, 'caliper 92: Steady hands and 9 XP');
+  for (let k = 0; k < 9; k++) PG.seeWhy(s2, {}, t);
+  assert(PG.seeWhy(s2, {}, t).badges.some((b) => b.id === 'curious'), 'tenth "see why"');
+  for (let k = 0; k < 20; k++) PG.answer(s2, { topic: 'af', card: 'c:af:0', correct: true, mode: 'review' }, {}, t);
+  assert(s2.badges.reviewer, '20 reviews');
+  assert(new Set(PG.BADGES.map((b) => b.id)).size === PG.BADGES.length, 'badge ids unique');
+});
+test('Progress: a damaged or old saved state is replaced, not trusted', () => {
+  assert(PG.normalise(null).xp === 0 && PG.normalise({ v: 9 }).xp === 0, 'unknown version');
+  const s = PG.normalise({ v: 1, xp: -5, counts: { answers: 3 } });
+  assert(s.xp === 0 && s.counts.answers === 3 && s.counts.seeWhy === 0 && typeof s.cards === 'object', 'filled in');
+});
+test('Quiz cards: every card id builds its question, ids are stable, strips meet their criteria', () => {
+  const rand = rngOf(4242);
+  const ids = QZ.allCards();
+  assert(new Set(ids).size === ids.length, 'card ids unique');
+  for (const id of ids) {
+    const q = QZ.question(id, rand);
+    assert(q, 'no question for ' + id);
+    assert(q.card === id && q.topic === id.split(':')[1], id + ': tagged with its card');
+    assert(q.options[q.answer] && new Set(q.options).size === q.options.length, id + ': options');
+    if (q.strip) {
+      const p = PRE.BY_ID[q.strip.preset];
+      const m = M.measure(S.synthesize(Object.assign({}, p.params, { seed: q.strip.seed })));
+      assert(C.evaluate(p.criteria, m, { sex: 'M' }).every((x) => x.pass), id + ': strip meets criteria');
+    }
+  }
+  assert(QZ.question('dx:nope:normal', rand) === null && QZ.question('c:af:999', rand) === null, 'a retired card gives null');
+  const lesson = QZ.build('af', rngOf(7), 5);
+  lesson.filter((q) => q.kind === 'dx' || q.kind === 'concept').forEach((q) => assert(ids.includes(q.card), 'lesson question card ' + q.card));
+  for (let k = 0; k < 4; k++) {
+    const sq = QZ.sprintQuestion(rand);
+    assert(sq && sq.kind === 'dx' && sq.strip, 'sprint question is a strip diagnosis');
+  }
+  const weak = QZ.mixedQuestion(rand, (id) => (id === 'chb' ? 1000 : 0));
+  assert(weak && weak.topic === 'chb', 'mixed practice favours the weakest topic');
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
