@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-04",
+  "headline": "AI in medical training: a global framework for teaching, and AI support for prostate biopsy reading",
+  "intro": "This briefing covers a new international perspective on building AI skills across medical training, and a crossover reader study in which faculty pathologists and trainees read prostate biopsies with and without AI. Both ask the same question: how can AI support clinical judgement rather than replace it?",
+  "items": [
+    {
+      "title": "A GCIEM perspective on AI integration and competency development in medical education",
+      "source": "npj Digital Medicine",
+      "url": "https://www.nature.com/articles/s41746-026-03548-8",
+      "published": "2026-12-03",
+      "category": "education",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "This is an open-access perspective (an expert viewpoint, not an original study) from the Global Consortium of Innovation and Engineering in Medicine. It draws on recent literature and member institutions' experience to describe how AI is being brought into undergraduate and graduate medical education and continuing professional development. It names the skills it sees as essential: AI literacy, critical appraisal, human–AI collaboration, ethical reasoning, interdisciplinary teamwork, reflective practice and readiness to implement AI. It closes with an agenda covering faculty development, equity, collaboration between institutions, and the validity of AI-enabled assessment.",
+      "why_it_matters": "Curriculum leads and programme directors can use this competency list as a checklist when mapping AI teaching from medical school through residency to CPD. Because it is a perspective, it offers guidance but not evidence of what works.",
+      "teaser": "International consortium lists the AI skills it says trainees need, from medical school through CPD"
+    },
+    {
+      "title": "Impact of artificial intelligence on diagnostic accuracy, interpretation time, and diagnostic uncertainty in prostate biopsy evaluation",
+      "source": "Journal of Pathology Informatics (abstract summarised by Pathology News)",
+      "url": "https://www.pathologynews.com/impact-of-artificial-intelligence-on-diagnostic-accuracy-interpretation-time-and-diagnostic-uncertainty-in-prostate-biopsy-evaluation",
+      "published": "2026-11-30",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_help_improved",
+      "summary": "Task: diagnosing prostate core biopsies from digitised slides, including tumour quantification and Gleason scoring. The AI was an assistance tool for digitised prostate biopsy slides; the published summary does not name the system. In a randomised crossover reader study, 10 pathologists (5 faculty and 5 trainees) each read 120 selected slides with and without AI assistance, with a washout period between rounds. Diagnostic accuracy rose from 82.75% without AI to 87.33% with AI (adjusted odds ratio 1.84, 95% CI 1.37–2.48; p < 0.001), although indeterminate classifications also increased from 44 to 58. The main limitation is that this was a small reader study on 120 selected slides rather than routine clinical sign-out, so the gain may not carry over to everyday practice.",
+      "why_it_matters": "The study included trainees as well as faculty, so it adds evidence on how AI support may affect learners in pathology. The rise in indeterminate calls is a reminder to teach trainees how to handle uncertainty when AI is involved.",
+      "teaser": "Pathologists reading prostate biopsies with AI were more accurate, but they also called more cases indeterminate"
+    }
+  ],
+  "tags": [
+    "ai competencies",
+    "faculty development",
+    "human-ai collaboration",
+    "medical education",
+    "pathology",
+    "prostate biopsy",
+    "reader study"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
