@@ -169,20 +169,32 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
         let a = i, b = i;
         while (a > 0 && r[a - 1] >= 0.002) a--;
         while (b < n - 1 && r[b + 1] >= 0.002) b++;
-        const dur = (b - a) / fs;
         // A real P wave is followed by a flat stretch (the PR segment, or the
         // TP segment for a blocked P): ask for 16 ms of truly quiet baseline
         // after it, and quiet baseline or a T window before it. A fibrillating
         // or flutter baseline never offers that.
         const q = Math.round(0.016 * fs);
+        // A depressed PR segment (pericarditis) keeps the signal off zero right
+        // up to the QRS: end the P where the level stops changing instead.
+        let level = false;
+        const runEnd = b;
+        // Only after a quiet T-P baseline, and only if the level holds all the
+        // way to the QRS (a fibrillating baseline never does).
+        if (b + 1 < n && r[b + 1] < 0 && a > 0 && r[a - 1] >= 0) {
+          for (let e = a + Math.round(0.04 * fs); e + q < b; e++) {
+            let still = true;
+            for (let k = e + 1; still && k <= b; k++) if (Math.abs(r[k] - r[e]) >= 0.004) still = false;
+            if (still) { b = e; level = true; break; }
+          }
+        }
         let flat = a - q >= 0 && b + q < n;
         for (let k = 1; flat && k <= q; k++) {
           if (r[a - k] >= 0.004) flat = false;
-          if (r[b + k] < 0 || r[b + k] >= 0.004) flat = false;
+          if (r[b + k] < 0 || (level ? Math.abs(r[b + k] - r[b + 1]) >= 0.004 : r[b + k] >= 0.004)) flat = false;
         }
-        const bounded = flat;
+        const bounded = flat, dur = (b - a) / fs;
         if (bounded && dur >= 0.04 && dur <= 0.17) out.push({ on: a, off: b + 1 });
-        i = b + 1;
+        i = runEnd + 1;
       } else i++;
     }
     return out;
@@ -230,7 +242,9 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
       }
     });
     const sLobe = m.filter(function (l) { return l.sign < 0 && seenR; });
+    const lastLobe = m[m.length - 1];
     return {
+      termR: lastLobe && lastLobe.sign > 0 && m.length > 1 ? lastLobe.peak : 0,
       pattern: pattern || '(flat)', q: q, r: r, rPrime: rPrime, s: s, lobes: m.length,
       rPeakTime: rAt == null ? null : ((rPrimeAt != null && rPrime > r * 0.6 ? rPrimeAt : rAt) - on) * 1000 / fs,
       rDur: m.filter(function (l) { return l.sign > 0; }).reduce(function (p, l) { return Math.max(p, (l.b - l.a + 1) * 1000 / fs); }, 0),
@@ -247,6 +261,23 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
       else if (v - dip >= 0.05 && peak1 - dip >= 0.05) found = true;
     }
     return found;
+  }
+
+  /* A late hump: a positive wave at the end of the QRS that rises again after a
+     dip (an Osborn J wave, an epsilon wave, a Brugada r'). Searched from the
+     QRS's tallest point to 30 ms after its end; returns its height above the
+     baseline and how far it stands out from the dip before it (mV). */
+  function lateHump(x, on, off, base, fs) {
+    let pk = on;
+    for (let i = on; i <= off; i++) if (x[i] > x[pk]) pk = i;
+    const end = Math.min(x.length - 2, off + Math.round(0.03 * fs));
+    let lo = Infinity, best = { height: 0, prom: 0 };
+    for (let i = pk + 1; i <= end; i++) {
+      if (x[i] < lo) lo = x[i];
+      const prom = x[i] - lo;
+      if (x[i] >= x[i - 1] && x[i] >= x[i + 1] && prom > best.prom) best = { height: x[i] - base, prom: prom };
+    }
+    return best;
   }
 
   function areaOf(x, a, b, base, fs) {
@@ -325,9 +356,10 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
     let axis = null, pAxis = null, tAxis = null, transition = null, stSegment = null, jtPeak = null, tPeakToEnd = null;
     if (rep) {
       const b = rep.base;
-      G.LEADS.forEach(function (name) {
+      G.LEADS.concat(G.EXTRA.filter(function (k) { return L[k]; })).forEach(function (name) {
         const x = L[name];
         const mo = morphology(x, rep.on, rep.off, b[name], fs);
+        mo.hump = lateHump(x, rep.on, rep.off, b[name], fs);
         const j = rep.off;
         const j60 = Math.min(n - 1, rep.off + Math.round(0.06 * fs));
         const lead = Object.assign(mo, {
@@ -340,6 +372,9 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
           let ext = 0;
           for (let i = ta; i <= tb; i++) { const v = x[i] - b[name]; if (Math.abs(v) > Math.abs(ext)) ext = v; }
           lead.t = ext;
+          let tMax = -Infinity, tMin = Infinity, tMaxAt = 0, tMinAt = 0;
+          for (let i = rep.off + Math.round(0.25 * (rep.t.end - rep.off)); i <= tb; i++) { const v = x[i] - b[name]; if (v > tMax) { tMax = v; tMaxAt = i; } if (v < tMin) { tMin = v; tMinAt = i; } }
+          lead.tMax = tMax; lead.tMin = tMin; lead.tUpFirst = tMaxAt < tMinAt;
           lead.tArea = areaOf(x, rep.off, tb, b[name], fs);
           let u = 0;
           const ua = Math.round(rep.t.end) + Math.round(0.02 * fs), ub = Math.min(n - 1, Math.round(rep.t.end) + Math.round(0.25 * fs));
@@ -360,6 +395,10 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
           lead.pArea = areaOf(x, rep.p.on, rep.p.off, b[name], fs);
           lead.pTerminalNeg = neg / fs;           // mV*s (Morris index uses mm*s)
           lead.pTerminalNegDur = negLen * 1000 / fs;
+          // PR segment against the T-P baseline before the P wave (PR depression in pericarditis).
+          const tp = baselineAt({ x: x }, rep.p.on - Math.round(0.04 * fs), rep.p.on - Math.round(0.01 * fs)).x;
+          const pr0 = rep.p.off + Math.round(0.01 * fs), pr1 = rep.on - Math.round(0.006 * fs);
+          lead.prSeg = pr1 > pr0 ? baselineAt({ x: x }, pr0, pr1).x - tp : null;
         }
         leads[name] = lead;
       });

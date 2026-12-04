@@ -25,7 +25,20 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     conduction: { rbbb: false, lbbb: false, lafb: false, lpfb: false },
     av: { mode: '1:1', ratio: 4, increment: 80, escapeRate: 40, escapeSite: 'ventricular' },
     lvh: 0, strain: 0, rvh: 0, rae: 0, lae: 0,
-    st: { lad: 0, lcx: 0, rca: 0, posterior: 0 },
+    st: { lad: 0, lcx: 0, rca: 0, posterior: 0, rv: 0, apex: 0 },
+    q: { lad: 0, lcx: 0, rca: 0 },   // pathological Q waves: forces lost from an infarcted territory (0 none, 1 full)
+    hyperacute: 1,         // how far the T leans toward the injury current (1 acute; less for an old infarct or aneurysm)
+    pericarditis: 0,       // diffuse ST elevation toward the apex, with PR-segment depression (atrial injury)
+    wellens: 'none',       // none | A (biphasic T in V2-V3) | B (deep symmetric T inversion V2-V4)
+    tTerminal: null,       // extra vector on the end of the T wave (a biphasic T)
+    dewinter: 0,           // upsloping J-point depression across V1-V6 into tall T waves, ST elevation in aVR
+    digoxin: 0,            // scooped ("sagging") ST depression, small T, short QT
+    naBlock: 0,            // sodium-channel blockade (tricyclic overdose): wide QRS, late rightward forces (terminal R in aVR)
+    osborn: 0,             // hypothermia: J (Osborn) wave at the end of the QRS
+    brugada: 0,            // Brugada type 1: coved ST elevation in V1-V2 (a local right-ventricular-outflow potential)
+    epsilon: 0,            // ARVC: epsilon wave in V1-V3 (local) and T inversion V1-V3
+    septal: 1,             // septal force multiplier (hypertrophic cardiomyopathy: deep narrow septal Q waves)
+    rvStrain: 0,           // acute right-ventricular strain (pulmonary embolism): S1 Q3 T3, T inversion V1-V3
     tScale: 1, tWidth: 1, tVector: null, uAmp: 0,
     k: 4.2,                // serum potassium, mmol/L
     ca: 9.5,               // total serum calcium, mg/dL
@@ -111,7 +124,9 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     r.deltaMs = r.wpw > 0 ? 30 + 30 * Math.min(1, r.wpw) : 0;
     r.prEff -= r.deltaMs;
     r.pDurEff = r.pDur + r.fx.pDurAdd + 35 * r.lae;   // left atrial abnormality lengthens the P
-    r.qtcEff = r.qtc + r.fx.qtcAdd;
+    r.qtcEff = r.qtc + r.fx.qtcAdd - 45 * r.digoxin;   // digoxin shortens the QT. CLINICIAN REVIEW
+    r.qrsEff *= 1 + 0.4 * r.naBlock;                   // sodium-channel blockade slows conduction. CLINICIAN REVIEW
+    r.prEff += 20 * r.digoxin;
     return r;
   }
 
@@ -196,6 +211,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     else if (c.lpfb) ks = LOOPS.lpfb();
     else if (r.rvh > 0) ks = LOOPS.rvh();
     else ks = LOOPS.normal();
+    if (r.septal !== 1) ks.forEach(function (kk) { if (kk.role === 'septal') kk.v = G.scale(kk.v, r.septal); });
     // Left ventricular hypertrophy: larger leftward-posterior forces. CLINICIAN REVIEW
     if (r.lvh > 0) ks.forEach(function (kk) {
       if (kk.role === 'main' || kk.role === 'sweep') kk.v = [kk.v[0] * (1 + 1.1 * r.lvh), kk.v[1] * (1 + 0.2 * r.lvh), kk.v[2] * (1 + 1.4 * r.lvh)];
@@ -213,6 +229,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     } else {
       fitAxis(ks, r.axis);
     }
+    addAcquired(r, ks);
     if (r.fx.sine > 0) ks.forEach(function (kk) { kk.w = Math.min(kk.w * 1.35, Math.min(kk.t, 1 - kk.t) / 3); });
     // Early repolarisation: a small terminal notch (J wave) in the inferolateral leads. CLINICIAN REVIEW
     if (r.er > 0) ks.push(k(0.9, 0.05, G.scale(ER_J, 0.35 * r.er), 'j'));
@@ -227,6 +244,28 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     }
     return { dur: dur, kernels: ks };
   }
+  /* Changes added after the axis is fitted, because they are not part of the
+     person's baseline axis: infarct Q waves, the late forces of sodium-channel
+     blockade, an Osborn wave, and the acute right-ventricular strain pattern.
+     CLINICIAN REVIEW: sizes and directions are teaching idealisations. */
+  function addAcquired(r, ks) {
+    ['lad', 'lcx', 'rca'].forEach(function (t) {
+      const q = r.q[t];
+      if (!(q > 0)) return;
+      // Necrosis removes the territory's early forces, so the initial vector points away from it.
+      if (t === 'lad') ks.forEach(function (kk) { if (kk.role === 'septal' || kk.role === 'sweep') kk.v = G.scale(kk.v, 1 - 0.85 * q); });
+      ks.push(k(0.16, 0.065, G.scale(INJURY_DIRS[t], -0.75 * q), 'q'));
+    });
+    if (r.naBlock > 0) ks.push(k(0.86, 0.075, G.scale(NA_DIR, 0.6 * r.naBlock), 'na'));
+    if (r.osborn > 0) ks.push(k(0.95, 0.055, G.scale(ER_J, 0.75 * r.osborn), 'j'));
+    if (r.rvStrain > 0) {
+      ks.push(k(0.1, 0.04, G.scale([0.05, -0.32, 0], r.rvStrain), 'q'));          // initial forces superior: a q in III
+      ks.push(k(0.82, 0.07, G.scale([-0.6, -0.14, 0.4], r.rvStrain), 'rv'));    // late rightward forces: S in I, r' in V1
+    }
+  }
+  // Late forces under sodium-channel blockade point right and up, toward aVR. CLINICIAN REVIEW
+  const NA_DIR = G.unit([-0.75, -0.5, 0.1]);
+
   // Direction of the delta wave for a left lateral accessory pathway: activation starts at
   // the lateral mitral annulus and runs rightward and forward, so the delta wave is
   // positive in V1 ("type A") and negative or flat in I and aVL. CLINICIAN REVIEW
@@ -283,6 +322,10 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
       if (r.wpw > 0) tv = G.add(G.scale(tv, 1 - 0.4 * Math.min(1, r.wpw)), G.scale(DELTA_DIR, -0.18 * Math.min(1, r.wpw)));   // secondary: away from the delta wave
       if (r.er > 0) tv = G.scale(tv, 1 + 0.35 * r.er);   // early repolarisation: prominent T waves
       if (r.juvenileT > 0) tv = G.add(tv, [0.05 * r.juvenileT, 0, -0.5 * r.juvenileT]);   // T turned posterior: inverted right precordial T. CLINICIAN REVIEW
+      if (r.epsilon > 0) tv = G.add(tv, [-0.1 * r.epsilon, 0, -0.75 * r.epsilon]);       // ARVC: T inverted V1-V3. CLINICIAN REVIEW
+      if (r.wellens === 'B') tv = G.add(G.scale(tv, 0.6), [0.05, 0.05, -0.8]);           // Wellens B: deep T inversion V2-V4. CLINICIAN REVIEW
+      if (r.rvStrain > 0) tv = G.add(tv, G.scale([0.1, -0.35, -0.55], r.rvStrain));    // RV strain: T inverted in III and V1-V3. CLINICIAN REVIEW
+      if (r.digoxin > 0) tv = G.scale(tv, 1 - 0.75 * r.digoxin);
     }
     tv = G.scale(tv, r.tScale * r.fx.tAmp);
     return tv;
@@ -291,14 +334,20 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
   // Injury current points toward the injured territory. CLINICIAN REVIEW: directions are idealised.
   const INJURY_DIRS = {
     lad: G.unit([0.35, -0.15, 0.92]),        // anterior (V1-V4, I, aVL); reciprocal inferior
-    lcx: G.unit([0.75, 0.15, -0.55]),        // lateral and posterior (I, aVL, V5-V6); reciprocal V1-V3
+    lcx: G.unit([0.75, -0.22, -0.55]),       // lateral and posterior (I, aVL, V5-V6); reciprocal III, aVF, V1-V3. CLINICIAN REVIEW
     rca: G.unit([-0.30, 0.95, -0.05]),       // inferior, rightward (III > II); reciprocal aVL
-    posterior: G.unit([0, 0.10, -1])         // posterior: ST depression V1-V3
+    posterior: G.unit([0, 0.10, -1]),        // posterior: ST depression V1-V3, elevation V7-V9
+    rv: G.unit([-0.75, 0.35, 0.55]),         // right ventricle: elevation in V4R and V1, III more than II
+    apex: G.unit([0.7, 0.55, 0.3])           // apical ballooning (takotsubo): V2-V6 and inferior, aVR depressed, V1 spared
   };
+  /* Diffuse injury toward the apex, as in pericarditis: elevation in I, II, aVL, aVF and
+     V2-V6, depression only in aVR (and sometimes V1), II more than III. */
+  const PERI_DIR = G.unit([0.6, 0.7, 0.1]);
   function injuryVector(r) {
     const D = INJURY_DIRS;
     let s = [0, 0, 0];
     Object.keys(D).forEach(function (name) { if (r.st[name]) s = G.add(s, G.scale(D[name], r.st[name])); });
+    if (r.pericarditis > 0) s = G.add(s, G.scale(PERI_DIR, 0.16 * r.pericarditis));
     return s;
   }
 

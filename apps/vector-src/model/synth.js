@@ -66,8 +66,10 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
       const rep = P.repolarisation(r, qrs.dur, qt, v.kind);
       const tv = P.tVectorFor(r, qrs, v.kind);
       // Hyperacute T: the T vector leans toward the injury vector.
-      const tvec = G.add(tv, G.scale(injury, 1.1));
+      const tvec = G.add(tv, G.scale(injury, 1.1 * r.hyperacute));
       const tWave = { dur: rep.tDur, kernels: rep.shape.map(function (s) { return { t: s.t, w: s.w, v: G.scale(tvec, s.a) }; }) };
+      // A biphasic T (Wellens A): the end of the T turns the other way.
+      if (r.tTerminal && v.kind === 'conducted') tWave.kernels.push({ t: 0.8, w: 0.11, v: r.tTerminal.slice() });
       K.addWave(buf, tWave, v.t + rep.tOn);
       // ST deviation: injury current (plus hypokalaemic sag and the secondary ST shift of LBBB/strain/pacing).
       let st = injury.slice();
@@ -76,6 +78,18 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
       if (r.er > 0 && v.kind === 'conducted') st = G.add(st, G.scale(P.ER_J, 0.2 * r.er));   // early repolarisation: J-point and ST elevation. CLINICIAN REVIEW
       if (r.strain > 0 && v.kind === 'conducted') st = G.add(st, G.scale(G.unit(K.meanVector(qrs.kernels)), -0.10 * r.strain));
       if (G.norm(st) > 1e-6) addPlateau(buf, st, v.t + 0.55 * qrs.dur, v.t + qrs.dur, v.t + rep.tOn + 0.5 * rep.tDur, v.t + rep.tOn + rep.tDur);
+      const mean = G.unit(K.meanVector(qrs.kernels));
+      if (v.kind === 'conducted') {
+        // de Winter: J-point depression that slopes up straight into a tall T. CLINICIAN REVIEW
+        if (r.dewinter > 0) addPlateau(buf, G.scale(DW_DIR, 0.19 * r.dewinter), v.t + 0.55 * qrs.dur, v.t + qrs.dur, v.t + qrs.dur + 0.005, v.t + rep.tOn + 0.65 * rep.tDur);
+        // Digoxin: a scooped sag after the J point, opposite the main QRS forces. CLINICIAN REVIEW
+        if (r.digoxin > 0) K.addKernel(buf, v.t + qrs.dur + 0.07, 0.06, G.scale(mean, -0.2 * r.digoxin));
+        // Pericarditis: atrial injury depresses the PR segment (elevates it in aVR). CLINICIAN REVIEW
+        if (r.pericarditis > 0 && v.pr != null) {
+          const pOn = v.t - v.pr, pd = P.pWave(r, 'sinus').dur;
+          addPlateau(buf, G.scale(PR_DIR, -0.075 * r.pericarditis), pOn + 0.5 * pd, pOn + pd, v.t + 0.004, v.t + 0.02);
+        }
+      }
       const uAmp = r.uAmp + r.fx.uAmp;
       if (uAmp > 0) {
         const uDir = G.unit([0.15, 0.25, 0.55]);
@@ -105,13 +119,24 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
       G.electrodesAt(H.x[i], H.y[i], H.z[i], tmp);
       for (let j = 0; j < names.length; j++) elec[names[j]][i] = tmp[names[j]];
     }
+    const local = localSignal(r, beats, n, fs);
+    if (local) ['V1', 'V2', 'V3'].forEach(function (k) { for (let i = 0; i < n; i++) elec[k][i] += LOCAL_W[k] * local[i]; });
     const clean = G.leadsFromElectrodes(elec, r.reversal);
+    // Right-sided and posterior leads, from the same dipole (plus the local potential on V3R/V4R).
+    const extra = {};
+    G.EXTRA.forEach(function (k) {
+      const v = G.EXTRA_VECTORS[k], a = new Float32Array(n);
+      for (let i = 0; i < n; i++) a[i] = v[0] * H.x[i] + v[1] * H.y[i] + v[2] * H.z[i] + (local && LOCAL_W[k] ? LOCAL_W[k] * local[i] : 0);
+      extra[k] = a;
+      clean[k] = a;
+    });
     let leads = clean;
     if (r.noise.wander || r.noise.hum || r.noise.muscle) {
       const noisy = {};
       const nr = R.rng((r.seed * 7919 + 17) >>> 0);
       names.forEach(function (k) { noisy[k] = addNoise(elec[k], fs, r.noise, nr, k); });
       leads = G.leadsFromElectrodes(noisy, r.reversal);
+      G.EXTRA.forEach(function (k) { leads[k] = extra[k]; });
     }
     const inWindow = function (b) { return b.qrsOn >= -0.5 && b.qrsOn < duration + 0.5; };
     return {
@@ -121,8 +146,36 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
         return { t: a.t, kind: a.kind, dur: pCache[a.kind] ? pCache[a.kind].dur : 0 };
       }),
       spikes: sched.spikes.filter(function (s) { return s.t >= 0 && s.t < duration; }),
-      flutter: sched.flutter, fib: sched.fib, vf: sched.vf
+      flutter: sched.flutter, fib: sched.fib, vf: sched.vf, local: !!local
     };
+  }
+
+  const DW_DIR = G.unit([-0.3, -0.25, -0.9]);
+  const PR_DIR = G.unit([0.5, 0.866, 0.05]);
+
+  /* Local potentials near the right ventricular outflow tract. A single heart
+     dipole cannot confine a change to V1-V2, but Brugada coving and the ARVC
+     epsilon wave are local: they are recorded best by the electrodes over the
+     right ventricle. So they are added to the V1-V3 (and V3R-V4R) electrodes
+     only, and the vector view does not show them. CLINICIAN REVIEW */
+  const LOCAL_W = { V1: 1, V2: 0.85, V3: 0.2, V3R: 0.6, V4R: 0.3 };
+  function localSignal(r, beats, n, fs) {
+    if (!(r.brugada > 0) && !(r.epsilon > 0)) return null;
+    const out = new Float64Array(n);
+    const g = function (mu, sig, amp) {
+      const a = Math.max(0, Math.floor((mu - 3 * sig) * fs)), b = Math.min(n - 1, Math.ceil((mu + 3 * sig) * fs));
+      for (let i = a; i <= b; i++) { const u = (i / fs - mu) / sig; out[i] += amp * Math.exp(-0.5 * u * u); }
+    };
+    beats.forEach(function (b) {
+      if (b.kind !== 'conducted') return;
+      if (r.brugada > 0) {
+        g(b.qrsOff - 0.012, 0.009, 0.18 * r.brugada);                 // terminal r' in V1
+        g(b.qrsOff + 0.035, 0.05, 0.34 * r.brugada);                  // high take-off, coved down-slope
+        g((b.tOn + b.tOff) / 2 + 0.02, 0.055, -0.3 * r.brugada);      // into a negative T
+      }
+      if (r.epsilon > 0) g(b.qrsOff + 0.022, 0.0045, 0.12 * r.epsilon);  // epsilon wave
+    });
+    return out;
   }
 
   // A flat-topped plateau: rises a..b, holds, falls c..d.

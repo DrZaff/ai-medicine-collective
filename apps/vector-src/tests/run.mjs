@@ -493,5 +493,37 @@ test('Quiz cards: every card id builds its question, ids are stable, strips meet
   assert(weak && weak.topic === 'chb', 'mixed practice favours the weakest topic');
 });
 
+// ---------- phase 6: extra leads and STEMI mimics ----------
+test('Right-sided and posterior leads point where they should', () => {
+  const E = G.EXTRA_VECTORS, LV = G.LEAD_VECTORS;
+  ['V3', 'V4', 'V5', 'V6'].forEach((k) => {
+    const r = E[k + 'R'];
+    assert(Math.abs(r[0] + LV[k][0]) < 1e-9 && Math.abs(r[2] - LV[k][2]) < 1e-9, k + 'R mirrors ' + k);
+  });
+  // V7-V9 sit on the back: their anteroposterior component is opposite V2's.
+  ['V7', 'V8', 'V9'].forEach((k) => assert(Math.sign(E[k][2]) === -Math.sign(LV.V2[2]), k + ' is posterior'));
+  const { m } = run(Object.assign({}, PRE.BY_ID['stemi-rv'].params, { seed: 2 }));
+  G.EXTRA.forEach((k) => assert(m.leads[k] && m.leads[k].stJ != null, k + ' measured'));
+});
+test('STEMI mimics do not meet the STEMI rules they imitate', () => {
+  const fails = (id, crit) => {
+    for (const seed of [1, 3, 5]) {
+      const { m } = run(Object.assign({}, PRE.BY_ID[id].params, { seed }));
+      assert(!C.BY_ID[crit].check(m, { sex: 'M' }).pass, id + ' should not meet ' + crit + ' (seed ' + seed + ')');
+    }
+  };
+  fails('lbbb', 'sgarbossa.concordant');
+  fails('lbbb', 'smith.ratio');
+  fails('lbbb', 'sgarbossa.v13');
+  fails('lv-aneurysm', 'acute.ratio');
+  fails('stemi-anterior', 'aneurysm.ratio');
+  fails('pericarditis', 'st.recip.inferior');
+  fails('stemi-inferior', 'peri.norecip');
+  fails('takotsubo', 'stemi.anterior');
+  fails('normal', 'brugada.type1');
+  fails('rbbb', 'arvc.t');
+  fails('normal', 'peri.pr');
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

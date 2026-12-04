@@ -78,6 +78,23 @@ Vector.define('model/geometry', [], function () {
   function frontalAngle(v) { return Math.atan2(v[1], v[0]) / DEG; }
   function wrapDeg(a) { let x = ((a + 180) % 360 + 360) % 360 - 180; if (x === -180) x = 180; return x; }
 
+  /* Extra leads for Tier 4. Right-sided V3R-V6R sit at the mirror images of V3-V6
+     across the midline, so their lead vectors are V3-V6 with x reversed. Posterior
+     V7-V9 (posterior axillary line, tip of the scapula, beside the spine, at the
+     level of V6) continue V6's direction round the back, with less voltage because
+     they are further from the heart. Both are teaching approximations: the Dower
+     transform does not cover them. CLINICIAN REVIEW */
+  const EXTRA = ['V3R', 'V4R', 'V5R', 'V6R', 'V7', 'V8', 'V9'];
+  const EXTRA_VECTORS = {};
+  ['V3', 'V4', 'V5', 'V6'].forEach(function (k) { const v = LEAD_VECTORS[k]; EXTRA_VECTORS[k + 'R'] = [-v[0], v[1], v[2]]; });
+  (function () {
+    const v6 = LEAD_VECTORS.V6, m = Math.hypot(v6[0], v6[2]);
+    [['V7', -45, 0.9], ['V8', -70, 0.85], ['V9', -95, 0.8]].forEach(function (a) {
+      const r = a[1] * DEG;
+      EXTRA_VECTORS[a[0]] = [m * a[2] * Math.cos(r), v6[1], m * a[2] * Math.sin(r)];
+    });
+  })();
+
   // Electrode potentials for one sample (Wilson's central terminal = 0).
   // I = LA - RA = x, II = LL - RA = x/2 + y*sqrt(3)/2.
   function electrodesAt(x, y, z, out) {
@@ -130,7 +147,7 @@ Vector.define('model/geometry', [], function () {
 
   return {
     DEG: DEG, R32: R32, LEADS: LEADS, LIMB_ANGLES: LIMB_ANGLES, DOWER: DOWER,
-    PRECORDIAL: PRECORDIAL, LEAD_VECTORS: LEAD_VECTORS, REVERSALS: REVERSALS,
+    PRECORDIAL: PRECORDIAL, LEAD_VECTORS: LEAD_VECTORS, EXTRA: EXTRA, EXTRA_VECTORS: EXTRA_VECTORS, REVERSALS: REVERSALS,
     dot: dot, norm: norm, unit: unit, scale: scale, add: add,
     rotFrontal: rotFrontal, rotHorizontal: rotHorizontal, frontalAngle: frontalAngle, wrapDeg: wrapDeg,
     electrodesAt: electrodesAt, leadsFromElectrodes: leadsFromElectrodes

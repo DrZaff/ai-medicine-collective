@@ -524,6 +524,23 @@ Vector.define('model/geometry', [], function () {
   function frontalAngle(v) { return Math.atan2(v[1], v[0]) / DEG; }
   function wrapDeg(a) { let x = ((a + 180) % 360 + 360) % 360 - 180; if (x === -180) x = 180; return x; }
 
+  /* Extra leads for Tier 4. Right-sided V3R-V6R sit at the mirror images of V3-V6
+     across the midline, so their lead vectors are V3-V6 with x reversed. Posterior
+     V7-V9 (posterior axillary line, tip of the scapula, beside the spine, at the
+     level of V6) continue V6's direction round the back, with less voltage because
+     they are further from the heart. Both are teaching approximations: the Dower
+     transform does not cover them. CLINICIAN REVIEW */
+  const EXTRA = ['V3R', 'V4R', 'V5R', 'V6R', 'V7', 'V8', 'V9'];
+  const EXTRA_VECTORS = {};
+  ['V3', 'V4', 'V5', 'V6'].forEach(function (k) { const v = LEAD_VECTORS[k]; EXTRA_VECTORS[k + 'R'] = [-v[0], v[1], v[2]]; });
+  (function () {
+    const v6 = LEAD_VECTORS.V6, m = Math.hypot(v6[0], v6[2]);
+    [['V7', -45, 0.9], ['V8', -70, 0.85], ['V9', -95, 0.8]].forEach(function (a) {
+      const r = a[1] * DEG;
+      EXTRA_VECTORS[a[0]] = [m * a[2] * Math.cos(r), v6[1], m * a[2] * Math.sin(r)];
+    });
+  })();
+
   // Electrode potentials for one sample (Wilson's central terminal = 0).
   // I = LA - RA = x, II = LL - RA = x/2 + y*sqrt(3)/2.
   function electrodesAt(x, y, z, out) {
@@ -576,7 +593,7 @@ Vector.define('model/geometry', [], function () {
 
   return {
     DEG: DEG, R32: R32, LEADS: LEADS, LIMB_ANGLES: LIMB_ANGLES, DOWER: DOWER,
-    PRECORDIAL: PRECORDIAL, LEAD_VECTORS: LEAD_VECTORS, REVERSALS: REVERSALS,
+    PRECORDIAL: PRECORDIAL, LEAD_VECTORS: LEAD_VECTORS, EXTRA: EXTRA, EXTRA_VECTORS: EXTRA_VECTORS, REVERSALS: REVERSALS,
     dot: dot, norm: norm, unit: unit, scale: scale, add: add,
     rotFrontal: rotFrontal, rotHorizontal: rotHorizontal, frontalAngle: frontalAngle, wrapDeg: wrapDeg,
     electrodesAt: electrodesAt, leadsFromElectrodes: leadsFromElectrodes
@@ -730,7 +747,20 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     conduction: { rbbb: false, lbbb: false, lafb: false, lpfb: false },
     av: { mode: '1:1', ratio: 4, increment: 80, escapeRate: 40, escapeSite: 'ventricular' },
     lvh: 0, strain: 0, rvh: 0, rae: 0, lae: 0,
-    st: { lad: 0, lcx: 0, rca: 0, posterior: 0 },
+    st: { lad: 0, lcx: 0, rca: 0, posterior: 0, rv: 0, apex: 0 },
+    q: { lad: 0, lcx: 0, rca: 0 },   // pathological Q waves: forces lost from an infarcted territory (0 none, 1 full)
+    hyperacute: 1,         // how far the T leans toward the injury current (1 acute; less for an old infarct or aneurysm)
+    pericarditis: 0,       // diffuse ST elevation toward the apex, with PR-segment depression (atrial injury)
+    wellens: 'none',       // none | A (biphasic T in V2-V3) | B (deep symmetric T inversion V2-V4)
+    tTerminal: null,       // extra vector on the end of the T wave (a biphasic T)
+    dewinter: 0,           // upsloping J-point depression across V1-V6 into tall T waves, ST elevation in aVR
+    digoxin: 0,            // scooped ("sagging") ST depression, small T, short QT
+    naBlock: 0,            // sodium-channel blockade (tricyclic overdose): wide QRS, late rightward forces (terminal R in aVR)
+    osborn: 0,             // hypothermia: J (Osborn) wave at the end of the QRS
+    brugada: 0,            // Brugada type 1: coved ST elevation in V1-V2 (a local right-ventricular-outflow potential)
+    epsilon: 0,            // ARVC: epsilon wave in V1-V3 (local) and T inversion V1-V3
+    septal: 1,             // septal force multiplier (hypertrophic cardiomyopathy: deep narrow septal Q waves)
+    rvStrain: 0,           // acute right-ventricular strain (pulmonary embolism): S1 Q3 T3, T inversion V1-V3
     tScale: 1, tWidth: 1, tVector: null, uAmp: 0,
     k: 4.2,                // serum potassium, mmol/L
     ca: 9.5,               // total serum calcium, mg/dL
@@ -816,7 +846,9 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     r.deltaMs = r.wpw > 0 ? 30 + 30 * Math.min(1, r.wpw) : 0;
     r.prEff -= r.deltaMs;
     r.pDurEff = r.pDur + r.fx.pDurAdd + 35 * r.lae;   // left atrial abnormality lengthens the P
-    r.qtcEff = r.qtc + r.fx.qtcAdd;
+    r.qtcEff = r.qtc + r.fx.qtcAdd - 45 * r.digoxin;   // digoxin shortens the QT. CLINICIAN REVIEW
+    r.qrsEff *= 1 + 0.4 * r.naBlock;                   // sodium-channel blockade slows conduction. CLINICIAN REVIEW
+    r.prEff += 20 * r.digoxin;
     return r;
   }
 
@@ -901,6 +933,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     else if (c.lpfb) ks = LOOPS.lpfb();
     else if (r.rvh > 0) ks = LOOPS.rvh();
     else ks = LOOPS.normal();
+    if (r.septal !== 1) ks.forEach(function (kk) { if (kk.role === 'septal') kk.v = G.scale(kk.v, r.septal); });
     // Left ventricular hypertrophy: larger leftward-posterior forces. CLINICIAN REVIEW
     if (r.lvh > 0) ks.forEach(function (kk) {
       if (kk.role === 'main' || kk.role === 'sweep') kk.v = [kk.v[0] * (1 + 1.1 * r.lvh), kk.v[1] * (1 + 0.2 * r.lvh), kk.v[2] * (1 + 1.4 * r.lvh)];
@@ -918,6 +951,7 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     } else {
       fitAxis(ks, r.axis);
     }
+    addAcquired(r, ks);
     if (r.fx.sine > 0) ks.forEach(function (kk) { kk.w = Math.min(kk.w * 1.35, Math.min(kk.t, 1 - kk.t) / 3); });
     // Early repolarisation: a small terminal notch (J wave) in the inferolateral leads. CLINICIAN REVIEW
     if (r.er > 0) ks.push(k(0.9, 0.05, G.scale(ER_J, 0.35 * r.er), 'j'));
@@ -932,6 +966,28 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
     }
     return { dur: dur, kernels: ks };
   }
+  /* Changes added after the axis is fitted, because they are not part of the
+     person's baseline axis: infarct Q waves, the late forces of sodium-channel
+     blockade, an Osborn wave, and the acute right-ventricular strain pattern.
+     CLINICIAN REVIEW: sizes and directions are teaching idealisations. */
+  function addAcquired(r, ks) {
+    ['lad', 'lcx', 'rca'].forEach(function (t) {
+      const q = r.q[t];
+      if (!(q > 0)) return;
+      // Necrosis removes the territory's early forces, so the initial vector points away from it.
+      if (t === 'lad') ks.forEach(function (kk) { if (kk.role === 'septal' || kk.role === 'sweep') kk.v = G.scale(kk.v, 1 - 0.85 * q); });
+      ks.push(k(0.16, 0.065, G.scale(INJURY_DIRS[t], -0.75 * q), 'q'));
+    });
+    if (r.naBlock > 0) ks.push(k(0.86, 0.075, G.scale(NA_DIR, 0.6 * r.naBlock), 'na'));
+    if (r.osborn > 0) ks.push(k(0.95, 0.055, G.scale(ER_J, 0.75 * r.osborn), 'j'));
+    if (r.rvStrain > 0) {
+      ks.push(k(0.1, 0.04, G.scale([0.05, -0.32, 0], r.rvStrain), 'q'));          // initial forces superior: a q in III
+      ks.push(k(0.82, 0.07, G.scale([-0.6, -0.14, 0.4], r.rvStrain), 'rv'));    // late rightward forces: S in I, r' in V1
+    }
+  }
+  // Late forces under sodium-channel blockade point right and up, toward aVR. CLINICIAN REVIEW
+  const NA_DIR = G.unit([-0.75, -0.5, 0.1]);
+
   // Direction of the delta wave for a left lateral accessory pathway: activation starts at
   // the lateral mitral annulus and runs rightward and forward, so the delta wave is
   // positive in V1 ("type A") and negative or flat in I and aVL. CLINICIAN REVIEW
@@ -988,6 +1044,10 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
       if (r.wpw > 0) tv = G.add(G.scale(tv, 1 - 0.4 * Math.min(1, r.wpw)), G.scale(DELTA_DIR, -0.18 * Math.min(1, r.wpw)));   // secondary: away from the delta wave
       if (r.er > 0) tv = G.scale(tv, 1 + 0.35 * r.er);   // early repolarisation: prominent T waves
       if (r.juvenileT > 0) tv = G.add(tv, [0.05 * r.juvenileT, 0, -0.5 * r.juvenileT]);   // T turned posterior: inverted right precordial T. CLINICIAN REVIEW
+      if (r.epsilon > 0) tv = G.add(tv, [-0.1 * r.epsilon, 0, -0.75 * r.epsilon]);       // ARVC: T inverted V1-V3. CLINICIAN REVIEW
+      if (r.wellens === 'B') tv = G.add(G.scale(tv, 0.6), [0.05, 0.05, -0.8]);           // Wellens B: deep T inversion V2-V4. CLINICIAN REVIEW
+      if (r.rvStrain > 0) tv = G.add(tv, G.scale([0.1, -0.35, -0.55], r.rvStrain));    // RV strain: T inverted in III and V1-V3. CLINICIAN REVIEW
+      if (r.digoxin > 0) tv = G.scale(tv, 1 - 0.75 * r.digoxin);
     }
     tv = G.scale(tv, r.tScale * r.fx.tAmp);
     return tv;
@@ -996,14 +1056,20 @@ Vector.define('model/physiology', ['model/geometry', 'model/kernels', 'model/tan
   // Injury current points toward the injured territory. CLINICIAN REVIEW: directions are idealised.
   const INJURY_DIRS = {
     lad: G.unit([0.35, -0.15, 0.92]),        // anterior (V1-V4, I, aVL); reciprocal inferior
-    lcx: G.unit([0.75, 0.15, -0.55]),        // lateral and posterior (I, aVL, V5-V6); reciprocal V1-V3
+    lcx: G.unit([0.75, -0.22, -0.55]),       // lateral and posterior (I, aVL, V5-V6); reciprocal III, aVF, V1-V3. CLINICIAN REVIEW
     rca: G.unit([-0.30, 0.95, -0.05]),       // inferior, rightward (III > II); reciprocal aVL
-    posterior: G.unit([0, 0.10, -1])         // posterior: ST depression V1-V3
+    posterior: G.unit([0, 0.10, -1]),        // posterior: ST depression V1-V3, elevation V7-V9
+    rv: G.unit([-0.75, 0.35, 0.55]),         // right ventricle: elevation in V4R and V1, III more than II
+    apex: G.unit([0.7, 0.55, 0.3])           // apical ballooning (takotsubo): V2-V6 and inferior, aVR depressed, V1 spared
   };
+  /* Diffuse injury toward the apex, as in pericarditis: elevation in I, II, aVL, aVF and
+     V2-V6, depression only in aVR (and sometimes V1), II more than III. */
+  const PERI_DIR = G.unit([0.6, 0.7, 0.1]);
   function injuryVector(r) {
     const D = INJURY_DIRS;
     let s = [0, 0, 0];
     Object.keys(D).forEach(function (name) { if (r.st[name]) s = G.add(s, G.scale(D[name], r.st[name])); });
+    if (r.pericarditis > 0) s = G.add(s, G.scale(PERI_DIR, 0.16 * r.pericarditis));
     return s;
   }
 
@@ -1393,8 +1459,10 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
       const rep = P.repolarisation(r, qrs.dur, qt, v.kind);
       const tv = P.tVectorFor(r, qrs, v.kind);
       // Hyperacute T: the T vector leans toward the injury vector.
-      const tvec = G.add(tv, G.scale(injury, 1.1));
+      const tvec = G.add(tv, G.scale(injury, 1.1 * r.hyperacute));
       const tWave = { dur: rep.tDur, kernels: rep.shape.map(function (s) { return { t: s.t, w: s.w, v: G.scale(tvec, s.a) }; }) };
+      // A biphasic T (Wellens A): the end of the T turns the other way.
+      if (r.tTerminal && v.kind === 'conducted') tWave.kernels.push({ t: 0.8, w: 0.11, v: r.tTerminal.slice() });
       K.addWave(buf, tWave, v.t + rep.tOn);
       // ST deviation: injury current (plus hypokalaemic sag and the secondary ST shift of LBBB/strain/pacing).
       let st = injury.slice();
@@ -1403,6 +1471,18 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
       if (r.er > 0 && v.kind === 'conducted') st = G.add(st, G.scale(P.ER_J, 0.2 * r.er));   // early repolarisation: J-point and ST elevation. CLINICIAN REVIEW
       if (r.strain > 0 && v.kind === 'conducted') st = G.add(st, G.scale(G.unit(K.meanVector(qrs.kernels)), -0.10 * r.strain));
       if (G.norm(st) > 1e-6) addPlateau(buf, st, v.t + 0.55 * qrs.dur, v.t + qrs.dur, v.t + rep.tOn + 0.5 * rep.tDur, v.t + rep.tOn + rep.tDur);
+      const mean = G.unit(K.meanVector(qrs.kernels));
+      if (v.kind === 'conducted') {
+        // de Winter: J-point depression that slopes up straight into a tall T. CLINICIAN REVIEW
+        if (r.dewinter > 0) addPlateau(buf, G.scale(DW_DIR, 0.19 * r.dewinter), v.t + 0.55 * qrs.dur, v.t + qrs.dur, v.t + qrs.dur + 0.005, v.t + rep.tOn + 0.65 * rep.tDur);
+        // Digoxin: a scooped sag after the J point, opposite the main QRS forces. CLINICIAN REVIEW
+        if (r.digoxin > 0) K.addKernel(buf, v.t + qrs.dur + 0.07, 0.06, G.scale(mean, -0.2 * r.digoxin));
+        // Pericarditis: atrial injury depresses the PR segment (elevates it in aVR). CLINICIAN REVIEW
+        if (r.pericarditis > 0 && v.pr != null) {
+          const pOn = v.t - v.pr, pd = P.pWave(r, 'sinus').dur;
+          addPlateau(buf, G.scale(PR_DIR, -0.075 * r.pericarditis), pOn + 0.5 * pd, pOn + pd, v.t + 0.004, v.t + 0.02);
+        }
+      }
       const uAmp = r.uAmp + r.fx.uAmp;
       if (uAmp > 0) {
         const uDir = G.unit([0.15, 0.25, 0.55]);
@@ -1432,13 +1512,24 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
       G.electrodesAt(H.x[i], H.y[i], H.z[i], tmp);
       for (let j = 0; j < names.length; j++) elec[names[j]][i] = tmp[names[j]];
     }
+    const local = localSignal(r, beats, n, fs);
+    if (local) ['V1', 'V2', 'V3'].forEach(function (k) { for (let i = 0; i < n; i++) elec[k][i] += LOCAL_W[k] * local[i]; });
     const clean = G.leadsFromElectrodes(elec, r.reversal);
+    // Right-sided and posterior leads, from the same dipole (plus the local potential on V3R/V4R).
+    const extra = {};
+    G.EXTRA.forEach(function (k) {
+      const v = G.EXTRA_VECTORS[k], a = new Float32Array(n);
+      for (let i = 0; i < n; i++) a[i] = v[0] * H.x[i] + v[1] * H.y[i] + v[2] * H.z[i] + (local && LOCAL_W[k] ? LOCAL_W[k] * local[i] : 0);
+      extra[k] = a;
+      clean[k] = a;
+    });
     let leads = clean;
     if (r.noise.wander || r.noise.hum || r.noise.muscle) {
       const noisy = {};
       const nr = R.rng((r.seed * 7919 + 17) >>> 0);
       names.forEach(function (k) { noisy[k] = addNoise(elec[k], fs, r.noise, nr, k); });
       leads = G.leadsFromElectrodes(noisy, r.reversal);
+      G.EXTRA.forEach(function (k) { leads[k] = extra[k]; });
     }
     const inWindow = function (b) { return b.qrsOn >= -0.5 && b.qrsOn < duration + 0.5; };
     return {
@@ -1448,8 +1539,36 @@ Vector.define('model/synth', ['model/geometry', 'model/kernels', 'model/physiolo
         return { t: a.t, kind: a.kind, dur: pCache[a.kind] ? pCache[a.kind].dur : 0 };
       }),
       spikes: sched.spikes.filter(function (s) { return s.t >= 0 && s.t < duration; }),
-      flutter: sched.flutter, fib: sched.fib, vf: sched.vf
+      flutter: sched.flutter, fib: sched.fib, vf: sched.vf, local: !!local
     };
+  }
+
+  const DW_DIR = G.unit([-0.3, -0.25, -0.9]);
+  const PR_DIR = G.unit([0.5, 0.866, 0.05]);
+
+  /* Local potentials near the right ventricular outflow tract. A single heart
+     dipole cannot confine a change to V1-V2, but Brugada coving and the ARVC
+     epsilon wave are local: they are recorded best by the electrodes over the
+     right ventricle. So they are added to the V1-V3 (and V3R-V4R) electrodes
+     only, and the vector view does not show them. CLINICIAN REVIEW */
+  const LOCAL_W = { V1: 1, V2: 0.85, V3: 0.2, V3R: 0.6, V4R: 0.3 };
+  function localSignal(r, beats, n, fs) {
+    if (!(r.brugada > 0) && !(r.epsilon > 0)) return null;
+    const out = new Float64Array(n);
+    const g = function (mu, sig, amp) {
+      const a = Math.max(0, Math.floor((mu - 3 * sig) * fs)), b = Math.min(n - 1, Math.ceil((mu + 3 * sig) * fs));
+      for (let i = a; i <= b; i++) { const u = (i / fs - mu) / sig; out[i] += amp * Math.exp(-0.5 * u * u); }
+    };
+    beats.forEach(function (b) {
+      if (b.kind !== 'conducted') return;
+      if (r.brugada > 0) {
+        g(b.qrsOff - 0.012, 0.009, 0.18 * r.brugada);                 // terminal r' in V1
+        g(b.qrsOff + 0.035, 0.05, 0.34 * r.brugada);                  // high take-off, coved down-slope
+        g((b.tOn + b.tOff) / 2 + 0.02, 0.055, -0.3 * r.brugada);      // into a negative T
+      }
+      if (r.epsilon > 0) g(b.qrsOff + 0.022, 0.0045, 0.12 * r.epsilon);  // epsilon wave
+    });
+    return out;
   }
 
   // A flat-topped plateau: rises a..b, holds, falls c..d.
@@ -1706,20 +1825,32 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
         let a = i, b = i;
         while (a > 0 && r[a - 1] >= 0.002) a--;
         while (b < n - 1 && r[b + 1] >= 0.002) b++;
-        const dur = (b - a) / fs;
         // A real P wave is followed by a flat stretch (the PR segment, or the
         // TP segment for a blocked P): ask for 16 ms of truly quiet baseline
         // after it, and quiet baseline or a T window before it. A fibrillating
         // or flutter baseline never offers that.
         const q = Math.round(0.016 * fs);
+        // A depressed PR segment (pericarditis) keeps the signal off zero right
+        // up to the QRS: end the P where the level stops changing instead.
+        let level = false;
+        const runEnd = b;
+        // Only after a quiet T-P baseline, and only if the level holds all the
+        // way to the QRS (a fibrillating baseline never does).
+        if (b + 1 < n && r[b + 1] < 0 && a > 0 && r[a - 1] >= 0) {
+          for (let e = a + Math.round(0.04 * fs); e + q < b; e++) {
+            let still = true;
+            for (let k = e + 1; still && k <= b; k++) if (Math.abs(r[k] - r[e]) >= 0.004) still = false;
+            if (still) { b = e; level = true; break; }
+          }
+        }
         let flat = a - q >= 0 && b + q < n;
         for (let k = 1; flat && k <= q; k++) {
           if (r[a - k] >= 0.004) flat = false;
-          if (r[b + k] < 0 || r[b + k] >= 0.004) flat = false;
+          if (r[b + k] < 0 || (level ? Math.abs(r[b + k] - r[b + 1]) >= 0.004 : r[b + k] >= 0.004)) flat = false;
         }
-        const bounded = flat;
+        const bounded = flat, dur = (b - a) / fs;
         if (bounded && dur >= 0.04 && dur <= 0.17) out.push({ on: a, off: b + 1 });
-        i = b + 1;
+        i = runEnd + 1;
       } else i++;
     }
     return out;
@@ -1767,7 +1898,9 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
       }
     });
     const sLobe = m.filter(function (l) { return l.sign < 0 && seenR; });
+    const lastLobe = m[m.length - 1];
     return {
+      termR: lastLobe && lastLobe.sign > 0 && m.length > 1 ? lastLobe.peak : 0,
       pattern: pattern || '(flat)', q: q, r: r, rPrime: rPrime, s: s, lobes: m.length,
       rPeakTime: rAt == null ? null : ((rPrimeAt != null && rPrime > r * 0.6 ? rPrimeAt : rAt) - on) * 1000 / fs,
       rDur: m.filter(function (l) { return l.sign > 0; }).reduce(function (p, l) { return Math.max(p, (l.b - l.a + 1) * 1000 / fs); }, 0),
@@ -1784,6 +1917,23 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
       else if (v - dip >= 0.05 && peak1 - dip >= 0.05) found = true;
     }
     return found;
+  }
+
+  /* A late hump: a positive wave at the end of the QRS that rises again after a
+     dip (an Osborn J wave, an epsilon wave, a Brugada r'). Searched from the
+     QRS's tallest point to 30 ms after its end; returns its height above the
+     baseline and how far it stands out from the dip before it (mV). */
+  function lateHump(x, on, off, base, fs) {
+    let pk = on;
+    for (let i = on; i <= off; i++) if (x[i] > x[pk]) pk = i;
+    const end = Math.min(x.length - 2, off + Math.round(0.03 * fs));
+    let lo = Infinity, best = { height: 0, prom: 0 };
+    for (let i = pk + 1; i <= end; i++) {
+      if (x[i] < lo) lo = x[i];
+      const prom = x[i] - lo;
+      if (x[i] >= x[i - 1] && x[i] >= x[i + 1] && prom > best.prom) best = { height: x[i] - base, prom: prom };
+    }
+    return best;
   }
 
   function areaOf(x, a, b, base, fs) {
@@ -1862,9 +2012,10 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
     let axis = null, pAxis = null, tAxis = null, transition = null, stSegment = null, jtPeak = null, tPeakToEnd = null;
     if (rep) {
       const b = rep.base;
-      G.LEADS.forEach(function (name) {
+      G.LEADS.concat(G.EXTRA.filter(function (k) { return L[k]; })).forEach(function (name) {
         const x = L[name];
         const mo = morphology(x, rep.on, rep.off, b[name], fs);
+        mo.hump = lateHump(x, rep.on, rep.off, b[name], fs);
         const j = rep.off;
         const j60 = Math.min(n - 1, rep.off + Math.round(0.06 * fs));
         const lead = Object.assign(mo, {
@@ -1877,6 +2028,9 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
           let ext = 0;
           for (let i = ta; i <= tb; i++) { const v = x[i] - b[name]; if (Math.abs(v) > Math.abs(ext)) ext = v; }
           lead.t = ext;
+          let tMax = -Infinity, tMin = Infinity, tMaxAt = 0, tMinAt = 0;
+          for (let i = rep.off + Math.round(0.25 * (rep.t.end - rep.off)); i <= tb; i++) { const v = x[i] - b[name]; if (v > tMax) { tMax = v; tMaxAt = i; } if (v < tMin) { tMin = v; tMinAt = i; } }
+          lead.tMax = tMax; lead.tMin = tMin; lead.tUpFirst = tMaxAt < tMinAt;
           lead.tArea = areaOf(x, rep.off, tb, b[name], fs);
           let u = 0;
           const ua = Math.round(rep.t.end) + Math.round(0.02 * fs), ub = Math.min(n - 1, Math.round(rep.t.end) + Math.round(0.25 * fs));
@@ -1897,6 +2051,10 @@ Vector.define('model/measure', ['model/geometry', 'model/tangent'], function (G,
           lead.pArea = areaOf(x, rep.p.on, rep.p.off, b[name], fs);
           lead.pTerminalNeg = neg / fs;           // mV*s (Morris index uses mm*s)
           lead.pTerminalNegDur = negLen * 1000 / fs;
+          // PR segment against the T-P baseline before the P wave (PR depression in pericarditis).
+          const tp = baselineAt({ x: x }, rep.p.on - Math.round(0.04 * fs), rep.p.on - Math.round(0.01 * fs)).x;
+          const pr0 = rep.p.off + Math.round(0.01 * fs), pr1 = rep.on - Math.round(0.006 * fs);
+          lead.prSeg = pr1 > pr0 ? baselineAt({ x: x }, pr0, pr1).x - tp : null;
         }
         leads[name] = lead;
       });
@@ -2130,13 +2288,33 @@ Vector.define('criteria', [], function () {
     macfarlane2015: 'Macfarlane PW, Antzelevitch C, Haissaguerre M, et al. The early repolarization pattern: a consensus paper. J Am Coll Cardiol 2015;66:470-7.',
     brugada1991: 'Brugada P, Brugada J, Mont L, Smeets J, Andries EW. A new approach to the differential diagnosis of a regular tachycardia with a wide QRS complex. Circulation 1991;83:1649-59.',
     rijnbeek2001: 'Rijnbeek PR, Witsenburg M, Schrama E, Hess J, Kors JA. New normal limits for the paediatric electrocardiogram. Eur Heart J 2001;22:702-11.',
+    sgarbossa1996: 'Sgarbossa EB, Pinski SL, Barbagelata A, et al. Electrocardiographic diagnosis of evolving acute myocardial infarction in the presence of left bundle-branch block. N Engl J Med 1996;334:481-7.',
+    smith2012: 'Smith SW, Dodd KW, Henry TD, Dvorak DM, Pearce LA. Diagnosis of ST-elevation myocardial infarction in the presence of left bundle branch block with the ST-elevation to S-wave ratio in a modified Sgarbossa rule. Ann Emerg Med 2012;60:766-76.',
+    dewinter2008: 'de Winter RJ, Verouden NJ, Wellens HJ, Wilde AA. A new ECG sign of proximal LAD occlusion. N Engl J Med 2008;359:2071-3.',
+    dezwaan1982: 'de Zwaan C, Bar FW, Wellens HJ. Characteristic electrocardiographic pattern indicating a critical stenosis high in left anterior descending coronary artery in patients admitted because of impending myocardial infarction. Am Heart J 1982;103:730-6.',
+    kosuge2010: 'Kosuge M, Ebina T, Hibi K, et al. Simple and accurate electrocardiographic criteria to differentiate takotsubo cardiomyopathy from anterior acute myocardial infarction. J Am Coll Cardiol 2010;55:2514-6.',
+    adler2015: 'Adler Y, Charron P, Imazio M, et al. 2015 ESC guidelines for the diagnosis and management of pericardial diseases. Eur Heart J 2015;36:2921-64.',
+    smith2005: 'Smith SW. T/QRS ratio best distinguishes ventricular aneurysm from anterior myocardial infarction. Am J Emerg Med 2005;23:279-87.',
+    rao2025: 'Rao SV, O\'Donoghue ML, Ruel M, et al. 2025 ACC/AHA/ACEP/NAEMSP/SCAI guideline for the management of patients with acute coronary syndromes. Circulation 2025;151:e771-e862.',
+    boehnert1985: 'Boehnert MT, Lovejoy FH Jr. Value of the QRS duration versus the serum drug level in predicting seizures and ventricular arrhythmias after an acute overdose of tricyclic antidepressants. N Engl J Med 1985;313:474-9.',
+    liebelt1995: 'Liebelt EL, Francis PD, Woolf AD. ECG lead aVR versus QRS interval in predicting seizures and arrhythmias in acute tricyclic antidepressant toxicity. Ann Emerg Med 1995;26:195-201.',
+    ma2001: 'Ma G, Brady WJ, Pollack M, Chan TC. Electrocardiographic manifestations: digitalis toxicity. J Emerg Med 2001;20:145-52.',
+    mattu2002: 'Mattu A, Brady WJ, Perron AD. Electrocardiographic manifestations of hypothermia. Am J Emerg Med 2002;20:314-26.',
+    priori2013: 'Priori SG, Wilde AA, Horie M, et al. HRS/EHRA/APHRS expert consensus statement on the diagnosis and management of patients with inherited primary arrhythmia syndromes. Heart Rhythm 2013;10:1932-63.',
+    marcus2010: 'Marcus FI, McKenna WJ, Sherrill D, et al. Diagnosis of arrhythmogenic right ventricular cardiomyopathy/dysplasia: proposed modification of the Task Force Criteria. Circulation 2010;121:1533-41.',
+    ommen2024: 'Ommen SR, Ho CY, Asif IM, et al. 2024 AHA/ACC/AMSSM/HRS/PACES/SCMR guideline for the management of hypertrophic cardiomyopathy. Circulation 2024;149:e1156-e1204.',
+    konstantinides2019: 'Konstantinides SV, Meyer G, Becattini C, et al. 2019 ESC guidelines for the diagnosis and management of acute pulmonary embolism. Eur Heart J 2020;41:543-603.',
+    rodger2000: 'Rodger M, Makropoulos D, Turek M, et al. Diagnostic value of the electrocardiogram in suspected pulmonary embolism. Am J Cardiol 2000;86:807-9.',
     vector: 'Vector teaching threshold: no single guideline number exists for this feature. CLINICIAN REVIEW'
   };
 
   const L = function (m, name) { return (m.leads && m.leads[name]) || {}; };
+  // Depth of the negative deflection: the S, or the whole QS when there is no R.
+  const sDepth = function (l) { return l.s > 0 ? l.s : (l.r ? 0 : (l.q ? l.q.amp : 0)); };
   const res = function (pass, value) { return { pass: !!pass, value: value }; };
   const fmt = function (x, d) { return x == null ? 'n/a' : (Math.round(x * Math.pow(10, d || 0)) / Math.pow(10, d || 0)).toString(); };
   const startsR = function (p) { return /^[rR]/.test(p || ''); };
+  const G12 = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
   const CONTIG = [['II', 'aVF'], ['aVF', 'III'], ['I', 'aVL'], ['V4', 'V5'], ['V5', 'V6']];
   const ER_LEADS = ['I', 'II', 'III', 'aVF', 'aVL', 'V4', 'V5', 'V6'];
   // Sinus (non-premature) R-R intervals, the yardstick for premature beats and pauses.
@@ -2351,6 +2529,86 @@ Vector.define('criteria', [], function () {
     { id: 'st.recip.inferior', title: 'Reciprocal ST depression inferiorly', rule: 'ST depression of 0.05 mV or more in III and aVF, reciprocal to anterior injury.', source: 'thygesen2018',
       check: function (m) { return res(L(m, 'III').stJ <= -0.05 && L(m, 'aVF').stJ <= -0.03, 'III ' + fmt(L(m, 'III').stJ, 2) + ' mV'); } },
 
+    // ---------- Tier 4: ischaemia ----------
+    { id: 'stemi.lateral', title: 'ST elevation in I and aVL', rule: 'New ST elevation at the J point of 0.1 mV or more in two contiguous lateral leads (here I and aVL).', source: 'thygesen2018',
+      check: function (m) { return res(L(m, 'I').stJ >= 0.1 && L(m, 'aVL').stJ >= 0.1, 'I ' + fmt(L(m, 'I').stJ, 2) + ', aVL ' + fmt(L(m, 'aVL').stJ, 2) + ' mV'); } },
+    { id: 'post.v13', title: 'ST depression in V1-V3', rule: 'Posterior injury shows from the front as ST depression in V1-V3 (here 0.1 mV or more in two of them): the mirror image of posterior elevation.', source: 'thygesen2018',
+      check: function (m) { const v = ['V1', 'V2', 'V3'].filter(function (k) { return L(m, k).stJ <= -0.1; }); return res(v.length >= 2, v.join(', ') || 'none'); } },
+    { id: 'post.v79', title: 'ST elevation in V7-V9', rule: 'Posterior leads V7-V9: ST elevation of 0.05 mV or more (0.1 mV in men under 40).', source: 'thygesen2018',
+      check: function (m) { const v = ['V7', 'V8', 'V9'].filter(function (k) { return L(m, k).stJ >= 0.05; }); return res(v.length >= 2, v.join(', ') || 'none'); } },
+    { id: 'rv.v4r', title: 'ST elevation in V3R and V4R', rule: 'Right ventricular involvement: ST elevation of 0.05 mV or more in V3R and V4R (0.1 mV in men under 30).', source: 'thygesen2018',
+      check: function (m) { return res(L(m, 'V3R').stJ >= 0.05 && L(m, 'V4R').stJ >= 0.05, 'V3R ' + fmt(L(m, 'V3R').stJ, 2) + ', V4R ' + fmt(L(m, 'V4R').stJ, 2) + ' mV'); } },
+    { id: 'rv.iii', title: 'ST elevation III more than II', rule: 'Right coronary occlusion: the injury current points right as well as down, so ST elevation in III exceeds II.', source: 'thygesen2018',
+      check: function (m) { return res(L(m, 'III').stJ > L(m, 'II').stJ && L(m, 'III').stJ >= 0.1, 'III ' + fmt(L(m, 'III').stJ, 2) + ', II ' + fmt(L(m, 'II').stJ, 2) + ' mV'); } },
+    { id: 'q.anterior', title: 'Q waves or QS in V2-V3', rule: 'Prior or evolving anterior infarction: any Q wave of 20 ms or more, or a QS complex, in V2 and V3.', source: 'thygesen2018',
+      check: function (m) { const ok = ['V2', 'V3'].every(function (k) { const l = L(m, k); return l.pattern === 'QS' || (l.q && l.q.dur >= 20); }); return res(ok, 'V2 ' + L(m, 'V2').pattern + ', V3 ' + L(m, 'V3').pattern); } },
+    { id: 'wellens.noste', title: 'Little or no ST elevation, R waves kept', rule: 'Wellens: ST elevation under 0.1 mV in V1-V4 and no Q waves (V2-V3 start with an R).', source: 'dezwaan1982',
+      check: function (m) { const ste = Math.max(L(m, 'V1').stJ, L(m, 'V2').stJ, L(m, 'V3').stJ, L(m, 'V4').stJ); const r = startsR(L(m, 'V2').pattern) && startsR(L(m, 'V3').pattern); return res(ste < 0.1 && r, 'max STE ' + fmt(ste, 2) + ' mV, V2 ' + L(m, 'V2').pattern + ', V3 ' + L(m, 'V3').pattern); } },
+    { id: 'wellens.a', title: 'Biphasic T in V2-V3', rule: 'Wellens type A: the T wave in V2 or V3 rises, then ends below the baseline (each part 0.05 mV or more).', source: 'dezwaan1982',
+      check: function (m) { const ok = ['V2', 'V3'].some(function (k) { const l = L(m, k); return l.tMax >= 0.05 && l.tMin <= -0.05 && l.tUpFirst; }); return res(ok, 'V2 T +' + fmt(L(m, 'V2').tMax, 2) + ' / ' + fmt(L(m, 'V2').tMin, 2) + ' mV'); } },
+    { id: 'wellens.b', title: 'Deep T inversion in V2-V3', rule: 'Wellens type B: deep, symmetric T inversion in V2 and V3 (here 0.2 mV or more). CLINICIAN REVIEW: the paper gives no depth.', source: 'dezwaan1982',
+      check: function (m) { return res(L(m, 'V2').tMin <= -0.2 && L(m, 'V3').tMin <= -0.2 && L(m, 'V2').tMax < 0.05, 'V2 ' + fmt(L(m, 'V2').tMin, 2) + ', V3 ' + fmt(L(m, 'V3').tMin, 2) + ' mV'); } },
+    { id: 'dewinter.j', title: 'Upsloping J depression V2-V6', rule: 'de Winter: J-point depression of 0.1-0.3 mV in the precordial leads (here 3 or more of V2-V6), sloping up into the T.', source: 'dewinter2008',
+      check: function (m) { const v = ['V2', 'V3', 'V4', 'V5', 'V6'].filter(function (k) { const l = L(m, k); return l.stJ <= -0.1 && l.stJ >= -0.3 && l.st60 > l.stJ; }); return res(v.length >= 3, v.join(', ') || 'none'); } },
+    { id: 'dewinter.t', title: 'Tall, symmetric precordial T', rule: 'de Winter: tall, prominent T waves in the precordial leads (here 0.6 mV or more in V2-V4). CLINICIAN REVIEW: teaching threshold.', source: 'dewinter2008',
+      check: function (m) { const t = Math.max(L(m, 'V2').t, L(m, 'V3').t, L(m, 'V4').t); return res(t >= 0.6, fmt(t, 2) + ' mV'); } },
+    { id: 'dewinter.avr', title: 'Slight ST elevation in aVR', rule: 'de Winter: ST elevation of about 0.05-0.2 mV in aVR.', source: 'dewinter2008',
+      check: function (m) { const v = L(m, 'aVR').stJ; return res(v >= 0.05 && v <= 0.25, fmt(v, 2) + ' mV'); } },
+    { id: 'sgarbossa.concordant', title: 'Concordant ST elevation (Sgarbossa 5 points)', rule: 'In LBBB: ST elevation of 0.1 mV or more in a lead whose QRS is mainly positive.', source: 'sgarbossa1996',
+      check: function (m) { const v = G12.filter(function (k) { return L(m, k).area > 0 && L(m, k).stJ >= 0.1; }); return res(v.length >= 1, v.join(', ') || 'none'); } },
+    { id: 'sgarbossa.v13', title: 'Concordant ST depression V1-V3 (3 points)', rule: 'In LBBB: ST depression of 0.1 mV or more in V1, V2 or V3, where the QRS is negative.', source: 'sgarbossa1996',
+      check: function (m) { const v = ['V1', 'V2', 'V3'].filter(function (k) { return L(m, k).area < 0 && L(m, k).stJ <= -0.1; }); return res(v.length >= 1, v.join(', ') || 'none'); } },
+    { id: 'smith.ratio', title: 'Excessively discordant ST (modified Sgarbossa)', rule: 'In LBBB: in a lead with a negative QRS, ST elevation of 0.1 mV or more that is 25% or more of the depth of the S wave (of the whole QS when there is no R).', source: 'smith2012',
+      check: function (m) { let best = 0, at = ''; G12.forEach(function (k) { const l = L(m, k); const d = sDepth(l); if (l.area < 0 && l.stJ >= 0.1 && d > 0) { const q = l.stJ / d; if (q > best) { best = q; at = k; } } }); return res(best >= 0.25, best ? at + ' ST/S ' + fmt(best, 2) : 'none'); } },
+    { id: 'smith.none', title: 'No excessive discordance', rule: 'Uncomplicated LBBB: discordant ST elevation stays under 25% of the S wave in every lead.', source: 'smith2012',
+      check: function (m) { let best = 0; G12.forEach(function (k) { const l = L(m, k); const d = sDepth(l); if (l.area < 0 && d > 0 && l.stJ > 0) best = Math.max(best, l.stJ / d); }); return res(best < 0.25, 'largest ST/S ' + fmt(best, 2)); } },
+    { id: 'peri.diffuse', title: 'Diffuse ST elevation, depressed in aVR', rule: 'Pericarditis: widespread ST elevation (here 0.05 mV or more in 6 or more of I, II, aVL, aVF, V2-V6) with ST depression in aVR.', source: 'adler2015',
+      check: function (m) { const v = ['I', 'II', 'aVL', 'aVF', 'V2', 'V3', 'V4', 'V5', 'V6'].filter(function (k) { return L(m, k).stJ >= 0.05; }); return res(v.length >= 6 && L(m, 'aVR').stJ <= -0.05, v.length + ' leads elevated, aVR ' + fmt(L(m, 'aVR').stJ, 2) + ' mV'); } },
+    { id: 'peri.pr', title: 'PR depression (PR elevated in aVR)', rule: 'Pericarditis: the PR segment sits below the T-P baseline in II (here 0.04 mV or more) and above it in aVR. CLINICIAN REVIEW: teaching threshold.', source: 'adler2015',
+      check: function (m) { return res(L(m, 'II').prSeg <= -0.04 && L(m, 'aVR').prSeg > 0.02, 'II ' + fmt(L(m, 'II').prSeg, 2) + ', aVR ' + fmt(L(m, 'aVR').prSeg, 2) + ' mV'); } },
+    { id: 'peri.norecip', title: 'No reciprocal depression; II above III', rule: 'Pericarditis: no ST depression outside aVR and V1, and ST elevation in II at least as high as in III (in inferior STEMI, III leads).', source: 'adler2015',
+      check: function (m) { const dep = ['I', 'II', 'III', 'aVL', 'aVF', 'V2', 'V3', 'V4', 'V5', 'V6'].filter(function (k) { return L(m, k).stJ <= -0.05; }); return res(!dep.length && L(m, 'II').stJ >= L(m, 'III').stJ, dep.length ? 'depressed: ' + dep.join(', ') : 'II ' + fmt(L(m, 'II').stJ, 2) + ' vs III ' + fmt(L(m, 'III').stJ, 2)); } },
+    { id: 'aneurysm.ratio', title: 'T/QRS ratio low in V1-V4', rule: 'Old anterior infarct with aneurysm: ST elevation with small T waves; in every lead V1-V4 the T amplitude is less than 0.36 of the QRS (the larger of R or S). A ratio over 0.36 in any of them favours acute STEMI.', source: 'smith2005',
+      check: function (m) { let worst = 0; ['V1', 'V2', 'V3', 'V4'].forEach(function (k) { const l = L(m, k); const q = Math.max(l.r || 0, l.s || 0, l.q ? l.q.amp : 0); if (q > 0) worst = Math.max(worst, (l.t || 0) / q); }); return res(worst < 0.36, 'largest T/QRS ' + fmt(worst, 2)); } },
+    { id: 'aneurysm.ste', title: 'Persistent ST elevation in V1-V4', rule: 'ST elevation of 0.1 mV or more in two or more of V1-V4, with Q waves.', source: 'smith2005',
+      check: function (m) { const v = ['V1', 'V2', 'V3', 'V4'].filter(function (k) { return L(m, k).stJ >= 0.1; }); return res(v.length >= 2, v.join(', ') || 'none'); } },
+    { id: 'acute.ratio', title: 'T/QRS ratio high (acute)', rule: 'Acute anterior STEMI: at least one lead in V1-V4 with T/QRS over 0.36.', source: 'smith2005',
+      check: function (m) { let worst = 0; ['V1', 'V2', 'V3', 'V4'].forEach(function (k) { const l = L(m, k); const q = Math.max(l.r || 0, l.s || 0, l.q ? l.q.amp : 0); if (q > 0) worst = Math.max(worst, (l.t || 0) / q); }); return res(worst > 0.36, 'largest T/QRS ' + fmt(worst, 2)); } },
+    { id: 'tako.kosuge', title: 'ST depression in aVR, none elevated in V1', rule: 'Takotsubo rather than anterior STEMI: ST depression in aVR with no ST elevation in V1 (91% sensitive, 96% specific in the derivation study, less in later ones).', source: 'kosuge2010',
+      check: function (m) { return res(L(m, 'aVR').stJ <= -0.05 && L(m, 'V1').stJ < 0.05, 'aVR ' + fmt(L(m, 'aVR').stJ, 2) + ', V1 ' + fmt(L(m, 'V1').stJ, 2) + ' mV'); } },
+    { id: 'tako.ste', title: 'Precordial ST elevation', rule: 'ST elevation of 0.1 mV or more in two or more of V2-V5.', source: 'kosuge2010',
+      check: function (m) { const v = ['V2', 'V3', 'V4', 'V5'].filter(function (k) { return L(m, k).stJ >= 0.1; }); return res(v.length >= 2, v.join(', ') || 'none'); } },
+
+    // ---------- Tier 5 ----------
+    { id: 'dig.scoop', title: 'Scooped ST depression laterally, small T', rule: 'Digoxin effect: sagging, concave-up ST depression with a flattened T (here 0.05 mV or more of ST depression in V5 or V6, with a T under 0.25 mV). Effect, not toxicity: it says nothing about the level. CLINICIAN REVIEW: teaching threshold.', source: 'ma2001',
+      check: function (m) { const ok = ['V5', 'V6'].some(function (k) { const l = L(m, k); return Math.min(l.stJ, l.st60) <= -0.05 && l.t < 0.25; }); return res(ok, 'V5 J ' + fmt(L(m, 'V5').stJ, 2) + ', J+60 ' + fmt(L(m, 'V5').st60, 2) + ', T ' + fmt(L(m, 'V5').t, 2) + ' mV'); } },
+    { id: 'tca.qrs', title: 'QRS 100 ms or more', rule: 'Tricyclic overdose: QRS of 100 ms or more predicted seizures (160 ms or more, ventricular arrhythmias).', source: 'boehnert1985',
+      check: function (m) { return res(m.qrs >= 100, fmt(m.qrs) + ' ms'); } },
+    { id: 'tca.avr', title: 'Terminal R in aVR 0.3 mV or more', rule: 'Tricyclic overdose: a terminal R wave of 0.3 mV (3 mm) or more in aVR.', source: 'liebelt1995',
+      check: function (m) { const v = L(m, 'aVR').termR; return res(v >= 0.3, fmt(v, 2) + ' mV'); } },
+    { id: 'osborn.j', title: 'Osborn (J) wave', rule: 'Hypothermia: a positive hump at the J point (here 0.1 mV or more, standing 0.05 mV above the dip before it) in II or V4-V6. CLINICIAN REVIEW: teaching threshold.', source: 'mattu2002',
+      check: function (m) { const v = ['II', 'V4', 'V5', 'V6'].filter(function (k) { const h = L(m, k).hump || {}; return h.height >= 0.1 && h.prom >= 0.05; }); return res(v.length >= 1, v.join(', ') || 'none'); } },
+    { id: 'brugada.type1', title: 'Coved ST elevation V1-V2', rule: 'Brugada type 1: ST elevation of 0.2 mV (2 mm) or more at the J point in V1 or V2, sloping down (coved) into a negative T.', source: 'priori2013',
+      check: function (m) { const ok = ['V1', 'V2'].some(function (k) { const l = L(m, k); return l.stJ >= 0.2 && l.st60 < l.stJ && l.tMin <= -0.05; }); return res(ok, 'V1 J ' + fmt(L(m, 'V1').stJ, 2) + ', T ' + fmt(L(m, 'V1').tMin, 2) + ' mV'); } },
+    { id: 'brugada.local', title: 'Left precordial leads spared', rule: 'The coving belongs to the right precordial leads: no ST elevation of 0.1 mV or more in V5-V6.', source: 'priori2013',
+      check: function (m) { return res(L(m, 'V5').stJ < 0.1 && L(m, 'V6').stJ < 0.1, 'V5 ' + fmt(L(m, 'V5').stJ, 2) + ' mV'); } },
+    { id: 'arvc.t', title: 'T inverted V1-V3, QRS under 120 ms', rule: 'ARVC major criterion: inverted T waves in V1, V2 and V3 in someone over 14, without complete RBBB (here: no wide QRS with an S wave in I and V6; the epsilon wave itself can lengthen the measured QRS).', source: 'marcus2010',
+      check: function (m) { const ok = ['V1', 'V2', 'V3'].every(function (k) { return L(m, k).tMin < -0.05 && L(m, k).tMax < 0.05; }); const rbbb = m.qrs >= 120 && L(m, 'I').s >= 0.1 && L(m, 'V6').s >= 0.1; return res(ok && !rbbb, 'V1-V3 T ' + ['V1', 'V2', 'V3'].map(function (k) { return fmt(L(m, k).tMin, 2); }).join(', ') + ' mV'); } },
+    { id: 'arvc.epsilon', title: 'Epsilon wave in V1-V2', rule: 'ARVC major criterion: a small, reproducible wave between the end of the QRS and the start of the T in V1-V3 (here a hump standing 0.04 mV or more in V1 or V2). CLINICIAN REVIEW', source: 'marcus2010',
+      check: function (m) { const v = ['V1', 'V2'].filter(function (k) { return (L(m, k).hump || {}).prom >= 0.04; }); return res(v.length >= 1, v.join(', ') || 'none'); } },
+    { id: 'hcm.q', title: 'Deep narrow Q waves laterally', rule: 'Pathological Q waves: Q/R ratio of 0.25 or more, or 40 ms or more, in two contiguous leads (here I-aVL or V5-V6). In HCM they are deep and narrow (septal hypertrophy).', source: 'drezner2017',
+      check: function (m) { const qr = function (k) { const l = L(m, k); return l.q && l.r > 0 ? l.q.amp / l.r : 0; }; const pairs = [['I', 'aVL'], ['V5', 'V6']].filter(function (p) { return qr(p[0]) >= 0.25 && qr(p[1]) >= 0.25; }); return res(pairs.length >= 1, 'Q/R I ' + fmt(qr('I'), 2) + ', aVL ' + fmt(qr('aVL'), 2) + ', V5 ' + fmt(qr('V5'), 2) + ', V6 ' + fmt(qr('V6'), 2)); } },
+    { id: 'pe.s1q3t3', title: 'S1 Q3 T3', rule: 'Acute right heart strain: an S wave in I (here 0.15 mV or more), a Q wave in III and an inverted T in III. Insensitive and non-specific: its absence does not exclude pulmonary embolism.', source: 'konstantinides2019',
+      check: function (m) { const ok = L(m, 'I').s >= 0.15 && /^[qQ]/.test(L(m, 'III').pattern || '') && L(m, 'III').t < 0; return res(ok, 'S in I ' + fmt(L(m, 'I').s, 2) + ' mV, III ' + L(m, 'III').pattern + ', T III ' + fmt(L(m, 'III').t, 2)); } },
+    { id: 'pe.tv13', title: 'T inverted V1-V3', rule: 'Right ventricular strain: T-wave inversion in V1-V3 (or beyond).', source: 'konstantinides2019',
+      check: function (m) { const ok = ['V1', 'V2', 'V3'].every(function (k) { return L(m, k).t < 0; }); return res(ok, ['V1', 'V2', 'V3'].map(function (k) { return fmt(L(m, k).t, 2); }).join(', ') + ' mV'); } },
+    { id: 'peds.newborn', title: 'Newborn: right axis, R dominant in V1', rule: 'Newborn: right ventricle dominant, so the axis is rightward (here +90 to +180) and R exceeds S in V1. CLINICIAN REVIEW: limits vary by age in days.', source: 'rijnbeek2001',
+      check: function (m) { return res(m.axis >= 90 && m.axis <= 180 && L(m, 'V1').r > L(m, 'V1').s, 'axis ' + fmt(m.axis) + ', V1 R ' + fmt(L(m, 'V1').r, 2) + ' / S ' + fmt(L(m, 'V1').s, 2)); } },
+    { id: 'peds.newbornRate', title: 'Newborn rate 110-180 bpm', rule: 'A healthy newborn’s heart rate sits roughly between 110 and 180 per minute. CLINICIAN REVIEW: approximate limits.', source: 'rijnbeek2001',
+      check: function (m) { return res(m.rate >= 110 && m.rate <= 180, fmt(m.rate) + ' bpm'); } },
+    { id: 'peds.childRate', title: 'Child rate 75-130 bpm', rule: 'A healthy young child (about 3-5 years): heart rate roughly 75-130 per minute, axis roughly 0 to +110. CLINICIAN REVIEW: approximate limits.', source: 'rijnbeek2001',
+      check: function (m) { return res(m.rate >= 75 && m.rate <= 130 && m.axis >= 0 && m.axis <= 110, fmt(m.rate) + ' bpm, axis ' + fmt(m.axis)); } },
+
     // ---------- electrolytes ----------
     { id: 'k.peaked', title: 'Tall, narrow T', rule: 'Hyperkalaemia: tall, narrow, peaked T waves; here T of 1.0 mV (10 mm) or more in a precordial lead. CLINICIAN REVIEW', source: 'diercks2004',
       check: function (m) { const t = Math.max(L(m, 'V2').t, L(m, 'V3').t, L(m, 'V4').t); return res(t >= 1.0, fmt(t, 2) + ' mV'); } },
@@ -2464,7 +2722,7 @@ Vector.define('curriculum/presets', [], function () {
       summary: "Late, slow right-ventricular forces: rsR' in V1, wide S in I and V6." },
     { id: 'lbbb', title: 'Left bundle branch block', group: 'Bundle branches and fascicles',
       params: { rate: 72, qrs: 155, axis: -10, conduction: { lbbb: true } },
-      criteria: ['qrs.wide', 'lbbb.lateral', 'lbbb.rpt', 'lbbb.v1', 'lbbb.strict'],
+      criteria: ['qrs.wide', 'lbbb.lateral', 'lbbb.rpt', 'lbbb.v1', 'lbbb.strict', 'smith.none'],
       summary: 'The septum is activated right to left and the left ventricle late: broad R in I, aVL, V5-V6, QS in V1, discordant ST-T.' },
     { id: 'lafb', title: 'Left anterior fascicular block', group: 'Bundle branches and fascicles',
       params: { rate: 70, qrs: 100, axis: -60, conduction: { lafb: true } },
@@ -2601,8 +2859,91 @@ Vector.define('curriculum/presets', [], function () {
       summary: 'ST elevation in II, III, aVF (III more than II) with reciprocal depression in aVL.' },
     { id: 'stemi-anterior', title: 'Anterior STEMI', group: 'Ischaemia',
       params: { rate: 92, st: { lad: 0.32 } },
-      criteria: ['stemi.anterior', 'st.recip.inferior'],
+      criteria: ['stemi.anterior', 'st.recip.inferior', 'acute.ratio'],
       summary: 'ST elevation across V1-V4 with hyperacute T waves and reciprocal inferior depression.' },
+
+    { id: 'stemi-lateral', title: 'Lateral STEMI', group: 'Ischaemia',
+      params: { rate: 78, st: { lcx: 0.26 } },
+      criteria: ['stemi.lateral', 'st.recip.inferior'],
+      summary: 'ST elevation in I, aVL, V5 and V6 with reciprocal depression in III and aVF.' },
+    { id: 'stemi-posterior', title: 'Posterior STEMI', group: 'Ischaemia', leadSet: 'posterior',
+      params: { rate: 70, st: { posterior: 0.22 } },
+      criteria: ['post.v13', 'post.v79'],
+      summary: 'ST depression in V1-V3 from the front; the posterior leads V7-V9 show the elevation itself.' },
+    { id: 'stemi-rv', title: 'Inferior STEMI with right ventricular infarct', group: 'Ischaemia', leadSet: 'right',
+      params: { rate: 58, st: { rca: 0.24, rv: 0.12 } },
+      criteria: ['stemi.inferior', 'rv.iii', 'rv.v4r'],
+      summary: 'Inferior ST elevation, III more than II, and ST elevation in the right-sided leads V3R-V4R.' },
+    { id: 'wellens-a', title: 'Wellens pattern, type A', group: 'Ischaemia',
+      params: { rate: 68, tTerminal: [0.0, 0.0, -0.42] },
+      criteria: ['wellens.a', 'wellens.noste'],
+      summary: 'Pain-free now: biphasic T waves in V2-V3, no Q waves, little ST elevation. A critical proximal LAD lesion.' },
+    { id: 'wellens-b', title: 'Wellens pattern, type B', group: 'Ischaemia',
+      params: { rate: 66, wellens: 'B' },
+      criteria: ['wellens.b', 'wellens.noste'],
+      summary: 'Deep, symmetric T inversion in V2-V4 with R waves kept. A critical proximal LAD lesion.' },
+    { id: 'dewinter', title: 'de Winter T waves', group: 'Ischaemia',
+      params: { rate: 84, dewinter: 1, tScale: 1.9 },
+      criteria: ['dewinter.j', 'dewinter.t', 'dewinter.avr'],
+      summary: 'Upsloping J-point depression across the precordial leads into tall T waves: an anterior STEMI equivalent.' },
+    { id: 'lbbb-concordant', title: 'LBBB with concordant ST elevation (Sgarbossa)', group: 'Ischaemia',
+      params: { rate: 80, conduction: { lbbb: true }, axis: -10, st: { lcx: 0.3 } },
+      criteria: ['qrs.wide', 'sgarbossa.concordant', 'sgarbossa.v13'],
+      summary: 'Left bundle branch block with ST elevation in leads whose QRS is positive: 5 Sgarbossa points.' },
+    { id: 'lbbb-smith', title: 'LBBB with excessive discordance (Smith)', group: 'Ischaemia',
+      params: { rate: 84, conduction: { lbbb: true }, axis: -10, st: { lad: 0.34 } },
+      criteria: ['qrs.wide', 'smith.ratio'],
+      summary: 'ST elevation in V1-V3 of a quarter or more of the S wave: the modified Sgarbossa rule.' },
+    { id: 'pericarditis', title: 'Acute pericarditis', group: 'STEMI mimics',
+      params: { rate: 98, pericarditis: 1 },
+      criteria: ['peri.diffuse', 'peri.pr', 'peri.norecip'],
+      summary: 'Widespread ST elevation with PR depression, and ST and PR going the other way only in aVR.' },
+    { id: 'lv-aneurysm', title: 'Old anterior infarct with LV aneurysm', group: 'STEMI mimics',
+      params: { rate: 76, q: { lad: 1 }, st: { lad: 0.16 }, hyperacute: 0, tScale: 0.15 },
+      criteria: ['q.anterior', 'aneurysm.ste', 'aneurysm.ratio'],
+      summary: 'QS waves and persistent ST elevation in V1-V4, but small T waves: T/QRS under 0.36.' },
+    { id: 'takotsubo', title: 'Takotsubo cardiomyopathy', group: 'STEMI mimics',
+      params: { rate: 96, st: { apex: 0.24 } },
+      criteria: ['tako.ste', 'tako.kosuge'],
+      summary: 'Precordial ST elevation without ST elevation in V1, and ST depression in aVR.' },
+
+    // ---------- Tier 5 ----------
+    { id: 'digoxin', title: 'Digoxin effect', group: 'Drugs and toxins',
+      params: { rate: 70, digoxin: 1 },
+      criteria: ['dig.scoop', 'qtc.short'],
+      summary: 'Scooped ST depression in the lateral leads, a small T and a short QT: an effect of the drug, not toxicity by itself.' },
+    { id: 'tca', title: 'Tricyclic overdose (sodium-channel blockade)', group: 'Drugs and toxins',
+      params: { rate: 124, pr: 150, naBlock: 1 },
+      criteria: ['rate.tachy', 'tca.qrs', 'tca.avr'],
+      summary: 'Sinus tachycardia, a wide QRS and a tall terminal R in aVR.' },
+    { id: 'hypothermia', title: 'Hypothermia (Osborn waves)', group: 'Environment',
+      params: { rate: 44, pr: 210, qtc: 500, osborn: 1, noise: { muscle: true } },
+      criteria: ['rate.brady', 'osborn.j', 'qtc.long'],
+      summary: 'Slow, with a long QT, shivering artefact, and a J (Osborn) wave at the end of every QRS.' },
+    { id: 'brugada', title: 'Brugada pattern, type 1', group: 'Inherited and structural',
+      params: { rate: 70, brugada: 1 },
+      criteria: ['brugada.type1', 'brugada.local'],
+      summary: 'Coved ST elevation of 2 mm or more in V1-V2 into a negative T; the left precordial leads are normal.' },
+    { id: 'arvc', title: 'Arrhythmogenic right ventricular cardiomyopathy', group: 'Inherited and structural',
+      params: { rate: 70, epsilon: 1 },
+      criteria: ['arvc.t', 'arvc.epsilon'],
+      summary: 'T inversion in V1-V3 and an epsilon wave after the QRS in the right precordial leads.' },
+    { id: 'hcm', title: 'Hypertrophic cardiomyopathy', group: 'Inherited and structural',
+      params: { rate: 68, qrs: 104, lvh: 0.86, strain: 0.6, septal: 3.5 },
+      criteria: ['lvh.sokolow', 'hcm.q'],
+      summary: 'Big left ventricular voltage with deep, narrow septal Q waves laterally and repolarisation changes.' },
+    { id: 'pe', title: 'Pulmonary embolism: right heart strain', group: 'Pulmonary',
+      params: { rate: 112, axis: 85, rvStrain: 1 },
+      criteria: ['rate.tachy', 'pe.s1q3t3', 'pe.tv13'],
+      summary: 'Sinus tachycardia, S1 Q3 T3 and T inversion in V1-V3. Most PE ECGs show far less than this.' },
+    { id: 'peds-newborn', title: 'Normal newborn', group: 'Paediatric', age: 'newborn',
+      params: { rate: 145, pr: 100, qrs: 60, pDur: 70, qtc: 400, axis: 125, rvh: 0.7 },
+      criteria: ['peds.newbornRate', 'peds.newborn', 'qrs.narrow'],
+      summary: 'Fast, right axis and a tall R in V1: the right ventricle still dominates. Normal for the age.' },
+    { id: 'peds-child', title: 'Normal young child', group: 'Paediatric', age: 'child',
+      params: { rate: 100, pr: 120, qrs: 70, pDur: 80, axis: 70, juvenileT: 1 },
+      criteria: ['peds.childRate', 'juvenile.t', 'qrs.narrow'],
+      summary: 'Faster than an adult, with T waves inverted in V1-V3: normal at this age.' },
 
     // ---------- technique ----------
     { id: 'reversal', title: 'Limb lead reversal (LA/RA)', group: 'Technique',
