@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medical Crossword – AI Medicine Collective</title>
+<meta name="description" content="A free weekly crossword where every clue comes from medicine. A new puzzle every Friday, an archive of past weeks, and endless random puzzles.">
+<meta name="theme-color" content="#00a86b">
+<link rel="canonical" href="https://www.aimedicinecollective.com/games/crossword/">
+<link rel="apple-touch-icon" href="../../images/icon-192.png">
+<link rel="icon" type="image/png" href="../../images/icon-192.png">
+<meta property="og:site_name" content="AI Medicine Collective">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Medical Crossword">
+<meta property="og:description" content="Every clue from medicine. A new puzzle every Friday.">
+<meta property="og:image" content="https://www.aimedicinecollective.com/images/share-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("amc-theme")==="terminal"?"dark":"light")}catch(e){}</script>
+<style>
+@font-face{font-family:"Inter";src:url("../../fonts/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+/* VOICE everyday puzzle, crisp and clinical, a little playful
+   IDEA a pharmacy label / medicine box: flat colour panels, bold Rx-style type
+   PICTURE the crossword grid itself, large, with the active clue bar above it
+   COLOUR white ground, black ink, emerald #00a86b panels, pale pink #ffd6e0 highlight
+   TYPE Inter (the site's own copy) 800 for titles and grid letters, 400/500 for text
+   LAYOUT grid left with clue lists at right on laptops; phone: clue bar, grid, keyboard, clues */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#eef6f1);--muted:light-dark(#4d5550,#a9bdb2);--em:#00a86b;--emd:light-dark(#007a4e,#3fd69a);--pink:light-dark(#ffd6e0,#5a2a37);--word:light-dark(#d9f3e7,#22684a);--cell:light-dark(#fff,#1b3a2e);--line:light-dark(#0b0b0b,#9fb8aa);--blk:light-dark(#0b0b0b,#000);--gl:light-dark(#0b0b0b,#000);--panel:light-dark(#f3f7f5,#0a1f16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Inter",system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+.top{background:var(--em);color:#04140d;padding:14px max(4vw,16px)}
+.back{flex-basis:100%;color:#04140d;font-weight:700;text-decoration:none;font-size:15px}.back:hover,.back:focus-visible{text-decoration:underline}
+.top .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+h1 small{display:block;font-size:15px;font-weight:500;letter-spacing:0;margin-top:4px}
+.modes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:#04140d;border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:#fff;padding:9px 16px;border-radius:999px;min-height:40px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:#fff;color:#04140d}
+.bar2{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar2 select,.btn{min-height:44px;border:2px solid var(--line);background:var(--cell);border-radius:8px;padding:0 12px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--word)}.btn:focus-visible,select:focus-visible,.seg button:focus-visible{outline:3px solid var(--emd);outline-offset:2px}
+.btn.pri{background:#04140d;color:#fff;border-color:#04140d}
+.meta{margin-left:auto;display:flex;gap:14px;align-items:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.timer{font-weight:800;color:var(--ink);font-size:18px}
+main{max-width:1240px;margin:0 auto;padding:14px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.board{position:sticky;top:8px}
+.cluebar{background:var(--pink);border-radius:10px;padding:10px 14px;min-height:58px;display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.cluebar b{font-weight:800;white-space:nowrap}
+.cluebar .nav{margin-left:auto;display:flex;gap:4px}
+.cluebar .nav button{border:0;background:transparent;font-size:22px;width:40px;height:40px;cursor:pointer;border-radius:8px}
+.cluebar .nav button:hover{background:rgba(0,0,0,.08)}
+.gridwrap{position:relative;width:100%;max-width:640px;aspect-ratio:1}
+.grid{display:grid;width:100%;height:100%;border:3px solid var(--gl);background:var(--gl);gap:1px;user-select:none;touch-action:manipulation}
+.c{position:relative;overflow:hidden;min-height:0;line-height:1;background:var(--cell);display:flex;align-items:center;justify-content:center;font-weight:800;text-transform:uppercase;cursor:pointer}
+.c.blk{background:var(--blk);cursor:default}
+.c.inw{background:var(--word)}.c.cur{background:var(--em);color:#04140d}
+.c .n{position:absolute;top:1px;left:3px;font-weight:500;line-height:1;color:var(--ink)}
+.c.cur .n{color:#04140d}
+.c.bad{color:#d1193e}.c.bad::after{content:"";position:absolute;right:0;top:0;border:7px solid transparent;border-right-color:#d1193e;border-top-color:#d1193e}
+.c.rev{color:#1f5fd1}
+.done .c{animation:pop .5s ease both}
+@keyframes pop{50%{background:var(--em)}}
+@media (prefers-reduced-motion:reduce){.done .c{animation:none}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tools details{position:relative}
+.tools summary{list-style:none}.tools summary::-webkit-details-marker{display:none}
+.menu{position:absolute;z-index:5;top:48px;left:0;background:var(--cell);border:2px solid var(--line);border-radius:8px;display:grid;min-width:150px;overflow:hidden}
+.menu button{border:0;background:none;text-align:left;padding:10px 14px;cursor:pointer;min-height:44px}
+.menu button:hover{background:var(--word)}
+.clues{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.clues h2{font-size:20px;margin:0 0 8px;padding-bottom:6px;border-bottom:3px solid var(--line)}
+.clues ol{list-style:none;margin:0;padding:0;max-height:calc(100svh - 190px);overflow:auto}
+.clues li{display:grid;grid-template-columns:2.2em 1fr;gap:4px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:15px;line-height:1.35}
+.clues li b{text-align:right;padding-right:6px}
+.clues li.on{background:var(--pink)}.clues li.cross{box-shadow:inset 4px 0 0 var(--em)}
+.clues li.full{color:var(--muted)}
+.status{margin:10px 0 0;color:var(--muted);font-size:14px;min-height:21px}
+.win{background:var(--em);color:#04140d;border-radius:10px;padding:14px 16px;margin-top:12px;font-weight:600;display:none}
+.win.show{display:block}
+.loading{padding:40px 0;color:var(--muted)}
+.kb{display:none;margin-top:10px;gap:5px;flex-direction:column}
+.kb div{display:flex;gap:4px;justify-content:center}
+.kb button{flex:1;max-width:42px;height:46px;border:0;border-radius:6px;background:var(--panel);font-weight:700;font-size:16px;cursor:pointer}
+.kb button.w{max-width:64px;font-size:14px}
+.foot a{color:inherit}
+.foot{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;color:var(--muted);font-size:14px}
+@media (pointer:coarse){.kb{display:flex}}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr)}.board{position:static}.clues ol{max-height:none}.meta{margin-left:0}}
+@media (max-width:520px){.clues{grid-template-columns:minmax(0,1fr)}.cluebar{position:sticky;top:0;z-index:4}.bar2 select{flex:1}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="back" href="../../games.html">&lsaquo; Games</a>
+  <h1>Medical Crossword<small>AI Medicine Collective · every clue from the world of medicine</small></h1>
+  <div class="modes">
+    <div class="seg" role="group" aria-label="Mode"><button id="mWeekly" aria-pressed="true">Weekly</button><button id="mRandom" aria-pressed="false">Random</button></div>
+  </div>
+</div></header>
+<div class="bar2">
+  <span id="weeklyCtl"><select id="weekSel" aria-label="Choose a week"></select></span>
+  <span id="randomCtl" hidden>
+    <span class="seg" role="group" aria-label="Difficulty" style="display:inline-flex"><button data-d="easy" aria-pressed="false">Easy</button><button data-d="medium" aria-pressed="true">Medium</button><button data-d="hard" aria-pressed="false">Hard</button></span>
+    <button class="btn pri" id="newBtn">New puzzle</button>
+  </span>
+  <div class="meta"><span id="info"></span><span class="timer" id="timer">0:00</span><button class="btn" id="pauseBtn" aria-label="Pause timer">Pause</button></div>
+</div>
+<main id="main">
+  <section class="board">
+    <div class="cluebar" aria-live="polite"><b id="cbNum"></b><span id="cbText">Loading…</span><span class="nav"><button id="prevC" aria-label="Previous clue">‹</button><button id="nextC" aria-label="Next clue">›</button></span></div>
+    <div class="gridwrap"><div class="grid" id="grid" tabindex="0" aria-label="Crossword grid"></div></div>
+    <div class="kb" id="kb"></div>
+    <div class="tools">
+      <details><summary class="btn" style="display:flex;align-items:center">Check</summary><div class="menu"><button data-a="check" data-s="cell">Letter</button><button data-a="check" data-s="word">Word</button><button data-a="check" data-s="all">Puzzle</button><button data-a="auto">Autocheck: off</button></div></details>
+      <details><summary class="btn" style="display:flex;align-items:center">Reveal</summary><div class="menu"><button data-a="reveal" data-s="cell">Letter</button><button data-a="reveal" data-s="word">Word</button><button data-a="reveal" data-s="all">Puzzle</button></div></details>
+      <button class="btn" id="clearBtn">Clear</button>
+      <button class="btn" id="linkBtn">Copy link</button>
+    </div>
+    <div class="win" id="win"></div>
+    <p class="status" id="status"></p>
+  </section>
+  <section class="clues"><div><h2>Across</h2><ol id="listA"></ol></div><div><h2>Down</h2><ol id="listD"></ol></div></section>
+</main>
+<p class="foot">Typing: letters fill, arrows move, Space or a second tap switches direction, Tab jumps to the next clue. Progress saves in this browser. A new weekly puzzle unlocks every Friday; Random puzzles are built on the spot from a larger clue bank that has had a lighter edit.</p>
+<p class="foot">The AI Medicine Collective is an independent, volunteer-run group. Clues are for fun and education only, not medical advice. <a href="../../games.html">More games</a> &middot; <a href="../../index.html">Home</a></p>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let BANK=null,WEEKS=[],worker=null,reqId=0;
+let P=null,N=0,fill=[],flags=[],cur={r:0,c:0,dir:'A'},auto=false,key='',secs=0,paused=false,tick=null,solved=false;
+let lastClick=-1,mode='weekly',diff=store.get('xw-diff')||'medium';
+
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function fmt(t){const m=Math.floor(t/60),s=t%60;return m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':'+String(s).padStart(2,'0'):m+':'+String(s).padStart(2,'0')}
+
+function load(p,k){
+  P=p;N=p.size;key=k;solved=false;
+  const saved=store.get(key)||{};
+  fill=saved.fill&&saved.fill.length===N*N?saved.fill:Array(N*N).fill('');
+  flags=saved.flags&&saved.flags.length===N*N?saved.flags:Array(N*N).fill('');
+  secs=saved.secs||0;solved=!!saved.solved;
+  P.cellEntries=Array.from({length:N*N},()=>({}));
+  P.entries.forEach((e,i)=>{e.i=i;e.cells=[];for(let k=0;k<e.len;k++){const r=e.dir==='A'?e.row:e.row+k,c=e.dir==='A'?e.col+k:e.col;e.cells.push(r*N+c);P.cellEntries[r*N+c][e.dir]=e}});
+  const first=P.entries.find(e=>e.dir==='A');cur={r:first.row,c:first.col,dir:'A'};
+  buildGrid();buildLists();render();$('win').classList.toggle('show',solved);
+  if(solved)$('win').textContent='Solved in '+fmt(secs)+'.';
+  $('info').textContent=(P.label?P.label+' · ':'')+cap(P.difficulty)+' · '+N+'×'+N;
+  startTimer();
+}
+function niceDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){return d}}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function buildGrid(){
+  const g=$('grid');g.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;g.style.gridTemplateRows=`repeat(${N},minmax(0,1fr))`;g.classList.remove('done');
+  const nums={};P.entries.forEach(e=>nums[e.row*N+e.col]=e.num);
+  g.innerHTML=P.grid.join('').split('').map((ch,i)=>ch==='#'?'<div class="c blk"></div>':`<div class="c" data-i="${i}">${nums[i]?`<span class="n">${nums[i]}</span>`:''}<span class="v"></span></div>`).join('');
+  sizeText();
+}
+function sizeText(){const w=$('grid').clientWidth/N;$('grid').style.fontSize=Math.max(12,w*.56)+'px';document.querySelectorAll('.c .n').forEach(n=>n.style.fontSize=Math.max(8,w*.26)+'px')}
+const sizer=new ResizeObserver(()=>P&&sizeText());sizer.observe($('grid'));
+function buildLists(){
+  for(const d of ['A','D'])$('list'+d).innerHTML=P.entries.filter(e=>e.dir===d).map(e=>`<li data-e="${e.i}"><b>${e.num}</b><span>${esc(e.clue)}</span></li>`).join('');
+}
+function curEntry(dir){const ce=P.cellEntries[cur.r*N+cur.c];return ce[dir||cur.dir]||ce[cur.dir==='A'?'D':'A']}
+function render(){
+  const e=curEntry();if(e.dir!==cur.dir)cur.dir=e.dir;
+  const other=curEntry(cur.dir==='A'?'D':'A');
+  const inw=new Set(e.cells),idx=cur.r*N+cur.c;
+  document.querySelectorAll('.c[data-i]').forEach(el=>{const i=+el.dataset.i;el.className='c'+(i===idx?' cur':inw.has(i)?' inw':'')+(flags[i]==='bad'?' bad':flags[i]==='rev'?' rev':'');el.lastChild.textContent=fill[i]});
+  $('cbNum').textContent=e.num+(e.dir==='A'?'A':'D');$('cbText').textContent=e.clue;
+  document.querySelectorAll('.clues li').forEach(li=>{const x=P.entries[+li.dataset.e];li.className=(x===e?'on':x===other&&other!==e?'cross':'')+(x.cells.every(i=>fill[i])?' full':'')});
+  const li=document.querySelector(`.clues li[data-e="${e.i}"]`);if(li){const ol=li.parentElement;if(li.offsetTop<ol.scrollTop||li.offsetTop>ol.scrollTop+ol.clientHeight-40)ol.scrollTop=li.offsetTop-ol.offsetTop-40}
+}
+function save(){store.set(key,{fill,flags,secs,solved})}
+function setCell(i,ch){if(flags[i]==='rev'&&!ch)return;if(flags[i]==='rev')return;fill[i]=ch;flags[i]=auto&&ch&&ch!==sol(i)?'bad':'';}
+function sol(i){return P.grid[(i/N)|0][i%N]}
+function move(dr,dc){let r=cur.r,c=cur.c;do{r+=dr;c+=dc}while(r>=0&&r<N&&c>=0&&c<N&&P.grid[r][c]==='#');if(r>=0&&r<N&&c>=0&&c<N){cur.r=r;cur.c=c}}
+function type(ch){
+  if(solved)return;const i=cur.r*N+cur.c;setCell(i,ch);
+  const e=curEntry(),k=e.cells.indexOf(i);
+  const after=e.cells.slice(k+1).find(x=>!fill[x]);
+  let go=after!==undefined?after:k<e.cells.length-1?e.cells[k+1]:null;
+  if(go===null){const first=e.cells.find(x=>!fill[x]);if(first!==undefined)go=first;else{check();save();jumpEntry(1);return}}
+  cur.r=(go/N)|0;cur.c=go%N;
+  check();save();render();
+}
+function back(){
+  if(solved)return;const i=cur.r*N+cur.c;
+  if(fill[i]&&flags[i]!=='rev'){setCell(i,'')}else{const e=curEntry(),k=e.cells.indexOf(i);if(k>0){const p=e.cells[k-1];cur.r=(p/N)|0;cur.c=p%N;setCell(p,'')}}
+  save();render();
+}
+function jumpEntry(step){
+  const list=P.entries,e=curEntry();let j=e.i;
+  for(let n=0;n<list.length;n++){j=(j+step+list.length)%list.length;if(list[j].cells.some(x=>!fill[x])||n===list.length-1)break}
+  const t=list[j];const f=t.cells.find(x=>!fill[x])??t.cells[0];cur={r:(f/N)|0,c:f%N,dir:t.dir};render();
+}
+function check(){
+  if(fill.every((v,i)=>P.grid[(i/N)|0][i%N]==='#'||v)){
+    if(fill.every((v,i)=>sol(i)==='#'||v===sol(i))){solved=true;stopTimer();$('grid').classList.add('done');const w=$('win');w.textContent='Solved in '+fmt(secs)+'. Nice work, doctor.';w.classList.add('show');save()}
+    else $('status').textContent='The grid is full, but something is not right yet. Try Check › Puzzle.';
+  }else $('status').textContent='';
+}
+function act(a,scope){
+  const e=curEntry(),i=cur.r*N+cur.c;
+  if(a==='auto'){auto=!auto;document.querySelector('[data-a=auto]').textContent='Autocheck: '+(auto?'on':'off');if(auto)act('check','all');return}
+  const cells=scope==='cell'?[i]:scope==='word'?e.cells:fill.map((_,k)=>k).filter(k=>sol(k)!=='#');
+  cells.forEach(k=>{if(a==='check'){if(fill[k]&&fill[k]!==sol(k))flags[k]='bad'}else{if(fill[k]!==sol(k)){fill[k]=sol(k);flags[k]='rev'}}});
+  document.querySelectorAll('.tools details').forEach(d=>d.open=false);
+  check();save();render();
+}
+function startTimer(){stopTimer();paused=false;$('pauseBtn').textContent='Pause';$('timer').textContent=fmt(secs);if(!solved)tick=setInterval(()=>{if(document.hidden)return;secs++;$('timer').textContent=fmt(secs);if(secs%5===0)save()},1000)}
+function stopTimer(){clearInterval(tick);tick=null}
+
+$('grid').addEventListener('click',ev=>{const el=ev.target.closest('.c[data-i]');if(!el)return;const i=+el.dataset.i,r=(i/N)|0,c=i%N;if(r===cur.r&&c===cur.c&&lastClick===i)cur.dir=cur.dir==='A'?'D':'A';else{cur.r=r;cur.c=c}lastClick=i;if(!P.cellEntries[i][cur.dir])cur.dir=cur.dir==='A'?'D':'A';render();$('grid').focus({preventScroll:true})});
+document.addEventListener('keydown',ev=>{
+  if(!P||ev.metaKey||ev.ctrlKey||ev.altKey)return;if(ev.target.tagName==='SELECT')return;
+  const k=ev.key;
+  if(/^[a-zA-Z]$/.test(k)){type(k.toUpperCase());ev.preventDefault()}
+  else if(k==='Backspace'||k==='Delete'){back();ev.preventDefault()}
+  else if(k===' '){cur.dir=cur.dir==='A'?'D':'A';if(!P.cellEntries[cur.r*N+cur.c][cur.dir])cur.dir=cur.dir==='A'?'D':'A';render();ev.preventDefault()}
+  else if(k==='Tab'||k==='Enter'){jumpEntry(ev.shiftKey?-1:1);ev.preventDefault()}
+  else if(k.startsWith('Arrow')){const d={ArrowUp:[-1,0,'D'],ArrowDown:[1,0,'D'],ArrowLeft:[0,-1,'A'],ArrowRight:[0,1,'A']}[k];if(cur.dir!==d[2]&&P.cellEntries[cur.r*N+cur.c][d[2]])cur.dir=d[2];else move(d[0],d[1]);render();ev.preventDefault()}
+});
+document.querySelector('.clues').addEventListener('click',ev=>{const li=ev.target.closest('li');if(!li)return;const e=P.entries[+li.dataset.e];const f=e.cells.find(x=>!fill[x])??e.cells[0];cur={r:(f/N)|0,c:f%N,dir:e.dir};render()});
+$('prevC').onclick=()=>jumpEntry(-1);$('nextC').onclick=()=>jumpEntry(1);
+document.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.s));
+$('clearBtn').onclick=()=>{fill=fill.map(()=>'');flags=flags.map(()=>'');secs=0;solved=false;$('win').classList.remove('show');$('grid').classList.remove('done');$('status').textContent='';save();startTimer();render()};
+$('pauseBtn').onclick=()=>{if(solved)return;if(tick){stopTimer();paused=true;$('pauseBtn').textContent='Resume';$('grid').style.filter='blur(7px)'}else{$('grid').style.filter='';startTimer()}};
+$('linkBtn').onclick=async()=>{const url=location.href.split('#')[0]+'#'+(key.replace('xw-',''));try{await navigator.clipboard.writeText(url);$('status').textContent='Link copied: '+url}catch(e){$('status').textContent='Link: '+url}};
+$('kb').innerHTML=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map((r,i)=>'<div>'+r.split('').map(ch=>`<button data-k="${ch}">${ch}</button>`).join('')+(i===2?'<button class="w" data-k="BK" aria-label="Delete">⌫</button>':'')+'</div>').join('');
+$('kb').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;b.dataset.k==='BK'?back():type(b.dataset.k)});
+
+function setMode(m){mode=m;$('mWeekly').setAttribute('aria-pressed',m==='weekly');$('mRandom').setAttribute('aria-pressed',m==='random');$('weeklyCtl').hidden=m!=='weekly';$('randomCtl').hidden=m!=='random'}
+function openWeek(n){setMode('weekly');$('weekSel').value=n;const w=WEEKS[n-1];if(!w)return;load(Object.assign({},w,{entries:w.entries.map(e=>Object.assign({},e)),label:'Week '+n}),'xw-week-'+n);if(location.hash!=='#week-'+n)history.replaceState(null,'','#week-'+n)}
+let bankLoad=null;
+function needBank(){
+  if(!bankLoad)bankLoad=fetch('clues.json').then(r=>r.json()).then(cl=>{BANK=cl.words;worker=new Worker('engine.js');worker.postMessage({type:'init',words:BANK,templates:cl.templates});return worker});
+  return bankLoad;
+}
+function openRandom(d,seed){
+  setMode('random');diff=d;store.set('xw-diff',d);document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d));
+  seed=seed||Math.floor(Math.random()*1e9)+1;$('cbText').textContent='Building a fresh '+d+' puzzle…';$('status').textContent='';
+  const id=++reqId;needBank().then(()=>{if(id!==reqId)return;worker.onmessage=m=>{if(m.data.type!=='puzzle'||m.data.reqId!==id)return;const p=m.data.puzzle;if(!p){$('status').textContent='That one did not come together. Try New puzzle again.';return}p.label='Random';load(p,'xw-random-'+d+'-'+seed);history.replaceState(null,'','#random-'+d+'-'+seed)};
+  worker.postMessage({type:'gen',reqId:id,opts:{difficulty:d,seed:seed,deterministic:true,fills:2,maxAttempts:40}});
+  }).catch(err=>{$('status').textContent='Could not load the clue bank. Check your connection and try again.'});
+}
+$('mWeekly').onclick=()=>openWeek(+$('weekSel').value||1);
+$('mRandom').onclick=()=>openRandom(diff);
+$('weekSel').onchange=()=>openWeek(+$('weekSel').value);
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>openRandom(b.dataset.d));
+$('newBtn').onclick=()=>openRandom(diff);
+function route(){
+  const h=location.hash.slice(1),m=h.match(/^random-(easy|medium|hard)-(\d+)$/),w=h.match(/^week-(\d+)$/);
+  if(m)openRandom(m[1],+m[2]);else if(w&&WEEKS[+w[1]-1]&&+w[1]<=currentWeek())openWeek(+w[1]);else openWeek(currentWeek());
+}
+function currentWeek(){
+  const start=WEEKS.startDate?new Date(WEEKS.startDate+'T00:00:00'):null;if(!start)return 1;
+  const n=Math.floor((Date.now()-start)/(7*864e5))+1;
+  const avail=WEEKS.length;return Math.min(Math.max(1,n),avail);
+}
+window.addEventListener('hashchange',route);
+
+fetch('weekly.json').then(r=>r.json()).then(wk=>{
+  WEEKS=wk.puzzles;WEEKS.startDate=wk.startDate;
+  const now=currentWeek();
+  $('weekSel').innerHTML=WEEKS.map((w,i)=>`<option value="${i+1}" ${i+1>now?'disabled':''}>Week ${i+1}${w.date?' · '+esc(niceDate(w.date)):''} · ${cap(w.difficulty)}</option>`).join('');
+  route();
+}).catch(err=>{$('cbText').textContent='Could not load the puzzles.';$('status').textContent=String(err)});
+}
+</script>
+</body>
+</html>
