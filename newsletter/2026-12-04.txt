@@ -3,15 +3,21 @@ Weekly digest, Nov 28 - Dec 04, 2026
 
 [[AMC:NOTE]]
 // THE ONE THING
-Exploring the use of generative AI in postgraduate GP training: a qualitative study of resident doctors' experiences and perceptions
-GP residents are both learners and practising clinicians, so how they use AI in real patient care is a direct test of whether training programmes are keeping up. The findings come from a small, single-region sample, but they give programme directors a starting list of gaps to address in AI guidance.
-https://link.springer.com/article/10.1186/s12909-026-10938-9
+Medical students' experiences of AI-based patient simulations for communication skills training in emotionally challenging consultations
+Practising emotionally difficult conversations usually depends on scarce actors and faculty time, so this offers a practical, low-stakes option that students accept. Educators should still look for evidence that it improves real communication before relying on it.
+https://pubmed.ncbi.nlm.nih.gov/43104461
 
 // AI VS PHYSICIAN
 This week: AI helped improve
 CT-based AI risk support for cystic renal masses: multicenter validation, reader study, and a randomized implementation study
 This study goes past reader accuracy and asks whether AI assistance changed real treatment decisions. That is the kind of evidence learners should look for before trusting an imaging tool. The authors present the tool as an addition to Bosniak classification and clinical judgement, not a replacement.
 https://pmc.ncbi.nlm.nih.gov/articles/PMC13755345/
+
+// ALSO THIS WEEK
+> Effects of large language model assistance on subspecialist accuracy and confidence in vestibular diagnosis (medRxiv (preprint))
+  https://www.medrxiv.org/content/10.64898/2026.11.29.26369233v1
+> Exploring the use of generative AI in postgraduate GP training: a qualitative study of resident doctors' experiences and perceptions (BMC Medical Education)
+  https://link.springer.com/article/10.1186/s12909-026-10938-9
 
 // TOOL OF THE WEEK
 HEART Score Calculator
