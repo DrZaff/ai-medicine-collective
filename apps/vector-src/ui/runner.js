@@ -7,7 +7,7 @@
 
    Also here: the floating "Back to where you were" button that "See why"
    leaves behind, shared by every card that uses the runner. */
-Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper'], function (PRE, SY, PAPER) {
+Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper', 'ecgpaper/monitor'], function (PRE, SY, PAPER, MON) {
   'use strict';
 
   const PHASE_WORD = { p: 'P wave', qrs: 'QRS', st: 'ST segment', t: 'T wave' };
@@ -45,6 +45,12 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
 
     function drawPaper() {
       if (!drawn || !drawn.wrap.isConnected) return;
+      if (drawn.monitor) {
+        const w = Math.max(240, drawn.wrap.clientWidth || 600);
+        MON.draw(drawn.canvas, drawn.strip, drawn.lead, { width: w, height: Math.round(Math.min(220, Math.max(150, w * 0.32))), dpr: Math.min(3, window.devicePixelRatio || 1), theme: api.theme(), t: null, hr: drawn.hr });
+        drawn.canvas.setAttribute('aria-label', 'Monitor strip, lead ' + drawn.lead + ', heart rate shown as ' + drawn.hr + '. The rhythm is hidden until you answer.');
+        return;
+      }
       const lay = PAPER.layout(drawn.strip, 25, 10);
       const w = drawn.wrap.clientWidth || 600;
       const ppm = Math.max(2.8, Math.min(5, (w - 2) / lay.width));
@@ -55,6 +61,11 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
       const p = PRE.BY_ID[q.strip.preset];
       const strip = SY.synthesize(Object.assign(JSON.parse(JSON.stringify(p.params)), { seed: q.strip.seed }));
       const canvas = el('canvas', { class: 'quiz-paper', role: 'img' });
+      if (q.view === 'monitor') {
+        const mw = el('div', { class: 'monitor-wrap' }, [canvas]);
+        drawn = { canvas: canvas, wrap: mw, strip: strip, monitor: true, lead: q.lead || 'II', hr: q.hr || '---' };
+        return mw;
+      }
       const wrap = el('div', { class: 'paper-scroll quiz-scroll', tabindex: '0', 'aria-label': 'Twelve-lead ECG for this question. Scroll sideways to see all of it.' }, [canvas]);
       drawn = { canvas: canvas, wrap: wrap, strip: strip };
       return wrap;
@@ -84,7 +95,7 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
          total,                      number of questions, or null for a timed run
          next(i) -> question|null,   the ith question (null ends the run)
          timeLimit,                  seconds, for a sprint
-         onAnswer(q, correct) -> reward
+         onAnswer(q, correct, ms) -> reward   (ms: time taken to answer)
          onFinish(results) -> { reward, note }
          actions: [{ text, go, onclick }] on the results screen
          reviewAll,                  list every answer on the results screen, not only misses
@@ -92,7 +103,7 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
        } */
     function run(box, opts) {
       const results = [];
-      let i = 0, q = null, answered = false, done = false, deadline = 0, timer = 0, liveTime = null;
+      let i = 0, q = null, answered = false, done = false, deadline = 0, timer = 0, liveTime = null, shownAt = 0;
 
       function left() { return Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); }
       function clock(s) { return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
@@ -118,6 +129,7 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
         box.textContent = '';
         liveTime = el('p', { class: 'quiz-progress', text: progressText() });
         box.appendChild(liveTime);
+        if (q.context) box.appendChild(el('p', { class: 'quiz-context', text: q.context }));
         box.appendChild(el('h4', { class: 'quiz-q', text: q.prompt }));
         if (q.strip) { box.appendChild(stripCanvas(q)); drawPaper(); }
         const opts2 = el('div', { class: 'quiz-options', role: 'group', 'aria-label': 'Answers (keys 1 to ' + q.options.length + ')' });
@@ -133,6 +145,7 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
           const k = parseInt(e.key, 10);
           if (k >= 1 && k <= q.options.length) { e.preventDefault(); answer(opts2, fb, k - 1); }
         };
+        shownAt = Date.now();
         const first = opts2.querySelector('button');
         if (first && (i > 0 || opts.focusFirst)) first.focus({ preventScroll: i === 0 });
       }
@@ -141,14 +154,15 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
         if (answered || done) return;
         answered = true;
         const correct = k === q.answer;
-        results.push({ q: q, choice: k, correct: correct });
+        const ms = Date.now() - shownAt;
+        results.push({ q: q, choice: k, correct: correct, ms: ms });
         Array.prototype.forEach.call(optsEl.children, function (b, n) {
           b.disabled = true;
           if (n === q.answer) b.classList.add('right');
           else if (n === k) b.classList.add('wrong');
           if (n === k) b.setAttribute('aria-pressed', 'true');
         });
-        const reward = opts.onAnswer ? opts.onAnswer(q, correct) : null;
+        const reward = opts.onAnswer ? opts.onAnswer(q, correct, ms) : null;
         fb.textContent = '';
         fb.appendChild(el('p', { class: 'verdict ' + (correct ? 'ok' : 'no'), text: correct ? 'Correct.' : 'Not quite. The answer is: ' + q.options[q.answer] + '.' }));
         const rv = rewardView(reward);
@@ -184,7 +198,7 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
           box.appendChild(el('h4', { text: opts.reviewAll ? 'Every answer, with the reason' : 'Worth another look' }));
           box.appendChild(el('ol', { class: 'answer-review' }, list.map(function (r) {
             return el('li', { class: r.correct ? 'ok' : 'no' }, [
-              r.q.kind === 'concept' ? el('p', { class: 'small', text: r.q.prompt }) : null,
+              r.q.kind === 'concept' || r.q.kind === 'code' || r.q.kind === 'read' ? el('p', { class: 'small', text: (r.q.context ? r.q.context + ' ' : '') + r.q.prompt }) : null,
               el('p', {}, [el('strong', { text: (r.correct ? '✓ ' : '✗ ') + r.q.options[r.q.answer] }),
                 r.correct ? '' : el('span', { class: 'small', text: ' (you chose: ' + r.q.options[r.choice] + ')' })]),
               el('details', {}, [el('summary', { text: 'Why' }), el('p', { text: r.q.why }), el('p', { class: 'small', text: whereLine(r.q) })]),

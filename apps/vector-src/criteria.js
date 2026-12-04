@@ -58,6 +58,7 @@ Vector.define('criteria', [], function () {
     lindner2020: 'Lindner G, Burdmann EA, Clase CM, et al. Acute hyperkalemia in the emergency department: a summary from a Kidney Disease: Improving Global Outcomes conference. Eur J Emerg Med 2020;27:329-37. CLINICIAN REVIEW: confirm citation.',
     lavonas2023: 'Lavonas EJ, Akpunonu PD, Arens AM, et al. 2023 American Heart Association focused update on the management of patients with cardiac arrest or life-threatening toxicity due to poisoning. Circulation 2023;148:e149-e184. CLINICIAN REVIEW: confirm citation.',
     zeppenfeld2022: 'Zeppenfeld K, Tfelt-Hansen J, de Riva M, et al. 2022 ESC guidelines for the management of patients with ventricular arrhythmias and the prevention of sudden cardiac death. Eur Heart J 2022;43:3997-4126.',
+    sandau2017: 'Sandau KE, Funk M, Auerbach A, et al. Update to practice standards for electrocardiographic monitoring in hospital settings: a scientific statement from the American Heart Association. Circulation 2017;136:e273-e344.',
     vector: 'Vector teaching threshold: no single guideline number exists for this feature. CLINICIAN REVIEW'
   };
 

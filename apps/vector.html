@@ -327,6 +327,54 @@ input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--brand);
 }
 @media (prefers-reduced-motion: reduce) { .xp-fill { transition: none; } }
 
+/* === MODES, PROFILE AND MONITOR (phase 6) === */
+.profile { display: flex; align-items: center; gap: 12px; margin: 4px 0 6px; min-width: 0; }
+.avatar { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--brand); color: #fff; font: 700 20px/1 var(--font-head); }
+.profile-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.who { font-weight: 700; overflow-wrap: anywhere; }
+.recs { margin: 0; }
+.link-btn { background: none; border: 0; padding: 2px 0; min-height: 24px; color: var(--brand); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.profile-edit { margin: 0 0 10px; }
+.profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 8px 0; }
+.profile-grid input[type="text"] { width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: 16px var(--font); }
+.label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
+.swatch[aria-checked="true"] { box-shadow: 0 0 0 3px var(--ink); }
+.quiz-context { margin: 4px 0 8px; padding: 8px 12px; border-left: 4px solid var(--fail); background: var(--soft); border-radius: 8px; max-width: 80ch; }
+.monitor-wrap { margin: 8px 0 12px; border-radius: 10px; overflow: hidden; background: #07130d; }
+.monitor-wrap canvas { display: block; }
+.code-list { margin-top: 10px; }
+.axis-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 6px 0; }
+.axis-dial { flex: none; width: 180px; height: 180px; }
+.axis-controls { display: flex; flex-direction: column; gap: 8px; flex: 1 1 220px; min-width: 0; }
+.axis-controls label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.axis-num { width: 96px; min-height: 40px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: 16px var(--font); }
+.axis-out { font: 600 18px ui-monospace, Menlo, monospace; color: var(--brand); }
+.build-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 16px; margin: 10px 0; }
+.build-field output { font: 600 14px ui-monospace, Menlo, monospace; color: var(--brand); }
+.build-table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.build-table th, .build-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.build-table th[scope="col"] { color: var(--muted); font-weight: 600; }
+.alarm-list { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.alarm { padding: 8px 12px; border-radius: 8px; border-left: 5px solid var(--line); background: var(--soft); }
+.alarm.crisis { border-left-color: #d62828; }
+.alarm.warning { border-left-color: #d99100; }
+.alarm.advisory { border-left-color: #1f7fbf; }
+.alarm.none { color: var(--muted); }
+[data-theme="terminal"] .avatar, [data-theme="terminal"] .swatch { border-radius: 2px; }
+[data-theme="terminal"] .avatar { color: #000; }
+[data-theme="terminal"] .profile-grid input[type="text"], [data-theme="terminal"] .axis-num { border-radius: 2px; background: #000; border-color: var(--accent); }
+[data-theme="terminal"] .quiz-context, [data-theme="terminal"] .alarm, [data-theme="terminal"] .monitor-wrap { border-radius: 2px; background: transparent; }
+[data-theme="terminal"] .monitor-wrap { border: 1px solid var(--line); }
+[data-theme="terminal"] .alarm.crisis { border-left-color: #ff5555; }
+[data-theme="terminal"] .alarm.warning { border-left-color: #ffe600; }
+[data-theme="terminal"] .alarm.advisory { border-left-color: #00e5ff; }
+@media (max-width: 480px) {
+  .axis-row { justify-content: center; }
+  .build-table { font-size: 14px; }
+}
+
 /* === VECTOR VIEW === */
 .vv-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
 .vv-intro { margin: 0; max-width: 78ch; }
@@ -2309,6 +2357,7 @@ Vector.define('criteria', [], function () {
     lindner2020: 'Lindner G, Burdmann EA, Clase CM, et al. Acute hyperkalemia in the emergency department: a summary from a Kidney Disease: Improving Global Outcomes conference. Eur J Emerg Med 2020;27:329-37. CLINICIAN REVIEW: confirm citation.',
     lavonas2023: 'Lavonas EJ, Akpunonu PD, Arens AM, et al. 2023 American Heart Association focused update on the management of patients with cardiac arrest or life-threatening toxicity due to poisoning. Circulation 2023;148:e149-e184. CLINICIAN REVIEW: confirm citation.',
     zeppenfeld2022: 'Zeppenfeld K, Tfelt-Hansen J, de Riva M, et al. 2022 ESC guidelines for the management of patients with ventricular arrhythmias and the prevention of sudden cardiac death. Eur Heart J 2022;43:3997-4126.',
+    sandau2017: 'Sandau KE, Funk M, Auerbach A, et al. Update to practice standards for electrocardiographic monitoring in hospital settings: a scientific statement from the American Heart Association. Circulation 2017;136:e273-e344.',
     vector: 'Vector teaching threshold: no single guideline number exists for this feature. CLINICIAN REVIEW'
   };
 
@@ -5798,6 +5847,115 @@ Vector.define('ecgpaper/calipers', [], function () {
   return { create: create };
 });
 
+// ---- ecgpaper/monitor.js ----
+/* ecgpaper/monitor: one lead drawn like a bedside or telemetry monitor: a
+   dark screen, a bright trace, the heart rate, and a sweep that writes the
+   trace from left to right and erases just ahead of itself. Monitors are
+   dark in both themes; only the trace colour follows the theme.
+
+   draw(canvas, strip, lead, opts):
+     opts.width, opts.height   CSS pixels
+     opts.dpr                  device pixel ratio
+     opts.theme                'modern' | 'terminal'
+     opts.window               seconds across the screen (default: the whole strip)
+     opts.t                    sweep time in seconds; null draws the whole window, still
+     opts.hr                   heart rate text ('72', '---'), or null for none
+     opts.alarm                { level: 'crisis'|'warning'|'advisory', text } or null */
+Vector.define('ecgpaper/monitor', [], function () {
+  'use strict';
+
+  const THEMES = {
+    modern: { bg: '#07130d', grid: 'rgba(120,200,160,0.10)', trace: '#5dff9d', text: '#c9f7dc', label: '#7fbf9c' },
+    terminal: { bg: '#000000', grid: 'rgba(0,255,102,0.10)', trace: '#00ff66', text: '#e9f1eb', label: '#9db8a6' }
+  };
+  const ALARM = { crisis: '#ff4d4d', warning: '#ffbd2e', advisory: '#4dc3ff' };
+
+  function draw(canvas, strip, lead, opts) {
+    const dpr = opts.dpr || 1, W = Math.max(120, opts.width), H = Math.max(80, opts.height);
+    const cw = Math.round(W * dpr), chh = Math.round(H * dpr);
+    if (canvas.width !== cw) canvas.width = cw;
+    if (canvas.height !== chh) canvas.height = chh;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const th = THEMES[opts.theme] || THEMES.modern;
+    ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
+
+    const side = W >= 420 ? 92 : 64;                 // the number panel on the right
+    const pw = W - side - 8, x0 = 6, top = 22, ph = H - top - 8;
+    // faint 0.2 s / 0.5 mV grid
+    const win = opts.window || strip.duration;
+    const pxs = pw / win;
+    const data = strip.leads[lead];
+    const fs = strip.fs;
+    // Scale: fit the strip's own range, but never more than 1 mV = 40% of the height.
+    let lo = 0, hi = 0;
+    for (let i = 0; i < data.length; i++) { if (data[i] < lo) lo = data[i]; if (data[i] > hi) hi = data[i]; }
+    const span = Math.max(1.6, hi - lo);
+    const g = Math.min(ph * 0.4, (ph * 0.86) / span);
+    const mid = top + ph * 0.5 + ((hi + lo) / 2) * g;
+    ctx.strokeStyle = th.grid; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let s = 0; s <= win + 1e-6; s += 0.2) { const x = Math.round(x0 + s * pxs) + 0.5; ctx.moveTo(x, top); ctx.lineTo(x, top + ph); }
+    for (let v = -3; v <= 3; v += 0.5) { const y = Math.round(mid - v * g) + 0.5; if (y > top && y < top + ph) { ctx.moveTo(x0, y); ctx.lineTo(x0 + pw, y); } }
+    ctx.stroke();
+
+    // The trace: still (whole window) or sweeping (up to t, with a gap ahead).
+    ctx.strokeStyle = th.trace; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+    const n = Math.min(data.length, Math.floor(win * fs));
+    const sweep = opts.t != null;
+    const tNow = sweep ? opts.t % win : win;
+    const gap = 0.25;
+    function segment(a, b, prevOffset) {
+      ctx.beginPath();
+      let started = false;
+      for (let i = a; i < b; i++) {
+        const x = x0 + (i / fs) * pxs;
+        const src = (i + prevOffset) % data.length;
+        const y = mid - data[src] * g;
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    if (!sweep) segment(0, n, 0);
+    else {
+      // The pass being written now: samples from the current lap; the old lap beyond the gap.
+      const lap = Math.floor(opts.t / win);
+      const iNow = Math.floor(tNow * fs);
+      const off = (lap * n) % data.length;
+      segment(0, iNow, off);
+      const iGap = Math.min(n, Math.floor((tNow + gap) * fs));
+      if (lap > 0 && iGap < n) segment(iGap, n, ((lap - 1) * n) % data.length);
+      // the bright write head
+      const hx = x0 + tNow * pxs, hy = mid - data[(off + iNow) % data.length] * g;
+      ctx.fillStyle = th.trace; ctx.beginPath(); ctx.arc(hx, hy, 2.4, 0, 2 * Math.PI); ctx.fill();
+    }
+
+    // Labels: lead, scale, heart rate, alarm.
+    ctx.fillStyle = th.label; ctx.font = '600 12px Inter, system-ui, sans-serif'; ctx.textBaseline = 'top';
+    ctx.fillText(lead, x0 + 2, 5);
+    ctx.textAlign = 'right';
+    ctx.fillText('synthetic', x0 + pw, 5);
+    ctx.textAlign = 'left';
+    const sx = W - side + 4;
+    if (opts.hr != null) {
+      ctx.fillStyle = th.label; ctx.font = '600 11px Inter, system-ui, sans-serif';
+      ctx.fillText('HR', sx, top);
+      ctx.fillStyle = th.trace; ctx.font = '700 ' + (side > 70 ? 40 : 28) + 'px Inter, system-ui, sans-serif';
+      ctx.fillText(String(opts.hr), sx, top + 14);
+    }
+    if (opts.alarm) {
+      const c = ALARM[opts.alarm.level] || ALARM.advisory;
+      ctx.fillStyle = c;
+      ctx.fillRect(sx - 2, H - 34, side - 6, 26);
+      ctx.fillStyle = '#000'; ctx.font = '700 ' + (side > 70 ? 11 : 9) + 'px Inter, system-ui, sans-serif'; ctx.textBaseline = 'middle';
+      ctx.fillText(opts.alarm.text.slice(0, side > 70 ? 14 : 10), sx + 2, H - 21);
+    }
+  }
+
+  return { draw: draw, THEMES: THEMES };
+});
+
 // ---- game/challenges.js ----
 /* game/challenges: graded caliper challenges (Phase 1: Caliper Precision).
    The true value is what the app's own measurement code reads from the
@@ -6067,6 +6225,307 @@ Vector.define('game/quiz', ['model/synth', 'model/measure', 'criteria', 'curricu
     cardsFor: cardsFor, allCards: allCards, question: question, sprintQuestion: sprintQuestion, mixedQuestion: mixedQuestion };
 });
 
+// ---- game/modes.js ----
+/* game/modes: the question builders for the extra game modes. Pure, like
+   game/quiz: every strip is synthetic, made on a seed whose strip meets its
+   preset's criteria, and every number in an answer is the app's own
+   measurement of that strip.
+
+   - Strip of the day: one strip a day (the same for everyone on that date),
+     read systematically (rate, rhythm, axis, QRS width) before the diagnosis.
+   - Speed read: monitor strips (one lead, like telemetry), 60 seconds.
+   - Mimic hunt: occlusion MI or a mimic?
+   - Code Blue: a resuscitation in steps; the rhythm changes as it goes and
+     each step asks for the next ACLS action (AHA 2020, panchal2020).
+   - Axis drill: estimate the frontal QRS axis in degrees.
+   - Build-a-strip: set rate, PR, QRS, QTc and axis to reproduce a target.
+
+   CLINICIAN REVIEW: the Code Blue steps summarise ACLS from the authors'
+   knowledge on 2026-12-04 and need a physician's check before release. */
+Vector.define('game/modes', ['model/rhythm', 'model/synth', 'model/measure', 'model/geometry', 'curriculum/presets', 'curriculum/topics', 'game/quiz'],
+function (RH, SY, ME, G, PRE, TOP, QZ) {
+  'use strict';
+
+  function shuffle(a, rand) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function withOptions(q, right, wrong, rand) {
+    const opts = shuffle([right].concat(wrong), rand);
+    q.options = opts; q.answer = opts.indexOf(right);
+    return q;
+  }
+  function label(id) { return TOP.LABELS[id] || (PRE.BY_ID[id] ? PRE.BY_ID[id].title : id); }
+  function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  // The topic a preset is taught in (the first one listing it).
+  function hrText(m) { return m.chaotic || m.rate == null || !(m.rate > 0) ? '---' : String(Math.round(m.rate)); }
+  function topicOf(presetId) { const t = TOP.LIST.filter(function (x) { return x.presets.indexOf(presetId) >= 0; })[0]; return t ? t.id : null; }
+
+  // ---------------- systematic read ----------------
+  const RATE_BANDS = [['Under 60 per minute (bradycardia)', 0, 60], ['60 to 100 per minute', 60, 100], ['Over 100 per minute (tachycardia)', 100, 1000]];
+  function readQuestions(s, rand) {
+    const m = s.m, qs = [];
+    const base = { strip: { preset: s.preset, seed: s.seed }, kind: 'read' };
+    if (m.rate != null && [60, 100].every(function (b) { return Math.abs(m.rate - b) >= 6; })) {
+      const band = RATE_BANDS.filter(function (b) { return m.rate >= b[1] && m.rate < b[2]; })[0];
+      qs.push(withOptions(Object.assign({}, base, { prompt: 'Step 1, rate: how fast are the ventricles?',
+        why: 'Measured rate ' + Math.round(m.rate) + ' per minute (' + (m.rhythm && m.rhythm.qrsCount != null ? m.rhythm.qrsCount + ' QRS complexes in 10 seconds, times 6' : 'from the repeating cycle') + ').',
+        focus: { lead: 'II', phase: 'qrs' } }), band[0], RATE_BANDS.filter(function (b) { return b !== band; }).map(function (b) { return b[0]; }), rand));
+    }
+    if (m.rhythm && m.rhythm.rrCV != null && !m.chaotic) {
+      const reg = m.rhythm.rrCV < 0.05, irr = m.rhythm.rrCV > 0.1;
+      if (reg || irr) qs.push(withOptions(Object.assign({}, base, { prompt: 'Step 2, rhythm: is the R-R interval regular?',
+        why: 'The R-R interval varies by ' + Math.round(m.rhythm.rrCV * 100) + '% across the strip' + (reg ? ', so it is regular.' : ', so it is irregular.'),
+        focus: { lead: 'II', phase: 'qrs' } }), reg ? 'Regular' : 'Irregular', [reg ? 'Irregular' : 'Regular', 'Cannot tell from a 10-second strip'], rand));
+    }
+    const a = m.axis;
+    if (a != null && !m.chaotic && [-30, 90, -90, 180, -180].every(function (b) { return Math.abs(a - b) >= 10; })) {
+      const bin = QZ.AXIS_BINS.filter(function (b) { return b.test(a); })[0];
+      if (bin) qs.push(withOptions(Object.assign({}, base, { prompt: 'Step 3, axis: where is the frontal QRS axis?',
+        why: 'The QRS is ' + (m.leads.I.area >= 0 ? 'positive' : 'negative') + ' in I and ' + (m.leads.aVF.area >= 0 ? 'positive' : 'negative') + ' in aVF; measured axis ' + Math.round(a) + ' degrees.',
+        focus: { lead: 'I', phase: 'qrs' } }), bin.label, QZ.AXIS_BINS.filter(function (b) { return b !== bin; }).map(function (b) { return b.label; }), rand));
+    }
+    if (m.qrs != null && !m.chaotic && (m.qrs < 110 || m.qrs >= 125)) {
+      const wide = m.qrs >= 120;
+      qs.push(withOptions(Object.assign({}, base, { prompt: 'Step 4, QRS: narrow or wide?',
+        why: 'Measured QRS ' + Math.round(m.qrs) + ' ms: ' + (wide ? '120 ms or more is wide.' : 'under 120 ms is narrow.'),
+        focus: { lead: 'V1', phase: 'qrs' } }), wide ? 'Wide (120 ms or more)' : 'Narrow (under 120 ms)', [wide ? 'Narrow (under 120 ms)' : 'Wide (120 ms or more)'], rand));
+    }
+    return qs;
+  }
+  function dxFor(s, rand) {
+    const tid = topicOf(s.preset);
+    const t = TOP.BY_ID[tid];
+    const right = label(s.preset), wrong = [];
+    shuffle((t ? t.confusers.concat(t.presets) : []).concat(['normal', 'af', 'stemi-anterior', 'lbbb']), rand).forEach(function (id) {
+      const l = label(id);
+      if (wrong.length < 3 && l !== right && wrong.indexOf(l) < 0) wrong.push(l);
+    });
+    const why = s.results.map(function (r) { return r.title + ': ' + r.value + '.'; }).join(' ');
+    return withOptions({ kind: 'dx', topic: tid, prompt: 'Now the diagnosis: what is the main finding?', strip: { preset: s.preset, seed: s.seed },
+      why: PRE.BY_ID[s.preset].summary + ' Measured on this strip: ' + why, focus: t ? t.focus : { lead: 'II', phase: 'qrs' },
+      card: t ? 'dx:' + t.id + ':' + s.preset : null }, right, wrong, rand);
+  }
+
+  // ---------------- strip of the day ----------------
+  function dailyPool() {
+    const out = [];
+    TOP.LIST.forEach(function (t) { t.presets.forEach(function (p) { if (out.indexOf(p) < 0) out.push(p); }); });
+    return out.sort();
+  }
+  /* The same strip for everyone on a date: read steps then the diagnosis. */
+  function stripOfDay(dayKey) {
+    const rand = RH.rng(hash('vector-daily:' + dayKey));
+    const pool = dailyPool();
+    for (let k = 0; k < 8; k++) {
+      const s = QZ.validStrip(pool[Math.floor(rand() * pool.length)], rand, 6);
+      if (!s) continue;
+      const reads = readQuestions(s, rand);
+      reads.forEach(function (q) { q.topic = 'systematic-read'; });
+      return { preset: s.preset, seed: s.seed, reads: reads, dx: dxFor(s, rand) };
+    }
+    return null;
+  }
+
+  // ---------------- speed read (monitor strips) ----------------
+  const MONITOR_PRESETS = ['normal', 'sinus-brady', 'sinus-tachy', 'sinus-arrhythmia', 'af', 'flutter', 'mat', 'avnrt', 'pac', 'pvc', 'junctional',
+    'vt', 'torsades', 'vf', 'asystole', 'avb1', 'mobitz1', 'mobitz2', 'avb-2to1', 'chb', 'paced'];
+  const MONITOR_LEAD = 'II';
+  function speedQuestion(rand) {
+    for (let k = 0; k < 6; k++) {
+      const pid = MONITOR_PRESETS[Math.floor(rand() * MONITOR_PRESETS.length)];
+      const s = QZ.validStrip(pid, rand, 6);
+      if (!s) continue;
+      const right = label(pid), wrong = [];
+      shuffle(MONITOR_PRESETS.slice(), rand).forEach(function (id) { const l = label(id); if (wrong.length < 3 && l !== right && wrong.indexOf(l) < 0) wrong.push(l); });
+      const tid = topicOf(pid), t = TOP.BY_ID[tid];
+      return withOptions({ kind: 'dx', view: 'monitor', lead: MONITOR_LEAD, topic: tid, prompt: 'Telemetry, lead II: what is the rhythm?',
+        strip: { preset: pid, seed: s.seed }, hr: hrText(s.m), why: PRE.BY_ID[pid].summary, focus: t ? t.focus : { lead: 'II', phase: 'qrs' },
+        card: t ? 'dx:' + tid + ':' + pid : null }, right, wrong, rand);
+    }
+    return null;
+  }
+
+  // ---------------- mimic hunt ----------------
+  const OCCLUSION = ['stemi-anterior', 'stemi-inferior', 'stemi-lateral', 'stemi-posterior', 'stemi-rv', 'dewinter', 'lbbb-concordant', 'lbbb-smith'];
+  const MIMICS = ['pericarditis', 'lv-aneurysm', 'early-repol', 'lvh', 'brugada', 'hyperk-peaked', 'lbbb'];
+  const OCC_TEXT = 'Occlusion MI: activate the cath lab', MIM_TEXT = 'Mimic: not an occlusion pattern';
+  function mimicQuestion(rand) {
+    for (let k = 0; k < 6; k++) {
+      const occ = rand() < 0.5;
+      const list = occ ? OCCLUSION : MIMICS;
+      const pid = list[Math.floor(rand() * list.length)];
+      const s = QZ.validStrip(pid, rand, 6);
+      if (!s) continue;
+      const tid = topicOf(pid), t = TOP.BY_ID[tid];
+      const why = label(pid) + '. ' + PRE.BY_ID[pid].summary + ' Measured: ' + s.results.map(function (r) { return r.title + ': ' + r.value; }).join('; ') + '.';
+      return withOptions({ kind: 'mimic', topic: tid, prompt: 'Chest pain for an hour. Occlusion MI, or a mimic?', strip: { preset: pid, seed: s.seed },
+        why: why, focus: t ? t.focus : { lead: 'V2', phase: 'st' }, card: t ? 'dx:' + tid + ':' + pid : null, occlusion: occ, presetLabel: label(pid) },
+      occ ? OCC_TEXT : MIM_TEXT, [occ ? MIM_TEXT : OCC_TEXT], rand);
+    }
+    return null;
+  }
+
+  // ---------------- Code Blue ----------------
+  const POST_ROSC = 'Post-arrest care: 12-lead ECG, oxygen saturation 92-98%, systolic pressure 90 mmHg or more, temperature control';
+  const SCENARIOS = [
+    { id: 'vf', title: 'Ventricular fibrillation on the ward', steps: [
+      { preset: 'vf', context: 'A 64-year-old collapses on the ward. No pulse, no normal breathing. CPR is under way and the pads are on.', prompt: 'The monitor shows this. What now?',
+        options: ['Shock, then resume CPR at once', 'Adrenaline 1 mg before any shock', 'Check for a pulse for 30 seconds', 'Synchronised cardioversion'],
+        why: 'VF: defibrillate as soon as possible, then restart compressions immediately, without a pulse check.' },
+      { preset: 'vf', context: 'Two minutes of CPR later, at the rhythm check:', prompt: 'What now?',
+        options: ['Shock, resume CPR, adrenaline 1 mg IV or IO', 'Amiodarone 300 mg and no shock', 'Stop CPR to intubate', 'Atropine 1 mg'],
+        why: 'Still shockable: shock and resume CPR. Adrenaline 1 mg after the second shock, then every 3-5 minutes.' },
+      { preset: 'vf', context: 'Two more minutes, and the rhythm check shows the same.', prompt: 'What now?',
+        options: ['Shock, resume CPR, amiodarone 300 mg', 'Adrenaline again and no shock', 'Sodium bicarbonate 50 mmol', 'Stop the resuscitation'],
+        why: 'Refractory VF: after the third shock give amiodarone 300 mg (or lidocaine); adrenaline every 3-5 minutes; think about reversible causes.' },
+      { preset: 'normal', context: 'At the next check there is an organised rhythm and a pulse. Blood pressure 84/50.', prompt: 'Your priorities now?',
+        options: [POST_ROSC, 'A fourth shock', 'Restart compressions', 'Atropine 1 mg to be safe'],
+        why: 'Return of spontaneous circulation: a 12-lead (STEMI goes to the cath lab), avoid hypoxia and hypotension, control temperature, find the cause.' }
+    ] },
+    { id: 'asystole', title: 'Asystole that turns into VF', steps: [
+      { preset: 'asystole', context: 'A 71-year-old is found unresponsive and pulseless. CPR has started; the pads show this.', prompt: 'What now?',
+        options: ['CPR, and adrenaline 1 mg as soon as possible', 'Shock at maximum energy', 'Atropine 1 mg', 'Transcutaneous pacing'],
+        why: 'Asystole is not shockable. Check the leads and gain quickly, continue CPR, give adrenaline as soon as possible and look for reversible causes.' },
+      { preset: 'vf', context: 'At the 2-minute rhythm check the trace has changed.', prompt: 'What now?',
+        options: ['Shock, then resume CPR', 'Keep to the asystole pathway: CPR only', 'A pulse check for 10 seconds first', 'Synchronised cardioversion'],
+        why: 'The rhythm is now VF: switch to the shockable pathway and defibrillate.' },
+      { preset: 'normal', context: 'After the shock and 2 minutes of CPR there is an organised rhythm with a pulse.', prompt: 'What now?',
+        options: [POST_ROSC, 'Two more minutes of CPR regardless', 'Amiodarone 300 mg', 'Shock again'],
+        why: 'With a pulse, move to post-arrest care and search for the cause (the Hs and Ts).' }
+    ] },
+    { id: 'brady', title: 'Unstable bradycardia', steps: [
+      { preset: 'chb', context: 'A 78-year-old is dizzy and confused. Pulse present, blood pressure 76/40.', prompt: 'The monitor shows this. First step?',
+        options: ['Atropine 1 mg IV and prepare to pace', 'Adenosine 6 mg', 'Defibrillate', 'Amiodarone 150 mg'],
+        why: 'Unstable bradycardia: atropine 1 mg (repeat every 3-5 minutes up to 3 mg) while you prepare pacing. In complete heart block with a wide escape it often fails.' },
+      { preset: 'chb', context: 'Three doses of atropine later the rate and blood pressure have not changed.', prompt: 'Next?',
+        options: ['Transcutaneous pacing, or an adrenaline or dopamine infusion', 'More atropine', 'Wait for the cardiologist', 'A fluid bolus alone'],
+        why: 'Atropine has failed: transcutaneous pacing or a chronotropic infusion (adrenaline 2-10 micrograms per minute, or dopamine), and expert help for transvenous pacing.' },
+      { preset: 'paced', context: 'The pacer is set to 70 per minute. The monitor now shows this.', prompt: 'What confirms the pacing is working?',
+        options: ['A wide QRS after each spike, and a pulse at the paced rate', 'Spikes alone', 'A narrow QRS after each spike', 'Muscle twitching'],
+        why: 'Electrical capture is a QRS (wide, from the ventricle) after each spike; mechanical capture is a pulse at that rate. Twitching of the chest wall is not capture.' }
+    ] },
+    { id: 'svt', title: 'Regular narrow-complex tachycardia', steps: [
+      { preset: 'avnrt', context: 'A 29-year-old has had palpitations for an hour. Blood pressure 118/74, alert, no chest pain.', prompt: 'First step?',
+        options: ['A vagal manoeuvre (modified Valsalva)', 'Synchronised cardioversion now', 'Amiodarone 150 mg', 'Defibrillation'],
+        why: 'Stable regular narrow-complex tachycardia: vagal manoeuvres first.' },
+      { preset: 'avnrt', context: 'The Valsalva manoeuvre did not work.', prompt: 'Next?',
+        options: ['Adenosine 6 mg rapid IV push with a flush', 'Adenosine 6 mg as a slow infusion', 'Digoxin 0.5 mg', 'Synchronised cardioversion'],
+        why: 'Adenosine 6 mg as a rapid push into a large vein with a saline flush; 12 mg if needed. Warn the patient about the brief, unpleasant feeling.' },
+      { preset: 'normal', context: 'After adenosine the monitor shows this.', prompt: 'Now?',
+        options: ['Record a 12-lead and look for pre-excitation', 'A second dose of adenosine', 'Synchronised cardioversion', 'An amiodarone infusion'],
+        why: 'Back in sinus rhythm: a 12-lead now may show a delta wave (WPW), which changes long-term care.' }
+    ] },
+    { id: 'vt', title: 'Wide-complex tachycardia that deteriorates', steps: [
+      { preset: 'vt', context: 'A 58-year-old with a previous MI has a heart rate of 170. Blood pressure 70/40, clammy and drowsy, with a pulse.', prompt: 'What now?',
+        options: ['Synchronised cardioversion', 'Adenosine 6 mg', 'Verapamil 5 mg', 'Observe while you take a history'],
+        why: 'Unstable tachycardia with a pulse: synchronised cardioversion (with sedation if time allows).' },
+      { preset: 'vf', context: 'While you prepare, they become unresponsive and pulseless. The monitor shows this.', prompt: 'What now?',
+        options: ['Unsynchronised shock (defibrillation) and CPR', 'Synchronised cardioversion', 'Amiodarone 150 mg over 10 minutes', 'Adenosine 12 mg'],
+        why: 'Pulseless VF: defibrillate unsynchronised; in VF a synchronised shock may never fire.' },
+      { preset: 'torsades', context: 'After return of circulation, the QTc is 560 ms and runs of this rhythm come and go, with a pulse between them.', prompt: 'Best drug?',
+        options: ['IV magnesium sulfate 2 g', 'Amiodarone 300 mg', 'Procainamide', 'Sotalol'],
+        why: 'Torsades: magnesium. Amiodarone, procainamide and sotalol lengthen the QT and can make it worse.' }
+    ] }
+  ];
+  function codeQuestions(scenarioId, rand) {
+    const sc = SCENARIOS.filter(function (x) { return x.id === scenarioId; })[0];
+    if (!sc) return null;
+    const out = [];
+    sc.steps.forEach(function (st, i) {
+      const s = QZ.validStrip(st.preset, rand, 8);
+      if (!s) return;
+      out.push(withOptions({ kind: 'code', view: 'monitor', lead: 'II', context: st.context, prompt: st.prompt, why: st.why,
+        strip: { preset: st.preset, seed: s.seed }, hr: hrText(s.m), focus: { lead: 'II', phase: 'qrs' }, step: i + 1, topic: topicOf(st.preset) },
+      st.options[0], st.options.slice(1), rand));
+    });
+    return { title: sc.title, questions: out };
+  }
+
+  // ---------------- axis drill ----------------
+  function wrap(d) { return ((d + 540) % 360) - 180; }
+  function axisTarget(rand) {
+    for (let k = 0; k < 10; k++) {
+      const axis = Math.round(-80 + rand() * 250);
+      const params = { rate: 60 + Math.round(rand() * 30), axis: axis, seed: 1 + Math.floor(rand() * 9999) };
+      const strip = SY.synthesize(params);
+      const m = ME.measure(strip);
+      if (m.axis != null) return { params: params, axis: m.axis };
+    }
+    return null;
+  }
+  function axisError(guess, truth) { return wrap(guess - truth); }
+
+  // ---------------- build-a-strip ----------------
+  /* Each measured number scores 1 inside its tolerance, falling to 0 at the
+     outer limit. */
+  const BUILD = [
+    { key: 'rate', label: 'Rate', unit: '/min', param: 'rate', min: 40, max: 150, step: 1, tol: 5, out: 25, get: function (m) { return m.rate; } },
+    { key: 'pr', label: 'PR', unit: 'ms', param: 'pr', min: 100, max: 320, step: 5, tol: 15, out: 60, get: function (m) { return m.pr; } },
+    { key: 'qrs', label: 'QRS', unit: 'ms', param: 'qrs', min: 70, max: 160, step: 2, tol: 10, out: 40, get: function (m) { return m.qrs; } },
+    { key: 'qtc', label: 'QTc (Fridericia)', unit: 'ms', param: 'qtc', min: 360, max: 540, step: 5, tol: 15, out: 60, get: function (m) { return m.qtcF; } },
+    { key: 'axis', label: 'Axis', unit: '°', param: 'axis', min: -90, max: 180, step: 5, tol: 10, out: 45, get: function (m) { return m.axis; }, circular: true }
+  ];
+  /* A target whose every number can be read off the strip: at fast rates a
+     long PR buries the P in the T wave and the QT runs into the next beat, so
+     those draws are skipped (the measured value must sit within tolerance). */
+  function buildTarget(rand) {
+    let p, seed;
+    for (let k = 0; k < 40; k++) {
+      p = {
+        rate: 45 + Math.round(rand() * 95), pr: 120 + 5 * Math.round(rand() * 36), qrs: 80 + 2 * Math.round(rand() * 30),
+        qtc: 380 + 5 * Math.round(rand() * 28), axis: -75 + 5 * Math.round(rand() * 45)
+      };
+      seed = 1 + Math.floor(rand() * 9999);
+      const m = measureParams(p, seed);
+      if (BUILD.every(function (b) { const v = b.get(m); return v != null && Math.abs(b.circular ? wrap(v - p[b.param]) : v - p[b.param]) <= b.tol; })) break;
+    }
+    return { params: p, seed: seed };
+  }
+  function measureParams(params, seed) { return ME.measure(SY.synthesize(Object.assign({}, params, { seed: seed }))); }
+  function buildScore(target, mine) {
+    const rows = BUILD.map(function (b) {
+      const t = b.get(target), y = b.get(mine);
+      if (t == null || y == null) return { key: b.key, label: b.label, unit: b.unit, target: t, mine: y, score: t == null && y == null ? 1 : 0 };
+      const d = Math.abs(b.circular ? wrap(y - t) : y - t);
+      const sc = d <= b.tol ? 1 : d >= b.out ? 0 : 1 - (d - b.tol) / (b.out - b.tol);
+      return { key: b.key, label: b.label, unit: b.unit, target: t, mine: y, diff: d, score: sc };
+    });
+    return { rows: rows, score: Math.round(100 * rows.reduce(function (a, r) { return a + r.score; }, 0) / rows.length) };
+  }
+
+  // ---------------- monitor alarms ----------------
+  /* What a bedside monitor would alarm for on this strip, worst first.
+     Thresholds are common defaults, not a standard: units set their own
+     (Sandau 2017). CLINICIAN REVIEW */
+  const ALARM_LIMITS = { low: 50, high: 120, pause: 3.0, qtc: 500 };
+  function alarms(strip, m) {
+    const out = [];
+    const beats = (strip.beats || []).filter(function (b) { return b.qrsOn >= 0 && b.qrsOn <= strip.duration; });
+    const paced = m.rhythm && m.rhythm.pacedFraction > 0.5;
+    if (m.chaotic) out.push({ level: 'crisis', text: 'VF / POLY VT', why: 'No organised complexes: the monitor cannot find a QRS.' });
+    else if (!m.rhythm || m.rhythm.qrsCount === 0) out.push({ level: 'crisis', text: 'ASYSTOLE', why: 'No QRS for the whole strip.' });
+    else {
+      if (m.qrs >= 120 && m.rate >= 100 && !paced) out.push({ level: 'crisis', text: 'V-TACH', why: 'Wide QRS at ' + Math.round(m.rate) + ' per minute.' });
+      let maxGap = 0;
+      for (let i = 1; i < beats.length; i++) maxGap = Math.max(maxGap, beats[i].qrsOn - beats[i - 1].qrsOn);
+      if (maxGap > ALARM_LIMITS.pause) out.push({ level: 'warning', text: 'PAUSE', why: 'A gap of ' + maxGap.toFixed(1) + ' s between beats.' });
+      if (m.rate > ALARM_LIMITS.high && !out.length) out.push({ level: 'warning', text: 'HR HIGH', why: 'Rate ' + Math.round(m.rate) + ', over ' + ALARM_LIMITS.high + '.' });
+      if (m.rate < ALARM_LIMITS.low) out.push({ level: 'warning', text: 'HR LOW', why: 'Rate ' + Math.round(m.rate) + ', under ' + ALARM_LIMITS.low + '.' });
+      if (m.rhythm.rrCV > 0.12 && m.rhythm.pCount < m.rhythm.qrsCount / 2) out.push({ level: 'advisory', text: 'IRREGULAR', why: 'Irregular R-R with few P waves: possible AF.' });
+      if (m.qtcB != null && m.qtcB > ALARM_LIMITS.qtc) out.push({ level: 'advisory', text: 'QTc > 500', why: 'QTc ' + Math.round(m.qtcB) + ' ms.' });
+    }
+    return out;
+  }
+
+  return {
+    readQuestions: readQuestions, stripOfDay: stripOfDay, dailyPool: dailyPool, speedQuestion: speedQuestion, MONITOR_PRESETS: MONITOR_PRESETS,
+    mimicQuestion: mimicQuestion, OCCLUSION: OCCLUSION, MIMICS: MIMICS, SCENARIOS: SCENARIOS, codeQuestions: codeQuestions,
+    axisTarget: axisTarget, axisError: axisError, BUILD: BUILD, buildTarget: buildTarget, buildScore: buildScore, measureParams: measureParams,
+    topicOf: topicOf, hash: hash, hrText: hrText, alarms: alarms, ALARM_LIMITS: ALARM_LIMITS
+  };
+});
+
 // ---- game/progress.js ----
 /* game/progress: XP, levels, daily streaks, spaced repetition, badges and
    mastery. Pure functions on a plain state object, so they can be tested and
@@ -6080,17 +6539,24 @@ Vector.define('game/quiz', ['model/synth', 'model/measure', 'criteria', 'curricu
 Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
   'use strict';
 
-  const XP = { right: 10, tried: 2, perfect: 25, streakDay: 10, caliperPer: 10 };
+  /* XP: 10 for a right answer, plus 2 for each tier above the first (harder
+     material is worth more) and 3 for a quick answer (under 8 seconds); 2 for
+     a wrong one. Strip of the day pays a bonus, and more for a correct
+     systematic read before the diagnosis. */
+  const XP = { right: 10, tried: 2, perfect: 25, streakDay: 10, caliperPer: 10, perTier: 2, quick: 3, quickMs: 8000,
+    daily: 20, readBonus: 15, build: 30, code: 25, axisHit: 5 };
   const Q_RIGHT = 4, Q_WRONG = 2;
 
   function blank() {
     return { v: 1, xp: 0, days: { last: null, streak: 0, best: 0 }, cards: {}, topics: {}, badges: {},
-      counts: { answers: 0, right: 0, seeWhy: 0, reviews: 0, perfect: 0, sprintBest: 0, caliperBest: 0 } };
+      counts: { answers: 0, right: 0, seeWhy: 0, reviews: 0, perfect: 0, sprintBest: 0, caliperBest: 0,
+        axis15: 0, mimicRight: 0, codesClean: 0, builds: 0, dailyDone: 0, cleanReads: 0, speedBest: 0 },
+      daily: { last: null } };
   }
   function normalise(s) {
     const b = blank();
     if (!s || typeof s !== 'object' || s.v !== 1) return b;
-    ['days', 'counts'].forEach(function (k) { s[k] = Object.assign({}, b[k], s[k] || {}); });
+    ['days', 'counts', 'daily'].forEach(function (k) { s[k] = Object.assign({}, b[k], s[k] || {}); });
     ['cards', 'topics', 'badges'].forEach(function (k) { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
     if (!(s.xp >= 0)) s.xp = 0;
     return s;
@@ -6106,7 +6572,7 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
   // ---------- levels ----------
   // Reaching level L+1 takes 50·L·(L+1) XP in all: 100, 300, 600, 1000 ...
   function xpForLevel(level) { return 50 * (level - 1) * level; }
-  const TITLES = [[1, 'Student'], [3, 'Intern'], [5, 'Resident'], [8, 'Senior resident'], [12, 'Fellow'], [16, 'Attending'], [20, 'Electrophysiologist']];
+  const TITLES = [[1, 'Intern'], [4, 'Senior resident'], [8, 'Chief resident'], [13, 'Attending'], [20, 'Electrophysiologist']];
   function levelFor(xp) {
     let L = 1;
     while (xpForLevel(L + 1) <= xp) L++;
@@ -6117,21 +6583,35 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
   }
 
   // ---------- streak ----------
+  /* One streak freeze a week: a single missed day is forgiven if no freeze
+     was used in the seven days before it. */
+  function freezeReady(s, missedDay) {
+    const f = s.days.freeze;
+    return !f || daysBetween(f, missedDay) >= 7;
+  }
   function touchDay(s, today) {
     const d = s.days;
     if (d.last === today) return { streak: d.streak, extended: false };
-    d.streak = d.last && daysBetween(d.last, today) === 1 ? d.streak + 1 : 1;
+    const gap = d.last ? daysBetween(d.last, today) : null;
+    let froze = false;
+    if (gap === 1) d.streak++;
+    else if (gap === 2 && d.streak > 0 && freezeReady(s, addDays(d.last, 1))) { d.streak++; d.freeze = addDays(d.last, 1); froze = true; }
+    else d.streak = 1;
     d.last = today;
     d.best = Math.max(d.best, d.streak);
-    return { streak: d.streak, extended: true };
+    return { streak: d.streak, extended: true, froze: froze };
   }
-  // The streak shown today: it only breaks once a whole day has been missed.
+  // The streak shown today: it breaks once a whole day is missed, unless the weekly freeze covers it.
   function currentStreak(s, today) {
     const d = s.days;
     if (!d.last) return 0;
     const gap = daysBetween(d.last, today);
-    return gap <= 1 ? d.streak : 0;
+    if (gap <= 1) return d.streak;
+    if (gap === 2 && freezeReady(s, addDays(d.last, 1))) return d.streak;
+    return 0;
   }
+  // Is the weekly freeze available today (for the progress card)?
+  function freezeAvailable(s, today) { return freezeReady(s, today); }
 
   // ---------- SM-2 ----------
   function sm2(card, q, today) {
@@ -6199,7 +6679,13 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
     { id: 'caliper90', title: 'Steady hands', text: 'Score 90 or more in a caliper challenge.', test: function (s) { return s.counts.caliperBest >= 90; } },
     { id: 'curious', title: 'Asks why', text: 'Open "See why in the vector view" 10 times.', test: function (s) { return s.counts.seeWhy >= 10; } },
     { id: 'reviewer', title: 'Spaced out', text: 'Answer 20 review cards.', test: function (s) { return s.counts.reviews >= 20; } },
-    { id: 'code', title: 'Code ready', text: 'Full marks on the cardiac arrest rhythms topic.', test: function (s, c) { const b = (c.topicBest || {}).arrest; return !!b && b.score === b.of; } }
+    { id: 'code', title: 'Code ready', text: 'Full marks on the cardiac arrest rhythms topic.', test: function (s, c) { const b = (c.topicBest || {}).arrest; return !!b && b.score === b.of; } },
+    { id: 'axis15', title: 'True north', text: 'Name the axis within 15 degrees ten times in the axis drill.', test: function (s) { return s.counts.axis15 >= 10; } },
+    { id: 'mimic', title: 'Mimic hunter', text: 'Tell occlusion from mimic right 25 times in Mimic hunt.', test: function (s) { return s.counts.mimicRight >= 25; } },
+    { id: 'codeblue', title: 'Runs a clean code', text: 'Finish a Code Blue scenario with every step right.', test: function (s) { return s.counts.codesClean >= 1; } },
+    { id: 'builder', title: 'Strip builder', text: 'Match five target strips in Build-a-strip.', test: function (s) { return s.counts.builds >= 5; } },
+    { id: 'systematic', title: 'Systematic', text: 'Make a correct systematic read before the diagnosis on 7 strips of the day.', test: function (s) { return s.counts.cleanReads >= 7; } },
+    { id: 'monitor', title: 'Telemetry pro', text: 'Get 12 right in one 60-second speed read of monitor strips.', test: function (s) { return s.counts.speedBest >= 12; } }
   ];
   function checkBadges(s, ctx, today) {
     const got = [];
@@ -6216,10 +6702,17 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
     return { xp: xp, total: s.xp, levelUp: L1 > L0 ? levelFor(s.xp) : null, badges: checkBadges(s, ctx, today) };
   }
 
-  /* One answer. ev: { topic, card (or null), correct, mode: 'lesson'|'review'|'sprint'|'mixed' } */
+  // XP for one answer: harder tiers and quick answers earn more.
+  function answerXp(ev) {
+    if (!ev.correct) return XP.tried;
+    const t = ev.topic && TOP.BY_ID[ev.topic] ? TOP.BY_ID[ev.topic].tier : 1;
+    return XP.right + XP.perTier * (t - 1) + (ev.ms != null && ev.ms < XP.quickMs ? XP.quick : 0);
+  }
+  /* One answer. ev: { topic, card (or null), correct, mode: 'lesson'|'review'|'sprint'|'mixed'|..., ms } */
   function answer(s, ev, ctx, today) {
     const before = s.xp;
-    let xp = ev.correct ? XP.right : XP.tried;
+    let xp = answerXp(ev);
+    if (ev.mode === 'mimic' && ev.correct) s.counts.mimicRight++;
     const day = touchDay(s, today);
     if (day.extended && day.streak >= 2) xp += XP.streakDay;
     s.counts.answers++;
@@ -6241,7 +6734,31 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
     let xp = 0;
     if (set.mode === 'lesson' && set.of >= 5 && set.score === set.of) { s.counts.perfect++; xp += XP.perfect; }
     if (set.mode === 'sprint') s.counts.sprintBest = Math.max(s.counts.sprintBest, set.score);
+    if (set.mode === 'speed') s.counts.speedBest = Math.max(s.counts.speedBest, set.score);
+    if (set.mode === 'code' && set.of > 0) { if (set.score === set.of) { s.counts.codesClean++; xp += XP.code; } }
+    if (set.mode === 'daily' && s.daily.last !== today) {
+      s.daily.last = today; s.counts.dailyDone++;
+      if (set.dxRight) xp += XP.daily;
+      if (set.readRight) { s.counts.cleanReads++; xp += XP.readBonus; }
+    }
     return gain(s, xp, ctx, today, before);
+  }
+  /* The axis drill: an estimate within 15 degrees counts toward the badge. */
+  function axisGuess(s, errDeg, ctx, today) {
+    const before = s.xp;
+    touchDay(s, today);
+    const hit = Math.abs(errDeg) <= 15;
+    if (hit) s.counts.axis15++;
+    const r = gain(s, hit ? XP.axisHit + (Math.abs(errDeg) <= 5 ? XP.axisHit : 0) : 1, ctx, today, before);
+    r.hit = hit;
+    return r;
+  }
+  /* Build-a-strip: score 0-100 from how close each measured number came. */
+  function built(s, score, ctx, today) {
+    const before = s.xp;
+    touchDay(s, today);
+    if (score >= 80) s.counts.builds++;
+    return gain(s, Math.round(XP.build * score / 100), ctx, today, before);
   }
   function caliper(s, score, ctx, today) {
     const before = s.xp;
@@ -6259,7 +6776,8 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
     dayKey: dayKey, addDays: addDays, daysBetween: daysBetween,
     levelFor: levelFor, xpForLevel: xpForLevel, touchDay: touchDay, currentStreak: currentStreak,
     sm2: sm2, dueCards: dueCards, topicOfCard: topicOfCard, mastery: mastery, masteryBand: masteryBand,
-    checkBadges: checkBadges, answer: answer, finishSet: finishSet, caliper: caliper, seeWhy: seeWhy
+    checkBadges: checkBadges, answer: answer, answerXp: answerXp, finishSet: finishSet, caliper: caliper, seeWhy: seeWhy,
+    axisGuess: axisGuess, built: built, freezeAvailable: freezeAvailable, TITLES: TITLES
   };
 });
 
@@ -6322,7 +6840,7 @@ Vector.define('storage/store', [], function () {
 
    Also here: the floating "Back to where you were" button that "See why"
    leaves behind, shared by every card that uses the runner. */
-Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper'], function (PRE, SY, PAPER) {
+Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper', 'ecgpaper/monitor'], function (PRE, SY, PAPER, MON) {
   'use strict';
 
   const PHASE_WORD = { p: 'P wave', qrs: 'QRS', st: 'ST segment', t: 'T wave' };
@@ -6360,6 +6878,12 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
 
     function drawPaper() {
       if (!drawn || !drawn.wrap.isConnected) return;
+      if (drawn.monitor) {
+        const w = Math.max(240, drawn.wrap.clientWidth || 600);
+        MON.draw(drawn.canvas, drawn.strip, drawn.lead, { width: w, height: Math.round(Math.min(220, Math.max(150, w * 0.32))), dpr: Math.min(3, window.devicePixelRatio || 1), theme: api.theme(), t: null, hr: drawn.hr });
+        drawn.canvas.setAttribute('aria-label', 'Monitor strip, lead ' + drawn.lead + ', heart rate shown as ' + drawn.hr + '. The rhythm is hidden until you answer.');
+        return;
+      }
       const lay = PAPER.layout(drawn.strip, 25, 10);
       const w = drawn.wrap.clientWidth || 600;
       const ppm = Math.max(2.8, Math.min(5, (w - 2) / lay.width));
@@ -6370,6 +6894,11 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
       const p = PRE.BY_ID[q.strip.preset];
       const strip = SY.synthesize(Object.assign(JSON.parse(JSON.stringify(p.params)), { seed: q.strip.seed }));
       const canvas = el('canvas', { class: 'quiz-paper', role: 'img' });
+      if (q.view === 'monitor') {
+        const mw = el('div', { class: 'monitor-wrap' }, [canvas]);
+        drawn = { canvas: canvas, wrap: mw, strip: strip, monitor: true, lead: q.lead || 'II', hr: q.hr || '---' };
+        return mw;
+      }
       const wrap = el('div', { class: 'paper-scroll quiz-scroll', tabindex: '0', 'aria-label': 'Twelve-lead ECG for this question. Scroll sideways to see all of it.' }, [canvas]);
       drawn = { canvas: canvas, wrap: wrap, strip: strip };
       return wrap;
@@ -6399,7 +6928,7 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
          total,                      number of questions, or null for a timed run
          next(i) -> question|null,   the ith question (null ends the run)
          timeLimit,                  seconds, for a sprint
-         onAnswer(q, correct) -> reward
+         onAnswer(q, correct, ms) -> reward   (ms: time taken to answer)
          onFinish(results) -> { reward, note }
          actions: [{ text, go, onclick }] on the results screen
          reviewAll,                  list every answer on the results screen, not only misses
@@ -6407,7 +6936,7 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
        } */
     function run(box, opts) {
       const results = [];
-      let i = 0, q = null, answered = false, done = false, deadline = 0, timer = 0, liveTime = null;
+      let i = 0, q = null, answered = false, done = false, deadline = 0, timer = 0, liveTime = null, shownAt = 0;
 
       function left() { return Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); }
       function clock(s) { return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
@@ -6433,6 +6962,7 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
         box.textContent = '';
         liveTime = el('p', { class: 'quiz-progress', text: progressText() });
         box.appendChild(liveTime);
+        if (q.context) box.appendChild(el('p', { class: 'quiz-context', text: q.context }));
         box.appendChild(el('h4', { class: 'quiz-q', text: q.prompt }));
         if (q.strip) { box.appendChild(stripCanvas(q)); drawPaper(); }
         const opts2 = el('div', { class: 'quiz-options', role: 'group', 'aria-label': 'Answers (keys 1 to ' + q.options.length + ')' });
@@ -6448,6 +6978,7 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
           const k = parseInt(e.key, 10);
           if (k >= 1 && k <= q.options.length) { e.preventDefault(); answer(opts2, fb, k - 1); }
         };
+        shownAt = Date.now();
         const first = opts2.querySelector('button');
         if (first && (i > 0 || opts.focusFirst)) first.focus({ preventScroll: i === 0 });
       }
@@ -6456,14 +6987,15 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
         if (answered || done) return;
         answered = true;
         const correct = k === q.answer;
-        results.push({ q: q, choice: k, correct: correct });
+        const ms = Date.now() - shownAt;
+        results.push({ q: q, choice: k, correct: correct, ms: ms });
         Array.prototype.forEach.call(optsEl.children, function (b, n) {
           b.disabled = true;
           if (n === q.answer) b.classList.add('right');
           else if (n === k) b.classList.add('wrong');
           if (n === k) b.setAttribute('aria-pressed', 'true');
         });
-        const reward = opts.onAnswer ? opts.onAnswer(q, correct) : null;
+        const reward = opts.onAnswer ? opts.onAnswer(q, correct, ms) : null;
         fb.textContent = '';
         fb.appendChild(el('p', { class: 'verdict ' + (correct ? 'ok' : 'no'), text: correct ? 'Correct.' : 'Not quite. The answer is: ' + q.options[q.answer] + '.' }));
         const rv = rewardView(reward);
@@ -6499,7 +7031,7 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
           box.appendChild(el('h4', { text: opts.reviewAll ? 'Every answer, with the reason' : 'Worth another look' }));
           box.appendChild(el('ol', { class: 'answer-review' }, list.map(function (r) {
             return el('li', { class: r.correct ? 'ok' : 'no' }, [
-              r.q.kind === 'concept' ? el('p', { class: 'small', text: r.q.prompt }) : null,
+              r.q.kind === 'concept' || r.q.kind === 'code' || r.q.kind === 'read' ? el('p', { class: 'small', text: (r.q.context ? r.q.context + ' ' : '') + r.q.prompt }) : null,
               el('p', {}, [el('strong', { text: (r.correct ? '✓ ' : '✗ ') + r.q.options[r.q.answer] }),
                 r.correct ? '' : el('span', { class: 'small', text: ' (you chose: ' + r.q.options[r.choice] + ')' })]),
               el('details', {}, [el('summary', { text: 'Why' }), el('p', { text: r.q.why }), el('p', { class: 'small', text: whereLine(r.q) })]),
@@ -6524,6 +7056,275 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
   return { create: create, studyLink: studyLink, PHASE_WORD: PHASE_WORD };
 });
 
+// ---- ui/modes.js ----
+/* ui/modes: the extra game modes, as tiles in the "Your progress" card's
+   practice grid. Strip of the day (a systematic read before the diagnosis),
+   Speed read (monitor strips), Mimic hunt, Code Blue, Axis drill and
+   Build-a-strip. Question modes use ui/runner; the axis drill and
+   Build-a-strip have their own controls. Rewards go through ui/progress. */
+Vector.define('ui/modes', ['game/modes', 'game/progress', 'curriculum/presets', 'model/synth', 'ecgpaper/paper'],
+function (MD, PG, PRE, SY, PAPER) {
+  'use strict';
+
+  const SPEED_S = 60, MIMIC_N = 10, AXIS_N = 5;
+
+  /* ctx: { el, runner, box, begin(label, fn), closeBox, theme(), rand, reducedMotion,
+            answer(q, ok, mode, ms), finishSet(set), axisGuess(err), built(score), state(), today(),
+            presetFor(q), refresh() } */
+  function create(ctx) {
+    const el = ctx.el, box = ctx.box;
+    const closeAct = { text: 'Close', onclick: ctx.closeBox };
+    function again(fn) { return { text: 'Go again', go: true, onclick: fn }; }
+
+    // A 12-lead on paper in a scroll box, sized to its box, redrawn on resize.
+    const papers = [];
+    function paper(strip, label) {
+      const canvas = el('canvas', { class: 'quiz-paper', role: 'img', 'aria-label': label });
+      const wrap = el('div', { class: 'paper-scroll quiz-scroll', tabindex: '0', 'aria-label': label + ' Scroll sideways to see all of it.' }, [canvas]);
+      const p = { canvas: canvas, wrap: wrap, strip: strip };
+      papers.push(p);
+      setTimeout(function () { drawOne(p); }, 0);
+      return { wrap: wrap, set: function (s) { p.strip = s; drawOne(p); } };
+    }
+    function drawOne(p) {
+      if (!p.wrap.isConnected) return;
+      const lay = PAPER.layout(p.strip, 25, 10);
+      const w = p.wrap.clientWidth || 600;
+      const ppm = Math.max(2.8, Math.min(5, (w - 2) / lay.width));
+      PAPER.draw(p.canvas, p.strip, { pxPerMm: ppm, dpr: Math.min(3, window.devicePixelRatio || 1), theme: ctx.theme(), speed: 25, gain: 10 });
+    }
+    function redraw() {
+      for (let i = papers.length - 1; i >= 0; i--) { if (!papers[i].wrap.isConnected) papers.splice(i, 1); else drawOne(papers[i]); }
+    }
+
+    // ---------------- strip of the day ----------------
+    function startDaily() {
+      ctx.begin('Strip of the day', function () {
+        const d = MD.stripOfDay(ctx.today());
+        if (!d) { box.textContent = ''; box.appendChild(el('p', { text: 'No strip today: please try again.' })); return null; }
+        const already = ctx.state().daily.last === ctx.today();
+        const qs = d.reads.concat([d.dx]);
+        return ctx.runner.run(box, {
+          label: 'Strip of the day', total: qs.length, focusFirst: true, reviewAll: true, presetFor: ctx.presetFor,
+          next: function (i) { return qs[i] || null; },
+          onAnswer: function (q, ok, ms) { return ctx.answer(q, ok, q.kind === 'read' ? 'read' : 'daily', ms); },
+          onFinish: function (res) {
+            const reads = res.filter(function (r) { return r.q.kind === 'read'; });
+            const readRight = reads.length > 0 && reads.every(function (r) { return r.correct; });
+            const dxRight = res.length && res[res.length - 1].correct;
+            const reward = ctx.finishSet({ mode: 'daily', score: res.filter(function (r) { return r.correct; }).length, of: res.length, dxRight: dxRight, readRight: readRight && dxRight });
+            const note = already ? 'Already done today, so this round earns the usual XP only. A new strip tomorrow.' :
+              (dxRight ? 'Diagnosis right: +20 XP. ' : 'Diagnosis missed. ') + (readRight && dxRight ? 'And a clean systematic read first: +15 XP.' : 'The systematic read bonus needs every step right as well as the diagnosis.') + ' A new strip tomorrow.';
+            return { reward: reward, note: note };
+          },
+          actions: [closeAct]
+        });
+      });
+    }
+
+    // ---------------- speed read ----------------
+    function startSpeed() {
+      ctx.begin('Speed read', function () {
+        const qs = [];
+        return ctx.runner.run(box, {
+          label: 'Speed read', total: null, timeLimit: SPEED_S, focusFirst: true, reviewAll: true, presetFor: ctx.presetFor,
+          next: function (i) { if (!qs[i]) qs[i] = MD.speedQuestion(ctx.rand); return qs[i]; },
+          onAnswer: function (q, ok, ms) { return ctx.answer(q, ok, 'speed', ms); },
+          onFinish: function (res) {
+            const right = res.filter(function (r) { return r.correct; }).length;
+            const before = ctx.state().counts.speedBest;
+            const reward = ctx.finishSet({ mode: 'speed', score: right, of: res.length });
+            return { reward: reward, note: right > before ? 'A new best speed read.' : 'Your best: ' + before + ' right.' };
+          },
+          actions: [again(startSpeed), closeAct]
+        });
+      });
+    }
+
+    // ---------------- mimic hunt ----------------
+    function startMimic() {
+      ctx.begin('Mimic hunt', function () {
+        const qs = [];
+        return ctx.runner.run(box, {
+          label: 'Mimic hunt', total: MIMIC_N, focusFirst: true, presetFor: ctx.presetFor,
+          next: function (i) { if (!qs[i]) qs[i] = MD.mimicQuestion(ctx.rand); return qs[i]; },
+          onAnswer: function (q, ok, ms) { return ctx.answer(q, ok, 'mimic', ms); },
+          onFinish: function (res) {
+            const missedOcc = res.filter(function (r) { return !r.correct && r.q.occlusion; }).length;
+            return { note: missedOcc ? missedOcc + ' occlusion' + (missedOcc > 1 ? 's' : '') + ' called a mimic: in practice those are the misses that cost muscle. When unsure, repeat the ECG and ask.' : 'No occlusion missed.' };
+          },
+          actions: [again(startMimic), closeAct]
+        });
+      });
+    }
+
+    // ---------------- Code Blue ----------------
+    function startCodeMenu() {
+      if (ctx.stop) ctx.stop();
+      box.hidden = false; box.textContent = '';
+      box.appendChild(el('p', { class: 'quiz-progress', text: 'Code Blue · choose a scenario' }));
+      box.appendChild(el('p', { class: 'small', text: 'A resuscitation in steps. The rhythm on the monitor changes as it goes; choose the next action each time. Based on the 2020 AHA adult advanced life support guidance. Invented scenarios, synthetic strips; follow your local protocols.' }));
+      box.appendChild(el('div', { class: 'row code-list' }, MD.SCENARIOS.map(function (sc) {
+        return el('button', { class: 'btn', type: 'button', onclick: function () { startCode(sc.id); }, text: sc.title });
+      }).concat([el('button', { class: 'btn', type: 'button', onclick: ctx.closeBox, text: 'Close' })])));
+      box.querySelector('.code-list .btn').focus({ preventScroll: true });
+    }
+    function startCode(id) {
+      ctx.begin('Code Blue', function () {
+        const sc = MD.codeQuestions(id, ctx.rand);
+        const qs = sc.questions;
+        return ctx.runner.run(box, {
+          label: 'Code Blue: ' + sc.title, total: qs.length, focusFirst: true, reviewAll: true, presetFor: ctx.presetFor,
+          next: function (i) { return qs[i] || null; },
+          onAnswer: function (q, ok, ms) { return ctx.answer(q, ok, 'code', ms); },
+          onFinish: function (res) {
+            const right = res.filter(function (r) { return r.correct; }).length;
+            const reward = ctx.finishSet({ mode: 'code', score: right, of: res.length });
+            return { reward: reward, note: right === res.length ? 'A clean code: every step right (+25 XP).' : 'Review the steps below; each reason follows the 2020 AHA guidance.' };
+          },
+          actions: [{ text: 'Another scenario', go: true, onclick: startCodeMenu }, closeAct]
+        });
+      });
+    }
+
+    // ---------------- axis drill ----------------
+    function startAxis() {
+      ctx.begin('Axis drill', function () {
+        let n = 0, hits = 0;
+        function round() {
+          const tg = MD.axisTarget(ctx.rand);
+          const strip = SY.synthesize(tg.params);
+          box.textContent = '';
+          box.appendChild(el('p', { class: 'quiz-progress', text: 'Axis drill · strip ' + (n + 1) + ' of ' + AXIS_N + ' · ' + hits + ' within 15°' }));
+          box.appendChild(el('h4', { class: 'quiz-q', text: 'Estimate the frontal QRS axis in degrees.' }));
+          box.appendChild(paper(strip, 'Twelve-lead ECG for the axis drill.').wrap);
+          const dial = el('canvas', { class: 'axis-dial', width: 180, height: 180, role: 'img', 'aria-label': 'Your estimate on the hexaxial circle.' });
+          const out = el('output', { class: 'axis-out' });
+          const range = el('input', { type: 'range', min: -180, max: 180, step: 5, value: 60, id: 'axis-guess', 'aria-label': 'Your axis estimate in degrees',
+            oninput: function () { show(); } });
+          const num = el('input', { type: 'number', min: -180, max: 180, step: 1, value: 60, class: 'axis-num', 'aria-label': 'Your axis estimate in degrees (type it)',
+            oninput: function () { const v = Math.max(-180, Math.min(180, +num.value || 0)); range.value = v; show(true); } });
+          const fb = el('div', { class: 'quiz-feedback', 'aria-live': 'polite' });
+          const check = el('button', { class: 'btn go', type: 'button', text: 'Check', onclick: function () {
+            check.disabled = true; range.disabled = true; num.disabled = true;
+            const guess = +range.value;
+            const err = MD.axisError(guess, truthAxis);
+            const r = ctx.axisGuess(err);
+            if (r.hit) hits++;
+            drawDial(guess, truthAxis);
+            fb.textContent = '';
+            fb.appendChild(el('p', { class: 'verdict ' + (r.hit ? 'ok' : 'no'), text: (r.hit ? 'Within 15°. ' : 'Not quite. ') + 'Measured axis ' + Math.round(truthAxis) + '°; you said ' + guess + '° (' + Math.round(Math.abs(err)) + '° off).' }));
+            const rv = ctx.runner.rewardView(r); if (rv) fb.appendChild(rv);
+            fb.appendChild(el('p', { text: 'Lead I says left or right, aVF up or down. Then find the limb lead where the QRS is most nearly equiphasic: the axis is at right angles to it.' }));
+            n++;
+            const nb = el('button', { class: 'btn go', type: 'button', text: n >= AXIS_N ? 'See my results' : 'Next strip', onclick: function () { if (n >= AXIS_N) results(); else round(); } });
+            fb.appendChild(el('div', { class: 'row' }, [nb]));
+            nb.focus({ preventScroll: true });
+          } });
+          const truthAxis = tg.axis;
+          function show(fromNum) { if (!fromNum) num.value = range.value; out.textContent = (range.value > 0 ? '+' : '') + range.value + '°'; drawDial(+range.value, null); }
+          box.appendChild(el('div', { class: 'axis-row' }, [dial, el('div', { class: 'axis-controls' }, [
+            el('label', { for: 'axis-guess', text: 'Your estimate' }), range, el('div', { class: 'row' }, [num, out]), check])]));
+          box.appendChild(fb);
+          function drawDial(g, t) {
+            const c = dial.getContext('2d'), W = 180, R = 70, cx = 90, cy = 90;
+            const dpr = Math.min(3, window.devicePixelRatio || 1);
+            dial.width = W * dpr; dial.height = W * dpr; dial.style.width = W + 'px'; dial.style.height = W + 'px';
+            c.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const cs = getComputedStyle(box);
+            const ink = cs.getPropertyValue('--muted') || '#888', brand = cs.getPropertyValue('--brand') || '#0b5d3b', hl = cs.getPropertyValue('--ph') || '#1463ff';
+            c.clearRect(0, 0, W, W);
+            c.strokeStyle = ink; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, R, 0, 2 * Math.PI); c.stroke();
+            c.font = '11px Inter, system-ui, sans-serif'; c.fillStyle = ink; c.textAlign = 'center'; c.textBaseline = 'middle';
+            [['I', 0], ['II', 60], ['III', 120], ['aVF', 90], ['aVL', -30], ['aVR', -150]].forEach(function (a) {
+              const r = a[1] * Math.PI / 180;
+              c.globalAlpha = 0.35; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + R * Math.cos(r), cy + R * Math.sin(r)); c.stroke(); c.globalAlpha = 1;
+              c.fillText(a[0], cx + (R + 11) * Math.cos(r), cy + (R + 11) * Math.sin(r));
+            });
+            function arrow(deg, col, w) { const r = deg * Math.PI / 180; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + (R - 4) * Math.cos(r), cy + (R - 4) * Math.sin(r)); c.stroke(); }
+            arrow(g, brand.trim(), 3);
+            if (t != null) arrow(t, hl.trim(), 2);
+          }
+          show();
+          range.focus({ preventScroll: true });
+        }
+        function results() {
+          box.textContent = '';
+          box.appendChild(el('p', { class: 'quiz-progress', text: 'Axis drill · results' }));
+          box.appendChild(el('p', { class: 'quiz-score', text: hits + ' / ' + AXIS_N }));
+          box.appendChild(el('p', { text: 'Within 15° counts toward the True north badge: ' + Math.min(10, ctx.state().counts.axis15) + ' of 10 so far.' }));
+          box.appendChild(el('div', { class: 'row' }, [el('button', { class: 'btn go', type: 'button', text: 'Go again', onclick: startAxis }), el('button', { class: 'btn', type: 'button', text: 'Close', onclick: ctx.closeBox })]));
+          box.querySelector('.btn.go').focus({ preventScroll: true });
+        }
+        round();
+        return { stop: function () {} };
+      });
+    }
+
+    // ---------------- build-a-strip ----------------
+    function startBuild() {
+      ctx.begin('Build-a-strip', function () {
+        const tg = MD.buildTarget(ctx.rand);
+        const target = SY.synthesize(Object.assign({}, tg.params, { seed: tg.seed }));
+        const mine = { rate: 72, pr: 160, qrs: 90, qtc: 410, axis: 60 };
+        const mineStrip = function () { return SY.synthesize(Object.assign({}, mine, { seed: tg.seed })); };
+        box.textContent = '';
+        box.appendChild(el('p', { class: 'quiz-progress', text: 'Build-a-strip' }));
+        box.appendChild(el('h4', { class: 'quiz-q', text: 'Reproduce this strip: set the rate, PR, QRS, QTc and axis, then check.' }));
+        box.appendChild(el('p', { class: 'small', text: 'Target' }));
+        box.appendChild(paper(target, 'Target twelve-lead ECG.').wrap);
+        box.appendChild(el('p', { class: 'small', text: 'Yours' }));
+        const minePaper = paper(mineStrip(), 'Your twelve-lead ECG, redrawn as you change the settings.');
+        box.appendChild(minePaper.wrap);
+        let pend = 0;
+        const sliders = el('div', { class: 'build-grid' }, MD.BUILD.map(function (b) {
+          const out = el('output', { text: mine[b.param] + ' ' + b.unit });
+          const r = el('input', { type: 'range', min: b.min, max: b.max, step: b.step, value: mine[b.param], id: 'build-' + b.key, oninput: function () {
+            mine[b.param] = +r.value; out.textContent = r.value + ' ' + b.unit;
+            if (!pend) pend = setTimeout(function () { pend = 0; minePaper.set(mineStrip()); }, ctx.reducedMotion ? 250 : 120);
+          } });
+          return el('div', { class: 'field build-field' }, [el('label', { for: 'build-' + b.key, text: b.label }), r, out]);
+        }));
+        box.appendChild(sliders);
+        const fb = el('div', { class: 'quiz-feedback', 'aria-live': 'polite' });
+        const check = el('button', { class: 'btn go', type: 'button', text: 'Check my strip', onclick: function () {
+          const mt = MD.measureParams(tg.params, tg.seed), mm = MD.measureParams(mine, tg.seed);
+          const sc = MD.buildScore(mt, mm);
+          const r = ctx.built(sc.score);
+          fb.textContent = '';
+          fb.appendChild(el('p', { class: 'verdict ' + (sc.score >= 80 ? 'ok' : 'no'), text: 'Match: ' + sc.score + ' / 100' + (sc.score >= 80 ? '. A match.' : '. 80 or more counts as a match.') }));
+          const rv = ctx.runner.rewardView(r); if (rv) fb.appendChild(rv);
+          const f = function (x, u) { return x == null ? '—' : Math.round(x) + ' ' + u; };
+          fb.appendChild(el('div', { class: 'table-scroll' }, [el('table', { class: 'build-table' }, [
+            el('tr', {}, ['', 'Target (measured)', 'Yours (measured)', 'Score'].map(function (h) { return el('th', { scope: 'col', text: h }); }))
+          ].concat(sc.rows.map(function (row) {
+            return el('tr', {}, [el('th', { scope: 'row', text: row.label }), el('td', { text: f(row.target, row.unit) }), el('td', { text: f(row.mine, row.unit) }), el('td', { text: Math.round(row.score * 100) + '%' })]);
+          })))]));
+          fb.appendChild(el('p', { class: 'small', text: 'Both strips are measured by the app\'s own measurement code; the QTc is Fridericia\'s, the correction the model uses.' }));
+          fb.appendChild(el('div', { class: 'row' }, [el('button', { class: 'btn go', type: 'button', text: 'New target', onclick: startBuild }), el('button', { class: 'btn', type: 'button', text: 'Close', onclick: ctx.closeBox })]));
+        } });
+        box.appendChild(el('div', { class: 'row' }, [check]));
+        box.appendChild(fb);
+        box.querySelector('#build-rate').focus({ preventScroll: true });
+        return { stop: function () { clearTimeout(pend); } };
+      });
+    }
+
+    const tiles = [
+      { id: 'daily', title: 'Strip of the day', text: 'One new strip a day. Read it step by step, then name it: +20 XP, +15 for a clean read.', start: startDaily },
+      { id: 'speed', title: 'Speed read', text: SPEED_S + ' seconds of monitor strips: name the rhythm.', start: startSpeed },
+      { id: 'mimic', title: 'Mimic hunt', text: 'Occlusion MI or mimic? ' + MIMIC_N + ' strips.', start: startMimic },
+      { id: 'code', title: 'Code Blue', text: 'Run a resuscitation as the rhythm changes.', start: startCodeMenu },
+      { id: 'axis', title: 'Axis drill', text: 'Estimate the axis in degrees; within 15° scores.', start: startAxis },
+      { id: 'build', title: 'Build-a-strip', text: 'Set five numbers to reproduce a target ECG.', start: startBuild }
+    ];
+    function dailySub() { return ctx.state().daily.last === ctx.today() ? 'Done today. A new strip tomorrow.' : tiles[0].text; }
+    return { tiles: tiles, redraw: redraw, dailySub: dailySub };
+  }
+
+  return { create: create };
+});
+
 // ---- ui/progress.js ----
 /* ui/progress: the "Your progress" card, and the one place progress is
    recorded. Level and XP, the daily streak, cards due for review, three
@@ -6531,11 +7332,17 @@ Vector.define('ui/runner', ['curriculum/presets', 'model/synth', 'ecgpaper/paper
    and a mastery map of every topic. Everything is kept through the store
    (key "progress"), so it is saved to and loaded from the progress file with
    the rest. */
-Vector.define('ui/progress', ['game/progress', 'game/quiz', 'curriculum/topics', 'model/rhythm', 'ui/runner'],
-function (PG, QZ, TOP, RH, RN) {
+Vector.define('ui/progress', ['game/progress', 'game/quiz', 'curriculum/topics', 'model/rhythm', 'ui/runner', 'ui/modes'],
+function (PG, QZ, TOP, RH, RN, UM) {
   'use strict';
 
   const REVIEW_MAX = 10, MIXED_N = 10, SPRINT_S = 60;
+  const TRACKS = {
+    im: { name: 'Internal medicine', topics: ['stemi', 'potassium', 'af'] },
+    medpeds: { name: 'Med/Peds', topics: ['peds-ages', 'peds-variants', 'potassium'] },
+    em: { name: 'Emergency medicine', topics: ['mimics', 'arrest', 'tca'] }
+  };
+  const AVATAR_COLOURS = ['#0b7a4b', '#1463ff', '#b4442a', '#7a3db8', '#a86b00', '#0f7d8c'];
 
   /* api: { el, store, theme(), go(presetId, seed, focus), reducedMotion, openTopic(id) } */
   function create(api) {
@@ -6551,9 +7358,11 @@ function (PG, QZ, TOP, RH, RN) {
     function change(fn) { const s = state(); const r = fn(s); save(s); refresh(); return r; }
 
     // ---------- recording (used by the lessons, the modes and the calipers) ----------
-    function answer(q, correct, mode) {
-      return change(function (s) { return PG.answer(s, { topic: q.topic, card: q.card || null, correct: correct, mode: mode }, ctx(), today()); });
+    function answer(q, correct, mode, ms) {
+      return change(function (s) { return PG.answer(s, { topic: q.topic, card: q.card || null, correct: correct, mode: mode, ms: ms }, ctx(), today()); });
     }
+    function axisGuess(err) { return change(function (s) { return PG.axisGuess(s, err, ctx(), today()); }); }
+    function built(score) { return change(function (s) { return PG.built(s, score, ctx(), today()); }); }
     function finishSet(set) { return change(function (s) { return PG.finishSet(s, set, ctx(), today()); }); }
     function caliper(score) { return change(function (s) { return PG.caliper(s, score, ctx(), today()); }); }
     function seeWhy() { change(function (s) { return PG.seeWhy(s, ctx(), today()); }); }
@@ -6569,6 +7378,53 @@ function (PG, QZ, TOP, RH, RN) {
     const dueNum = el('span', { class: 'stat-num' });
     const dueText = el('span', { class: 'stat-label' });
 
+    // ---------- profile ----------
+    function profile() { const p = store.get('profile', null); return p && typeof p === 'object' ? p : {}; }
+    const avatar = el('span', { class: 'avatar', 'aria-hidden': 'true' });
+    const who = el('span', { class: 'who' });
+    const recs = el('p', { class: 'small recs' });
+    const pf = { name: null, track: null, pgy: null, colour: null };
+    pf.name = el('input', { type: 'text', id: 'pf-name', maxlength: 40, autocomplete: 'nickname', oninput: saveProfile });
+    pf.track = el('select', { id: 'pf-track', onchange: saveProfile }, [el('option', { value: '', text: 'Choose…' })].concat(Object.keys(TRACKS).map(function (k) { return el('option', { value: k, text: TRACKS[k].name }); })));
+    pf.pgy = el('select', { id: 'pf-pgy', onchange: saveProfile }, [el('option', { value: '', text: '—' })].concat([1, 2, 3, 4, 5].map(function (n) { return el('option', { value: String(n), text: 'PGY-' + n }); })).concat([el('option', { value: 'other', text: 'Other' })]));
+    const colourRow = el('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Avatar colour' }, AVATAR_COLOURS.map(function (c, n) {
+      return el('button', { class: 'swatch', type: 'button', role: 'radio', 'aria-label': 'Colour ' + (n + 1), 'data-colour': c, style: 'background:' + c, onclick: function () { const p = profile(); p.colour = c; store.set('profile', p); showProfile(); } });
+    }));
+    const profileForm = el('details', { class: 'profile-edit' }, [
+      el('summary', { text: 'Edit profile' }),
+      el('div', { class: 'profile-grid' }, [
+        el('div', { class: 'field' }, [el('label', { for: 'pf-name', text: 'Name or nickname' }), pf.name]),
+        el('div', { class: 'field' }, [el('label', { for: 'pf-track', text: 'Track' }), pf.track]),
+        el('div', { class: 'field' }, [el('label', { for: 'pf-pgy', text: 'Year' }), pf.pgy]),
+        el('div', { class: 'field' }, [el('span', { class: 'label', text: 'Avatar colour' }), colourRow])
+      ]),
+      el('p', { class: 'small', text: 'Kept in this browser only, never sent anywhere. Your track picks three topics to start with.' })
+    ]);
+    function saveProfile() {
+      const p = profile();
+      p.name = pf.name.value.trim().slice(0, 40); p.track = pf.track.value; p.pgy = pf.pgy.value;
+      store.set('profile', p); showProfile(true);
+    }
+    function showProfile(fromForm) {
+      const p = profile();
+      const colour = AVATAR_COLOURS.indexOf(p.colour) >= 0 ? p.colour : AVATAR_COLOURS[0];
+      avatar.textContent = (p.name || '?').trim().charAt(0).toUpperCase() || '?';
+      avatar.style.background = colour;
+      who.textContent = (p.name || 'Your profile') + (p.track && TRACKS[p.track] ? ' · ' + TRACKS[p.track].name : '') + (p.pgy ? ' · ' + (p.pgy === 'other' ? 'other' : 'PGY-' + p.pgy) : '');
+      Array.prototype.forEach.call(colourRow.children, function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-colour') === colour)); });
+      if (!fromForm) { pf.name.value = p.name || ''; pf.track.value = p.track || ''; pf.pgy.value = p.pgy || ''; }
+      recs.textContent = '';
+      const tr = TRACKS[p.track];
+      if (tr) {
+        recs.appendChild(document.createTextNode('Suggested for ' + tr.name + ': '));
+        tr.topics.forEach(function (id, n) {
+          const t = TOP.BY_ID[id]; if (!t) return;
+          if (n) recs.appendChild(document.createTextNode(', '));
+          recs.appendChild(el('button', { class: 'link-btn', type: 'button', text: t.title, onclick: function () { api.openTopic(id); } }));
+        });
+      } else recs.textContent = 'Choose your track under Edit profile for three topics to start with.';
+    }
+
     const modeBtns = {};
     function modeTile(id, title, text, fn) {
       const sub = el('span', { class: 'mode-sub', text: text });
@@ -6581,6 +7437,13 @@ function (PG, QZ, TOP, RH, RN) {
       modeTile('mixed', 'Mixed practice', MIXED_N + ' questions from every tier; weaker topics come up more often.', startMixed)
     ]);
     const box = el('div', { class: 'quiz practice', 'aria-live': 'polite', hidden: true });
+    const gameModes = UM.create({
+      el: el, runner: runner, box: box, theme: api.theme, rand: rand, reducedMotion: api.reducedMotion,
+      begin: function (l, f) { begin(l, f); }, closeBox: function () { closeBox(); }, stop: function () { if (active) active.stop(); active = null; },
+      answer: answer, finishSet: finishSet, axisGuess: axisGuess, built: built, state: state, today: today,
+      presetFor: function (q) { return presetFor(q); }
+    });
+    gameModes.tiles.forEach(function (t) { modes.appendChild(modeTile(t.id, t.title, t.text, t.start)); });
     const badgeGrid = el('ul', { class: 'badge-grid' });
     const badgeSum = el('summary');
     const mapWrap = el('div', { class: 'mastery' });
@@ -6590,6 +7453,8 @@ function (PG, QZ, TOP, RH, RN) {
         el('h2', { id: 'progress-title', text: 'Your progress' }),
         el('p', { class: 'small', text: 'XP, a daily streak and spaced review: cards you miss come back tomorrow, cards you know come back later. Kept in this browser only; save it to a file at the foot of the page.' })
       ]),
+      el('div', { class: 'profile' }, [avatar, el('div', { class: 'profile-meta' }, [who, recs])]),
+      profileForm,
       el('div', { class: 'stats' }, [
         el('div', { class: 'stat level' }, [lvlNum, el('span', { class: 'lvl-meta' }, [lvlTitle, xpBar, xpText])]),
         el('div', { class: 'stat' }, [streakNum, streakText]),
@@ -6615,10 +7480,12 @@ function (PG, QZ, TOP, RH, RN) {
       xpText.textContent = s.xp + ' XP · ' + (L.next - s.xp) + ' to level ' + (L.level + 1);
       const st = PG.currentStreak(s, t);
       streakNum.textContent = String(st);
-      streakText.textContent = (st === 1 ? 'day' : 'days') + ' in a row' + (s.days.last === t ? ' (today done)' : st ? ' (practise today to keep it)' : '') + (s.days.best > st ? ' · best ' + s.days.best : '');
+      streakText.textContent = (st === 1 ? 'day' : 'days') + ' in a row' + (s.days.last === t ? ' (today done)' : st ? ' (practise today to keep it)' : '') + (s.days.best > st ? ' · best ' + s.days.best : '') + (st ? (PG.freezeAvailable(s, t) ? ' · freeze ready' : ' · freeze used') : '');
+      streakText.title = 'One streak freeze a week: a single missed day does not break the streak.';
       const due = PG.dueCards(s, t).length;
       dueNum.textContent = String(due);
       dueText.textContent = (due === 1 ? 'card' : 'cards') + ' due for review';
+      if (modeBtns.daily) modeBtns.daily.sub.textContent = gameModes.dailySub();
       modeBtns.review.sub.textContent = due ? 'Up to ' + REVIEW_MAX + ' of your ' + due + ' due cards, oldest first.' : Object.keys(s.cards).length ? 'Nothing due today. Cards come back when they are due.' : 'Cards join your review once you answer them anywhere.';
 
       // Badges
@@ -6680,7 +7547,7 @@ function (PG, QZ, TOP, RH, RN) {
         return runner.run(box, {
           label: 'Daily review', total: qs.length, focusFirst: true, presetFor: presetFor,
           next: function (i) { return qs[i] || null; },
-          onAnswer: function (q, ok) { return answer(q, ok, 'review'); },
+          onAnswer: function (q, ok, ms) { return answer(q, ok, 'review', ms); },
           onFinish: function (res) {
             const left = PG.dueCards(state(), today()).length;
             return { note: 'Right answers come back in a few days, then weeks; misses come back tomorrow. ' + (left ? left + ' still due.' : 'Nothing else due today.') };
@@ -6695,7 +7562,7 @@ function (PG, QZ, TOP, RH, RN) {
         return runner.run(box, {
           label: 'Sprint', total: null, timeLimit: SPRINT_S, focusFirst: true, reviewAll: true, presetFor: presetFor,
           next: function (i) { if (!qs[i]) qs[i] = QZ.sprintQuestion(rand); return qs[i]; },
-          onAnswer: function (q, ok) { return answer(q, ok, 'sprint'); },
+          onAnswer: function (q, ok, ms) { return answer(q, ok, 'sprint', ms); },
           onFinish: function (res) {
             const right = res.filter(function (r) { return r.correct; }).length;
             const before = state().counts.sprintBest;
@@ -6714,15 +7581,16 @@ function (PG, QZ, TOP, RH, RN) {
         return runner.run(box, {
           label: 'Mixed practice', total: MIXED_N, focusFirst: true, presetFor: presetFor,
           next: function (i) { if (!qs[i]) qs[i] = QZ.mixedQuestion(rand, weight); return qs[i]; },
-          onAnswer: function (q, ok) { return answer(q, ok, 'mixed'); },
+          onAnswer: function (q, ok, ms) { return answer(q, ok, 'mixed', ms); },
           actions: [again(startMixed), closeAct]
         });
       });
     }
 
+    showProfile();
     refresh();
     return {
-      card: card, refresh: refresh, redraw: runner.redraw,
+      card: card, refresh: function () { showProfile(); refresh(); }, redraw: function () { runner.redraw(); gameModes.redraw(); },
       answer: answer, finishSet: finishSet, caliper: caliper, seeWhy: seeWhy, rewardView: runner.rewardView
     };
   }
@@ -6884,7 +7752,7 @@ function (TOP, PRE, CR, QZ, RH, RN) {
           label: 'Challenge', total: quiz.length,
           next: function (i) { return quiz[i] || null; },
           presetFor: function () { return t.presets[0]; },
-          onAnswer: function (q, ok) { return api.progress ? api.progress.answer(q, ok, 'lesson') : null; },
+          onAnswer: function (q, ok, ms) { return api.progress ? api.progress.answer(q, ok, 'lesson', ms) : null; },
           onFinish: function (res) {
             const score = res.filter(function (r) { return r.correct; }).length;
             const b = best(), prev = b[t.id];
@@ -6927,8 +7795,8 @@ function (TOP, PRE, CR, QZ, RH, RN) {
 Vector.define('ui/app', ['model/physiology', 'model/synth', 'model/measure', 'model/geometry', 'criteria', 'curriculum/presets',
   'ecgpaper/paper', 'ecgpaper/calipers', 'game/challenges', 'storage/store', 'model/rhythm',
   'vectorview/math', 'vectorview/view3d', 'vectorview/planes', 'vectorview/trace', 'vectorview/draw',
-  'heart/scene', 'heart/activation', 'ui/curriculum', 'game/quiz', 'ui/runner', 'ui/progress'],
-function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC, CU, QZ, RN, UP) {
+  'heart/scene', 'heart/activation', 'ui/curriculum', 'game/quiz', 'ui/runner', 'ui/progress', 'ecgpaper/monitor', 'game/modes'],
+function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC, CU, QZ, RN, UP, MON, MD) {
   'use strict';
 
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -7215,6 +8083,59 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       if (seg) { selectLead(seg.lead); openLead(seg.lead); }
     });
 
+    // ---------- monitor mode ----------
+    const monCanvas = el('canvas', { class: 'monitor-canvas', role: 'img' });
+    const monWrap = el('div', { class: 'monitor-wrap' }, [monCanvas]);
+    const monLead = el('select', { id: 'mon-lead', onchange: function () { store.set('monLead', monLead.value); drawMonitor(); } },
+      ['II', 'V1', 'V5'].map(function (k) { return el('option', { value: k, text: 'Lead ' + k }); }));
+    monLead.value = store.get('monLead', 'II');
+    const monAlarms = el('ul', { class: 'alarm-list', 'aria-live': 'polite' });
+    const monPlay = el('button', { class: 'btn', type: 'button', onclick: function () { monRunning = !monRunning; store.set('monPaused', !monRunning); monStart(); } });
+    main.appendChild(el('section', { class: 'card monitor-card', 'aria-labelledby': 'mon-title' }, [
+      el('div', { class: 'vv-head' }, [
+        el('h2', { id: 'mon-title', text: 'Monitor' }),
+        el('p', { class: 'vv-intro', text: 'The same strip as one lead on a telemetry monitor, swept left to right, with the alarms a bedside monitor would raise for it. On the ward this is often all you see first.' })
+      ]),
+      monWrap,
+      el('div', { class: 'row' }, [field('Lead', monLead), monPlay]),
+      monAlarms,
+      el('p', { class: 'small', text: 'Alarm limits here are common defaults (heart rate under ' + MD.ALARM_LIMITS.low + ' or over ' + MD.ALARM_LIMITS.high + ', a pause over ' + MD.ALARM_LIMITS.pause + ' s, QTc over ' + MD.ALARM_LIMITS.qtc + ' ms). Units set their own; the AHA practice standards (Sandau 2017) explain how. Clinician review pending.' })
+    ]));
+    let monRunning = !reducedMotion && !store.get('monPaused', false), monRaf = 0, monT0 = 0, monVisible = false, monAlarm = null, monHr = '---';
+    function monSize() { const w = Math.max(240, monWrap.clientWidth || 600); return { w: w, h: Math.round(Math.min(240, Math.max(150, w * 0.3))) }; }
+    function drawMonitor(t) {
+      if (!S.strip) return;
+      const z = monSize();
+      MON.draw(monCanvas, S.strip, monLead.value, { width: z.w, height: z.h, dpr: Math.min(3, window.devicePixelRatio || 1), theme: theme, window: Math.min(S.strip.duration, z.w < 420 ? 5 : 8), t: t == null ? null : t, hr: monHr, alarm: monAlarm });
+    }
+    function updateMonitor() {
+      if (!S.strip) return;
+      const list = MD.alarms(S.strip, S.m);
+      monHr = MD.hrText(S.m);
+      monAlarm = list[0] || null;
+      monAlarms.textContent = '';
+      if (!list.length) monAlarms.appendChild(el('li', { class: 'alarm none', text: 'No alarm for this strip.' }));
+      list.forEach(function (a) { monAlarms.appendChild(el('li', { class: 'alarm ' + a.level }, [el('strong', { text: a.text }), ' · ' + a.level + ' · ' + a.why])); });
+      monCanvas.setAttribute('aria-label', 'Monitor, lead ' + monLead.value + ', heart rate ' + monHr + '. ' + (list.length ? 'Alarms: ' + list.map(function (a) { return a.text; }).join(', ') + '.' : 'No alarm.'));
+      drawMonitor(monRunning && monVisible ? (performance.now() - monT0) / 1000 : null);
+    }
+    function monTick(now) {
+      monRaf = 0;
+      if (!monRunning || !monVisible || document.hidden) return;
+      drawMonitor((now - monT0) / 1000);
+      monRaf = requestAnimationFrame(monTick);
+    }
+    function monStart() {
+      monPlay.textContent = monRunning ? 'Pause sweep' : 'Play sweep';
+      monPlay.setAttribute('aria-pressed', String(!monRunning));
+      if (monRunning && monVisible && !monRaf) { monT0 = performance.now(); monRaf = requestAnimationFrame(monTick); }
+      if (!monRunning) { if (monRaf) cancelAnimationFrame(monRaf); monRaf = 0; drawMonitor(null); }
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { monVisible = es[es.length - 1].isIntersecting; monStart(); }, { threshold: 0.05 }).observe(monWrap);
+    } else { monVisible = true; }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) monStart(); });
+
     // Challenge
     const chPrompt = el('p', { class: 'challenge-prompt', text: 'Measure an interval or a wave on a fresh strip and get a score. Your answer is graded against the app’s own measurement of the tracing on screen.' });
     const chResult = el('div', { class: 'challenge-result', 'aria-live': 'polite' });
@@ -7353,6 +8274,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       prepVV();
       redraw();
       updateText();
+      updateMonitor();
     }
 
     function pxPerMm() {
@@ -7438,6 +8360,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       redraw();
       learn.redraw();
       prog.redraw();
+      updateMonitor();
     }
 
     // A lesson asks to show a strip: load it, and if it names a lead and a phase,
@@ -7794,7 +8717,8 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     // Plays by itself unless the person asked for reduced motion or paused it last time.
     setPlaying(!reducedMotion && !store.get('vvPaused', false), false);
     let rt = 0;
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); else renderVV(); learn.redraw(); prog.redraw(); }, 120); });
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); else renderVV(); learn.redraw(); prog.redraw(); if (!monRunning) drawMonitor(null); }, 120); });
+    monStart();
   }
 
   return { start: start };

@@ -151,7 +151,7 @@ function (TOP, PRE, CR, QZ, RH, RN) {
           label: 'Challenge', total: quiz.length,
           next: function (i) { return quiz[i] || null; },
           presetFor: function () { return t.presets[0]; },
-          onAnswer: function (q, ok) { return api.progress ? api.progress.answer(q, ok, 'lesson') : null; },
+          onAnswer: function (q, ok, ms) { return api.progress ? api.progress.answer(q, ok, 'lesson', ms) : null; },
           onFinish: function (res) {
             const score = res.filter(function (r) { return r.correct; }).length;
             const b = best(), prev = b[t.id];

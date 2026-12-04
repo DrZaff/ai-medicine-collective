@@ -10,17 +10,24 @@
 Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
   'use strict';
 
-  const XP = { right: 10, tried: 2, perfect: 25, streakDay: 10, caliperPer: 10 };
+  /* XP: 10 for a right answer, plus 2 for each tier above the first (harder
+     material is worth more) and 3 for a quick answer (under 8 seconds); 2 for
+     a wrong one. Strip of the day pays a bonus, and more for a correct
+     systematic read before the diagnosis. */
+  const XP = { right: 10, tried: 2, perfect: 25, streakDay: 10, caliperPer: 10, perTier: 2, quick: 3, quickMs: 8000,
+    daily: 20, readBonus: 15, build: 30, code: 25, axisHit: 5 };
   const Q_RIGHT = 4, Q_WRONG = 2;
 
   function blank() {
     return { v: 1, xp: 0, days: { last: null, streak: 0, best: 0 }, cards: {}, topics: {}, badges: {},
-      counts: { answers: 0, right: 0, seeWhy: 0, reviews: 0, perfect: 0, sprintBest: 0, caliperBest: 0 } };
+      counts: { answers: 0, right: 0, seeWhy: 0, reviews: 0, perfect: 0, sprintBest: 0, caliperBest: 0,
+        axis15: 0, mimicRight: 0, codesClean: 0, builds: 0, dailyDone: 0, cleanReads: 0, speedBest: 0 },
+      daily: { last: null } };
   }
   function normalise(s) {
     const b = blank();
     if (!s || typeof s !== 'object' || s.v !== 1) return b;
-    ['days', 'counts'].forEach(function (k) { s[k] = Object.assign({}, b[k], s[k] || {}); });
+    ['days', 'counts', 'daily'].forEach(function (k) { s[k] = Object.assign({}, b[k], s[k] || {}); });
     ['cards', 'topics', 'badges'].forEach(function (k) { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
     if (!(s.xp >= 0)) s.xp = 0;
     return s;
@@ -36,7 +43,7 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
   // ---------- levels ----------
   // Reaching level L+1 takes 50·L·(L+1) XP in all: 100, 300, 600, 1000 ...
   function xpForLevel(level) { return 50 * (level - 1) * level; }
-  const TITLES = [[1, 'Student'], [3, 'Intern'], [5, 'Resident'], [8, 'Senior resident'], [12, 'Fellow'], [16, 'Attending'], [20, 'Electrophysiologist']];
+  const TITLES = [[1, 'Intern'], [4, 'Senior resident'], [8, 'Chief resident'], [13, 'Attending'], [20, 'Electrophysiologist']];
   function levelFor(xp) {
     let L = 1;
     while (xpForLevel(L + 1) <= xp) L++;
@@ -47,21 +54,35 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
   }
 
   // ---------- streak ----------
+  /* One streak freeze a week: a single missed day is forgiven if no freeze
+     was used in the seven days before it. */
+  function freezeReady(s, missedDay) {
+    const f = s.days.freeze;
+    return !f || daysBetween(f, missedDay) >= 7;
+  }
   function touchDay(s, today) {
     const d = s.days;
     if (d.last === today) return { streak: d.streak, extended: false };
-    d.streak = d.last && daysBetween(d.last, today) === 1 ? d.streak + 1 : 1;
+    const gap = d.last ? daysBetween(d.last, today) : null;
+    let froze = false;
+    if (gap === 1) d.streak++;
+    else if (gap === 2 && d.streak > 0 && freezeReady(s, addDays(d.last, 1))) { d.streak++; d.freeze = addDays(d.last, 1); froze = true; }
+    else d.streak = 1;
     d.last = today;
     d.best = Math.max(d.best, d.streak);
-    return { streak: d.streak, extended: true };
+    return { streak: d.streak, extended: true, froze: froze };
   }
-  // The streak shown today: it only breaks once a whole day has been missed.
+  // The streak shown today: it breaks once a whole day is missed, unless the weekly freeze covers it.
   function currentStreak(s, today) {
     const d = s.days;
     if (!d.last) return 0;
     const gap = daysBetween(d.last, today);
-    return gap <= 1 ? d.streak : 0;
+    if (gap <= 1) return d.streak;
+    if (gap === 2 && freezeReady(s, addDays(d.last, 1))) return d.streak;
+    return 0;
   }
+  // Is the weekly freeze available today (for the progress card)?
+  function freezeAvailable(s, today) { return freezeReady(s, today); }
 
   // ---------- SM-2 ----------
   function sm2(card, q, today) {
@@ -129,7 +150,13 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
     { id: 'caliper90', title: 'Steady hands', text: 'Score 90 or more in a caliper challenge.', test: function (s) { return s.counts.caliperBest >= 90; } },
     { id: 'curious', title: 'Asks why', text: 'Open "See why in the vector view" 10 times.', test: function (s) { return s.counts.seeWhy >= 10; } },
     { id: 'reviewer', title: 'Spaced out', text: 'Answer 20 review cards.', test: function (s) { return s.counts.reviews >= 20; } },
-    { id: 'code', title: 'Code ready', text: 'Full marks on the cardiac arrest rhythms topic.', test: function (s, c) { const b = (c.topicBest || {}).arrest; return !!b && b.score === b.of; } }
+    { id: 'code', title: 'Code ready', text: 'Full marks on the cardiac arrest rhythms topic.', test: function (s, c) { const b = (c.topicBest || {}).arrest; return !!b && b.score === b.of; } },
+    { id: 'axis15', title: 'True north', text: 'Name the axis within 15 degrees ten times in the axis drill.', test: function (s) { return s.counts.axis15 >= 10; } },
+    { id: 'mimic', title: 'Mimic hunter', text: 'Tell occlusion from mimic right 25 times in Mimic hunt.', test: function (s) { return s.counts.mimicRight >= 25; } },
+    { id: 'codeblue', title: 'Runs a clean code', text: 'Finish a Code Blue scenario with every step right.', test: function (s) { return s.counts.codesClean >= 1; } },
+    { id: 'builder', title: 'Strip builder', text: 'Match five target strips in Build-a-strip.', test: function (s) { return s.counts.builds >= 5; } },
+    { id: 'systematic', title: 'Systematic', text: 'Make a correct systematic read before the diagnosis on 7 strips of the day.', test: function (s) { return s.counts.cleanReads >= 7; } },
+    { id: 'monitor', title: 'Telemetry pro', text: 'Get 12 right in one 60-second speed read of monitor strips.', test: function (s) { return s.counts.speedBest >= 12; } }
   ];
   function checkBadges(s, ctx, today) {
     const got = [];
@@ -146,10 +173,17 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
     return { xp: xp, total: s.xp, levelUp: L1 > L0 ? levelFor(s.xp) : null, badges: checkBadges(s, ctx, today) };
   }
 
-  /* One answer. ev: { topic, card (or null), correct, mode: 'lesson'|'review'|'sprint'|'mixed' } */
+  // XP for one answer: harder tiers and quick answers earn more.
+  function answerXp(ev) {
+    if (!ev.correct) return XP.tried;
+    const t = ev.topic && TOP.BY_ID[ev.topic] ? TOP.BY_ID[ev.topic].tier : 1;
+    return XP.right + XP.perTier * (t - 1) + (ev.ms != null && ev.ms < XP.quickMs ? XP.quick : 0);
+  }
+  /* One answer. ev: { topic, card (or null), correct, mode: 'lesson'|'review'|'sprint'|'mixed'|..., ms } */
   function answer(s, ev, ctx, today) {
     const before = s.xp;
-    let xp = ev.correct ? XP.right : XP.tried;
+    let xp = answerXp(ev);
+    if (ev.mode === 'mimic' && ev.correct) s.counts.mimicRight++;
     const day = touchDay(s, today);
     if (day.extended && day.streak >= 2) xp += XP.streakDay;
     s.counts.answers++;
@@ -171,7 +205,31 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
     let xp = 0;
     if (set.mode === 'lesson' && set.of >= 5 && set.score === set.of) { s.counts.perfect++; xp += XP.perfect; }
     if (set.mode === 'sprint') s.counts.sprintBest = Math.max(s.counts.sprintBest, set.score);
+    if (set.mode === 'speed') s.counts.speedBest = Math.max(s.counts.speedBest, set.score);
+    if (set.mode === 'code' && set.of > 0) { if (set.score === set.of) { s.counts.codesClean++; xp += XP.code; } }
+    if (set.mode === 'daily' && s.daily.last !== today) {
+      s.daily.last = today; s.counts.dailyDone++;
+      if (set.dxRight) xp += XP.daily;
+      if (set.readRight) { s.counts.cleanReads++; xp += XP.readBonus; }
+    }
     return gain(s, xp, ctx, today, before);
+  }
+  /* The axis drill: an estimate within 15 degrees counts toward the badge. */
+  function axisGuess(s, errDeg, ctx, today) {
+    const before = s.xp;
+    touchDay(s, today);
+    const hit = Math.abs(errDeg) <= 15;
+    if (hit) s.counts.axis15++;
+    const r = gain(s, hit ? XP.axisHit + (Math.abs(errDeg) <= 5 ? XP.axisHit : 0) : 1, ctx, today, before);
+    r.hit = hit;
+    return r;
+  }
+  /* Build-a-strip: score 0-100 from how close each measured number came. */
+  function built(s, score, ctx, today) {
+    const before = s.xp;
+    touchDay(s, today);
+    if (score >= 80) s.counts.builds++;
+    return gain(s, Math.round(XP.build * score / 100), ctx, today, before);
   }
   function caliper(s, score, ctx, today) {
     const before = s.xp;
@@ -189,6 +247,7 @@ Vector.define('game/progress', ['curriculum/topics'], function (TOP) {
     dayKey: dayKey, addDays: addDays, daysBetween: daysBetween,
     levelFor: levelFor, xpForLevel: xpForLevel, touchDay: touchDay, currentStreak: currentStreak,
     sm2: sm2, dueCards: dueCards, topicOfCard: topicOfCard, mastery: mastery, masteryBand: masteryBand,
-    checkBadges: checkBadges, answer: answer, finishSet: finishSet, caliper: caliper, seeWhy: seeWhy
+    checkBadges: checkBadges, answer: answer, answerXp: answerXp, finishSet: finishSet, caliper: caliper, seeWhy: seeWhy,
+    axisGuess: axisGuess, built: built, freezeAvailable: freezeAvailable, TITLES: TITLES
   };
 });

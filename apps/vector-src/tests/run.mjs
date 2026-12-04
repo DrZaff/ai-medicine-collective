@@ -399,7 +399,7 @@ test('Progress: level curve (100, 300, 600 XP) and titles', () => {
   assert(PG.levelFor(299).level === 2 && PG.levelFor(300).level === 3 && PG.levelFor(600).level === 4, 'levels 3 and 4');
   const L = PG.levelFor(150);
   assert(L.into === 50 && L.need === 200 && L.next === 300, 'progress within a level');
-  assert(PG.levelFor(0).title === 'Student' && PG.levelFor(xpAt(5)).title === 'Resident', 'titles');
+  assert(PG.levelFor(0).title === 'Intern' && PG.levelFor(xpAt(4)).title === 'Senior resident' && PG.levelFor(xpAt(8)).title === 'Chief resident' && PG.levelFor(xpAt(13)).title === 'Attending' && PG.levelFor(xpAt(20)).title === 'Electrophysiologist', 'the ladder: Intern to Electrophysiologist');
   function xpAt(l) { return PG.xpForLevel(l); }
 });
 test('Progress: streak counts calendar days, across month and year ends', () => {
@@ -407,8 +407,12 @@ test('Progress: streak counts calendar days, across month and year ends', () => 
   assert(PG.touchDay(s, '2026-11-30').streak === 1, 'first day');
   assert(PG.touchDay(s, '2026-11-30').extended === false, 'same day twice');
   assert(PG.touchDay(s, '2026-12-01').streak === 2, 'month end');
-  assert(PG.currentStreak(s, '2026-12-02') === 2 && PG.currentStreak(s, '2026-12-03') === 0, 'breaks after a missed day');
-  assert(PG.touchDay(s, '2026-12-03').streak === 1 && s.days.best === 2, 'gap resets, best kept');
+  assert(PG.currentStreak(s, '2026-12-02') === 2 && PG.currentStreak(s, '2026-12-03') === 2 && PG.currentStreak(s, '2026-12-04') === 0, 'one missed day is covered by the freeze, two are not');
+  const fz = PG.touchDay(s, '2026-12-03');
+  assert(fz.streak === 3 && fz.froze && s.days.freeze === '2026-12-02', 'the weekly freeze covers one missed day');
+  assert(PG.touchDay(s, '2026-12-05').streak === 1 && s.days.best === 3, 'a second miss within the week resets; best kept');
+  PG.touchDay(s, '2026-12-06'); PG.touchDay(s, '2026-12-07'); PG.touchDay(s, '2026-12-08');
+  assert(PG.touchDay(s, '2026-12-10').streak === 5, 'a freeze is ready again 7 days after the last');
   const y = PG.blank(); PG.touchDay(y, '2026-12-31');
   assert(PG.touchDay(y, '2027-01-01').streak === 2, 'year end');
   assert(PG.daysBetween('2028-02-28', '2028-03-01') === 2, 'leap year');
@@ -427,11 +431,11 @@ test('Progress: due cards, oldest first; XP, badges and mastery from answers', (
   const s = PG.blank();
   const ctx = { topicBest: {} };
   let r = PG.answer(s, { topic: 'af', card: 'dx:af:af', correct: true, mode: 'lesson' }, ctx, '2026-12-01');
-  assert(r.xp === 10 && r.badges.some((b) => b.id === 'first'), 'first right answer: 10 XP and the First beat badge');
+  assert(r.xp === 12 && r.badges.some((b) => b.id === 'first'), 'first right answer (Tier 2): 12 XP and the First beat badge');
   r = PG.answer(s, { topic: 'af', card: 'c:af:0', correct: false, mode: 'lesson' }, ctx, '2026-12-01');
   assert(r.xp === 2 && !r.badges.length, 'a miss earns 2 XP');
   r = PG.answer(s, { topic: 'af', card: 'c:af:1', correct: true, mode: 'review' }, ctx, '2026-12-02');
-  assert(r.xp === 20 && r.streak === 2, 'next day: 10 + 10 for the streak');
+  assert(r.xp === 22 && r.streak === 2, 'next day: 12 + 10 for the streak');
   assert(PG.dueCards(s, '2026-12-01').length === 0, 'nothing due on the day answered');
   assert(PG.dueCards(s, '2026-12-02').join() === 'c:af:0,dx:af:af', 'due the next day; on the same day the harder card (lower ease) first: ' + PG.dueCards(s, '2026-12-02').join());
   s.cards['dx:af:af'].due = '2026-11-20';
@@ -524,6 +528,83 @@ test('STEMI mimics do not meet the STEMI rules they imitate', () => {
   fails('normal', 'brugada.type1');
   fails('rbbb', 'arvc.t');
   fails('normal', 'peri.pr');
+});
+
+test('Progress: XP scales with tier and speed; daily, axis and build rewards', () => {
+  assert(PG.answerXp({ topic: 'systematic-read', correct: true }) === 10, 'tier 1: 10');
+  assert(PG.answerXp({ topic: 'brugada', correct: true }) === 18, 'tier 5: 18');
+  assert(PG.answerXp({ topic: 'brugada', correct: true, ms: 3000 }) === 21, 'quick: +3');
+  assert(PG.answerXp({ topic: 'brugada', correct: false, ms: 3000 }) === 2, 'a miss: 2');
+  const s = PG.blank(), ctx = { topicBest: {} };
+  let r = PG.finishSet(s, { mode: 'daily', score: 5, of: 5, dxRight: true, readRight: true }, ctx, '2026-12-04');
+  assert(r.xp === 35 && s.counts.cleanReads === 1, 'strip of the day: 20 + 15 for the systematic read');
+  r = PG.finishSet(s, { mode: 'daily', score: 5, of: 5, dxRight: true, readRight: true }, ctx, '2026-12-04');
+  assert(r.xp === 0, 'only once a day');
+  for (let k = 0; k < 10; k++) PG.axisGuess(s, k % 2 ? 14 : -9, ctx, '2026-12-04');
+  assert(s.counts.axis15 === 10 && s.badges.axis15, 'ten estimates within 15 degrees earn True north');
+  assert(!PG.axisGuess(s, 16, ctx, '2026-12-04').hit, '16 degrees off is a miss');
+  r = PG.built(s, 85, ctx, '2026-12-04');
+  assert(r.xp === 26 && s.counts.builds === 1, 'build-a-strip: XP in proportion, 80+ counts');
+});
+
+// ---------- phase 6: game modes ----------
+const MD = V.require('game/modes');
+test('Modes: strip of the day is the same all day, and its read steps match the strip', () => {
+  const a = MD.stripOfDay('2026-12-04'), b = MD.stripOfDay('2026-12-04'), c = MD.stripOfDay('2026-12-05');
+  assert(a && a.preset === b.preset && a.seed === b.seed, 'repeatable for a date');
+  assert(a.preset !== c.preset || a.seed !== c.seed, 'changes the next day');
+  assert(a.dx && a.dx.options[a.dx.answer] && a.reads.length >= 1, 'read steps and a diagnosis');
+  for (let d = 1; d <= 20; d++) {
+    const x = MD.stripOfDay('2027-01-' + String(d).padStart(2, '0'));
+    assert(x, 'a strip every day');
+    const m = M.measure(S.synthesize(Object.assign({}, PRE.BY_ID[x.preset].params, { seed: x.seed })));
+    x.reads.forEach((q) => {
+      const ans = q.options[q.answer];
+      if (/^Under 60/.test(ans)) assert(m.rate < 60, 'rate band'); if (/^Over 100/.test(ans)) assert(m.rate > 100, 'rate band');
+      if (/^Wide/.test(ans)) assert(m.qrs >= 120, 'wide'); if (/^Narrow/.test(ans)) assert(m.qrs < 120, 'narrow');
+    });
+  }
+});
+test('Modes: speed read, mimic hunt and Code Blue build sound questions', () => {
+  const rand = rngOf(99);
+  for (let k = 0; k < 8; k++) {
+    const q = MD.speedQuestion(rand);
+    assert(q && q.view === 'monitor' && MD.MONITOR_PRESETS.includes(q.strip.preset) && new Set(q.options).size === q.options.length, 'speed question');
+    const mq = MD.mimicQuestion(rand);
+    assert(mq && mq.options.length === 2 && (mq.occlusion ? MD.OCCLUSION : MD.MIMICS).includes(mq.strip.preset), 'mimic question');
+  }
+  assert(!MD.OCCLUSION.some((p) => MD.MIMICS.includes(p)), 'no preset is both occlusion and mimic');
+  MD.SCENARIOS.forEach((sc) => {
+    const r = MD.codeQuestions(sc.id, rngOf(sc.id.length));
+    assert(r.questions.length === sc.steps.length, sc.id + ': every step has a valid strip');
+    r.questions.forEach((q, i) => assert(q.options[q.answer] === sc.steps[i].options[0] && q.context, sc.id + ': answer and context'));
+  });
+});
+test('Modes: build-a-strip scores 100 for the target itself and less when off; axis error wraps', () => {
+  const t = MD.buildTarget(rngOf(5));
+  const mt = MD.measureParams(t.params, t.seed);
+  assert(MD.buildScore(mt, mt).score === 100, 'perfect match');
+  const off = MD.measureParams(Object.assign({}, t.params, { rate: t.params.rate + 30, qrs: t.params.qrs + 40 }), t.seed);
+  const sc = MD.buildScore(mt, off);
+  assert(sc.score < 70 && sc.rows.find((r) => r.key === 'rate').score === 0, 'off by a lot scores low: ' + sc.score);
+  assert(MD.axisError(170, -175) === -15 && MD.axisError(-170, 175) === 15, 'axis error across 180');
+  for (let k = 1; k <= 12; k++) {
+    const tg = MD.buildTarget(rngOf(100 + k)), m = MD.measureParams(tg.params, tg.seed);
+    MD.BUILD.forEach((b) => { const v = b.get(m); assert(v != null && Math.abs(b.circular ? MD.axisError(v, tg.params[b.param]) : v - tg.params[b.param]) <= b.tol, 'build target ' + k + ': ' + b.key + ' readable and near its setting (' + v + ' vs ' + tg.params[b.param] + ')'); });
+  }
+  const at = MD.axisTarget(rngOf(8));
+  assert(at && Math.abs(at.axis - at.params.axis) < 20, 'the axis target measures near its setting');
+});
+
+test('Modes: monitor alarms fire for the rhythms they should, and not for normal sinus', () => {
+  const al = (id) => { const st = S.synthesize(Object.assign({}, PRE.BY_ID[id].params, { seed: 3 })); return MD.alarms(st, M.measure(st)).map((a) => a.text); };
+  assert(al('normal').length === 0, 'normal: no alarm, got ' + al('normal'));
+  assert(al('vf')[0] === 'VF / POLY VT', 'VF');
+  assert(al('asystole')[0] === 'ASYSTOLE', 'asystole');
+  assert(al('vt')[0] === 'V-TACH', 'VT');
+  assert(al('chb').includes('HR LOW'), 'complete heart block: HR low');
+  assert(al('af').includes('IRREGULAR'), 'AF: irregular, got ' + al('af'));
+  assert(!al('paced').includes('V-TACH'), 'paced rhythm is not VT');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

@@ -5,8 +5,8 @@
 Vector.define('ui/app', ['model/physiology', 'model/synth', 'model/measure', 'model/geometry', 'criteria', 'curriculum/presets',
   'ecgpaper/paper', 'ecgpaper/calipers', 'game/challenges', 'storage/store', 'model/rhythm',
   'vectorview/math', 'vectorview/view3d', 'vectorview/planes', 'vectorview/trace', 'vectorview/draw',
-  'heart/scene', 'heart/activation', 'ui/curriculum', 'game/quiz', 'ui/runner', 'ui/progress'],
-function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC, CU, QZ, RN, UP) {
+  'heart/scene', 'heart/activation', 'ui/curriculum', 'game/quiz', 'ui/runner', 'ui/progress', 'ecgpaper/monitor', 'game/modes'],
+function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD, HS, AC, CU, QZ, RN, UP, MON, MD) {
   'use strict';
 
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -293,6 +293,59 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       if (seg) { selectLead(seg.lead); openLead(seg.lead); }
     });
 
+    // ---------- monitor mode ----------
+    const monCanvas = el('canvas', { class: 'monitor-canvas', role: 'img' });
+    const monWrap = el('div', { class: 'monitor-wrap' }, [monCanvas]);
+    const monLead = el('select', { id: 'mon-lead', onchange: function () { store.set('monLead', monLead.value); drawMonitor(); } },
+      ['II', 'V1', 'V5'].map(function (k) { return el('option', { value: k, text: 'Lead ' + k }); }));
+    monLead.value = store.get('monLead', 'II');
+    const monAlarms = el('ul', { class: 'alarm-list', 'aria-live': 'polite' });
+    const monPlay = el('button', { class: 'btn', type: 'button', onclick: function () { monRunning = !monRunning; store.set('monPaused', !monRunning); monStart(); } });
+    main.appendChild(el('section', { class: 'card monitor-card', 'aria-labelledby': 'mon-title' }, [
+      el('div', { class: 'vv-head' }, [
+        el('h2', { id: 'mon-title', text: 'Monitor' }),
+        el('p', { class: 'vv-intro', text: 'The same strip as one lead on a telemetry monitor, swept left to right, with the alarms a bedside monitor would raise for it. On the ward this is often all you see first.' })
+      ]),
+      monWrap,
+      el('div', { class: 'row' }, [field('Lead', monLead), monPlay]),
+      monAlarms,
+      el('p', { class: 'small', text: 'Alarm limits here are common defaults (heart rate under ' + MD.ALARM_LIMITS.low + ' or over ' + MD.ALARM_LIMITS.high + ', a pause over ' + MD.ALARM_LIMITS.pause + ' s, QTc over ' + MD.ALARM_LIMITS.qtc + ' ms). Units set their own; the AHA practice standards (Sandau 2017) explain how. Clinician review pending.' })
+    ]));
+    let monRunning = !reducedMotion && !store.get('monPaused', false), monRaf = 0, monT0 = 0, monVisible = false, monAlarm = null, monHr = '---';
+    function monSize() { const w = Math.max(240, monWrap.clientWidth || 600); return { w: w, h: Math.round(Math.min(240, Math.max(150, w * 0.3))) }; }
+    function drawMonitor(t) {
+      if (!S.strip) return;
+      const z = monSize();
+      MON.draw(monCanvas, S.strip, monLead.value, { width: z.w, height: z.h, dpr: Math.min(3, window.devicePixelRatio || 1), theme: theme, window: Math.min(S.strip.duration, z.w < 420 ? 5 : 8), t: t == null ? null : t, hr: monHr, alarm: monAlarm });
+    }
+    function updateMonitor() {
+      if (!S.strip) return;
+      const list = MD.alarms(S.strip, S.m);
+      monHr = MD.hrText(S.m);
+      monAlarm = list[0] || null;
+      monAlarms.textContent = '';
+      if (!list.length) monAlarms.appendChild(el('li', { class: 'alarm none', text: 'No alarm for this strip.' }));
+      list.forEach(function (a) { monAlarms.appendChild(el('li', { class: 'alarm ' + a.level }, [el('strong', { text: a.text }), ' · ' + a.level + ' · ' + a.why])); });
+      monCanvas.setAttribute('aria-label', 'Monitor, lead ' + monLead.value + ', heart rate ' + monHr + '. ' + (list.length ? 'Alarms: ' + list.map(function (a) { return a.text; }).join(', ') + '.' : 'No alarm.'));
+      drawMonitor(monRunning && monVisible ? (performance.now() - monT0) / 1000 : null);
+    }
+    function monTick(now) {
+      monRaf = 0;
+      if (!monRunning || !monVisible || document.hidden) return;
+      drawMonitor((now - monT0) / 1000);
+      monRaf = requestAnimationFrame(monTick);
+    }
+    function monStart() {
+      monPlay.textContent = monRunning ? 'Pause sweep' : 'Play sweep';
+      monPlay.setAttribute('aria-pressed', String(!monRunning));
+      if (monRunning && monVisible && !monRaf) { monT0 = performance.now(); monRaf = requestAnimationFrame(monTick); }
+      if (!monRunning) { if (monRaf) cancelAnimationFrame(monRaf); monRaf = 0; drawMonitor(null); }
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { monVisible = es[es.length - 1].isIntersecting; monStart(); }, { threshold: 0.05 }).observe(monWrap);
+    } else { monVisible = true; }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) monStart(); });
+
     // Challenge
     const chPrompt = el('p', { class: 'challenge-prompt', text: 'Measure an interval or a wave on a fresh strip and get a score. Your answer is graded against the app’s own measurement of the tracing on screen.' });
     const chResult = el('div', { class: 'challenge-result', 'aria-live': 'polite' });
@@ -431,6 +484,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       prepVV();
       redraw();
       updateText();
+      updateMonitor();
     }
 
     function pxPerMm() {
@@ -516,6 +570,7 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
       redraw();
       learn.redraw();
       prog.redraw();
+      updateMonitor();
     }
 
     // A lesson asks to show a strip: load it, and if it names a lead and a phase,
@@ -872,7 +927,8 @@ function (PH, SY, ME, G, CR, PRE, PAPER, CAL, CH, STORE, RH, VM, V3, PL, TR, VD,
     // Plays by itself unless the person asked for reduced motion or paused it last time.
     setPlaying(!reducedMotion && !store.get('vvPaused', false), false);
     let rt = 0;
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); else renderVV(); learn.redraw(); prog.redraw(); }, 120); });
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoom) redraw(); else renderVV(); learn.redraw(); prog.redraw(); if (!monRunning) drawMonitor(null); }, 120); });
+    monStart();
   }
 
   return { start: start };
