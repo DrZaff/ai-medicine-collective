@@ -1,6 +1,6 @@
 AI-simulated patients for hard conversations; an LLM's diagnosis lifts vestibular specialists' accuracy
 
-This week's med-ed review looks at how 110 Uppsala medical students rated practising emotionally difficult consultations with AI-simulated patients. Our AI-vs-physician study shows that seeing a large language model's diagnosis made vestibular subspecialists more accurate, and also made some of them drop answers that were already right.
+This week's med-ed review looks at how 110 Uppsala medical students rated practising emotionally difficult consultations with AI-simulated patients. The AI-vs-physician study shows that seeing a large language model's diagnosis made vestibular subspecialists more accurate, and also made some of them drop answers that were already right.
 
 Med-ed: Medical students' experiences of AI-based patient simulations for communication skills training in emotionally challenging consultations (BMC Medical Education (via PubMed))
 AI vs physician: Effects of large language model assistance on subspecialist accuracy and confidence in vestibular diagnosis (medRxiv (preprint))
