@@ -4950,3 +4950,30 @@ html.terminal::view-transition-new(root) {
   color: var(--brand);
   font-weight: 600;
 }
+
+/* === WIDE SCREENS (2026-12-04) ===============================
+   On large monitors the 1120px column left nearly half the screen
+   empty. From 1400px wide the column grows to 1368px (1320px of
+   content), the home hero runs edge to edge like the footer band,
+   and long paragraphs keep a readable line length. Laptops, tablets
+   and phones are unchanged. */
+
+@media (min-width: 1400px) {
+  .modern .terminal-frame {
+    max-width: 1368px;
+  }
+
+  .modern .hero {
+    margin-inline: calc(50% - 50vw);
+    margin-top: -45px;   /* meets the header, with no pale strip between */
+    border-radius: 0;
+    padding-inline: max(40px, calc(50vw - 660px));
+    box-shadow: none;
+  }
+
+  .modern main > .note,
+  .modern main > p:not([class]),
+  .modern .section-intro {
+    max-width: 72ch;
+  }
+}
