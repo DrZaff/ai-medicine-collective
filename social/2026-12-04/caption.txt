@@ -1,0 +1,14 @@
+AI in medical training: a global framework for teaching, and AI support for prostate biopsy reading
+
+This briefing covers a new international perspective on building AI skills across medical training, and a crossover reader study in which faculty pathologists and trainees read prostate biopsies with and without AI. Both ask the same question: how can AI support clinical judgement rather than replace it?
+
+Med-ed: A GCIEM perspective on AI integration and competency development in medical education (npj Digital Medicine)
+AI vs physician: Impact of artificial intelligence on diagnostic accuracy, interpretation time, and diagnostic uncertainty in prostate biopsy evaluation (Journal of Pathology Informatics (abstract summarised by Pathology News))
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-04 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #AiCompetencies #FacultyDevelopment #HumanAiCollaboration #Pathology #ProstateBiopsy #ReaderStudy

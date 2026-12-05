@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-30",
+  "headline": "How GP residents use generative AI, and whether an AI tool helps radiologists with kidney cysts",
+  "intro": "One review hears from GP residents about using generative AI in their training. The other is a Chinese study testing whether an AI risk tool helped radiologists read cystic kidney masses on CT and cut down surgery for lesions that turned out to be benign.",
+  "items": [
+    {
+      "title": "Exploring the use of generative AI in postgraduate GP training: a qualitative study of resident doctors' experiences and perceptions",
+      "source": "BMC Medical Education",
+      "url": "https://link.springer.com/article/10.1186/s12909-026-10938-9",
+      "published": "2026-11-28",
+      "category": "research",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "This qualitative study ran five semi-structured focus groups with 16 general practice resident doctors in England's Northern region. It looked at how they use generative AI in their daily work and what they see as its benefits, risks and training needs. The authors found that AI training so far has been inconsistent, and they call for clearer guidance to help residents weigh the benefits against new clinical and professional risks.",
+      "why_it_matters": "GP residents are both learners and practising clinicians, so how they use AI in real patient care is a direct test of whether training programmes are keeping up. The findings come from a small, single-region sample, but they give programme directors a starting list of gaps to address in AI guidance.",
+      "teaser": "16 GP residents describe how they use generative AI at work, and the patchy training they've had for it"
+    },
+    {
+      "title": "CT-based AI risk support for cystic renal masses: multicenter validation, reader study, and a randomized implementation study",
+      "source": "eClinicalMedicine",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13755345/",
+      "published": "2026-11-03",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_help_improved",
+      "summary": "The task was judging whether cystic kidney masses on contrast-enhanced CT are malignant. The AI was KITE-CRM, a deep-learning tool the authors built. In a randomized crossover reader study, six radiologists read 117 external cases with and without the AI. A separate trial at one hospital randomized 5,869 adults having abdominal CT to AI-assisted reporting (n = 2934) or standard reporting (n = 2935). With the AI, the radiologists' average AUROC rose from 0.825 to 0.973, and mean reading time fell from 9.7 to 5.5 minutes. In the trial, 28/171 treated lesions (16.4%) were benign on pathology with AI, against 104/258 (40.3%) with standard care. The main limitations: the reader study had only six radiologists, the trial was short and run at a single Chinese centre, and in the subgroup of treated cystic masses the AI could assess, the difference was not significant (17.2% vs 33.9%; p = 0.105). The authors say long-term cancer safety has not been shown.",
+      "why_it_matters": "This study goes past reader accuracy and asks whether AI assistance changed real treatment decisions. That is the kind of evidence learners should look for before trusting an imaging tool. The authors present the tool as an addition to Bosniak classification and clinical judgement, not a replacement.",
+      "teaser": "An AI risk tool raised radiologists' accuracy on cystic kidney masses and fewer benign lesions were treated"
+    }
+  ],
+  "tags": [
+    "ai-assisted diagnosis",
+    "computed tomography",
+    "deep learning",
+    "general practice",
+    "generative ai",
+    "medical education",
+    "postgraduate training",
+    "qualitative research",
+    "radiology",
+    "randomized trial",
+    "reader study",
+    "renal masses",
+    "residency training",
+    "urology"
+  ],
+  "generated_by": "claude-opus-5-5"
+}

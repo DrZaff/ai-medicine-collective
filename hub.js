@@ -147,6 +147,11 @@ const CREATION_BADGES = {
 // Games group with their gameplay screenshots. Add a new game here as well.
 const SITE_GAMES = [
   {
+    title: "Medical Crossword", href: "games/crossword/", image: "images/games/crossword.webp",
+    description: "Every clue comes from medicine. A new puzzle every Friday, plus random puzzles at three levels.",
+    alt: "The Medical Crossword in play: an 11 by 11 grid with the current clue highlighted",
+  },
+  {
     title: "Bearcat Pinball", href: "games/bearcat-pinball.html", image: "images/games/bearcat-pinball.webp",
     description: "Night shift pinball. Ride the Medevac ramp, admit to the ICU and work your way from MS1 to Attending.",
     alt: "Bearcat Pinball in play: red pop bumpers and the Bearcat mascot on the playfield",
@@ -161,11 +166,6 @@ const SITE_GAMES = [
     description: "Pick a specialty and fight. Nine fighters, five hospital stages and a Final Procedure for each.",
     alt: "Hospital Kombat in play: a cardiologist and a hospitalist trading punches in an operating room",
   },
-  {
-    title: "Hospital Tycoon", href: "games/hospital-tycoon.html", image: "images/games/hospital-tycoon.webp",
-    description: "Build a hospital floor by floor, hire specialists, balance RVUs and patient care, and survive five years of crises.",
-    alt: "Hospital Tycoon in play: a two-floor hospital with busy wards",
-  },
 ];
 
 // Other things the site itself offers, listed with the members' creations
@@ -173,6 +173,12 @@ const SITE_CREATIONS = [
   {
     title: "Signature Card Studio", href: "signature-card-studio.html", group: "Other", art: "document",
     description: "Design and download a business card in your browser.",
+  },
+  {
+    title: "CSV Cleaner", href: "apps/csv-cleaner.html", group: "Research tools", art: "table",
+    image: "images/creations/csv-cleaner.webp", badge: "images/creations/logo-csv-cleaner.webp",
+    alt: "CSV Cleaner: a cleaned table with changed cells marked and missing values flagged",
+    description: "Clean a CSV or Excel export in one click: duplicates, extra spaces, capitalization, dates and your own rules, with every change listed and missing values flagged, never filled in. Files stay in your browser.",
   },
 ];
 
@@ -465,6 +471,9 @@ function initHubPage() {
       '<path class="b" d="M52 6v8M48 10h8M12 48v8M8 52h8" stroke-width="2.5"/>',
     game: '<path class="a soft" d="M18 20h28c7 0 12 6 13 14l2 12c1 6-6 9-10 4l-6-7H19l-6 7c-4 5-11 2-10-4l2-12c1-8 6-14 13-14z" stroke-width="3"/>' +
       '<path class="b" d="M20 27v10M15 32h10" stroke-width="3"/><circle class="fa" cx="42" cy="29" r="2.5"/><circle class="fa" cx="48" cy="35" r="2.5"/>',
+    table: '<rect class="a soft" x="6" y="14" width="40" height="42" rx="4" stroke-width="3"/>' +
+      '<path class="a" d="M6 26h40M6 37h40M6 48h40M19 14v42" stroke-width="2.5"/>' +
+      '<path class="b" d="M51 28l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" stroke-width="2.5"/><path class="b" d="M55 8v8M51 12h8" stroke-width="2.5"/>',
     globe: '<circle class="a soft" cx="32" cy="32" r="24" stroke-width="3"/>' +
       '<path class="b" d="M8 32h48M32 8c-8 8-8 40 0 48M32 8c8 8 8 40 0 48" stroke-width="2.5"/>',
   };
@@ -477,6 +486,7 @@ function initHubPage() {
     [/heart|cardi|\becg\b|\bekg\b|\bqtc?\b/, "heart"],
     [/writ|statement|summar|\bnote|letter|discharge|document/, "document"],
     [/meeting|\bchat\b|assistant|tutor|coach/, "chat"],
+    [/\bcsv\b|spreadsheet|excel|data clean/, "table"],
     [/research|evidence|literature|paper|search/, "research"],
     [/educat|learn|teach|study|board|exam|curricul/, "education"],
     [/reflect|introspect|wellness|well-being|wellbeing|mindful|alignment/, "spark"],
@@ -585,7 +595,9 @@ function initHubPage() {
       play: entry.href,
       playLabel: "> OPEN",
       sort: "On this site · phone or computer",
-      image: null,
+      image: entry.image || null,
+      alt: entry.alt || "",
+      badge: entry.badge || null,
       art: entry.art,
     };
   }
