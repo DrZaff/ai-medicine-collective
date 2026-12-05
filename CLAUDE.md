@@ -169,7 +169,7 @@ No other hues in the terminal theme. No white backgrounds (the light look lives 
 ### Spacing and layout
 - Page padding `32px 16px` (`12px 10px` on phones); frame padding `20px 28px 18px` (`14px 12px 12px` on phones ≤480px).
 - Gaps on a small, consistent scale: `6, 8, 10, 12, 14, 16, 18, 24, 32px`. Cards pad `8–12px`; panels pad `24px` (`16px` on phones).
-- Mobile-first breakpoints already in use: `480px`, `600px`, `720px`, `900px`. Every page must work down to 320px wide with no sideways scrolling or clipped text. In flex/grid layouts that stack on phones, give text columns `min-width: 0` rather than a fixed minimum width.
+- Mobile-first breakpoints already in use: `480px`, `600px`, `720px`, `900px`. **Wide screens (2026-12-04, owner's request):** from `1400px` the light column grows from 1120px to 1368px and the terminal frame from 1000px to 1240px, the home hero runs edge to edge, the Games page shows four games in a row, and page intros keep a readable line length (the WIDE SCREENS blocks at the end of `style.css` and `modern.css`). Below 1400px nothing changes. Every page must work down to 320px wide with no sideways scrolling or clipped text. In flex/grid layouts that stack on phones, give text columns `min-width: 0` rather than a fixed minimum width.
 
 ### Code conventions
 - Shared styles go in `style.css` (and the modern version in `modern.css`) under the matching `/* === SECTION === */` block; edit an existing rule rather than appending a second copy of the same selector at the bottom. Avoid page-level `<style>` blocks. Respect the ordering notes in `style.css` (e.g. the LINKS block must stay below NAV and LANDING PAGE).
