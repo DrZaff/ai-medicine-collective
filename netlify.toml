@@ -15,7 +15,9 @@
 #             Turnstile captcha (challenges.cloudflare.com). Inline scripts
 #             stay allowed: every page has the one-line theme script and the
 #             games are single inline scripts.
-#   connect:  Supabase (data and live chat) and Formspree (join notices)
+#   connect:  Supabase (data and live chat), Formspree (join notices) and
+#             Anthropic (remix.html, only when a member uses their own
+#             API key; the key goes from their browser to Anthropic)
 #   frames:   the captcha, click-to-play YouTube (no-cookie) and the site's
 #             own newsletter preview
 #   images:   any https host (Google profile photos, tool pictures)
@@ -34,7 +36,7 @@
       img-src 'self' data: blob: https:; \
       font-src 'self' data:; \
       media-src 'self' data: blob:; \
-      connect-src 'self' https://ahwnarhmuzxgjindreuz.supabase.co wss://ahwnarhmuzxgjindreuz.supabase.co https://formspree.io; \
+      connect-src 'self' https://ahwnarhmuzxgjindreuz.supabase.co wss://ahwnarhmuzxgjindreuz.supabase.co https://formspree.io https://api.anthropic.com; \
       frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com; \
       worker-src 'self' blob:; \
       object-src 'none'; \
