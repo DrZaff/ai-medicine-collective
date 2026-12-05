@@ -7378,3 +7378,24 @@ button.meeting-undo {
 #account-app .account-details {
   scroll-margin-top: 130px;
 }
+
+/* === WIDE SCREENS (2026-12-04) ===============================
+   The terminal frame grows on large monitors, in step with the
+   light design's wider column. */
+
+@media (min-width: 1400px) {
+  .terminal-frame {
+    max-width: 1240px;
+  }
+
+  /* intros keep a readable line length */
+  main > .note,
+  main > p:not([class]) {
+    max-width: 80ch;
+  }
+
+  /* all four games in one row */
+  .game-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
