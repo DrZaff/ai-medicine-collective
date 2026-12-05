@@ -78,8 +78,10 @@
         "AI electrocardiogram vs cardiologist",
         "AI-ECG"
       ],
-      "status": "open",
-      "added": "2026-11-11"
+      "status": "answered",
+      "added": "2026-11-11",
+      "answered_id": "can-ai-read-ecgs-better-than-cardiologists",
+      "answered": "2026-12-05"
     },
     {
       "question": "Do AI scribes make errors in clinical notes?",
