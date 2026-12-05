@@ -3,9 +3,9 @@ Weekly digest, Nov 28 - Dec 04, 2026
 
 [[AMC:NOTE]]
 // THE ONE THING
-Medical students' experiences of AI-based patient simulations for communication skills training in emotionally challenging consultations
-Practising emotionally difficult conversations usually depends on scarce actors and faculty time, so this offers a practical, low-stakes option that students accept. Educators should still look for evidence that it improves real communication before relying on it.
-https://pubmed.ncbi.nlm.nih.gov/43104461
+A GCIEM perspective on AI integration and competency development in medical education
+Curriculum leads and programme directors can use this competency list as a checklist when mapping AI teaching from medical school through residency to CPD. Because it is a perspective, it offers guidance but not evidence of what works.
+https://www.nature.com/articles/s41746-026-03548-8
 
 // AI VS PHYSICIAN
 This week: AI helped improve
@@ -14,6 +14,10 @@ This study goes past reader accuracy and asks whether AI assistance changed real
 https://pmc.ncbi.nlm.nih.gov/articles/PMC13755345/
 
 // ALSO THIS WEEK
+> Impact of artificial intelligence on diagnostic accuracy, interpretation time, and diagnostic uncertainty in prostate biopsy evaluation (Journal of Pathology Informatics (abstract summarised by Pathology News))
+  https://www.pathologynews.com/impact-of-artificial-intelligence-on-diagnostic-accuracy-interpretation-time-and-diagnostic-uncertainty-in-prostate-biopsy-evaluation
+> Medical students' experiences of AI-based patient simulations for communication skills training in emotionally challenging consultations (BMC Medical Education (via PubMed))
+  https://pubmed.ncbi.nlm.nih.gov/43104461
 > Effects of large language model assistance on subspecialist accuracy and confidence in vestibular diagnosis (medRxiv (preprint))
   https://www.medrxiv.org/content/10.64898/2026.11.29.26369233v1
 > Exploring the use of generative AI in postgraduate GP training: a qualitative study of resident doctors' experiences and perceptions (BMC Medical Education)
