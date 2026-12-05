@@ -21,12 +21,12 @@ Two Unix users, so the reviewer can never read the publisher's key (the first ha
 
 | Path | What |
 | --- | --- |
-| `/opt/billy/` (root-owned, read-only to both users) | `preflight.py`, `pr_test.py`, `handoff.py`, `review-schema.json`: the files in `scripts/billy/`, installed by hash with `install.sh` |
+| `/opt/billy/` (root-owned, read-only to both users) | `preflight.py`, `pr_test.py`, `handoff.py`, `records.py`, `review-schema.json`: the files in `scripts/billy/`, installed by hash with `install.sh` |
 | `/var/lib/billy-reviews/` (`agent` writes, `billy-pub` reads) | one review record per commit |
 | `/var/lib/billy-sources/` (`billy-pub` writes, `agent` reads) | a git bundle of a private repository's commit, for the reviewer |
 | `~/.local/state/billy/runs/` of each user | a JSON record per step (verdict, findings, PR link; no secrets) |
 | `/var/lib/billy-control/` (`billy-stop` writes, everyone reads) | the stop marker `STOP`, when it is set |
-| `/var/lib/billy-runs/agent/` and `/var/lib/billy-runs/billy-pub/` (each writer its own, mode `2750`; group `billy-runs` reads) | a read-only copy of each run record, for Mission Control's fetcher (issue #228). Only members of `billy-runs` can read them, and only the fetcher joins it (A5a). Neither writer can touch the other's. |
+| `/run/billy-records/agent.sock`, `billy-pub.sock` (owner: that user; group: `mc-fetcher`; mode `660`) | where Mission Control's fetcher asks each user's run-record helper (below) |
 
 Each publishing step turns the key into a token that lasts at most an hour, is limited to this repository and the three permissions, is never printed, and is revoked when the step ends. Tailscale on the server is the official apt package from pkgs.tailscale.com (since 2026-11-21; it replaced the snap, which was too old and too confined to serve a Unix socket), with the same machine identity. Receive Taildrop files with `sudo tailscale file get`, followed by the folder to put them in. Codex for `agent` is installed through nvm, so its node folder goes on PATH in the launch command.
 
@@ -48,6 +48,19 @@ GitHub carries the work between the three; nothing is copied by hand. How a task
    **Why the bypass box.** Because ruleset 26914500 restricts updates to `main`, the owner's merge always goes through the pull-request bypass ("Merge without waiting for requirements to be met"), even when every requirement is met. That rule is what stops Billy's app from merging a PR the owner has approved. The box also skips failing checks, so tick it only when the merge box shows **Changes approved** and **All checks have passed**, and the one line left is "Cannot update this protected ref". Billy never merges, never pushes to `main`, never force-pushes over a branch and never reuses one. A new commit means a new run and a new approval.
 
 The Codex review is a report, not a GitHub approval, so it can never satisfy the human-approval rule.
+
+## Run records for Mission Control (issue #228)
+
+Mission Control shows what Billy's steps recorded (which commit was reviewed, the verdict, which PR was opened). Each user's records stay in its own `~/.local/state/billy/runs/`, which no other account can read. Nothing is copied anywhere. Instead, `records.py` runs as each writer, `agent` and `billy-pub`, as `billy-records@agent` and `billy-records@billy-pub` (systemd services started by their sockets), and:
+
+- **answers one fixed request** (`RECORDS`), and **only from the fetcher's account** (`mc-fetcher`), checked by the kernel, not only the socket's permissions;
+- **reads only its own user's records**, named as `handoff.py` names them, regular files it owns, never through a symlink;
+- **sends checked fields only:** step, repository, commit SHAs, verdict, finding severities, PR link, times. Never Codex's summary or a finding's words, never branch names, never a key or token. A last line says how many it sent and whether that is all of them;
+- **writes nothing**, and runs locked down: no network, a read-only system, no privileges, and the Codex sign-in and Billy's key hidden from it even though its user could read them.
+
+`install.sh` sets the helper up only once the fetcher's account exists. It proves that the fetcher gets an answer from each helper and that `agent`, `billy-pub`, `billy-stop` and `mission-control` are each refused, then prints `records_answer_fetcher_only=yes`.
+
+This replaced a shared folder of copies (paused on 2026-11-24 after eight review rounds, each finding another way its file-permission proofs could be wrong). Here there are no shared files to prove: the only way in is the one question, asked by one account.
 
 ## The stop marker
 
@@ -75,24 +88,6 @@ sudo rm /var/lib/billy-control/STOP                             # clear: only af
 ```
 
 Setting it by hand is also the way to stop Billy if Mission Control's button is unavailable. `agent` and `billy-pub` can read the folder but not change it: `install.sh` proves this and prints `stop_marker_protected=yes`. It also prints the marker's state and the SHA-256 of every installed file, to compare with the merged commit.
-
-## Shared run records (for Mission Control)
-
-Each step's run record is also copied to `/var/lib/billy-runs/<user>/`, so Mission Control can show Billy's real runs (issue #228, phase A5):
-
-- **What's copied: only checked, structured fields.** The step, repository, SHAs, verdict, each finding's severity, PR link, times and file count. Each one is checked against its expected form, and anything else is dropped. Nothing a person or model chose as text leaves: not Codex's summary or a finding's problem or fix, and not branch names, which a character rule can't keep a credential out of. A secret in a format the filter doesn't know therefore has nowhere to ride. Mission Control gets branch names from GitHub itself, and ties each run to its PR by commit SHA and PR number. The private record under `~/.local/state/billy/runs/` keeps everything.
-- **How it's written:** whole and then renamed, so a reader never sees half a record, and never through a symlink.
-- **Best effort:** a copy that can't be written (the folder is missing, say) never fails or blocks a step, and the step prints a `WARNING` saying so. The stop marker is checked exactly as before.
-
-**What `install.sh` proves, and prints `shared_runs_protected=yes` and `mission_control_cannot_read_key=yes` for:**
-
-- **The writers:** `agent` and `billy-pub` can each add files only to their own folder, not to the other's or the parent.
-- **The group:** neither writer, nor Mission Control's web app account, is in `billy-runs`.
-- **The readers:** `billy-runs` holds exactly the accounts named in `READERS` in `install.sh`, counting accounts whose primary group it is. `READERS` is empty until Mission Control's fetcher exists, and its phase A5a adds that one account. Each reader must list both folders and open a probe record in each, written as Billy writes one, and can change nothing there.
-- **The secrets:** Mission Control's accounts, and every allowed reader, can read neither the publisher's key nor the Codex sign-in, and can't enter the Codex folder.
-- **No ACLs:** no ACL is allowed anywhere in the shared folders (`ls` marks one with `+`), so the plain permission bits alone say who can get in: the writer, and `billy-runs`, which holds only the `READERS`. If one is found, the install stops and names it; remove it with `setfacl -b`.
-- **Real access:** the writers, `mission-control` and `billy-stop` are each also tried against the folders they mustn't enter.
-- **Existing records:** every entry already in a writer's folder must be a regular file owned by that writer, with permissions no wider than `640` and no hard links. Otherwise the install stops and lists them.
 
 ## Mission Control on the server (A4c)
 
@@ -234,7 +229,7 @@ Installed at `64e2cf6` (PR #12 in `billy-mission-control`), then `ecf8d92` (PR #
 | Mission Control: enroll the backup security key (`passkey enroll --label YubiKey`) | Owner | Open: waiting for the key |
 | Mission Control: see a session end after 30 minutes idle | Owner | Open: check the next time it's opened |
 | Mission Control: a reviewed upgrade script that stops at the first failure. It installs only a merge commit on `main`, tests it first, swaps a new venv when `requirements.txt` changes, rolls back, and never touches the stop marker. Until then, updates are guided sessions, and a commit that changes the requirements isn't installed. | Claude builds; Codex reviews; owner merges | Open |
-| Mission Control: two enrollment-message edge cases (Codex should-fix on `785bcf2`, listed in `billy-mission-control` PR #13) | Claude builds; Codex reviews; owner merges | Done (`billy-mission-control` PR #14, installed 2026-11-24) |
+| Mission Control: two enrollment-message edge cases (Codex should-fix on `785bcf2`, listed in `billy-mission-control` PR #13) | Claude builds; Codex reviews; owner merges | In review (`claude/a4c-enroll-edges`) |
 | Digest publisher app, then turning on protection for `main` | Owner | Ruleset on and Billy's negative test passed (above). Still open: the owner's own checks and the first Friday digest push under the ruleset; see phase 4 in [digest-publisher.md](digest-publisher.md) |
 
 Not part of the pilot: unattended runs, timers, issue labels (Billy has no Issues permission), Netlify settings (production auto-publishing was unlocked by the owner on 2026-11-14), and anything in architecture.md's sandbox and credential sections, which apply before any unattended run.

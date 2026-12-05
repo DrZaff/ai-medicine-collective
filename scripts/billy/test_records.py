@@ -1,0 +1,237 @@
+"""Tests for Billy's run-record helper (issue #228): what it shares, what it reads, and who it
+answers. No network, no key, no GitHub; synthetic records only.
+
+    python3 -m unittest scripts/billy/test_records.py -v
+"""
+
+import json
+import os
+import shutil
+import socket
+import sys
+import tempfile
+import threading
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import records  # noqa: E402
+
+SHA = 'a' * 40
+SHA2 = 'b' * 40
+UID = os.getuid()
+
+
+def review(**over):
+    entry = {'step': 'review', 'repo': 'billy-mission-control', 'sha': SHA, 'source': 'claude/x',
+             'merge_base': SHA2, 'reviewed_at': 1764950400.5,
+             'verdict': 'changes_needed', 'summary': 'Free text Codex wrote.',
+             'findings': [{'severity': 'blocking', 'title': 'words', 'problem': 'more words'},
+                          {'severity': 'note', 'title': 't', 'problem': 'p'}]}
+    entry.update(over)
+    return entry
+
+
+def publish(**over):
+    entry = {'step': 'publish', 'repo': 'ai-medicine-collective', 'sha': SHA, 'source': 'claude/x',
+             'branch': 'agent/x-aaaaaaa',
+             'pr': 'https://github.com/DrZaff/ai-medicine-collective/pull/229', 'pr_head': SHA}
+    entry.update(over)
+    return entry
+
+
+class Shareable(unittest.TestCase):
+    def test_only_checked_fields_and_no_free_text(self):
+        out = records.shareable(review())
+        self.assertEqual(out, {
+            'step': 'review', 'repo': 'billy-mission-control', 'sha': SHA, 'merge_base': SHA2,
+            'reviewed_at': 1764950400.5, 'verdict': 'changes_needed',
+            'findings': [{'severity': 'blocking'}, {'severity': 'note'}]})
+        text = json.dumps(records.shareable(publish()))
+        for gone in ('claude/x', 'agent/x', 'Free text', 'words'):
+            self.assertNotIn(gone, text)
+
+    def test_a_publish_keeps_its_pr_and_head(self):
+        out = records.shareable(publish(failed='PR head is not the reviewed commit'))
+        self.assertEqual(out['pr'], 'https://github.com/DrZaff/ai-medicine-collective/pull/229')
+        self.assertEqual(out['pr_head'], SHA)
+        self.assertEqual(out['failed'], 'PR head is not the reviewed commit')
+
+    def test_bad_values_are_dropped_never_passed_on(self):
+        out = records.shareable(review(
+            merge_base='not a sha', verdict='looks fine', reviewed_at=True,
+            findings=[{'severity': 'blocking'}, {'severity': 'urgent'}]))
+        self.assertNotIn('merge_base', out)
+        self.assertNotIn('verdict', out)
+        self.assertNotIn('reviewed_at', out)
+        # One finding without a known severity: the findings are unknown, never fewer.
+        self.assertNotIn('findings', out)
+        pr = records.shareable(publish(pr='https://github.com/someone/else/pull/1'))
+        self.assertNotIn('pr', pr)
+
+    def test_not_a_known_steps_record_is_not_shared(self):
+        for entry in (None, [], 'text', {}, review(step='build'), review(repo='other'),
+                      review(sha='short')):
+            with self.subTest(entry=entry):
+                self.assertIsNone(records.shareable(entry))
+
+
+class Records(unittest.TestCase):
+    def setUp(self):
+        self.base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.base, ignore_errors=True)
+        self.journal = os.path.join(self.base, 'runs')
+        os.mkdir(self.journal, 0o700)
+
+    def put(self, name, entry=None, raw=None):
+        with open(os.path.join(self.journal, name), 'wb') as f:
+            f.write(raw if raw is not None else json.dumps(entry).encode())
+
+    def test_newest_first_with_when_recorded(self):
+        self.put('20261201-100000-11-aaaaaaaaaaaa.json', review())
+        self.put('20261202-100000-12-aaaaaaaaaaaa.json', publish())
+        found, complete = records.records(self.journal, UID)
+        self.assertTrue(complete)
+        self.assertEqual([r['step'] for r in found], ['publish', 'review'])
+        self.assertTrue(all(isinstance(r['recorded_at'], int) for r in found))
+
+    def test_no_journal_yet_is_an_empty_complete_answer(self):
+        self.assertEqual(records.records(os.path.join(self.base, 'none'), UID), ([], True))
+
+    def test_only_handoff_names_are_read(self):
+        self.put('notes.json', review())
+        self.put('.20261201-100000-11-aaaaaaaaaaaa.json.tmp', review())
+        self.assertEqual(records.records(self.journal, UID), ([], True))
+
+    def test_anything_unreadable_makes_the_answer_partial(self):
+        self.put('20261201-100000-11-aaaaaaaaaaaa.json', review())
+        cases = {
+            'not json': b'{',
+            'too large': b' ' * (records.MAX_FILE + 1),
+            'not utf-8': b'\xff\xfe',
+        }
+        for i, (what, raw) in enumerate(cases.items()):
+            with self.subTest(what=what):
+                name = '20261202-10000%d-12-bbbbbbbbbbbb.json' % i
+                self.put(name, raw=raw)
+                found, complete = records.records(self.journal, UID)
+                self.assertFalse(complete)
+                self.assertEqual(len(found), 1)
+                os.unlink(os.path.join(self.journal, name))
+
+    def test_never_through_a_symlink_or_into_a_fifo(self):
+        elsewhere = os.path.join(self.base, 'elsewhere.json')
+        with open(elsewhere, 'w') as f:
+            json.dump(review(), f)
+        os.symlink(elsewhere, os.path.join(self.journal, '20261201-100000-11-aaaaaaaaaaaa.json'))
+        os.mkfifo(os.path.join(self.journal, '20261202-100000-12-aaaaaaaaaaaa.json'))
+        found, complete = records.records(self.journal, UID)  # returns: never blocks on the FIFO
+        self.assertEqual((found, complete), ([], False))
+        linked = os.path.join(self.base, 'linked')
+        os.symlink(self.journal, linked)
+        with self.assertRaises(OSError):
+            records.records(linked, UID)  # the folder itself through a symlink
+
+    def test_a_folder_others_can_open_or_another_owns_is_not_trusted(self):
+        self.put('20261201-100000-11-aaaaaaaaaaaa.json', review())
+        os.chmod(self.journal, 0o755)
+        self.assertEqual(records.records(self.journal, UID), ([], False))
+        os.chmod(self.journal, 0o700)
+        self.assertEqual(records.records(self.journal, UID + 1), ([], False))
+
+    def test_more_than_the_cap_is_partial(self):
+        for i in range(3):
+            self.put('2026120%d-100000-1%d-aaaaaaaaaaaa.json' % (i + 1, i), review())
+        saved = records.MAX_RECORDS
+        records.MAX_RECORDS = 2
+        try:
+            found, complete = records.records(self.journal, UID)
+        finally:
+            records.MAX_RECORDS = saved
+        self.assertEqual((len(found), complete), (2, False))
+
+
+class Serving(unittest.TestCase):
+    """End to end over a real Unix socket: the reply's shape, and who gets it."""
+
+    def setUp(self):
+        self.base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.base, ignore_errors=True)
+        self.journal = os.path.join(self.base, 'runs')
+        os.mkdir(self.journal, 0o700)
+        with open(os.path.join(self.journal, '20261201-100000-11-aaaaaaaaaaaa.json'), 'w') as f:
+            json.dump(review(), f)
+        self.path = os.path.join(self.base, 'records.sock')
+        self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.listener.bind(self.path)
+        self.listener.listen(1)
+        self.addCleanup(self.listener.close)
+
+    def serve_once(self, caller_uid):
+        thread = threading.Thread(
+            target=records.serve,
+            args=(self.listener, self.journal, UID, caller_uid),
+            kwargs={'once': True}, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join, 5)
+
+    def raw(self, request):
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
+            conn.settimeout(5)
+            conn.connect(self.path)
+            conn.sendall(request)
+            reply = b''
+            while True:
+                chunk = conn.recv(65536)
+                if not chunk:
+                    return reply
+                reply += chunk
+
+    def test_the_caller_gets_checked_fields_then_the_end_line(self):
+        self.serve_once(UID)
+        lines = self.raw(records.REQUEST).decode().splitlines()
+        self.assertEqual(json.loads(lines[-1]), {'end': True, 'records': 1, 'complete': True})
+        record = json.loads(lines[0])
+        self.assertEqual(record['verdict'], 'changes_needed')
+        self.assertNotIn('summary', record)
+        self.assertNotIn('source', record)
+
+    def test_any_other_account_is_refused(self):
+        self.serve_once(UID + 1)
+        self.assertEqual(self.raw(records.REQUEST), records.REFUSED)
+
+    def test_any_other_request_is_refused(self):
+        self.serve_once(UID)
+        self.assertEqual(self.raw(b'RECORDS ALL\n'), records.REFUSED)
+
+    def test_ask_reports_the_end_line_only_when_answered(self):
+        self.serve_once(UID)
+        self.assertTrue(records.ask(self.path).startswith('{"end": true'))
+        self.assertTrue(records.ask(os.path.join(self.base, 'none.sock')).startswith('error'))
+        self.serve_once(UID + 1)
+        self.assertEqual(records.ask(self.path), 'refused')
+        self.assertEqual(records.main(['ask', os.path.join(self.base, 'none.sock')]), 2)
+
+
+class Serve(unittest.TestCase):
+    def test_it_refuses_to_answer_itself_or_root_or_run_as_root(self):
+        me = __import__('pwd').getpwuid(UID).pw_name
+        with self.assertRaises(SystemExit):
+            records.main(['serve', '--caller', me])  # answering its own account
+        with self.assertRaises(SystemExit):
+            records.main(['serve', '--caller', 'root'])
+
+    def test_without_systemds_socket_it_stops(self):
+        os.environ.pop('LISTEN_PID', None)
+        with self.assertRaises(SystemExit):
+            records.systemd_socket()
+
+    def test_it_writes_nothing(self):
+        # The helper only reads: no call in it opens a file for writing, creates or removes one.
+        text = open(records.__file__).read()
+        for word in ("'w'", '"w"', 'O_WRONLY', 'O_RDWR', 'O_CREAT', 'unlink', 'rename', 'replace(',
+                     'makedirs', 'mkdir', 'chmod'):
+            self.assertNotIn(word, text, word)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -35,13 +35,11 @@ This host runs no repository code: Claude runs the AGENTS.md checks before handi
 Site checks run on the PR, which stays a draft until they pass.
 """
 import argparse
-import contextlib
 import json
 import os
 import pwd
 import re
 import shutil
-import stat
 import subprocess
 import sys
 import tempfile
@@ -68,9 +66,6 @@ RECORDS = '/var/lib/billy-reviews'
 HOME = pwd.getpwuid(os.getuid()).pw_dir
 WORK = os.path.join(HOME, '.cache', 'billy-handoff')
 JOURNAL = os.path.join(HOME, '.local', 'state', 'billy', 'runs')
-# A read-only copy of each run record for Mission Control's fetcher (issue #228): one folder per
-# writer, owned by it, setgid to the group billy-runs, which only the fetcher joins.
-SHARED = '/var/lib/billy-runs'
 REVIEWER, PUBLISHER = 'agent', 'billy-pub'
 KEY_PATHS = ('/var/lib/billy-pub/.config/billy/app.pem', '/home/agent/.config/billy/app.pem')
 PUSH_PREFIX = 'refs/heads/agent/'
@@ -78,11 +73,7 @@ SOURCE_RE = re.compile(r'^(claude|agent)/[A-Za-z0-9._/-]{1,100}$')
 SHA_RE = re.compile(r'^[0-9a-f]{40}$')
 SECRET_RE = re.compile(r'-----BEGIN [A-Z ]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{20,}|'
                        r'github_pat_[A-Za-z0-9_]{20,}|\bsk-[A-Za-z0-9_-]{20,}|'
-                       r'\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|'
-                       # The same formats as scripts/checks/site_check.py (Supabase, Resend,
-                       # Postgres URL with a password).
-                       r'sb_secret_[A-Za-z0-9_-]{10,}|\bre_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}|'
-                       r'postgres(?:ql)?://[^:\s/]+:[^@\s]+@')
+                       r'\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}')
 # Paths whose merge acts outside the code (AGENTS.md, "Never"); listed for the reviewer.
 SENSITIVE = ('.github/', 'netlify.toml', 'supabase/', 'auth.js', 'social/', 'newsletter/',
              'blog/posts/', 'evidence/', 'scripts/')
@@ -214,82 +205,11 @@ def record_path(sha):
 
 def journal(entry):
     os.makedirs(JOURNAL, mode=0o700, exist_ok=True)
-    name = '%s-%d-%s.json' % (time.strftime('%Y%m%d-%H%M%S'), os.getpid(), entry['sha'][:12])
-    path = os.path.join(JOURNAL, name)
+    path = os.path.join(JOURNAL, '%s-%d-%s.json' % (time.strftime('%Y%m%d-%H%M%S'), os.getpid(),
+                                                   entry['sha'][:12]))
     with open(path, 'w') as f:
         json.dump(entry, f, indent=2)
     print('INFO: run recorded in ' + path)
-    share(entry, name)
-
-
-PR_URL_RE = re.compile(r'^https://github\.com/DrZaff/[A-Za-z0-9._-]{1,100}/pull/[0-9]{1,9}$')
-SHARED_FIELDS = {
-    'step': lambda v: v in ('review', 'fetch', 'publish'),
-    'repo': lambda v: v in REPOS,
-    'sha': lambda v: isinstance(v, str) and bool(SHA_RE.match(v)),
-    'merge_base': lambda v: isinstance(v, str) and bool(SHA_RE.match(v)),
-    'main': lambda v: isinstance(v, str) and bool(SHA_RE.match(v)),
-    'pr_head': lambda v: isinstance(v, str) and bool(SHA_RE.match(v)),
-    'verdict': lambda v: v in ('no_blocking_findings', 'changes_needed'),
-    'pr': lambda v: isinstance(v, str) and bool(PR_URL_RE.match(v)),
-    'reviewed_at': lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
-    'fetched_at': lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
-    'files': lambda v: isinstance(v, int) and not isinstance(v, bool),
-    'via': lambda v: v in ('carried bundle', 'GitHub'),
-    'failed': lambda v: v == 'PR head is not the reviewed commit',
-}
-SEVERITIES = ('blocking', 'should_fix', 'note')
-
-
-def shareable(entry):
-    """What Mission Control may see of a run record: only checked, structured fields. Nothing a
-    person or model chose as text ever leaves: not Codex's summary or a finding's problem,
-    reproduction or fix (Codex's review of 0934d4c), and not branch names, which a character
-    rule can't keep a credential out of (Codex's review of 82b7296). Mission Control gets branch
-    names from GitHub itself and ties each run to its pull request by commit SHA and PR number.
-    Findings keep their severity only."""
-    out = {k: v for k, v in entry.items() if k in SHARED_FIELDS and SHARED_FIELDS[k](v)}
-    if isinstance(entry.get('findings'), list):
-        out['findings'] = [{'severity': f['severity']} for f in entry['findings']
-                           if isinstance(f, dict) and f.get('severity') in SEVERITIES]
-    out['shared_at'] = time.time()
-    return out
-
-
-def share(entry, name):
-    """Copy a run record's checked fields (shareable) to this user's folder under SHARED, for
-    Mission Control to read. Best effort: a copy that can't be written never fails or blocks the
-    step (the stop-marker checks are untouched), and the step says so. Written whole, then
-    renamed, so a reader never sees half a record; never through a symlink."""
-    text = json.dumps(shareable(entry), indent=2)
-    if SECRET_RE.search(text):  # can't happen with checked fields; kept as a second guard
-        print('WARNING: the run record looks key- or token-shaped, so no shared copy was made. '
-              'The record above is unchanged.')
-        return
-    user = pwd.getpwuid(os.getuid()).pw_name
-    folder = os.path.join(SHARED, user)
-    tmp = os.path.join(folder, '.' + name + '.tmp')
-    try:
-        info = os.lstat(folder)
-        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
-            raise OSError('%s is not a folder of %s' % (folder, user))
-        # Private while it's being written; readable by the group only once whole, just before
-        # the rename (Codex's review of ae88c51: a reader could open a half-written temp file).
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-        try:
-            with os.fdopen(fd, 'w') as f:
-                f.write(text)
-            os.chmod(tmp, 0o640)
-            os.replace(tmp, os.path.join(folder, name))
-        except BaseException:
-            with contextlib.suppress(OSError):
-                os.unlink(tmp)
-            raise
-    except OSError as error:
-        print('WARNING: no shared copy for Mission Control (%s). The step is unaffected and '
-              'the record above is unchanged.' % (error.strerror or error))
-        return
-    print('INFO: shared copy in ' + os.path.join(folder, name))
 
 
 # ---------------------------------------------------------------- review (as agent)
