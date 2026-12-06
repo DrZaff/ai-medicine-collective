@@ -44,7 +44,10 @@ MAX_REPLY = 1024 * 1024  # what `ask` reads at most
 # handoff.py's journal names: <date>-<time>-<pid>-<first 12 of the sha>.json
 NAME_RE = re.compile(r'^[0-9]{8}-[0-9]{6}-[0-9]{1,10}-[0-9a-f]{12}\.json$')
 SHA_RE = re.compile(r'^[0-9a-f]{40}$')
-PR_URL_RE = re.compile(r'^https://github\.com/DrZaff/[A-Za-z0-9._-]{1,100}/pull/[0-9]{1,9}$')
+# A pull request link as handoff.py records it: its repository and number are read from it, and
+# only the number is shared, once the repository is the record's own (Codex's review of 306637c:
+# the link's repository part could carry text).
+PR_URL_RE = re.compile(r'^https://github\.com/DrZaff/([a-z-]{1,40})/pull/([1-9][0-9]{0,8})$')
 # The repositories handoff.py serves (its REPOS); a record for any other is not shared.
 REPOS = ('ai-medicine-collective', 'billy-mission-control')
 SECRET_RE = re.compile(r'-----BEGIN [A-Z ]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{20,}|'
@@ -68,7 +71,6 @@ SHARED_FIELDS = {
     'main': _sha,
     'pr_head': _sha,
     'verdict': lambda v: v in ('no_blocking_findings', 'changes_needed'),
-    'pr': lambda v: isinstance(v, str) and bool(PR_URL_RE.match(v)),
     'reviewed_at': _time,
     'fetched_at': _time,
     'files': lambda v: isinstance(v, int) and not isinstance(v, bool) and 0 <= v < 10 ** 7,
@@ -92,6 +94,9 @@ def shareable(entry):
     out = {k: v for k, v in entry.items() if k in SHARED_FIELDS and SHARED_FIELDS[k](v)}
     if not {'step', 'repo', 'sha'} <= set(out):
         return None
+    link = PR_URL_RE.match(entry['pr']) if isinstance(entry.get('pr'), str) else None
+    if link and link.group(1) == out['repo']:
+        out['pr'] = int(link.group(2))  # the number alone; the repository is the record's own
     findings = entry.get('findings')
     if isinstance(findings, list) and all(
             isinstance(f, dict) and f.get('severity') in SEVERITIES for f in findings):
@@ -114,12 +119,33 @@ def _owned_file(folder_fd, name, uid):
     return data, int(info.st_mtime)
 
 
+def open_folder(path):
+    """A descriptor for this folder, following no symlink anywhere on its path: each part is
+    opened from the one before with O_NOFOLLOW, which on a full path guards only its last part
+    (Codex's review of 306637c). The parts on the way are only passed through (O_PATH)."""
+    parts = [p for p in path.split('/') if p]
+    if not path.startswith('/') or any(p in ('.', '..') for p in parts):
+        raise OSError('not a plain absolute path')
+    passing = os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    fd = os.open('/', passing)
+    try:
+        for i, part in enumerate(parts):
+            last = i == len(parts) - 1
+            flags = (os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC) if last else passing
+            fd, parent = os.open(part, flags, dir_fd=fd), fd
+            os.close(parent)
+    except BaseException:
+        os.close(fd)
+        raise
+    return fd
+
+
 def records(journal, uid):
     """(shareable records, newest first, each with `recorded_at`; whether that is all of them).
-    Reads only `journal`, opened without following a symlink, owned by this user and closed to
-    everyone else."""
+    Reads only `journal`, opened without following a symlink anywhere on its path, owned by this
+    user and closed to everyone else."""
     try:
-        folder = os.open(journal, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        folder = open_folder(journal)
     except FileNotFoundError:
         return [], True  # no step has run as this user yet
     try:
@@ -137,7 +163,10 @@ def records(journal, uid):
                 complete = False
                 continue
             if entry is None:
-                continue  # not a step's record: nothing to share, nothing missing
+                # handoff.py writes only steps' records under these names: one that isn't is
+                # damaged, and the answer says it isn't whole (Codex's review of 306637c).
+                complete = False
+                continue
             entry['recorded_at'] = mtime
             if SECRET_RE.search(json.dumps(entry)):  # can't happen with checked fields
                 complete = False

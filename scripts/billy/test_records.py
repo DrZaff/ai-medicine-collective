@@ -52,7 +52,7 @@ class Shareable(unittest.TestCase):
 
     def test_a_publish_keeps_its_pr_and_head(self):
         out = records.shareable(publish(failed='PR head is not the reviewed commit'))
-        self.assertEqual(out['pr'], 'https://github.com/DrZaff/ai-medicine-collective/pull/229')
+        self.assertEqual(out['pr'], 229)  # the number alone (Codex's review of 306637c)
         self.assertEqual(out['pr_head'], SHA)
         self.assertEqual(out['failed'], 'PR head is not the reviewed commit')
 
@@ -65,8 +65,16 @@ class Shareable(unittest.TestCase):
         self.assertNotIn('reviewed_at', out)
         # One finding without a known severity: the findings are unknown, never fewer.
         self.assertNotIn('findings', out)
-        pr = records.shareable(publish(pr='https://github.com/someone/else/pull/1'))
-        self.assertNotIn('pr', pr)
+        for link in (
+            'https://github.com/someone/else/pull/1',
+            # Another repository than the record's own, or text in the repository part.
+            'https://github.com/DrZaff/billy-mission-control/pull/1',
+            'https://github.com/DrZaff/%s/pull/1' % ('gh' + 'p_' + 'a' * 26),  # token-shaped
+            'https://github.com/DrZaff/ai-medicine-collective/pull/0',
+            7,
+        ):
+            with self.subTest(link=link):
+                self.assertNotIn('pr', records.shareable(publish(pr=link)))
 
     def test_not_a_known_steps_record_is_not_shared(self):
         for entry in (None, [], 'text', {}, review(step='build'), review(repo='other'),
@@ -96,6 +104,20 @@ class Records(unittest.TestCase):
 
     def test_no_journal_yet_is_an_empty_complete_answer(self):
         self.assertEqual(records.records(os.path.join(self.base, 'none'), UID), ([], True))
+
+    def test_a_named_file_that_isnt_a_steps_record_makes_the_answer_partial(self):
+        # Codex's review of 306637c: a damaged record was skipped with complete still true.
+        self.put('20261201-100000-11-aaaaaaaaaaaa.json', {'what': 'not a record'})
+        self.assertEqual(records.records(self.journal, UID), ([], False))
+
+    def test_never_through_a_symlink_above_the_folder(self):
+        # Codex's review of 306637c: O_NOFOLLOW guards only the last part of a path.
+        self.put('20261201-100000-11-aaaaaaaaaaaa.json', review())
+        os.symlink(self.base, os.path.join(self.base, 'up'))
+        with self.assertRaises(OSError):
+            records.records(os.path.join(self.base, 'up', 'runs'), UID)
+        with self.assertRaises(OSError):
+            records.records('relative/runs', UID)
 
     def test_only_handoff_names_are_read(self):
         self.put('notes.json', review())

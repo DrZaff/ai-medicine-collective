@@ -55,7 +55,7 @@ Mission Control shows what Billy's steps recorded (which commit was reviewed, th
 
 - **answers one fixed request** (`RECORDS`), and **only from the fetcher's account** (`mc-fetcher`), checked by the kernel, not only the socket's permissions;
 - **reads only its own user's records**, named as `handoff.py` names them, regular files it owns, never through a symlink;
-- **sends checked fields only:** step, repository, commit SHAs, verdict, finding severities, PR link, times. Never Codex's summary or a finding's words, never branch names, never a key or token. A last line says how many it sent and whether that is all of them;
+- **sends checked fields only:** step, repository, commit SHAs, verdict, finding severities, the PR number (only for the record's own repository), times. Never Codex's summary or a finding's words, never branch names, never a key or token. A last line says how many it sent and whether that is all of them;
 - **writes nothing**, and runs locked down: no network, a read-only system, no privileges, and the Codex sign-in and Billy's key hidden from it even though its user could read them.
 
 `install.sh` sets the helper up only once the fetcher's account exists. It proves that the fetcher gets an answer from each helper and that `agent`, `billy-pub`, `billy-stop` and `mission-control` are each refused, then prints `records_answer_fetcher_only=yes`.

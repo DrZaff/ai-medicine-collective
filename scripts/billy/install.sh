@@ -140,9 +140,14 @@ UNIT
     fi
     for other in agent "$PUB" "$STOPPER" mission-control; do
       id "$other" >/dev/null 2>&1 || continue
-      if sudo -u "$other" python3 -I /opt/billy/records.py ask "$RECORDS_RUN/$u.sock" >/dev/null 2>&1; then
-        echo "STOP: $other got $u's run records"; exit 1
-      fi
+      # Refused means exactly that: the helper's "refused", or the socket's permissions denying
+      # the connection. A timeout or any other failure proves nothing (Codex's review of
+      # 306637c).
+      said=$(sudo -u "$other" python3 -I /opt/billy/records.py ask "$RECORDS_RUN/$u.sock" 2>/dev/null || true)
+      case "$said" in
+        refused|"error: Permission denied") ;;
+        *) echo "STOP: $other was not clearly refused by $u's helper (it got: $said)"; exit 1 ;;
+      esac
     done
   done
   stat -c '%U:%G %a %n' "$RECORDS_RUN/agent.sock" "$RECORDS_RUN/$PUB.sock"
