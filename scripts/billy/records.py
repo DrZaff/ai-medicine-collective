@@ -45,7 +45,9 @@ TIMEOUT = 5.0
 # review of 6782f1f).
 ASK_TIMEOUT = 60.0
 MAX_REQUEST = 16
-MAX_RECORDS = 500
+# Newest first, at most this many: enough for months of Billy's runs, so an answer stays whole
+# (a longer history is cut and says so). Each shared record is a few hundred bytes.
+MAX_RECORDS = 5000
 MAX_FILE = 256 * 1024
 TAIL = 64 * 1024  # what `ask` keeps of a reply: enough for its last line
 # handoff.py's journal names: <date>-<time>-<pid>-<first 12 of the sha>.json
@@ -85,6 +87,14 @@ SHARED_FIELDS = {
     'failed': lambda v: v == 'PR head is not the reviewed commit',
 }
 SEVERITIES = ('blocking', 'should_fix', 'note')
+# Records written before 2026-11-14 (handoff.py before 5caa984) carry no "repo": until then
+# handoff.py served only this repository, hard-coded, so that is what they are about. Only an
+# absent key is read this way; a wrong value is never replaced.
+LEGACY_REPO = 'ai-medicine-collective'
+# A publish record from the first day's format (handoff.py at 42e73de, 2026-11-10, before
+# 3f7a66b added pr_head), which can't be checked against the PR's head: a known older format,
+# skipped without counting as damage.
+LEGACY = object()
 # What each step's record must carry, valid, to be shared at all: a review without its verdict, or
 # a publish without its pull request, is damaged, never a weaker record (Codex's review of
 # b1a5585).
@@ -107,6 +117,10 @@ def shareable(entry):
     it as damaged (records), never as a weaker record."""
     if not isinstance(entry, dict):
         return None
+    if 'repo' not in entry:
+        if entry.get('step') == 'publish' and 'pr_head' not in entry:
+            return LEGACY
+        entry = dict(entry, repo=LEGACY_REPO)
     out = {k: v for k, v in entry.items() if k in SHARED_FIELDS and SHARED_FIELDS[k](v)}
     if not {'step', 'repo', 'sha'} <= set(out):
         return None
@@ -187,6 +201,8 @@ def records(journal, uid):
             except (OSError, ValueError, RecursionError):  # JSON and Unicode errors included
                 unreadable += 1
                 continue
+            if entry is LEGACY:
+                continue  # the first day's publish format: known, not damage
             if entry is None:
                 # handoff.py writes only steps' records under these names: one that isn't is
                 # damaged, and the answer says it isn't whole (Codex's review of 306637c).

@@ -146,7 +146,7 @@ UNIT
       # Said in words, never the reply itself, which could hold anything (Codex's review of
       # 6782f1f).
       *'"journal": "untrusted"'*) echo "STOP: $u's run-record helper doesn't trust its journal folder"; exit 1 ;;
-      error:*) echo "STOP: the fetcher couldn't reach $u's run-record helper"; exit 1 ;;
+      error:*) echo "STOP: the fetcher got no answer from $u's run-record helper"; exit 1 ;;
       *) echo "STOP: the fetcher got an unexpected reply from $u's run-record helper"; exit 1 ;;
     esac
     for other in agent "$PUB" "$STOPPER" mission-control; do
