@@ -659,5 +659,22 @@ class InstallScript(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
 
 
+
+class JournalWrite(unittest.TestCase):
+    def test_a_record_appears_whole_under_its_name_and_no_temp_file_stays(self):
+        # Codex's review of 0e2a03c: written in place, the run-record helper could read half a
+        # record and count it as damaged.
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base, ignore_errors=True)
+        folder = os.path.join(base, 'runs')
+        with mock.patch.object(handoff, 'JOURNAL', folder), \
+                contextlib.redirect_stdout(io.StringIO()):
+            handoff.journal({'step': 'review', 'sha': 'a' * 40})
+        names = os.listdir(folder)
+        self.assertEqual(len(names), 1)
+        self.assertRegex(names[0], r'^[0-9]{8}-[0-9]{6}-[0-9]+-a{12}\.json$')
+        with open(os.path.join(folder, names[0])) as f:
+            self.assertEqual(json.load(f)['sha'], 'a' * 40)
+
 if __name__ == '__main__':
     unittest.main()

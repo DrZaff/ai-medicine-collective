@@ -135,15 +135,15 @@ UNIT
   done
   # Proofs: the fetcher gets each writer's answer; every other account is refused.
   for u in agent "$PUB"; do
-    # An answer with nothing unreadable: the helper read its user's records and found none
-    # damaged. A helper that rejected its journal, or couldn't read a record, says so in
-    # "unreadable" and stops here (Codex's review of b1a5585). A long, healthy history that is
-    # only cut to the newest records ("complete": false, "unreadable": 0) passes (Codex's review
-    # of 62cb854).
+    # This proves who is answered, and that the helper trusts and reads its user's journal
+    # folder: "ok", or "missing" before that user's first step. A helper that rejected its folder
+    # says "untrusted" and stops here (Codex's review of b1a5585). It doesn't vouch for each
+    # record: a damaged one is counted in every answer ("unreadable") for Mission Control to
+    # show, and never blocks an install (Codex's reviews of 62cb854 and 0e2a03c).
     said=$(sudo -u "$FETCHER" python3 -I /opt/billy/records.py ask "$RECORDS_RUN/$u.sock" 2>/dev/null || true)
     case "$said" in
-      '{"end": true, "records": '*', "complete": '*', "unreadable": 0}') ;;
-      *) echo "STOP: the fetcher got no whole answer from $u's run-record helper (it got: $said)"; exit 1 ;;
+      '{"end": true, "journal": "ok", '*|'{"end": true, "journal": "missing", '*) ;;
+      *) echo "STOP: the fetcher got no answer from $u's run-record helper that trusts its journal (it got: $said)"; exit 1 ;;
     esac
     for other in agent "$PUB" "$STOPPER" mission-control; do
       id "$other" >/dev/null 2>&1 || continue

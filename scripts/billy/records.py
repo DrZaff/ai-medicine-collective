@@ -21,9 +21,11 @@ systemd hands it, and:
   python3 records.py ask SOCKET               (install.sh's proofs; prints the reply's last line)
 
 The reply is one JSON object per line, newest first, then {"end": true, "records": N,
-"complete": true|false, "unreadable": N}. `unreadable` counts records (or the folder) that
-couldn't be read, were too large, malformed or damaged. `complete` is false when any were, or
-when more than MAX_RECORDS exist: the reader must never take a partial list for all.
+"journal": "ok"|"missing"|"untrusted", ..., "complete": true|false, "unreadable": N}.
+`journal` says whether the helper could trust and read its user's folder. `unreadable` counts
+records that couldn't be read, were too large, malformed or damaged. `complete` is false when
+any were, when the folder wasn't trusted, or when more than MAX_RECORDS exist: the reader must
+never take a partial list for all.
 """
 import argparse
 import json
@@ -154,19 +156,22 @@ def open_folder(path):
 
 def records(journal, uid):
     """(shareable records, newest first, each with `recorded_at`; whether that is all of them;
-    how many couldn't be read). Reads only `journal`, opened without following a symlink anywhere
-    on its path, owned by this user and closed to everyone else. Two reasons an answer isn't
-    whole are kept apart (Codex's review of 62cb854): records left out only because there are
-    more than MAX_RECORDS (a healthy, long history), and records or a folder that couldn't be
-    read or are damaged (`unreadable`), which install.sh refuses."""
+    how many couldn't be read; the journal folder's state: "ok", "missing" (no step has run as
+    this user yet) or "untrusted" (not this user's private folder, so nothing in it is read)).
+    Reads only `journal`, opened without following a symlink anywhere on its path. A record that
+    can't be read or is damaged is counted in `unreadable` and makes the answer partial, for the
+    reader to show; it never stops an install (Codex's review of 0e2a03c: the installer can't
+    vouch for every record, and needn't). Only an untrusted folder does.
+    """
     try:
         folder = open_folder(journal)
     except FileNotFoundError:
-        return [], True, 0  # no step has run as this user yet
+        return [], True, 0, 'missing'  # no step has run as this user yet
     try:
         info = os.fstat(folder)
         if info.st_uid != uid or info.st_mode & 0o077:
-            return [], False, 1  # not this user's private folder: nothing from it is trusted
+            # Not this user's private folder: nothing from it is trusted.
+            return [], False, 0, 'untrusted'
         names = sorted((n for n in os.listdir(folder) if NAME_RE.match(n)), reverse=True)
         more = len(names) > MAX_RECORDS
         unreadable = 0
@@ -188,7 +193,7 @@ def records(journal, uid):
                 unreadable += 1
                 continue
             out.append(entry)
-        return out, not more and not unreadable, unreadable
+        return out, not more and not unreadable, unreadable, 'ok'
     finally:
         os.close(folder)
 
@@ -228,10 +233,10 @@ def handle(conn, journal, uid, caller_uid):
         if request != REQUEST:
             conn.sendall(REFUSED)
             return 'refused: not a records request'
-        found, complete, unreadable = records(journal, uid)
+        found, complete, unreadable, folder = records(journal, uid)
         lines = [json.dumps(r, sort_keys=True) for r in found]
-        lines.append(json.dumps({'end': True, 'records': len(found), 'complete': complete,
-                                 'unreadable': unreadable}))
+        lines.append(json.dumps({'end': True, 'journal': folder, 'records': len(found),
+                                 'complete': complete, 'unreadable': unreadable}))
         conn.sendall(('\n'.join(lines) + '\n').encode('utf-8'))
         return 'sent %d record(s)%s' % (len(found), '' if complete else ', not all')
     except OSError:
