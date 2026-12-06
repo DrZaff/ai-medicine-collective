@@ -40,6 +40,10 @@ import sys
 REQUEST = b'RECORDS\n'
 REFUSED = b'refused\n'
 TIMEOUT = 5.0
+# How long `ask` waits for each part of a reply: the helper reads and checks up to MAX_RECORDS
+# files before it sends anything, which can take more than TIMEOUT on a long history (Codex's
+# review of 6782f1f).
+ASK_TIMEOUT = 60.0
 MAX_REQUEST = 16
 MAX_RECORDS = 500
 MAX_FILE = 256 * 1024
@@ -263,7 +267,7 @@ def serve(listener, journal, uid, caller_uid, once=False):
             return
 
 
-def ask(path, timeout=TIMEOUT):
+def ask(path, timeout=ASK_TIMEOUT):
     """install.sh's proof: ask as the current account; the reply's last line, or what failed.
     Reads the whole reply, however long, keeping only its tail, so a large but valid answer
     still shows its last line (Codex's review of b1a5585)."""
