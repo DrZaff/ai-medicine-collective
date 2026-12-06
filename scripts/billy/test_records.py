@@ -108,18 +108,18 @@ class Records(unittest.TestCase):
     def test_newest_first_with_when_recorded(self):
         self.put('20261201-100000-11-aaaaaaaaaaaa.json', review())
         self.put('20261202-100000-12-aaaaaaaaaaaa.json', publish())
-        found, complete = records.records(self.journal, UID)
+        found, complete, _ = records.records(self.journal, UID)
         self.assertTrue(complete)
         self.assertEqual([r['step'] for r in found], ['publish', 'review'])
         self.assertTrue(all(isinstance(r['recorded_at'], int) for r in found))
 
     def test_no_journal_yet_is_an_empty_complete_answer(self):
-        self.assertEqual(records.records(os.path.join(self.base, 'none'), UID), ([], True))
+        self.assertEqual(records.records(os.path.join(self.base, 'none'), UID), ([], True, 0))
 
     def test_a_named_file_that_isnt_a_steps_record_makes_the_answer_partial(self):
         # Codex's review of 306637c: a damaged record was skipped with complete still true.
         self.put('20261201-100000-11-aaaaaaaaaaaa.json', {'what': 'not a record'})
-        self.assertEqual(records.records(self.journal, UID), ([], False))
+        self.assertEqual(records.records(self.journal, UID), ([], False, 1))
 
     def test_never_through_a_symlink_above_the_folder(self):
         # Codex's review of 306637c: O_NOFOLLOW guards only the last part of a path.
@@ -133,7 +133,7 @@ class Records(unittest.TestCase):
     def test_only_handoff_names_are_read(self):
         self.put('notes.json', review())
         self.put('.20261201-100000-11-aaaaaaaaaaaa.json.tmp', review())
-        self.assertEqual(records.records(self.journal, UID), ([], True))
+        self.assertEqual(records.records(self.journal, UID), ([], True, 0))
 
     def test_anything_unreadable_makes_the_answer_partial(self):
         self.put('20261201-100000-11-aaaaaaaaaaaa.json', review())
@@ -146,7 +146,7 @@ class Records(unittest.TestCase):
             with self.subTest(what=what):
                 name = '20261202-10000%d-12-bbbbbbbbbbbb.json' % i
                 self.put(name, raw=raw)
-                found, complete = records.records(self.journal, UID)
+                found, complete, _ = records.records(self.journal, UID)
                 self.assertFalse(complete)
                 self.assertEqual(len(found), 1)
                 os.unlink(os.path.join(self.journal, name))
@@ -157,7 +157,7 @@ class Records(unittest.TestCase):
             json.dump(review(), f)
         os.symlink(elsewhere, os.path.join(self.journal, '20261201-100000-11-aaaaaaaaaaaa.json'))
         os.mkfifo(os.path.join(self.journal, '20261202-100000-12-aaaaaaaaaaaa.json'))
-        found, complete = records.records(self.journal, UID)  # returns: never blocks on the FIFO
+        found, complete, _ = records.records(self.journal, UID)  # returns: never blocks on the FIFO
         self.assertEqual((found, complete), ([], False))
         linked = os.path.join(self.base, 'linked')
         os.symlink(self.journal, linked)
@@ -167,9 +167,9 @@ class Records(unittest.TestCase):
     def test_a_folder_others_can_open_or_another_owns_is_not_trusted(self):
         self.put('20261201-100000-11-aaaaaaaaaaaa.json', review())
         os.chmod(self.journal, 0o755)
-        self.assertEqual(records.records(self.journal, UID), ([], False))
+        self.assertEqual(records.records(self.journal, UID), ([], False, 1))
         os.chmod(self.journal, 0o700)
-        self.assertEqual(records.records(self.journal, UID + 1), ([], False))
+        self.assertEqual(records.records(self.journal, UID + 1), ([], False, 1))
 
     def test_more_than_the_cap_is_partial(self):
         for i in range(3):
@@ -177,10 +177,13 @@ class Records(unittest.TestCase):
         saved = records.MAX_RECORDS
         records.MAX_RECORDS = 2
         try:
-            found, complete = records.records(self.journal, UID)
+            found, complete, _ = records.records(self.journal, UID)
         finally:
             records.MAX_RECORDS = saved
         self.assertEqual((len(found), complete), (2, False))
+        # Only cut to the newest: nothing unreadable, so install.sh accepts it (Codex's review
+        # of 62cb854: a long, healthy history failed the install).
+        self.assertEqual(_, 0)
 
 
 class Serving(unittest.TestCase):
@@ -222,7 +225,9 @@ class Serving(unittest.TestCase):
     def test_the_caller_gets_checked_fields_then_the_end_line(self):
         self.serve_once(UID)
         lines = self.raw(records.REQUEST).decode().splitlines()
-        self.assertEqual(json.loads(lines[-1]), {'end': True, 'records': 1, 'complete': True})
+        self.assertEqual(json.loads(lines[-1]), {'end': True, 'records': 1, 'complete': True, 'unreadable': 0})
+        # Exactly the text install.sh's proof matches (its case pattern).
+        self.assertEqual(lines[-1], '{"end": true, "records": 1, "complete": true, "unreadable": 0}')
         record = json.loads(lines[0])
         self.assertEqual(record['verdict'], 'changes_needed')
         self.assertNotIn('summary', record)
@@ -247,7 +252,7 @@ class Serving(unittest.TestCase):
         self.addCleanup(setattr, records, 'MAX_RECORDS', saved)
         self.serve_once(UID)
         last = records.ask(self.path)
-        self.assertEqual(json.loads(last), {'end': True, 'records': 5001, 'complete': True})
+        self.assertEqual(json.loads(last), {'end': True, 'records': 5001, 'complete': True, 'unreadable': 0})
 
     def test_ask_reports_the_end_line_only_when_answered(self):
         self.serve_once(UID)
