@@ -135,9 +135,14 @@ UNIT
   done
   # Proofs: the fetcher gets each writer's answer; every other account is refused.
   for u in agent "$PUB"; do
-    if ! sudo -u "$FETCHER" python3 -I /opt/billy/records.py ask "$RECORDS_RUN/$u.sock" >/dev/null; then
-      echo "STOP: the fetcher got no answer from $u's run-record helper"; exit 1
-    fi
+    # A whole answer: the helper read its user's records and found none missing or damaged.
+    # An answer from a helper that rejected its journal (or skipped any record) says
+    # "complete": false, and stops here (Codex's review of b1a5585).
+    said=$(sudo -u "$FETCHER" python3 -I /opt/billy/records.py ask "$RECORDS_RUN/$u.sock" 2>/dev/null || true)
+    case "$said" in
+      '{"end": true, "records": '*', "complete": true}') ;;
+      *) echo "STOP: the fetcher got no whole answer from $u's run-record helper (it got: $said)"; exit 1 ;;
+    esac
     for other in agent "$PUB" "$STOPPER" mission-control; do
       id "$other" >/dev/null 2>&1 || continue
       # Refused means exactly that: the helper's "refused", or the socket's permissions denying

@@ -40,7 +40,7 @@ TIMEOUT = 5.0
 MAX_REQUEST = 16
 MAX_RECORDS = 500
 MAX_FILE = 256 * 1024
-MAX_REPLY = 1024 * 1024  # what `ask` reads at most
+TAIL = 64 * 1024  # what `ask` keeps of a reply: enough for its last line
 # handoff.py's journal names: <date>-<time>-<pid>-<first 12 of the sha>.json
 NAME_RE = re.compile(r'^[0-9]{8}-[0-9]{6}-[0-9]{1,10}-[0-9a-f]{12}\.json$')
 SHA_RE = re.compile(r'^[0-9a-f]{40}$')
@@ -78,6 +78,14 @@ SHARED_FIELDS = {
     'failed': lambda v: v == 'PR head is not the reviewed commit',
 }
 SEVERITIES = ('blocking', 'should_fix', 'note')
+# What each step's record must carry, valid, to be shared at all: a review without its verdict, or
+# a publish without its pull request, is damaged, never a weaker record (Codex's review of
+# b1a5585).
+REQUIRED = {
+    'review': ('merge_base', 'reviewed_at', 'verdict', 'findings'),
+    'fetch': ('main', 'fetched_at', 'via', 'files'),
+    'publish': ('pr', 'pr_head'),
+}
 
 
 def shareable(entry):
@@ -87,8 +95,9 @@ def shareable(entry):
     (Codex's review of 0934d4c), and not branch names, which a character rule can't keep a
     credential out of (Codex's review of 82b7296). Mission Control gets branch names from GitHub
     and ties each run to its pull request by commit SHA and PR number. Findings keep their
-    severity only; a finding without a known severity makes the record's findings unknown
-    (omitted), never fewer."""
+    severity only. A record missing, or holding a bad value for, any field its step needs
+    (REQUIRED), a finding without a known severity included, is not shared: the caller counts
+    it as damaged (records), never as a weaker record."""
     if not isinstance(entry, dict):
         return None
     out = {k: v for k, v in entry.items() if k in SHARED_FIELDS and SHARED_FIELDS[k](v)}
@@ -101,6 +110,8 @@ def shareable(entry):
     if isinstance(findings, list) and all(
             isinstance(f, dict) and f.get('severity') in SEVERITIES for f in findings):
         out['findings'] = [{'severity': f['severity']} for f in findings]
+    if not set(REQUIRED[out['step']]) <= set(out):
+        return None
     return out
 
 
@@ -242,21 +253,23 @@ def serve(listener, journal, uid, caller_uid, once=False):
 
 
 def ask(path, timeout=TIMEOUT):
-    """install.sh's proof: ask as the current account; the reply's last line, or what failed."""
+    """install.sh's proof: ask as the current account; the reply's last line, or what failed.
+    Reads the whole reply, however long, keeping only its tail, so a large but valid answer
+    still shows its last line (Codex's review of b1a5585)."""
     try:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
             conn.settimeout(timeout)
             conn.connect(path)
             conn.sendall(REQUEST)
-            reply = b''
-            while len(reply) <= MAX_REPLY:
+            tail = b''
+            while True:
                 chunk = conn.recv(65536)
                 if not chunk:
                     break
-                reply += chunk
+                tail = (tail + chunk)[-TAIL:]
     except OSError as error:
         return 'error: ' + (error.strerror or type(error).__name__)
-    lines = reply.decode('utf-8', 'replace').splitlines()
+    lines = tail.decode('utf-8', 'replace').splitlines()
     return lines[-1] if lines else 'error: empty reply'
 
 

@@ -56,25 +56,36 @@ class Shareable(unittest.TestCase):
         self.assertEqual(out['pr_head'], SHA)
         self.assertEqual(out['failed'], 'PR head is not the reviewed commit')
 
-    def test_bad_values_are_dropped_never_passed_on(self):
-        out = records.shareable(review(
-            merge_base='not a sha', verdict='looks fine', reviewed_at=True,
-            findings=[{'severity': 'blocking'}, {'severity': 'urgent'}]))
-        self.assertNotIn('merge_base', out)
-        self.assertNotIn('verdict', out)
-        self.assertNotIn('reviewed_at', out)
-        # One finding without a known severity: the findings are unknown, never fewer.
-        self.assertNotIn('findings', out)
-        for link in (
-            'https://github.com/someone/else/pull/1',
+    def test_a_record_missing_or_spoiling_what_its_step_needs_is_not_shared(self):
+        # Codex's review of b1a5585: a review without its verdict, or a publish without its PR,
+        # was shared as a weaker record.
+        for bad in (
+            review(verdict='looks fine'),
+            review(merge_base='not a sha'),
+            review(reviewed_at=True),
+            review(findings=[{'severity': 'blocking'}, {'severity': 'urgent'}]),
+            review(findings='none'),
+            {k: v for k, v in review().items() if k != 'verdict'},
+            publish(pr='https://github.com/someone/else/pull/1'),
             # Another repository than the record's own, or text in the repository part.
-            'https://github.com/DrZaff/billy-mission-control/pull/1',
-            'https://github.com/DrZaff/%s/pull/1' % ('gh' + 'p_' + 'a' * 26),  # token-shaped
-            'https://github.com/DrZaff/ai-medicine-collective/pull/0',
-            7,
+            publish(pr='https://github.com/DrZaff/billy-mission-control/pull/1'),
+            publish(pr='https://github.com/DrZaff/%s/pull/1' % ('gh' + 'p_' + 'a' * 26)),
+            publish(pr='https://github.com/DrZaff/ai-medicine-collective/pull/0'),
+            publish(pr=7),
+            {k: v for k, v in publish().items() if k != 'pr_head'},
+            {'step': 'fetch', 'repo': 'ai-medicine-collective', 'sha': SHA, 'main': SHA2,
+             'fetched_at': 1764950400, 'via': 'GitHub'},  # no file count
         ):
-            with self.subTest(link=link):
-                self.assertNotIn('pr', records.shareable(publish(pr=link)))
+            with self.subTest(bad=bad):
+                self.assertIsNone(records.shareable(bad))
+
+    def test_an_optional_bad_value_is_dropped_never_passed_on(self):
+        out = records.shareable(publish(failed='something else'))
+        self.assertNotIn('failed', out)
+        fetch = {'step': 'fetch', 'repo': 'ai-medicine-collective', 'sha': SHA, 'main': SHA2,
+                 'fetched_at': 1764950400, 'via': 'GitHub', 'files': 3, 'source': 'claude/x'}
+        self.assertEqual(set(records.shareable(fetch)),
+                         {'step', 'repo', 'sha', 'main', 'fetched_at', 'via', 'files'})
 
     def test_not_a_known_steps_record_is_not_shared(self):
         for entry in (None, [], 'text', {}, review(step='build'), review(repo='other'),
@@ -224,6 +235,19 @@ class Serving(unittest.TestCase):
     def test_any_other_request_is_refused(self):
         self.serve_once(UID)
         self.assertEqual(self.raw(b'RECORDS ALL\n'), records.REFUSED)
+
+    def test_ask_reads_a_long_answer_to_its_end_line(self):
+        # Codex's review of b1a5585: it stopped at about 1 MiB and missed the end line.
+        for i in range(2, 5002):  # well over 1 MiB of answer
+            name = '2026%04d-100000-%d-aaaaaaaaaaaa.json' % (i, i)
+            with open(os.path.join(self.journal, name), 'w') as f:
+                json.dump(review(), f)
+        saved = records.MAX_RECORDS
+        records.MAX_RECORDS = 6000
+        self.addCleanup(setattr, records, 'MAX_RECORDS', saved)
+        self.serve_once(UID)
+        last = records.ask(self.path)
+        self.assertEqual(json.loads(last), {'end': True, 'records': 5001, 'complete': True})
 
     def test_ask_reports_the_end_line_only_when_answered(self):
         self.serve_once(UID)
