@@ -130,9 +130,10 @@ class Records(unittest.TestCase):
         with self.assertRaises(OSError):
             records.records('relative/runs', UID)
 
-    def test_a_damaged_older_record_is_counted_not_hidden(self):
-        # Codex's review of 0e2a03c: records past the cap aren't read, so the answer says it is
-        # cut ("complete": false), and the reader never takes it for all.
+    def test_records_past_the_cap_are_not_read_and_the_answer_says_it_is_cut(self):
+        # Codex's reviews of 0e2a03c and 6782f1f: records past the cap aren't read, so a damaged
+        # one there isn't counted; the answer says it is cut ("complete": false), and the reader
+        # never takes it for all.
         self.put('20261202-100000-12-aaaaaaaaaaaa.json', review())
         self.put('20261201-100000-11-aaaaaaaaaaaa.json', raw=b'{')
         saved = records.MAX_RECORDS
@@ -141,7 +142,7 @@ class Records(unittest.TestCase):
             found, complete, unreadable, folder = records.records(self.journal, UID)
         finally:
             records.MAX_RECORDS = saved
-        self.assertEqual((len(found), complete, folder), (1, False, 'ok'))
+        self.assertEqual((len(found), complete, unreadable, folder), (1, False, 0, 'ok'))
 
     def test_only_handoff_names_are_read(self):
         self.put('notes.json', review())

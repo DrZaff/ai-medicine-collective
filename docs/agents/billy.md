@@ -58,7 +58,12 @@ Mission Control shows what Billy's steps recorded (which commit was reviewed, th
 - **sends checked fields only:** step, repository, commit SHAs, verdict, finding severities, the PR number (only for the record's own repository), times. Never Codex's summary or a finding's words, never branch names, never a key or token. A last line says how many it sent and whether that is all of them;
 - **writes nothing**, and runs locked down: no network, a read-only system, no privileges, and the Codex sign-in and Billy's key hidden from it even though its user could read them.
 
-`install.sh` sets the helper up only once the fetcher's account exists. It proves that the fetcher gets an answer from each helper, from a helper that trusts and reads its user's folder (or finds none yet). It doesn't vouch for every record: each answer counts any it couldn't read, for Mission Control to show and that `agent`, `billy-pub`, `billy-stop` and `mission-control` are each refused, then prints `records_answer_fetcher_only=yes`.
+`install.sh` sets the helper up only once the fetcher's account exists. It proves two things, then prints `records_answer_fetcher_only=yes`:
+
+- the fetcher gets an answer from each helper, and that helper trusts and reads its user's folder (or finds none there yet);
+- `agent`, `billy-pub`, `billy-stop` and `mission-control` are each refused.
+
+It doesn't vouch for every record. Each answer reads the newest 500, counts any of those it couldn't read, and says when older ones were left out, for Mission Control to show. When a proof fails, the installer says why in words, never by printing the reply.
 
 This replaced a shared folder of copies (paused on 2026-11-24 after eight review rounds, each finding another way its file-permission proofs could be wrong). Here there are no shared files to prove: the only way in is the one question, asked by one account.
 
