@@ -21,11 +21,12 @@ Two Unix users, so the reviewer can never read the publisher's key (the first ha
 
 | Path | What |
 | --- | --- |
-| `/opt/billy/` (root-owned, read-only to both users) | `preflight.py`, `pr_test.py`, `handoff.py`, `review-schema.json`: the files in `scripts/billy/`, installed by hash with `install.sh` |
+| `/opt/billy/` (root-owned, read-only to both users) | `preflight.py`, `pr_test.py`, `handoff.py`, `records.py`, `review-schema.json`: the files in `scripts/billy/`, installed by hash with `install.sh` |
 | `/var/lib/billy-reviews/` (`agent` writes, `billy-pub` reads) | one review record per commit |
 | `/var/lib/billy-sources/` (`billy-pub` writes, `agent` reads) | a git bundle of a private repository's commit, for the reviewer |
 | `~/.local/state/billy/runs/` of each user | a JSON record per step (verdict, findings, PR link; no secrets) |
 | `/var/lib/billy-control/` (`billy-stop` writes, everyone reads) | the stop marker `STOP`, when it is set |
+| `/run/billy-records/agent.sock`, `billy-pub.sock` (owner: that user; group: `mc-fetcher`; mode `660`) | where Mission Control's fetcher asks each user's run-record helper (below) |
 
 Each publishing step turns the key into a token that lasts at most an hour, is limited to this repository and the three permissions, is never printed, and is revoked when the step ends. Tailscale on the server is the official apt package from pkgs.tailscale.com (since 2026-11-21; it replaced the snap, which was too old and too confined to serve a Unix socket), with the same machine identity. Receive Taildrop files with `sudo tailscale file get`, followed by the folder to put them in. Codex for `agent` is installed through nvm, so its node folder goes on PATH in the launch command.
 
@@ -47,6 +48,19 @@ GitHub carries the work between the three; nothing is copied by hand. How a task
    **Why the bypass box.** Because ruleset 26914500 restricts updates to `main`, the owner's merge always goes through the pull-request bypass ("Merge without waiting for requirements to be met"), even when every requirement is met. That rule is what stops Billy's app from merging a PR the owner has approved. The box also skips failing checks, so tick it only when the merge box shows **Changes approved** and **All checks have passed**, and the one line left is "Cannot update this protected ref". Billy never merges, never pushes to `main`, never force-pushes over a branch and never reuses one. A new commit means a new run and a new approval.
 
 The Codex review is a report, not a GitHub approval, so it can never satisfy the human-approval rule.
+
+## Run records for Mission Control (issue #228)
+
+Mission Control shows what Billy's steps recorded (which commit was reviewed, the verdict, which PR was opened). Each user's records stay in its own `~/.local/state/billy/runs/`, which no other account can read. Nothing is copied anywhere. Instead, `records.py` runs as each writer, `agent` and `billy-pub`, as `billy-records@agent` and `billy-records@billy-pub` (systemd services started by their sockets), and:
+
+- **answers one fixed request** (`RECORDS`), and **only from the fetcher's account** (`mc-fetcher`), checked by the kernel, not only the socket's permissions;
+- **reads only its own user's records**, named as `handoff.py` names them, regular files it owns, never through a symlink;
+- **sends checked fields only:** step, repository, commit SHAs, verdict, finding severities, the PR number (only for the record's own repository), times. Never Codex's summary or a finding's words, never branch names, never a key or token. A last line says how many it sent and whether that is all of them;
+- **writes nothing**, and runs locked down: no network, a read-only system, no privileges, and the Codex sign-in and Billy's key hidden from it even though its user could read them.
+
+`install.sh` sets the helper up only once the fetcher's account exists. It proves that the fetcher gets an answer from each helper and that `agent`, `billy-pub`, `billy-stop` and `mission-control` are each refused, then prints `records_answer_fetcher_only=yes`.
+
+This replaced a shared folder of copies (paused on 2026-11-24 after eight review rounds, each finding another way its file-permission proofs could be wrong). Here there are no shared files to prove: the only way in is the one question, asked by one account.
 
 ## The stop marker
 
