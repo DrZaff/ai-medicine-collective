@@ -91,23 +91,28 @@ class Shareable(unittest.TestCase):
         # Before 2026-11-14 handoff.py served only the website, and its records said so by
         # carrying no "repo" (the owner's decision, 2026-12-06).
         old = {k: v for k, v in review().items() if k != 'repo'}
-        self.assertEqual(records.shareable(old, day='20261113')['repo'], 'ai-medicine-collective')
+        self.assertEqual(records.shareable(old, stamp='20261113-120000')['repo'],
+                         'ai-medicine-collective')
         old_publish = {k: v for k, v in publish().items() if k != 'repo'}
-        self.assertEqual(records.shareable(old_publish, day='20261112')['pr'], 229)
-        # Only a record dated before then: a newer one that lost its repository is damaged,
-        # never guessed (Codex's review of 2e57374).
-        for day in ('20261114', '20261206', None):
-            with self.subTest(day=day):
-                self.assertIsNone(records.shareable(old, day=day))
+        self.assertEqual(records.shareable(old_publish, stamp='20261112-120000')['pr'], 229)
+        # On 2026-11-14 itself, up to the moment records started naming it (Codex's review of
+        # 30aee3c: the whole day was refused).
+        self.assertIsNotNone(records.shareable(old, stamp='20261114-233558'))
+        # From then on, a record that lost its repository is damaged, never guessed (Codex's
+        # review of 2e57374); so is one with no time, or an impossible date (30aee3c).
+        for stamp in ('20261114-233559', '20261206-100000', None, '20261399-120000',
+                      '20261113-250000', '2026111', 7):
+            with self.subTest(stamp=stamp):
+                self.assertIsNone(records.shareable(old, stamp=stamp))
         # The first day's publish format, before pr_head: known, skipped, not damage, but only
         # on that day, with a valid commit and PR link (Codex's review of 2e57374).
         first_day = {k: v for k, v in old_publish.items() if k != 'pr_head'}
-        self.assertIs(records.shareable(first_day, day='20261110'), records.LEGACY)
-        self.assertIsNone(records.shareable(first_day, day='20261111'))
+        self.assertIs(records.shareable(first_day, stamp='20261110-093000'), records.LEGACY)
+        self.assertIsNone(records.shareable(first_day, stamp='20261111-093000'))
         for spoiled in ({'step': 'publish'}, dict(first_day, sha='short'),
                         dict(first_day, pr='https://github.com/DrZaff/billy-mission-control/pull/1')):
             with self.subTest(spoiled=spoiled):
-                self.assertIsNone(records.shareable(spoiled, day='20261110'))
+                self.assertIsNone(records.shareable(spoiled, stamp='20261110-093000'))
         # Only an absent repository is read this way: a wrong one is never replaced.
         self.assertIsNone(records.shareable(review(repo='other')))
         self.assertIsNone(records.shareable(review(repo=None)))

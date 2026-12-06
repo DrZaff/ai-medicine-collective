@@ -28,6 +28,7 @@ any were, when the folder wasn't trusted, or when more than MAX_RECORDS exist: t
 never take a partial list for all.
 """
 import argparse
+import datetime
 import json
 import os
 import pwd
@@ -87,13 +88,16 @@ SHARED_FIELDS = {
     'failed': lambda v: v == 'PR head is not the reviewed commit',
 }
 SEVERITIES = ('blocking', 'should_fix', 'note')
-# Records written before 2026-11-14 (handoff.py before 5caa984) carry no "repo": until then
-# handoff.py served only this repository, hard-coded, so that is what they are about. Only an
-# absent key, and only in a record whose file name dates it before then: a newer record that
-# lost the key is damaged, never guessed (Codex's review of 2e57374). A wrong value is never
-# replaced.
+# Records written before the repository-aware handoff.py (5caa984) was installed carry no "repo":
+# until then handoff.py served only this repository, hard-coded, so that is what they are about.
+# The first records on the server naming their repository were written at 23:35:59 on
+# 2026-11-14 (billy-pub; agent at 23:36:31), server time, as their file names show; every
+# record without one is from before then (checked on the server, 2026-12-06). Only an absent
+# key, and only in a record whose file name dates it, as a real date and time, before that
+# moment: a newer record that lost the key is damaged, never guessed (Codex's reviews of 2e57374
+# and 30aee3c). A wrong value is never replaced.
 LEGACY_REPO = 'ai-medicine-collective'
-REPO_RECORDED_FROM = '20261114'
+REPO_RECORDED_FROM = '20261114-233559'
 # A publish record in the first day's format (handoff.py at 42e73de, 2026-11-10, before 3f7a66b
 # added pr_head), which can't be checked against the PR's head: a known older format, skipped
 # without counting as damage. Only one dated that day whose commit and PR link are valid: any
@@ -110,7 +114,17 @@ REQUIRED = {
 }
 
 
-def shareable(entry, day=None):
+def _stamp(value):
+    """A record file name's YYYYMMDD-HHMMSS, if it is a real date and time; else None, so a file
+    named with an impossible date is never read in an older format (Codex's review of 30aee3c)."""
+    try:
+        datetime.datetime.strptime(value, '%Y%m%d-%H%M%S')
+    except (TypeError, ValueError):
+        return None
+    return value
+
+
+def shareable(entry, stamp=None):
     """What Mission Control may see of a run record: only checked, structured fields, or None
     when it isn't a record of a known step, repository and commit. Nothing a person or model
     chose as text ever leaves: not Codex's summary or a finding's problem, reproduction or fix
@@ -119,14 +133,15 @@ def shareable(entry, day=None):
     and ties each run to its pull request by commit SHA and PR number. Findings keep their
     severity only. A record missing, or holding a bad value for, any field its step needs
     (REQUIRED), a finding without a known severity included, is not shared: the caller counts
-    it as damaged (records), never as a weaker record. `day` is the record file's date
-    (YYYYMMDD, from its name): only an old enough record is read in an older format."""
+    it as damaged (records), never as a weaker record. `stamp` is the record file's date and
+    time (YYYYMMDD-HHMMSS, from its name): only an old enough record is read in an older format."""
     if not isinstance(entry, dict):
         return None
-    if 'repo' not in entry and day is not None and day < REPO_RECORDED_FROM:
+    stamp = _stamp(stamp)
+    if 'repo' not in entry and stamp is not None and stamp < REPO_RECORDED_FROM:
         entry = dict(entry, repo=LEGACY_REPO)
         link = PR_URL_RE.match(entry['pr']) if isinstance(entry.get('pr'), str) else None
-        if (day == FIRST_DAY and entry.get('step') == 'publish' and 'pr_head' not in entry
+        if (stamp[:8] == FIRST_DAY and entry.get('step') == 'publish' and 'pr_head' not in entry
                 and _sha(entry.get('sha')) and link and link.group(1) == LEGACY_REPO):
             return LEGACY
     out = {k: v for k, v in entry.items() if k in SHARED_FIELDS and SHARED_FIELDS[k](v)}
@@ -205,7 +220,7 @@ def records(journal, uid):
         for name in names[:MAX_RECORDS]:
             try:
                 data, mtime = _owned_file(folder, name, uid)
-                entry = shareable(json.loads(data.decode('utf-8')), day=name[:8])
+                entry = shareable(json.loads(data.decode('utf-8')), stamp=name[:15])
             except (OSError, ValueError, RecursionError):  # JSON and Unicode errors included
                 unreadable += 1
                 continue
