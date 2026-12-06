@@ -63,7 +63,7 @@ Mission Control shows what Billy's steps recorded (which commit was reviewed, th
 - the fetcher gets an answer from each helper, and that helper trusts and reads its user's folder (or finds none there yet);
 - `agent`, `billy-pub`, `billy-stop` and `mission-control` are each refused.
 
-It doesn't vouch for every record. Each answer reads the newest 500, counts any of those it couldn't read, and says when older ones were left out, for Mission Control to show. When a proof fails, the installer says why in words, never by printing the reply.
+It doesn't vouch for every record. Each answer reads the newest 5,000, counts any of those it couldn't read, and says when older ones were left out, for Mission Control to show. Records dated before 2026-11-14 name no repository; until then Billy served only this one, so the helper reads them as this repository's (a newer record without one counts as damaged). The first day's publish records (dated 2026-11-10, before they recorded the PR's head, with a valid commit and PR link) are skipped as a known older format. Two first-day records that didn't yet say which step they were are kept in `runs-archive/` beside `agent`'s journal (owner's decision, 2026-12-06). When a proof fails, the installer says why in words, never by printing the reply.
 
 This replaced a shared folder of copies (paused on 2026-11-24 after eight review rounds, each finding another way its file-permission proofs could be wrong). Here there are no shared files to prove: the only way in is the one question, asked by one account.
 

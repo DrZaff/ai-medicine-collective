@@ -87,6 +87,34 @@ class Shareable(unittest.TestCase):
         self.assertEqual(set(records.shareable(fetch)),
                          {'step', 'repo', 'sha', 'main', 'fetched_at', 'via', 'files'})
 
+    def test_records_from_before_records_named_their_repository(self):
+        # Before 2026-11-14 handoff.py served only the website, and its records said so by
+        # carrying no "repo" (the owner's decision, 2026-12-06).
+        old = {k: v for k, v in review().items() if k != 'repo'}
+        self.assertEqual(records.shareable(old, day='20261113')['repo'], 'ai-medicine-collective')
+        old_publish = {k: v for k, v in publish().items() if k != 'repo'}
+        self.assertEqual(records.shareable(old_publish, day='20261112')['pr'], 229)
+        # Only a record dated before then: a newer one that lost its repository is damaged,
+        # never guessed (Codex's review of 2e57374).
+        for day in ('20261114', '20261206', None):
+            with self.subTest(day=day):
+                self.assertIsNone(records.shareable(old, day=day))
+        # The first day's publish format, before pr_head: known, skipped, not damage, but only
+        # on that day, with a valid commit and PR link (Codex's review of 2e57374).
+        first_day = {k: v for k, v in old_publish.items() if k != 'pr_head'}
+        self.assertIs(records.shareable(first_day, day='20261110'), records.LEGACY)
+        self.assertIsNone(records.shareable(first_day, day='20261111'))
+        for spoiled in ({'step': 'publish'}, dict(first_day, sha='short'),
+                        dict(first_day, pr='https://github.com/DrZaff/billy-mission-control/pull/1')):
+            with self.subTest(spoiled=spoiled):
+                self.assertIsNone(records.shareable(spoiled, day='20261110'))
+        # Only an absent repository is read this way: a wrong one is never replaced.
+        self.assertIsNone(records.shareable(review(repo='other')))
+        self.assertIsNone(records.shareable(review(repo=None)))
+        # A record that names its repository still needs pr_head to be shared.
+        self.assertIsNone(records.shareable({k: v for k, v in publish().items()
+                                             if k != 'pr_head'}))
+
     def test_not_a_known_steps_record_is_not_shared(self):
         for entry in (None, [], 'text', {}, review(step='build'), review(repo='other'),
                       review(sha='short')):
@@ -143,6 +171,14 @@ class Records(unittest.TestCase):
         finally:
             records.MAX_RECORDS = saved
         self.assertEqual((len(found), complete, unreadable, folder), (1, False, 0, 'ok'))
+
+    def test_a_first_day_publish_is_skipped_but_a_newer_one_like_it_is_damage(self):
+        first_day = {k: v for k, v in publish().items() if k not in ('repo', 'pr_head')}
+        self.put('20261110-100000-11-aaaaaaaaaaaa.json', first_day)
+        self.put('20261206-100000-13-aaaaaaaaaaaa.json', first_day)  # newer: damaged
+        self.put('20261201-100000-12-aaaaaaaaaaaa.json', review())
+        found, complete, unreadable, folder = records.records(self.journal, UID)
+        self.assertEqual((len(found), complete, unreadable, folder), (1, False, 1, 'ok'))
 
     def test_only_handoff_names_are_read(self):
         self.put('notes.json', review())
