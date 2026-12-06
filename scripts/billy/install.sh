@@ -135,9 +135,16 @@ UNIT
   done
   # Proofs: the fetcher gets each writer's answer; every other account is refused.
   for u in agent "$PUB"; do
-    if ! sudo -u "$FETCHER" python3 -I /opt/billy/records.py ask "$RECORDS_RUN/$u.sock" >/dev/null; then
-      echo "STOP: the fetcher got no answer from $u's run-record helper"; exit 1
-    fi
+    # This proves who is answered, and that the helper trusts and reads its user's journal
+    # folder: "ok", or "missing" before that user's first step. A helper that rejected its folder
+    # says "untrusted" and stops here (Codex's review of b1a5585). It doesn't vouch for each
+    # record: a damaged one is counted in every answer ("unreadable") for Mission Control to
+    # show, and never blocks an install (Codex's reviews of 62cb854 and 0e2a03c).
+    said=$(sudo -u "$FETCHER" python3 -I /opt/billy/records.py ask "$RECORDS_RUN/$u.sock" 2>/dev/null || true)
+    case "$said" in
+      '{"end": true, "journal": "ok", '*|'{"end": true, "journal": "missing", '*) ;;
+      *) echo "STOP: the fetcher got no answer from $u's run-record helper that trusts its journal (it got: $said)"; exit 1 ;;
+    esac
     for other in agent "$PUB" "$STOPPER" mission-control; do
       id "$other" >/dev/null 2>&1 || continue
       # Refused means exactly that: the helper's "refused", or the socket's permissions denying

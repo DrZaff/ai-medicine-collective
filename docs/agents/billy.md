@@ -54,11 +54,11 @@ The Codex review is a report, not a GitHub approval, so it can never satisfy the
 Mission Control shows what Billy's steps recorded (which commit was reviewed, the verdict, which PR was opened). Each user's records stay in its own `~/.local/state/billy/runs/`, which no other account can read. Nothing is copied anywhere. Instead, `records.py` runs as each writer, `agent` and `billy-pub`, as `billy-records@agent` and `billy-records@billy-pub` (systemd services started by their sockets), and:
 
 - **answers one fixed request** (`RECORDS`), and **only from the fetcher's account** (`mc-fetcher`), checked by the kernel, not only the socket's permissions;
-- **reads only its own user's records**, named as `handoff.py` names them, regular files it owns, never through a symlink;
+- **reads only its own user's records**, named as `handoff.py` names them, regular files it owns, never through a symlink anywhere on the path; a record missing a field its step needs counts as damaged, not shared;
 - **sends checked fields only:** step, repository, commit SHAs, verdict, finding severities, the PR number (only for the record's own repository), times. Never Codex's summary or a finding's words, never branch names, never a key or token. A last line says how many it sent and whether that is all of them;
 - **writes nothing**, and runs locked down: no network, a read-only system, no privileges, and the Codex sign-in and Billy's key hidden from it even though its user could read them.
 
-`install.sh` sets the helper up only once the fetcher's account exists. It proves that the fetcher gets an answer from each helper and that `agent`, `billy-pub`, `billy-stop` and `mission-control` are each refused, then prints `records_answer_fetcher_only=yes`.
+`install.sh` sets the helper up only once the fetcher's account exists. It proves that the fetcher gets an answer from each helper, from a helper that trusts and reads its user's folder (or finds none yet). It doesn't vouch for every record: each answer counts any it couldn't read, for Mission Control to show and that `agent`, `billy-pub`, `billy-stop` and `mission-control` are each refused, then prints `records_answer_fetcher_only=yes`.
 
 This replaced a shared folder of copies (paused on 2026-11-24 after eight review rounds, each finding another way its file-permission proofs could be wrong). Here there are no shared files to prove: the only way in is the one question, asked by one account.
 

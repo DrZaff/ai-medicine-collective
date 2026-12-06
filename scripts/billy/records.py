@@ -21,8 +21,11 @@ systemd hands it, and:
   python3 records.py ask SOCKET               (install.sh's proofs; prints the reply's last line)
 
 The reply is one JSON object per line, newest first, then {"end": true, "records": N,
-"complete": true|false}. `complete` is false when a file was skipped (unreadable, too large,
-malformed) or more than MAX_RECORDS exist: the reader must never take a partial list for all.
+"journal": "ok"|"missing"|"untrusted", ..., "complete": true|false, "unreadable": N}.
+`journal` says whether the helper could trust and read its user's folder. `unreadable` counts
+records that couldn't be read, were too large, malformed or damaged. `complete` is false when
+any were, when the folder wasn't trusted, or when more than MAX_RECORDS exist: the reader must
+never take a partial list for all.
 """
 import argparse
 import json
@@ -40,7 +43,7 @@ TIMEOUT = 5.0
 MAX_REQUEST = 16
 MAX_RECORDS = 500
 MAX_FILE = 256 * 1024
-MAX_REPLY = 1024 * 1024  # what `ask` reads at most
+TAIL = 64 * 1024  # what `ask` keeps of a reply: enough for its last line
 # handoff.py's journal names: <date>-<time>-<pid>-<first 12 of the sha>.json
 NAME_RE = re.compile(r'^[0-9]{8}-[0-9]{6}-[0-9]{1,10}-[0-9a-f]{12}\.json$')
 SHA_RE = re.compile(r'^[0-9a-f]{40}$')
@@ -78,6 +81,14 @@ SHARED_FIELDS = {
     'failed': lambda v: v == 'PR head is not the reviewed commit',
 }
 SEVERITIES = ('blocking', 'should_fix', 'note')
+# What each step's record must carry, valid, to be shared at all: a review without its verdict, or
+# a publish without its pull request, is damaged, never a weaker record (Codex's review of
+# b1a5585).
+REQUIRED = {
+    'review': ('merge_base', 'reviewed_at', 'verdict', 'findings'),
+    'fetch': ('main', 'fetched_at', 'via', 'files'),
+    'publish': ('pr', 'pr_head'),
+}
 
 
 def shareable(entry):
@@ -87,8 +98,9 @@ def shareable(entry):
     (Codex's review of 0934d4c), and not branch names, which a character rule can't keep a
     credential out of (Codex's review of 82b7296). Mission Control gets branch names from GitHub
     and ties each run to its pull request by commit SHA and PR number. Findings keep their
-    severity only; a finding without a known severity makes the record's findings unknown
-    (omitted), never fewer."""
+    severity only. A record missing, or holding a bad value for, any field its step needs
+    (REQUIRED), a finding without a known severity included, is not shared: the caller counts
+    it as damaged (records), never as a weaker record."""
     if not isinstance(entry, dict):
         return None
     out = {k: v for k, v in entry.items() if k in SHARED_FIELDS and SHARED_FIELDS[k](v)}
@@ -101,6 +113,8 @@ def shareable(entry):
     if isinstance(findings, list) and all(
             isinstance(f, dict) and f.get('severity') in SEVERITIES for f in findings):
         out['findings'] = [{'severity': f['severity']} for f in findings]
+    if not set(REQUIRED[out['step']]) <= set(out):
+        return None
     return out
 
 
@@ -141,38 +155,45 @@ def open_folder(path):
 
 
 def records(journal, uid):
-    """(shareable records, newest first, each with `recorded_at`; whether that is all of them).
-    Reads only `journal`, opened without following a symlink anywhere on its path, owned by this
-    user and closed to everyone else."""
+    """(shareable records, newest first, each with `recorded_at`; whether that is all of them;
+    how many couldn't be read; the journal folder's state: "ok", "missing" (no step has run as
+    this user yet) or "untrusted" (not this user's private folder, so nothing in it is read)).
+    Reads only `journal`, opened without following a symlink anywhere on its path. A record that
+    can't be read or is damaged is counted in `unreadable` and makes the answer partial, for the
+    reader to show; it never stops an install (Codex's review of 0e2a03c: the installer can't
+    vouch for every record, and needn't). Only an untrusted folder does.
+    """
     try:
         folder = open_folder(journal)
     except FileNotFoundError:
-        return [], True  # no step has run as this user yet
+        return [], True, 0, 'missing'  # no step has run as this user yet
     try:
         info = os.fstat(folder)
         if info.st_uid != uid or info.st_mode & 0o077:
-            return [], False  # not this user's private folder: nothing from it is trusted
+            # Not this user's private folder: nothing from it is trusted.
+            return [], False, 0, 'untrusted'
         names = sorted((n for n in os.listdir(folder) if NAME_RE.match(n)), reverse=True)
-        complete = len(names) <= MAX_RECORDS
+        more = len(names) > MAX_RECORDS
+        unreadable = 0
         out = []
         for name in names[:MAX_RECORDS]:
             try:
                 data, mtime = _owned_file(folder, name, uid)
                 entry = shareable(json.loads(data.decode('utf-8')))
             except (OSError, ValueError, RecursionError):  # JSON and Unicode errors included
-                complete = False
+                unreadable += 1
                 continue
             if entry is None:
                 # handoff.py writes only steps' records under these names: one that isn't is
                 # damaged, and the answer says it isn't whole (Codex's review of 306637c).
-                complete = False
+                unreadable += 1
                 continue
             entry['recorded_at'] = mtime
             if SECRET_RE.search(json.dumps(entry)):  # can't happen with checked fields
-                complete = False
+                unreadable += 1
                 continue
             out.append(entry)
-        return out, complete
+        return out, not more and not unreadable, unreadable, 'ok'
     finally:
         os.close(folder)
 
@@ -212,9 +233,10 @@ def handle(conn, journal, uid, caller_uid):
         if request != REQUEST:
             conn.sendall(REFUSED)
             return 'refused: not a records request'
-        found, complete = records(journal, uid)
+        found, complete, unreadable, folder = records(journal, uid)
         lines = [json.dumps(r, sort_keys=True) for r in found]
-        lines.append(json.dumps({'end': True, 'records': len(found), 'complete': complete}))
+        lines.append(json.dumps({'end': True, 'journal': folder, 'records': len(found),
+                                 'complete': complete, 'unreadable': unreadable}))
         conn.sendall(('\n'.join(lines) + '\n').encode('utf-8'))
         return 'sent %d record(s)%s' % (len(found), '' if complete else ', not all')
     except OSError:
@@ -242,21 +264,23 @@ def serve(listener, journal, uid, caller_uid, once=False):
 
 
 def ask(path, timeout=TIMEOUT):
-    """install.sh's proof: ask as the current account; the reply's last line, or what failed."""
+    """install.sh's proof: ask as the current account; the reply's last line, or what failed.
+    Reads the whole reply, however long, keeping only its tail, so a large but valid answer
+    still shows its last line (Codex's review of b1a5585)."""
     try:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
             conn.settimeout(timeout)
             conn.connect(path)
             conn.sendall(REQUEST)
-            reply = b''
-            while len(reply) <= MAX_REPLY:
+            tail = b''
+            while True:
                 chunk = conn.recv(65536)
                 if not chunk:
                     break
-                reply += chunk
+                tail = (tail + chunk)[-TAIL:]
     except OSError as error:
         return 'error: ' + (error.strerror or type(error).__name__)
-    lines = reply.decode('utf-8', 'replace').splitlines()
+    lines = tail.decode('utf-8', 'replace').splitlines()
     return lines[-1] if lines else 'error: empty reply'
 
 

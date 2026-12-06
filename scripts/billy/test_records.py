@@ -56,25 +56,36 @@ class Shareable(unittest.TestCase):
         self.assertEqual(out['pr_head'], SHA)
         self.assertEqual(out['failed'], 'PR head is not the reviewed commit')
 
-    def test_bad_values_are_dropped_never_passed_on(self):
-        out = records.shareable(review(
-            merge_base='not a sha', verdict='looks fine', reviewed_at=True,
-            findings=[{'severity': 'blocking'}, {'severity': 'urgent'}]))
-        self.assertNotIn('merge_base', out)
-        self.assertNotIn('verdict', out)
-        self.assertNotIn('reviewed_at', out)
-        # One finding without a known severity: the findings are unknown, never fewer.
-        self.assertNotIn('findings', out)
-        for link in (
-            'https://github.com/someone/else/pull/1',
+    def test_a_record_missing_or_spoiling_what_its_step_needs_is_not_shared(self):
+        # Codex's review of b1a5585: a review without its verdict, or a publish without its PR,
+        # was shared as a weaker record.
+        for bad in (
+            review(verdict='looks fine'),
+            review(merge_base='not a sha'),
+            review(reviewed_at=True),
+            review(findings=[{'severity': 'blocking'}, {'severity': 'urgent'}]),
+            review(findings='none'),
+            {k: v for k, v in review().items() if k != 'verdict'},
+            publish(pr='https://github.com/someone/else/pull/1'),
             # Another repository than the record's own, or text in the repository part.
-            'https://github.com/DrZaff/billy-mission-control/pull/1',
-            'https://github.com/DrZaff/%s/pull/1' % ('gh' + 'p_' + 'a' * 26),  # token-shaped
-            'https://github.com/DrZaff/ai-medicine-collective/pull/0',
-            7,
+            publish(pr='https://github.com/DrZaff/billy-mission-control/pull/1'),
+            publish(pr='https://github.com/DrZaff/%s/pull/1' % ('gh' + 'p_' + 'a' * 26)),
+            publish(pr='https://github.com/DrZaff/ai-medicine-collective/pull/0'),
+            publish(pr=7),
+            {k: v for k, v in publish().items() if k != 'pr_head'},
+            {'step': 'fetch', 'repo': 'ai-medicine-collective', 'sha': SHA, 'main': SHA2,
+             'fetched_at': 1764950400, 'via': 'GitHub'},  # no file count
         ):
-            with self.subTest(link=link):
-                self.assertNotIn('pr', records.shareable(publish(pr=link)))
+            with self.subTest(bad=bad):
+                self.assertIsNone(records.shareable(bad))
+
+    def test_an_optional_bad_value_is_dropped_never_passed_on(self):
+        out = records.shareable(publish(failed='something else'))
+        self.assertNotIn('failed', out)
+        fetch = {'step': 'fetch', 'repo': 'ai-medicine-collective', 'sha': SHA, 'main': SHA2,
+                 'fetched_at': 1764950400, 'via': 'GitHub', 'files': 3, 'source': 'claude/x'}
+        self.assertEqual(set(records.shareable(fetch)),
+                         {'step', 'repo', 'sha', 'main', 'fetched_at', 'via', 'files'})
 
     def test_not_a_known_steps_record_is_not_shared(self):
         for entry in (None, [], 'text', {}, review(step='build'), review(repo='other'),
@@ -97,18 +108,18 @@ class Records(unittest.TestCase):
     def test_newest_first_with_when_recorded(self):
         self.put('20261201-100000-11-aaaaaaaaaaaa.json', review())
         self.put('20261202-100000-12-aaaaaaaaaaaa.json', publish())
-        found, complete = records.records(self.journal, UID)
+        found, complete, _, _folder = records.records(self.journal, UID)
         self.assertTrue(complete)
         self.assertEqual([r['step'] for r in found], ['publish', 'review'])
         self.assertTrue(all(isinstance(r['recorded_at'], int) for r in found))
 
     def test_no_journal_yet_is_an_empty_complete_answer(self):
-        self.assertEqual(records.records(os.path.join(self.base, 'none'), UID), ([], True))
+        self.assertEqual(records.records(os.path.join(self.base, 'none'), UID), ([], True, 0, 'missing'))
 
     def test_a_named_file_that_isnt_a_steps_record_makes_the_answer_partial(self):
         # Codex's review of 306637c: a damaged record was skipped with complete still true.
         self.put('20261201-100000-11-aaaaaaaaaaaa.json', {'what': 'not a record'})
-        self.assertEqual(records.records(self.journal, UID), ([], False))
+        self.assertEqual(records.records(self.journal, UID), ([], False, 1, 'ok'))
 
     def test_never_through_a_symlink_above_the_folder(self):
         # Codex's review of 306637c: O_NOFOLLOW guards only the last part of a path.
@@ -119,10 +130,23 @@ class Records(unittest.TestCase):
         with self.assertRaises(OSError):
             records.records('relative/runs', UID)
 
+    def test_a_damaged_older_record_is_counted_not_hidden(self):
+        # Codex's review of 0e2a03c: records past the cap aren't read, so the answer says it is
+        # cut ("complete": false), and the reader never takes it for all.
+        self.put('20261202-100000-12-aaaaaaaaaaaa.json', review())
+        self.put('20261201-100000-11-aaaaaaaaaaaa.json', raw=b'{')
+        saved = records.MAX_RECORDS
+        records.MAX_RECORDS = 1
+        try:
+            found, complete, unreadable, folder = records.records(self.journal, UID)
+        finally:
+            records.MAX_RECORDS = saved
+        self.assertEqual((len(found), complete, folder), (1, False, 'ok'))
+
     def test_only_handoff_names_are_read(self):
         self.put('notes.json', review())
         self.put('.20261201-100000-11-aaaaaaaaaaaa.json.tmp', review())
-        self.assertEqual(records.records(self.journal, UID), ([], True))
+        self.assertEqual(records.records(self.journal, UID), ([], True, 0, 'ok'))
 
     def test_anything_unreadable_makes_the_answer_partial(self):
         self.put('20261201-100000-11-aaaaaaaaaaaa.json', review())
@@ -135,7 +159,7 @@ class Records(unittest.TestCase):
             with self.subTest(what=what):
                 name = '20261202-10000%d-12-bbbbbbbbbbbb.json' % i
                 self.put(name, raw=raw)
-                found, complete = records.records(self.journal, UID)
+                found, complete, _, _folder = records.records(self.journal, UID)
                 self.assertFalse(complete)
                 self.assertEqual(len(found), 1)
                 os.unlink(os.path.join(self.journal, name))
@@ -146,7 +170,7 @@ class Records(unittest.TestCase):
             json.dump(review(), f)
         os.symlink(elsewhere, os.path.join(self.journal, '20261201-100000-11-aaaaaaaaaaaa.json'))
         os.mkfifo(os.path.join(self.journal, '20261202-100000-12-aaaaaaaaaaaa.json'))
-        found, complete = records.records(self.journal, UID)  # returns: never blocks on the FIFO
+        found, complete, _, _folder = records.records(self.journal, UID)  # returns: never blocks on the FIFO
         self.assertEqual((found, complete), ([], False))
         linked = os.path.join(self.base, 'linked')
         os.symlink(self.journal, linked)
@@ -156,9 +180,9 @@ class Records(unittest.TestCase):
     def test_a_folder_others_can_open_or_another_owns_is_not_trusted(self):
         self.put('20261201-100000-11-aaaaaaaaaaaa.json', review())
         os.chmod(self.journal, 0o755)
-        self.assertEqual(records.records(self.journal, UID), ([], False))
+        self.assertEqual(records.records(self.journal, UID), ([], False, 0, 'untrusted'))
         os.chmod(self.journal, 0o700)
-        self.assertEqual(records.records(self.journal, UID + 1), ([], False))
+        self.assertEqual(records.records(self.journal, UID + 1), ([], False, 0, 'untrusted'))
 
     def test_more_than_the_cap_is_partial(self):
         for i in range(3):
@@ -166,10 +190,13 @@ class Records(unittest.TestCase):
         saved = records.MAX_RECORDS
         records.MAX_RECORDS = 2
         try:
-            found, complete = records.records(self.journal, UID)
+            found, complete, _, _folder = records.records(self.journal, UID)
         finally:
             records.MAX_RECORDS = saved
         self.assertEqual((len(found), complete), (2, False))
+        # Only cut to the newest: nothing unreadable, so install.sh accepts it (Codex's review
+        # of 62cb854: a long, healthy history failed the install).
+        self.assertEqual(_, 0)
 
 
 class Serving(unittest.TestCase):
@@ -211,7 +238,9 @@ class Serving(unittest.TestCase):
     def test_the_caller_gets_checked_fields_then_the_end_line(self):
         self.serve_once(UID)
         lines = self.raw(records.REQUEST).decode().splitlines()
-        self.assertEqual(json.loads(lines[-1]), {'end': True, 'records': 1, 'complete': True})
+        self.assertEqual(json.loads(lines[-1]), {'end': True, 'journal': 'ok', 'records': 1, 'complete': True, 'unreadable': 0})
+        # Exactly the text install.sh's proof matches (its case pattern).
+        self.assertEqual(lines[-1], '{"end": true, "journal": "ok", "records": 1, "complete": true, "unreadable": 0}')
         record = json.loads(lines[0])
         self.assertEqual(record['verdict'], 'changes_needed')
         self.assertNotIn('summary', record)
@@ -224,6 +253,19 @@ class Serving(unittest.TestCase):
     def test_any_other_request_is_refused(self):
         self.serve_once(UID)
         self.assertEqual(self.raw(b'RECORDS ALL\n'), records.REFUSED)
+
+    def test_ask_reads_a_long_answer_to_its_end_line(self):
+        # Codex's review of b1a5585: it stopped at about 1 MiB and missed the end line.
+        for i in range(2, 5002):  # well over 1 MiB of answer
+            name = '2026%04d-100000-%d-aaaaaaaaaaaa.json' % (i, i)
+            with open(os.path.join(self.journal, name), 'w') as f:
+                json.dump(review(), f)
+        saved = records.MAX_RECORDS
+        records.MAX_RECORDS = 6000
+        self.addCleanup(setattr, records, 'MAX_RECORDS', saved)
+        self.serve_once(UID)
+        last = records.ask(self.path)
+        self.assertEqual(json.loads(last), {'end': True, 'journal': 'ok', 'records': 5001, 'complete': True, 'unreadable': 0})
 
     def test_ask_reports_the_end_line_only_when_answered(self):
         self.serve_once(UID)
