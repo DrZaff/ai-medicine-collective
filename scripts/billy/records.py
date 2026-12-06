@@ -89,11 +89,16 @@ SHARED_FIELDS = {
 SEVERITIES = ('blocking', 'should_fix', 'note')
 # Records written before 2026-11-14 (handoff.py before 5caa984) carry no "repo": until then
 # handoff.py served only this repository, hard-coded, so that is what they are about. Only an
-# absent key is read this way; a wrong value is never replaced.
+# absent key, and only in a record whose file name dates it before then: a newer record that
+# lost the key is damaged, never guessed (Codex's review of 2e57374). A wrong value is never
+# replaced.
 LEGACY_REPO = 'ai-medicine-collective'
-# A publish record from the first day's format (handoff.py at 42e73de, 2026-11-10, before
-# 3f7a66b added pr_head), which can't be checked against the PR's head: a known older format,
-# skipped without counting as damage.
+REPO_RECORDED_FROM = '20261114'
+# A publish record in the first day's format (handoff.py at 42e73de, 2026-11-10, before 3f7a66b
+# added pr_head), which can't be checked against the PR's head: a known older format, skipped
+# without counting as damage. Only one dated that day whose commit and PR link are valid: any
+# other publish without pr_head is damaged (Codex's review of 2e57374).
+FIRST_DAY = '20261110'
 LEGACY = object()
 # What each step's record must carry, valid, to be shared at all: a review without its verdict, or
 # a publish without its pull request, is damaged, never a weaker record (Codex's review of
@@ -105,7 +110,7 @@ REQUIRED = {
 }
 
 
-def shareable(entry):
+def shareable(entry, day=None):
     """What Mission Control may see of a run record: only checked, structured fields, or None
     when it isn't a record of a known step, repository and commit. Nothing a person or model
     chose as text ever leaves: not Codex's summary or a finding's problem, reproduction or fix
@@ -114,13 +119,16 @@ def shareable(entry):
     and ties each run to its pull request by commit SHA and PR number. Findings keep their
     severity only. A record missing, or holding a bad value for, any field its step needs
     (REQUIRED), a finding without a known severity included, is not shared: the caller counts
-    it as damaged (records), never as a weaker record."""
+    it as damaged (records), never as a weaker record. `day` is the record file's date
+    (YYYYMMDD, from its name): only an old enough record is read in an older format."""
     if not isinstance(entry, dict):
         return None
-    if 'repo' not in entry:
-        if entry.get('step') == 'publish' and 'pr_head' not in entry:
-            return LEGACY
+    if 'repo' not in entry and day is not None and day < REPO_RECORDED_FROM:
         entry = dict(entry, repo=LEGACY_REPO)
+        link = PR_URL_RE.match(entry['pr']) if isinstance(entry.get('pr'), str) else None
+        if (day == FIRST_DAY and entry.get('step') == 'publish' and 'pr_head' not in entry
+                and _sha(entry.get('sha')) and link and link.group(1) == LEGACY_REPO):
+            return LEGACY
     out = {k: v for k, v in entry.items() if k in SHARED_FIELDS and SHARED_FIELDS[k](v)}
     if not {'step', 'repo', 'sha'} <= set(out):
         return None
@@ -197,7 +205,7 @@ def records(journal, uid):
         for name in names[:MAX_RECORDS]:
             try:
                 data, mtime = _owned_file(folder, name, uid)
-                entry = shareable(json.loads(data.decode('utf-8')))
+                entry = shareable(json.loads(data.decode('utf-8')), day=name[:8])
             except (OSError, ValueError, RecursionError):  # JSON and Unicode errors included
                 unreadable += 1
                 continue
