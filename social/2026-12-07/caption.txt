@@ -1,0 +1,14 @@
+Students lean on AI chatbots, but chatbots can't yet read a coronary CT
+
+Most medical students in a Kuwaiti survey now use AI chatbots to study. A new imaging study shows why checking what those tools say still matters: four general-purpose chatbots fell well short of expert physicians when reading coronary CT images.
+
+Med-ed: Artificial Intelligence in Undergraduate Medical Education: Learning Practices, Perceived Benefits, and Concerns (Dermato (MDPI))
+AI vs physician: Diagnostic performance of expert physicians versus general-purpose artificial intelligence using standardized static coronary CT images: a dual-reference validation study (The International Journal of Cardiovascular Imaging (Springer))
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-07 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #AiLiteracy #AiVsPhysician #CardiacImaging #CoronaryCtAngiography #DiagnosticAccuracy #GeneralPurposeLlms
