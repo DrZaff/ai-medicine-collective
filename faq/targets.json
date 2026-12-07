@@ -125,8 +125,10 @@
         "ChatGPT for USMLE prep",
         "AI question bank"
       ],
-      "status": "open",
-      "added": "2026-11-11"
+      "status": "answered",
+      "added": "2026-11-11",
+      "answered_id": "can-ai-help-me-study-for-board-exams",
+      "answered": "2026-12-07"
     },
     {
       "question": "How do I write good prompts for clinical questions?",
