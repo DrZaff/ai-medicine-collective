@@ -1,0 +1,169 @@
+# Publishes a blog draft when an admin presses PUBLISH on the Moderation page
+# (moderate.html, publish.js). The page calls the database function
+# publish_blog_draft (migration 029), which checks the person is an admin,
+# records who asked, and starts this workflow with the draft's date.
+#
+# It merges the draft's pull request exactly as the owner did by hand: a merge
+# commit on main, which GitHub counts as merging the pull request. The push
+# that adds blog/posts/<date>.json and social/<date>/caption.txt then starts
+# the usual jobs: the blog alert email, the digest rebuild and the Instagram
+# carousel (instagram-publish.yml).
+#
+# What it will merge, and nothing else:
+#   - the open pull request whose branch is blog/<date> in this repository
+#     (not a fork) and whose title is "Blog draft: <date>"
+#   - only if both required checks passed on its latest commit
+#   - only if it changes nothing but blog/posts/<date>.json and social/<date>/
+#
+# Who pushes: the digest publisher App (secrets DIGEST_APP_ID and
+# DIGEST_APP_PRIVATE_KEY in the digest-publish environment, which only main
+# can use). It is the one account the main ruleset lets through, and a push
+# made with an App's token starts the jobs above (one made with the default
+# token would not). Without the App's secrets this job stops with a message.
+
+name: Publish blog draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Date of the blog draft to publish (YYYY-MM-DD)"
+        required: true
+      requested_by:
+        description: "Set by the Moderation page: who pressed Publish"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+
+concurrency:
+  group: publish-blog-draft
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Only main may use the environment that holds the App's key
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: digest-publish
+    steps:
+      - name: Check the request
+        env:
+          DATE: ${{ inputs.date }}
+        run: |
+          if ! [[ "$DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "::error::Not a date: $DATE"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Find and check the draft
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATE: ${{ inputs.date }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          branch="blog/$DATE"
+          info=$(gh pr list --repo "$REPO" --state open --head "$branch" \
+            --json number,title,headRefOid,isCrossRepository --jq '.[0] // empty')
+          if [ -z "$info" ]; then
+            echo "::error::No open blog draft for $DATE (it may already be published or closed)."
+            exit 1
+          fi
+          number=$(jq -r .number <<< "$info")
+          title=$(jq -r .title <<< "$info")
+          sha=$(jq -r .headRefOid <<< "$info")
+          if [ "$(jq -r .isCrossRepository <<< "$info")" != "false" ] || [ "$title" != "Blog draft: $DATE" ]; then
+            echo "::error::Pull request #$number is not a blog draft from this repository; publish it by hand."
+            exit 1
+          fi
+
+          # Both required checks must have passed on the commit being merged
+          for check in "Data, build, links and secrets" "Pages open without errors"; do
+            result=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" \
+              --jq "[.check_runs[] | select(.name == \"$check\")] | sort_by(.completed_at) | last | .conclusion // \"missing\"")
+            if [ "$result" != "success" ]; then
+              echo "::error::The check \"$check\" has not passed on #$number ($result). Open the pull request to see why."
+              exit 1
+            fi
+          done
+
+          git fetch --quiet origin "$branch"
+          if [ "$(git rev-parse FETCH_HEAD)" != "$sha" ]; then
+            echo "::error::The draft changed while this ran; press Publish again."
+            exit 1
+          fi
+          # Nothing but this date's post and slides
+          others=$(git diff --name-only "origin/main...$sha" \
+            | grep -v -E "^(blog/posts/$DATE\.json|social/$DATE/[^/]+)$" || true)
+          if [ -n "$others" ]; then
+            echo "::error::#$number changes other files too, so it must be merged by hand:"
+            echo "$others"
+            exit 1
+          fi
+          if ! git diff --name-only "origin/main...$sha" | grep -q -x "blog/posts/$DATE.json"; then
+            echo "::error::#$number has no blog/posts/$DATE.json."
+            exit 1
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Check for the digest publisher App
+        env:
+          DIGEST_APP_ID: ${{ secrets.DIGEST_APP_ID }}
+          DIGEST_APP_PRIVATE_KEY: ${{ secrets.DIGEST_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$DIGEST_APP_ID" ] || [ -z "$DIGEST_APP_PRIVATE_KEY" ]; then
+            echo "::error::The digest publisher App is not set up (see weekly-newsletter.yml), so this job cannot publish. Merge the pull request by hand."
+            exit 1
+          fi
+
+      - name: Get a token for the digest publisher App
+        id: token
+        # Pinned to an exact commit, like the digest's copy of this step
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
+        with:
+          app-id: ${{ secrets.DIGEST_APP_ID }}
+          private-key: ${{ secrets.DIGEST_APP_PRIVATE_KEY }}
+          repositories: ai-medicine-collective
+          permission-contents: write
+
+      - name: Merge and publish
+        env:
+          DATE: ${{ inputs.date }}
+          WHO_RAW: ${{ inputs.requested_by }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+          SHA: ${{ steps.pr.outputs.sha }}
+          REPO: ${{ github.repository }}
+          PUSH_TOKEN: ${{ steps.token.outputs.token }}
+          APP_SLUG: ${{ steps.token.outputs.app-slug }}
+        run: |
+          set -euo pipefail
+          # Letters, spaces, dots, apostrophes and hyphens only, 80 at most
+          who=$(printf '%s' "$WHO_RAW" | tr -cd "A-Za-z .'-" | cut -c1-80)
+          bot_id=$(curl -fsS -H "Authorization: Bearer $PUSH_TOKEN" \
+            "https://api.github.com/users/${APP_SLUG}%5Bbot%5D" | jq -r .id)
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+          auth=$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          withtoken() { git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" "$@"; }
+
+          git checkout --quiet -B main origin/main
+          git merge --no-ff --no-edit "$SHA" \
+            -m "Merge pull request #$NUMBER from ${REPO%%/*}/blog/$DATE" \
+            -m "Blog draft: $DATE" \
+            -m "Published from the Moderation page${who:+ by $who}."
+          withtoken push origin HEAD:main
+          echo "::notice::Published the blog post for $DATE (#$NUMBER). Instagram and the alert email follow from the push."

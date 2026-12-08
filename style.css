@@ -1731,6 +1731,131 @@ button:hover {
   margin-top: 16px;
 }
 
+/* Moderation: blog drafts and Instagram (publish.js) */
+.draft-card {
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.draft-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.draft-date,
+.draft-headline {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.draft-headline {
+  margin-top: 12px;
+  font-size: 1.1rem;
+}
+
+.draft-intro,
+.draft-title,
+.draft-why,
+.draft-caption,
+.draft-summary p {
+  font-family: var(--font-read);
+  color: var(--body);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.draft-item {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px var(--rule-style) var(--line);
+}
+
+.draft-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+
+.draft-title {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.draft-source {
+  margin: 0 0 8px;
+}
+
+.draft-summary {
+  margin: 8px 0;
+}
+
+.draft-summary > summary {
+  cursor: pointer;
+  color: var(--text);
+}
+
+.draft-caption {
+  white-space: pre-wrap;
+}
+
+.draft-instagram {
+  margin-top: 16px;
+}
+
+.draft-label {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+
+/* the slides scroll sideways inside the card, never the page */
+.draft-slides {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.draft-slide {
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+.draft-slide img {
+  width: 216px;
+  height: 270px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+}
+
+.draft-actions {
+  margin-top: 14px;
+}
+
+.draft-repost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media (max-width: 480px) {
+  .draft-card {
+    padding: 12px;
+  }
+
+  .draft-slide img {
+    width: 160px;
+    height: 200px;
+  }
+}
+
 .hub-new-folder {
   margin-top: 12px;
   border-radius: 999px;
