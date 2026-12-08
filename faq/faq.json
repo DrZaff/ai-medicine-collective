@@ -1,6 +1,6 @@
 {
   "_about": "Frequently asked questions about AI in medicine, shown on faq.html (faq.js) and built into the page as static HTML and FAQPage data at deploy time (scripts/seo/build_seo.py). Answers are plain text; [1] marks cite the item's sources in order. The FAQ agent (scripts/blog_agent/faq_agent.py) proposes one new item every other day and the monthly audit (faq_audit.py) proposes refreshes, both by pull request: merging publishes. Every number in an answer must appear in a cited source.",
-  "updated": "2026-11-25",
+  "updated": "2026-12-07",
   "categories": [
     {
       "id": "general",
@@ -1173,6 +1173,53 @@
       ],
       "added": "2026-11-25",
       "updated": "2026-11-25"
+    },
+    {
+      "id": "can-ai-help-me-study-for-board-exams",
+      "category": "education",
+      "question": "Can AI help me study for board exams?",
+      "answer": "AI can help you study for boards, but use it as a supplement to a validated question bank. No trial has yet shown that studying with AI raises real board exam scores. In a randomized trial of medical undergraduates studying orthopedics, those who used ChatGPT did better on short-term tests [1]. A single-centre randomized trial at Georgetown compared ChatGPT-4.0 with online and institutional resources and found no objective time advantage, even though students felt more efficient [2]. Another randomized trial gave final-year students ChatGPT at the bedside with minimal training, and their clinical exam performance did not improve [3]. AI-written practice questions have measurable flaws. In a licensing-exam cohort study, GPT-4o questions had an acceptable but not ideal discrimination index of 0.22 and were duplicated more often than human-written ones (14% vs 7%) [4]. In another study, 80% of ChatGPT anatomy questions were accurate, but only 7.7% tested higher-order thinking [5]. All of these studies are small and short-term. In practice, ask AI to explain concepts or to quiz you on questions you missed, check its answers against trusted resources, and keep doing questions from established banks.",
+      "sources": [
+        {
+          "title": "Integrating ChatGPT in Orthopedic Education for Medical Undergraduates: Randomized Controlled Trial",
+          "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11372336/",
+          "source": "JMIR Medical Education",
+          "published": "2024"
+        },
+        {
+          "title": "ChatGPT as a Learning Tool for Medical Students: Results From a Randomized Controlled Trial",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12248138/",
+          "source": "PubMed Central",
+          "published": "2025"
+        },
+        {
+          "title": "AI at the bedside: Randomised controlled trial of ChatGPT's impact on student performance in real-patient clinical exams",
+          "url": "https://doi.org/10.1080/0142159X.2026.2652061",
+          "source": "Medical Teacher",
+          "published": "2026"
+        },
+        {
+          "title": "AI versus human-generated multiple-choice questions for medical education: a cohort study in a high-stakes examination",
+          "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11806894/",
+          "source": "PubMed Central",
+          "published": "2025"
+        },
+        {
+          "title": "Prompting the Question: Evaluating ChatGPT-Generated Gross Anatomy and Embryology Questions for Accuracy and NBME Item-Writing Style",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13189216/",
+          "source": "PubMed Central",
+          "published": "2026"
+        }
+      ],
+      "keywords": [
+        "AI board exam studying",
+        "ChatGPT for USMLE prep",
+        "AI question bank",
+        "AI-generated practice questions",
+        "ChatGPT study tool medical students"
+      ],
+      "added": "2026-12-07",
+      "updated": "2026-12-07"
     }
   ]
 }
