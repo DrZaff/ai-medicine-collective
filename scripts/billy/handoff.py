@@ -207,8 +207,12 @@ def journal(entry):
     os.makedirs(JOURNAL, mode=0o700, exist_ok=True)
     path = os.path.join(JOURNAL, '%s-%d-%s.json' % (time.strftime('%Y%m%d-%H%M%S'), os.getpid(),
                                                    entry['sha'][:12]))
-    with open(path, 'w') as f:
+    # Written whole under a temporary name, then renamed into place: Mission Control's
+    # run-record helper (records.py) never sees half a record (Codex's review of 0e2a03c).
+    tmp = os.path.join(JOURNAL, '.' + os.path.basename(path) + '.tmp')
+    with open(tmp, 'w') as f:
         json.dump(entry, f, indent=2)
+    os.replace(tmp, path)
     print('INFO: run recorded in ' + path)
 
 

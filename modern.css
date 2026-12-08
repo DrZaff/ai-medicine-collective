@@ -2526,6 +2526,34 @@ html.terminal::view-transition-new(root) {
   padding-top: 4px;
 }
 
+/* Moderation: blog drafts and Instagram (publish.js) */
+.modern .draft-card {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.modern .draft-headline {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.3rem;
+}
+
+.modern .draft-label {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.modern .draft-slide img {
+  border-radius: 10px;
+}
+
+.modern .draft-summary > summary {
+  color: var(--brand);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
 /* the card is a link, but its text reads as text */
 .modern .evidence-card .evidence-text {
   font-weight: 400;
