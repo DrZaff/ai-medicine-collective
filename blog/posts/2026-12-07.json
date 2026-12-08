@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-07",
+  "headline": "Students lean on AI chatbots, but chatbots can't yet read a coronary CT",
+  "intro": "Most medical students in a Kuwaiti survey now use AI chatbots to study. A new imaging study shows why checking what those tools say still matters: four general-purpose chatbots fell well short of expert physicians when reading coronary CT images.",
+  "items": [
+    {
+      "title": "Artificial Intelligence in Undergraduate Medical Education: Learning Practices, Perceived Benefits, and Concerns",
+      "source": "Dermato (MDPI)",
+      "url": "https://www.mdpi.com/2673-6179/6/4/45",
+      "published": "2026-12-03",
+      "category": "research",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "In this cross-sectional survey of 475 undergraduate medical students at Kuwait University, 88% used at least one AI tool for their studies, and 84.9% used chatbots built on large language models. They mainly used them to learn and simplify concepts (77.5%), prepare for exams (71.5%) and generate practice questions (64.8%). Students said AI saved time (84.2%) but worried about over-reliance (58.6%), incorrect information (49.8%), ethical issues (49.5%) and unverified references (43.3%). The study relies on self-reported answers from a single school, and the author calls for structured guidance on responsible use.",
+      "why_it_matters": "Students are already using chatbots as everyday study tools, so curricula need to teach them how to check AI output and avoid depending on it. These findings echo similar surveys elsewhere, and educators can use them to set priorities for AI-literacy teaching.",
+      "teaser": "88% of Kuwait University medical students study with AI, and most of them worry about over-reliance."
+    },
+    {
+      "title": "Diagnostic performance of expert physicians versus general-purpose artificial intelligence using standardized static coronary CT images: a dual-reference validation study",
+      "source": "The International Journal of Cardiovascular Imaging (Springer)",
+      "url": "https://link.springer.com/article/10.1007/s10554-026-03850-2",
+      "published": "2026-12-04",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "humans_ahead",
+      "summary": "The task was to grade coronary artery narrowing (obstructive disease meant at least 50% narrowing) and to characterise plaque. Readers worked from identical standardized static 2D images taken from coronary CT angiography of 63 patients (252 vessel-based image sets), all of whom also had invasive angiography. Four general-purpose AI models (ChatGPT-4o, Gemini 2.5, Claude 3.5 Sonnet and Grok 4) were given the images with no examples or tuning and compared with an expert physician consensus. The abstract does not say how many physicians made up that consensus. Measured against quantitative coronary angiography, the expert consensus showed strong agreement in the LAD, LCx and RCA territories (κ = 0.774–0.933, p < 0.001). None of the AI models reached statistically significant agreement in the LAD (p > 0.05). The best single AI result was a moderate correlation for Gemini 2.5 in the RCA (ICC = 0.515), and the authors judged the AI's stenosis grading and plaque characterisation clinically unreliable overall. The key limitation is the design: a single-centre, retrospective study using static 2D images rather than the full 3D datasets radiologists actually read, so the authors caution against applying the findings to real-world CT interpretation.",
+      "why_it_matters": "Being fluent in text does not make a general-purpose chatbot good at reading images. Learners who upload scans to consumer AI tools should not trust the interpretation, and educators can use this study to show why image-reading skills still have to be built by hand.",
+      "teaser": "Four general-purpose chatbots vs expert readers on coronary CT images: the experts came out well ahead."
+    }
+  ],
+  "tags": [
+    "ai literacy",
+    "ai vs physician",
+    "cardiac imaging",
+    "coronary ct angiography",
+    "diagnostic accuracy",
+    "general-purpose llms",
+    "large language models",
+    "medical students",
+    "middle east",
+    "multimodal ai",
+    "retrospective study",
+    "survey"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
