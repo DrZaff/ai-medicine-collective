@@ -1,0 +1,14 @@
+AI patients for history-taking practice, and AI support for reading mammograms
+
+This briefing's med-ed review covers a UCSF–Cornell pilot of AI virtual standardized patients that give medical students low-stakes clinical skills practice. The AI-vs-physician review covers a European Radiology reader study in which radiologists read mammograms more accurately, and somewhat faster, with AI support than without it.
+
+Med-ed: Implementing MedSimAI: An AI-Driven Tool for Flexible, Low-Stakes Clinical Skills Training in Medical Schools (JMIR Formative Research)
+AI vs physician: Diagnostic performance of artificial intelligence on mammography for breast disease interpretation: a clinical trial study (European Radiology)
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-09 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #AiAssistance #BreastImaging #Mammography #Osce #Radiology #ReaderStudy

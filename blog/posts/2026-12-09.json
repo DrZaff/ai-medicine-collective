@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-09",
+  "headline": "AI patients for history-taking practice, and AI support for reading mammograms",
+  "intro": "This briefing's med-ed review covers a UCSF–Cornell pilot of AI virtual standardized patients that give medical students low-stakes clinical skills practice. The AI-vs-physician review covers a European Radiology reader study in which radiologists read mammograms more accurately, and somewhat faster, with AI support than without it.",
+  "items": [
+    {
+      "title": "Implementing MedSimAI: An AI-Driven Tool for Flexible, Low-Stakes Clinical Skills Training in Medical Schools",
+      "source": "JMIR Formative Research",
+      "url": "https://formative.jmir.org/2026/1/e100065",
+      "published": "2026-12-03",
+      "category": "education",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "A team from UCSF and Cornell built and piloted MedSimAI, a generative AI platform that plays a standardized patient on demand so medical students can practise history taking and clinical reasoning, with formative feedback, in a low-stakes setting. The authors report that the pilot showed the tool was feasible and that students saw it as effective for scalable clinical skills practice and self-regulated learning. This is a formative implementation study that reports feasibility and how useful students felt it was. It did not measure performance on OSCEs or with real patients.",
+      "why_it_matters": "Standardized patient sessions are expensive and hard to schedule, so on-demand AI patients could give students more repetitions before OSCEs and clerkships. Educators should treat this as a promising pilot, not proof that skills improve.",
+      "teaser": "UCSF and Cornell pilot AI standardized patients so medical students can practise history taking on demand"
+    },
+    {
+      "title": "Diagnostic performance of artificial intelligence on mammography for breast disease interpretation: a clinical trial study",
+      "source": "European Radiology",
+      "url": "https://link.springer.com/article/10.1007/s00330-026-13087-1",
+      "published": "2026-12-07",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_help_improved",
+      "summary": "The task was interpreting digital mammograms for breast disease, using 378 cases from three institutions, with the reference standard set by consensus of three expert radiologists. The tool was an AI-based mammography support system. Ten radiologists read every case both with and without the AI, in a fully crossed, multi-reader, multi-case design, with half starting aided and half starting unaided. With AI assistance, the area under the localization ROC curve (LROC-AUC) rose from 0.8423 (95% CI 0.7988–0.8858) to 0.8943 (95% CI 0.8601–0.9285), a gain of 0.0520 (p < 0.0001), and mean reading time per case fell from 71.4 s to 61.8 s. The main limitation is the retrospective reader-study design: radiologists read a curated set of cases outside routine practice, so the benefit in real screening or diagnostic workflows is still unproven.",
+      "why_it_matters": "This is a clear example of how 'AI-assisted reader' studies are designed and reported, and of how a statistically significant AUC gain in a controlled set of cases still needs prospective testing. Trainees in breast imaging should expect to work alongside tools like this.",
+      "teaser": "With AI support, 10 radiologists read 378 mammograms more accurately and about 10 seconds faster per case"
+    }
+  ],
+  "tags": [
+    "ai assistance",
+    "breast imaging",
+    "mammography",
+    "medical education",
+    "osce",
+    "radiology",
+    "reader study",
+    "simulation",
+    "virtual standardized patients"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
