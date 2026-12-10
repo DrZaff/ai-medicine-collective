@@ -13,7 +13,8 @@ systemd hands it, and:
 - reads only its own user's run-record files: named as handoff.py names them, regular files it
   owns, opened without following a symlink or blocking, each at most MAX_FILE bytes;
 - answers with each record's checked fields only (`shareable`): no text a person or a model
-  wrote (Codex's summary and findings' words), no branch names, never a key or token, then a
+  wrote (Codex's summary and findings' words), no branch names (only their SHA-256, so Mission
+  Control can tell which branch a review was of), never a key or token, then a
   final line saying how many it sent and whether that is all of them;
 - writes nothing, anywhere, and keeps nothing between requests.
 
@@ -29,6 +30,7 @@ never take a partial list for all.
 """
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import pwd
@@ -108,10 +110,23 @@ LEGACY = object()
 # a publish without its pull request, is damaged, never a weaker record (Codex's review of
 # b1a5585).
 REQUIRED = {
-    'review': ('merge_base', 'reviewed_at', 'verdict', 'findings'),
+    'review': ('merge_base', 'reviewed_at', 'verdict', 'findings', 'source_id'),
     'fetch': ('main', 'fetched_at', 'via', 'files'),
-    'publish': ('pr', 'pr_head'),
+    'publish': ('pr', 'pr_head', 'source_id', 'branch_id'),
 }
+MAX_BRANCH = 255  # git's own limit on a ref name's part is far above any branch Billy uses
+
+
+def branch_id(name):
+    """The SHA-256 (hex) of a branch name, or None for anything that isn't one: what Mission
+    Control needs to tell which branch a record was of, and never the name itself, which a
+    character rule can't keep a credential out of (Codex's review of 82b7296). Mission Control
+    hashes the pull request's branch name, from GitHub, the same way (Codex's review of 65920f7
+    in billy-mission-control: by commit alone, a rebase or squash hid a branch's failed
+    reviews)."""
+    if not isinstance(name, str) or not 0 < len(name) <= MAX_BRANCH:
+        return None
+    return hashlib.sha256(name.encode('utf-8')).hexdigest()
 
 
 def _stamp(value):
@@ -129,8 +144,10 @@ def shareable(entry, stamp=None):
     when it isn't a record of a known step, repository and commit. Nothing a person or model
     chose as text ever leaves: not Codex's summary or a finding's problem, reproduction or fix
     (Codex's review of 0934d4c), and not branch names, which a character rule can't keep a
-    credential out of (Codex's review of 82b7296). Mission Control gets branch names from GitHub
-    and ties each run to its pull request by commit SHA and PR number. Findings keep their
+    credential out of (Codex's review of 82b7296): only their SHA-256 (`branch_id`), as
+    `source_id` (the branch reviewed, or published from) and, for a publish, `branch_id` (the
+    branch it pushed, the pull request's own). Mission Control gets branch names from GitHub
+    and hashes them the same way. Findings keep their
     severity only. A record missing, or holding a bad value for, any field its step needs
     (REQUIRED), a finding without a known severity included, is not shared: the caller counts
     it as damaged (records), never as a weaker record. `stamp` is the record file's date and
@@ -154,6 +171,10 @@ def shareable(entry, stamp=None):
     if isinstance(findings, list) and all(
             isinstance(f, dict) and f.get('severity') in SEVERITIES for f in findings):
         out['findings'] = [{'severity': f['severity']} for f in findings]
+    for field, key in (('source_id', 'source'), ('branch_id', 'branch')):
+        hashed = branch_id(entry.get(key))
+        if hashed is not None and field in REQUIRED[out['step']]:  # only where it is needed
+            out[field] = hashed
     if not set(REQUIRED[out['step']]) <= set(out):
         return None
     return out

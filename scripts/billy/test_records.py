@@ -14,6 +14,8 @@ import threading
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hashlib  # noqa: E402
+
 import records  # noqa: E402
 
 SHA = 'a' * 40
@@ -45,10 +47,35 @@ class Shareable(unittest.TestCase):
         self.assertEqual(out, {
             'step': 'review', 'repo': 'billy-mission-control', 'sha': SHA, 'merge_base': SHA2,
             'reviewed_at': 1764950400.5, 'verdict': 'changes_needed',
-            'findings': [{'severity': 'blocking'}, {'severity': 'note'}]})
+            'findings': [{'severity': 'blocking'}, {'severity': 'note'}],
+            'source_id': hashlib.sha256(b'claude/x').hexdigest()})
         text = json.dumps(records.shareable(publish()))
         for gone in ('claude/x', 'agent/x', 'Free text', 'words'):
             self.assertNotIn(gone, text)
+
+    def test_branches_are_shared_only_as_their_hash(self):
+        # Codex's review of 65920f7 (billy-mission-control): Mission Control must tell which
+        # branch a review was of, and never see the name.
+        out = records.shareable(publish())
+        self.assertEqual(out['source_id'], hashlib.sha256(b'claude/x').hexdigest())
+        self.assertEqual(out['branch_id'], hashlib.sha256(b'agent/x-aaaaaaa').hexdigest())
+        self.assertEqual(records.branch_id('claude/x'), out['source_id'])
+        for bad in (None, '', 7, ['claude/x'], 'x' * (records.MAX_BRANCH + 1)):
+            with self.subTest(bad=bad):
+                self.assertIsNone(records.branch_id(bad))
+        # A review or publish without its branch, or with a bad one, is damaged, not weaker.
+        for bad in (
+            {k: v for k, v in review().items() if k != 'source'},
+            review(source=''),
+            {k: v for k, v in publish().items() if k != 'branch'},
+            publish(source=7),
+        ):
+            with self.subTest(bad=bad):
+                self.assertIsNone(records.shareable(bad))
+        # A fetch needs neither, and shares neither name.
+        fetch = {'step': 'fetch', 'repo': 'ai-medicine-collective', 'sha': SHA, 'main': SHA2,
+                 'fetched_at': 1764950400, 'via': 'GitHub', 'files': 3, 'source': 'claude/x'}
+        self.assertNotIn('claude/x', json.dumps(records.shareable(fetch)))
 
     def test_a_publish_keeps_its_pr_and_head(self):
         out = records.shareable(publish(failed='PR head is not the reviewed commit'))
