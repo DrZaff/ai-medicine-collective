@@ -1,0 +1,14 @@
+AI in health professions teaching boosts performance but not reasoning; rare-disease LLM lifts physician accuracy
+
+This week's two reviews both ask how much AI help really improves performance. A new meta-analysis finds AI-supported teaching helps learners with clinical performance and knowledge but shows no clear benefit for clinical reasoning. A Nature Medicine randomized trial finds physicians diagnosed rare diseases more accurately with a specialised reasoning model than with internet search alone.
+
+Med-ed: AI-Supported Interventions in Health Professions Education: Instructional Component–Informed Systematic Review and Multilevel Meta-Analysis (JMIR Medical Education)
+AI vs physician: A reasoning large language model for rare-disease diagnosis: a randomized AI physician-assistance trial (Nature Medicine)
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-11 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #AiTutors #ClinicalReasoning #DiagnosticAccuracy #LargeLanguageModels #MetaAnalysis #RandomizedTrial
