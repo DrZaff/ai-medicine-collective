@@ -16,6 +16,8 @@
 #             stay allowed: every page has the one-line theme script and the
 #             games are single inline scripts.
 #   connect:  Supabase (data and live chat), Formspree (join notices) and
+#             Anthropic (remix.html, only when a member uses their own
+#             API key; the key goes from their browser to Anthropic), and
 #             GitHub's public API and raw files (moderate.html, publish.js:
 #             admins review blog drafts and their slides before publishing)
 #   frames:   the captcha, click-to-play YouTube (no-cookie) and the site's
@@ -36,7 +38,7 @@
       img-src 'self' data: blob: https:; \
       font-src 'self' data:; \
       media-src 'self' data: blob:; \
-      connect-src 'self' https://ahwnarhmuzxgjindreuz.supabase.co wss://ahwnarhmuzxgjindreuz.supabase.co https://formspree.io https://api.github.com https://raw.githubusercontent.com; \
+      connect-src 'self' https://ahwnarhmuzxgjindreuz.supabase.co wss://ahwnarhmuzxgjindreuz.supabase.co https://formspree.io https://api.anthropic.com https://api.github.com https://raw.githubusercontent.com; 
       frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com; \
       worker-src 'self' blob:; \
       object-src 'none'; \
