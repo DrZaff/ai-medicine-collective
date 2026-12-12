@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-11",
+  "headline": "AI in health professions teaching boosts performance but not reasoning; rare-disease LLM lifts physician accuracy",
+  "intro": "This week's two reviews both ask how much AI help really improves performance. A new meta-analysis finds AI-supported teaching helps learners with clinical performance and knowledge but shows no clear benefit for clinical reasoning. A Nature Medicine randomized trial finds physicians diagnosed rare diseases more accurately with a specialised reasoning model than with internet search alone.",
+  "items": [
+    {
+      "title": "AI-Supported Interventions in Health Professions Education: Instructional Component–Informed Systematic Review and Multilevel Meta-Analysis",
+      "source": "JMIR Medical Education",
+      "url": "https://mededu.jmir.org/2026/1/e110601",
+      "published": "2026-12-09",
+      "category": "research",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "This systematic review and multilevel meta-analysis pooled 22 studies of AI-supported teaching in the health professions. The comparators were conventional teaching, expert instruction, role-play, or non-AI learning resources. The overall effect favoured AI support (Hedges g = 0.60). The largest estimate was for clinical performance (g = 0.81), followed by knowledge acquisition (g = 0.50), but the authors found no statistically significant pooled association for clinical reasoning (g = 0.04).",
+      "why_it_matters": "Educators planning AI tutors or simulations get evidence that these tools can help with performance and knowledge. The authors found no statistically significant effect on clinical reasoning, so programs should not assume an AI tool trains reasoning without evaluating it.",
+      "teaser": "Meta-analysis of 22 studies: AI teaching aids help performance and knowledge, but not clinical reasoning"
+    },
+    {
+      "title": "A reasoning large language model for rare-disease diagnosis: a randomized AI physician-assistance trial",
+      "source": "Nature Medicine",
+      "url": "https://www.nature.com/articles/s41591-026-04765-0",
+      "published": "2026-12-09",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_help_improved",
+      "summary": "Task: diagnosing rare diseases. AI system: RaDaR (Rare Disease Navigator), a new open-source reasoning large language model with 32 billion parameters. Humans: physicians randomized to internet search alone (n = 40) or internet search plus free use of RaDaR (n = 36). Main measure: diagnostic accuracy, the primary outcome. Physicians with RaDaR were 21.4 percentage points more accurate than physicians using internet search alone (P < 0.0001). Most important limitation: the gap between physicians' confidence and their accuracy was significantly wider with the model, and the trial measured diagnostic accuracy, not patient outcomes.",
+      "why_it_matters": "For trainees who meet rare diseases only occasionally, this peer-reviewed randomized trial suggests a specialised reasoning model can beat a web search as a diagnostic aid. It also shows that physicians' confidence can rise faster than their accuracy, so calibrated use needs to be taught.",
+      "teaser": "Rare-disease AI raised physician accuracy by 21.4 points over web search, but confidence outran accuracy"
+    }
+  ],
+  "tags": [
+    "ai tutors",
+    "clinical reasoning",
+    "diagnostic accuracy",
+    "large language models",
+    "medical education",
+    "meta-analysis",
+    "randomized trial",
+    "rare disease"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
