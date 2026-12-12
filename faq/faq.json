@@ -1,6 +1,6 @@
 {
   "_about": "Frequently asked questions about AI in medicine, shown on faq.html (faq.js) and built into the page as static HTML and FAQPage data at deploy time (scripts/seo/build_seo.py). Answers are plain text; [1] marks cite the item's sources in order. The FAQ agent (scripts/blog_agent/faq_agent.py) proposes one new item every other day and the monthly audit (faq_audit.py) proposes refreshes, both by pull request: merging publishes. Every number in an answer must appear in a cited source.",
-  "updated": "2026-11-25",
+  "updated": "2026-12-11",
   "categories": [
     {
       "id": "general",
@@ -1173,6 +1173,47 @@
       ],
       "added": "2026-11-25",
       "updated": "2026-11-25"
+    },
+    {
+      "id": "what-is-a-business-associate-agreement-baa-and-when-does-my-ai-tool-ne",
+      "category": "building",
+      "question": "What is a business associate agreement (BAA), and when does my AI tool need one?",
+      "answer": "A business associate agreement (BAA) is a HIPAA-required contract between a covered entity, such as a hospital, practice or health plan, and any vendor that creates, receives, stores or transmits protected health information (PHI) on its behalf. Your AI tool needs a BAA whenever the tool or any service it uses handles identifiable patient data for a covered entity. HHS says the contract must limit how the vendor uses and discloses PHI, and that business associates are directly liable for unauthorised uses and disclosures [1]. The same rule applies down the chain: a subcontractor that handles PHI for a business associate is also a business associate [1]. A cloud provider counts as a business associate even if it stores only encrypted data and has no decryption key [2]. HHS app scenarios suggest that an app a consumer chooses to use on their own is generally not a business associate, while an app a provider contracts to use for its patients is [3]. Data that has been properly de-identified under HIPAA is not PHI, so it does not need a BAA [4]. In practice, use a signed BAA that covers every vendor that touches PHI, including the AI or large language model API, hosting and logging services. Do not use consumer chatbot accounts for PHI. This is general information, not legal advice.",
+      "sources": [
+        {
+          "title": "Business Associate Contracts (sample provisions)",
+          "url": "https://www.hhs.gov/hipaa/for-professionals/covered-entities/sample-business-associate-agreement-provisions/index.html",
+          "source": "US Department of Health and Human Services",
+          "published": ""
+        },
+        {
+          "title": "Guidance on HIPAA & Cloud Computing",
+          "url": "https://www.hhs.gov/hipaa/for-professionals/special-topics/health-information-technology/cloud-computing/index.html",
+          "source": "US Department of Health and Human Services",
+          "published": ""
+        },
+        {
+          "title": "Health App Use Scenarios & HIPAA",
+          "url": "https://www.hhs.gov/sites/default/files/ocr-health-app-developer-scenarios-2-2016.pdf",
+          "source": "US Department of Health and Human Services, Office for Civil Rights",
+          "published": "2016-02"
+        },
+        {
+          "title": "Guidance Regarding Methods for De-identification of Protected Health Information",
+          "url": "https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html",
+          "source": "US Department of Health and Human Services",
+          "published": ""
+        }
+      ],
+      "keywords": [
+        "business associate agreement AI",
+        "BAA ChatGPT",
+        "HIPAA vendor AI app",
+        "HIPAA compliant LLM API",
+        "cloud provider BAA HIPAA"
+      ],
+      "added": "2026-12-11",
+      "updated": "2026-12-11"
     }
   ]
 }
