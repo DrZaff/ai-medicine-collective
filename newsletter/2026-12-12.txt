@@ -1,0 +1,45 @@
+:: AI MEDICINE COLLECTIVE ::
+Weekly digest, Dec 06 - Dec 12, 2026
+
+[[AMC:NOTE]]
+// THE ONE THING
+Implementing MedSimAI: An AI-Driven Tool for Flexible, Low-Stakes Clinical Skills Training in Medical Schools
+Standardized patient sessions are expensive and hard to schedule, so on-demand AI patients could give students more repetitions before OSCEs and clerkships. Educators should treat this as a promising pilot, not proof that skills improve.
+https://formative.jmir.org/2026/1/e100065
+
+// AI VS PHYSICIAN
+This week: AI helped improve
+Diagnostic performance of artificial intelligence on mammography for breast disease interpretation: a clinical trial study
+This is a clear example of how 'AI-assisted reader' studies are designed and reported, and of how a statistically significant AUC gain in a controlled set of cases still needs prospective testing. Trainees in breast imaging should expect to work alongside tools like this.
+https://link.springer.com/article/10.1007/s00330-026-13087-1
+
+// ALSO THIS WEEK
+> Artificial Intelligence in Undergraduate Medical Education: Learning Practices, Perceived Benefits, and Concerns (Dermato (MDPI))
+  https://www.mdpi.com/2673-6179/6/4/45
+> Diagnostic performance of expert physicians versus general-purpose artificial intelligence using standardized static coronary CT images: a dual-reference validation study (The International Journal of Cardiovascular Imaging (Springer))
+  https://link.springer.com/article/10.1007/s10554-026-03850-2
+
+// TOOL OF THE WEEK
+Obesity Phenotype Calculator
+Non-validated questionnaire to stratify patients based on obesity phenotype, with personalized recommendations to assist with pharmacologic and lifestyle management.
+https://www.aimedicinecollective.com/hub.html?project=e9db8a37-b986-4e5f-955e-98ef3aa2e07f
+
+// THIS WEEK'S CROSSWORD
+New: a medical crossword, with every clue from the world of medicine. A fresh puzzle unlocks on the site every Friday.
+Week 1 - Easy - 11x11
+9 Across: Major electronic health records company (4)
+36 Across: Fill, as IV tubing before use (5)
+23 Down: Eyelid bump (4)
+Solve it online: https://www.aimedicinecollective.com/games/crossword/#week-1
+
+// FROM THE COLLECTIVE
+[[AMC:COLLECTIVE]]
+
+// ONE ASK
+[[AMC:ASK]]Wish a tool existed? Post the idea, or vote for someone else's. https://www.aimedicinecollective.com/requests.html[[/AMC:ASK]]
+
+Every briefing: https://www.aimedicinecollective.com/blog.html
+Summaries are AI-drafted and reviewed by the Collective before publishing; always check the original source.
+
+On Instagram: @aimedicinecollective (https://www.instagram.com/aimedicinecollective/)
+You get this as a member. Reply to this email to reach us. To stop it, untick "Email me the weekly digest" under Your profile on your account page: https://www.aimedicinecollective.com/account.html#profile
