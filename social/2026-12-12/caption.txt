@@ -1,0 +1,14 @@
+AI tutors show a low-certainty link to better clinical performance; radiologists get faster and more accurate on brain MRI with AI
+
+This briefing looks at two kinds of evidence. A new meta-analysis asks whether AI-supported teaching actually improves trainees' clinical performance, and a reader study tests what happens when radiologists and an AI model inform each other's reads.
+
+Med-ed: AI-Supported Interventions in Health Professions Education: Instructional Component–Informed Systematic Review and Multilevel Meta-Analysis (JMIR Medical Education)
+AI vs physician: Bidirectional human-AI collaboration in brain tumour assessment improves both expert human and AI agent performance (Nature Communications)
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-12 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #AiTutors #HealthProfessionsEducation #HumanAiCollaboration #JmirMedicalEducation #MetaAnalysis #NatureCommunications
