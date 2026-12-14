@@ -1,6 +1,6 @@
 {
   "_about": "Frequently asked questions about AI in medicine, shown on faq.html (faq.js) and built into the page as static HTML and FAQPage data at deploy time (scripts/seo/build_seo.py). Answers are plain text; [1] marks cite the item's sources in order. The FAQ agent (scripts/blog_agent/faq_agent.py) proposes one new item every other day and the monthly audit (faq_audit.py) proposes refreshes, both by pull request: merging publishes. Every number in an answer must appear in a cited source.",
-  "updated": "2026-11-25",
+  "updated": "2026-12-13",
   "categories": [
     {
       "id": "general",
@@ -1173,6 +1173,47 @@
       ],
       "added": "2026-11-25",
       "updated": "2026-11-25"
+    },
+    {
+      "id": "how-should-international-medical-graduates-imgs-use-ai-on-their-eras-a",
+      "category": "applications",
+      "question": "How should international medical graduates (IMGs) use AI on their ERAS application?",
+      "answer": "IMGs can use AI to polish their English, explain their training to US readers, and get critiques of drafts they wrote themselves, but the stories, facts and final wording must be their own. The AAMC's ERAS personal statement guidance allows AI for brainstorming, proofreading or editing, but expects the final statement to represent your own work [1]. An AMA article suggests IMGs use AI to express themselves better in English, follow US CV conventions, translate home-country job titles for US reviewers, and flag vague wording in drafts they wrote first [2]. The AAMC says Thalamus Cortex uses AI to read personal statements, but not to decide whether an essay was written with AI [3]. AI detectors are a risk: in a Patterns paper, seven widely used GPT detectors labeled more than half of 91 TOEFL essays by non-native writers as AI-generated (average false-positive rate: 61.3%) [4]. We found no study of AI editing's effect on IMGs' match rates. In practice: draft yourself, use AI to edit, check every fact, and keep your drafts.",
+      "sources": [
+        {
+          "title": "The MyERAS Application and Program Signaling for Residency Applicants: Personal Statement",
+          "url": "https://students-residents.aamc.org/applying-residencies-eras/publication-chapters/personal-statement",
+          "source": "AAMC",
+          "published": ""
+        },
+        {
+          "title": "How to use AI in residency applications? Learn the rules of the road",
+          "url": "https://www.ama-assn.org/medical-students/preparing-residency/how-use-ai-residency-applications-learn-rules-road",
+          "source": "American Medical Association",
+          "published": ""
+        },
+        {
+          "title": "Use of Artificial Intelligence in AAMC Service Programs",
+          "url": "https://www.aamc.org/services/use-artificial-intelligence-aamc-service-programs",
+          "source": "AAMC",
+          "published": ""
+        },
+        {
+          "title": "GPT detectors are biased against non-native English writers",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37521038/",
+          "source": "Patterns",
+          "published": "2023-07-10"
+        }
+      ],
+      "keywords": [
+        "IMG ERAS AI",
+        "ChatGPT English editing ERAS",
+        "international medical graduate personal statement AI",
+        "AAMC AI policy personal statement",
+        "AI detector bias non-native English"
+      ],
+      "added": "2026-12-13",
+      "updated": "2026-12-13"
     }
   ]
 }
