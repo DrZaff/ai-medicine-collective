@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-14",
+  "headline": "An AI-education meta-analysis, and a brain MRI study where radiologists and AI each make the other better",
+  "intro": "Both reviews ask the same question: what does AI actually add when it works next to learners or experts? A new meta-analysis finds AI-supported teaching linked to better clinical performance, though the evidence is weak. A randomised reader study in Nature Communications finds that radiologists and an AI each performed better with the other's help.",
+  "items": [
+    {
+      "title": "AI-Supported Interventions in Health Professions Education: Instructional Component–Informed Systematic Review and Multilevel Meta-Analysis",
+      "source": "JMIR Medical Education",
+      "url": "https://mededu.jmir.org/2026/1/e110601",
+      "published": "2026-12-09",
+      "category": "research",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "This systematic review and multilevel meta-analysis pooled randomised comparative studies that tested AI-supported teaching against usual comparators such as conventional teaching, expert instruction or feedback, role-play and non-AI resources. It looked at clinical performance, clinical reasoning, knowledge, retention and satisfaction. AI-supported education was linked to better clinical performance, but the certainty of evidence was low. The clinical reasoning estimate rested on only 2 studies, and none of the 12 instructional-component models showed a clear link with effect size.",
+      "why_it_matters": "For educators building AI tools into a curriculum, this is a reminder that the trial evidence is still thin. The design of the teaching, and what the comparison group received, may matter as much as the AI itself.",
+      "teaser": "Pooled trials link AI-supported teaching to better clinical performance, but the certainty is low."
+    },
+    {
+      "title": "Bidirectional human-AI collaboration in brain tumour assessment improves both expert human and AI agent performance",
+      "source": "Nature Communications",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13855956",
+      "published": "2026-12-10",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_help_improved",
+      "summary": "The task was to predict, from pre-contrast MRI alone, whether a brain tumour would show contrast enhancement. Radiologists worked with and without support from a deep-learning AI agent that segmented the tumour. Eleven board-certified radiologists from London teaching hospitals read 564 cases from ten datasets in four countries, in a prospective, multi-reader, randomised crossover study. With AI support, radiologists' balanced accuracy rose from 0.698 to 0.743 and reporting time fell from 45.6 to 30.6 seconds per case. Not every reader improved: one stayed the same and two declined slightly. The AI on its own scored 0.824, and rose to 0.842 with radiologist input. The main limitation is that this was a reader study of a narrow, tightly defined task: the authors note that in routine practice, whether to give contrast is usually set by imaging protocols rather than decided at scan time.",
+      "why_it_matters": "This study tests collaboration in both directions, not just whether the AI beats the humans. It also tracks how well confidence matched accuracy, which is useful for trainees learning when to trust or question an AI output.",
+      "teaser": "Neuroradiologists with AI support read brain tumour MRIs more accurately and a third faster, and the AI also improved with their input."
+    }
+  ],
+  "tags": [
+    "human-ai collaboration",
+    "medical education",
+    "meta-analysis",
+    "neuro-oncology",
+    "radiology",
+    "randomised crossover",
+    "reader study"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
