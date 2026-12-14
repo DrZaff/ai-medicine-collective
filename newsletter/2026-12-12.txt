@@ -3,17 +3,21 @@ Weekly digest, Dec 06 - Dec 12, 2026
 
 [[AMC:NOTE]]
 // THE ONE THING
-Implementing MedSimAI: An AI-Driven Tool for Flexible, Low-Stakes Clinical Skills Training in Medical Schools
-Standardized patient sessions are expensive and hard to schedule, so on-demand AI patients could give students more repetitions before OSCEs and clerkships. Educators should treat this as a promising pilot, not proof that skills improve.
-https://formative.jmir.org/2026/1/e100065
+AI-Supported Interventions in Health Professions Education: Instructional Component–Informed Systematic Review and Multilevel Meta-Analysis
+Educators planning AI tutors or simulations get evidence that these tools can help with performance and knowledge. The authors found no statistically significant effect on clinical reasoning, so programs should not assume an AI tool trains reasoning without evaluating it.
+https://mededu.jmir.org/2026/1/e110601
 
 // AI VS PHYSICIAN
 This week: AI helped improve
-Diagnostic performance of artificial intelligence on mammography for breast disease interpretation: a clinical trial study
-This is a clear example of how 'AI-assisted reader' studies are designed and reported, and of how a statistically significant AUC gain in a controlled set of cases still needs prospective testing. Trainees in breast imaging should expect to work alongside tools like this.
-https://link.springer.com/article/10.1007/s00330-026-13087-1
+A reasoning large language model for rare-disease diagnosis: a randomized AI physician-assistance trial
+For trainees who meet rare diseases only occasionally, this peer-reviewed randomized trial suggests a specialised reasoning model can beat a web search as a diagnostic aid. It also shows that physicians' confidence can rise faster than their accuracy, so calibrated use needs to be taught.
+https://www.nature.com/articles/s41591-026-04765-0
 
 // ALSO THIS WEEK
+> Implementing MedSimAI: An AI-Driven Tool for Flexible, Low-Stakes Clinical Skills Training in Medical Schools (JMIR Formative Research)
+  https://formative.jmir.org/2026/1/e100065
+> Diagnostic performance of artificial intelligence on mammography for breast disease interpretation: a clinical trial study (European Radiology)
+  https://link.springer.com/article/10.1007/s00330-026-13087-1
 > Artificial Intelligence in Undergraduate Medical Education: Learning Practices, Perceived Benefits, and Concerns (Dermato (MDPI))
   https://www.mdpi.com/2673-6179/6/4/45
 > Diagnostic performance of expert physicians versus general-purpose artificial intelligence using standardized static coronary CT images: a dual-reference validation study (The International Journal of Cardiovascular Imaging (Springer))
