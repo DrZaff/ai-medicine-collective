@@ -1,0 +1,11 @@
+AI vs Physician, edition 4: how AI is changing what physicians can do.
+
+The strongest evidence still comes from randomised and prospective studies in which clinicians use AI with real patients, and the results depend on the task, the tool and the clinician. AI support found more cancer or disease, or improved outcomes, in mammography screening, chest radiograph nodule detection, ECG-based alerts and a randomised renal-mass reporting study, but showed no clear benefit in colonoscopy where detection was already high, gastroscopy, an AI stethoscope, trial notifications and a multi-tool chest radiograph study. On written or simulated cases, large language models (LLMs) often matched or beat physicians and usually raised physicians' scores, yet two randomised trials found no gain, and the model alone often outscored the physicians using it. Wrong AI advice reliably pulls clinicians toward errors, and regular AI use may erode unaided skill.
+
+The full paper, with every study and its source: aimedicinecollective.com/ai-vs-physician (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+A summary of published research, drafted by AI and reviewed by clinicians. Not medical advice.
+
+#AIinMedicine #MedEd #EvidenceBasedMedicine #DigitalHealth #ClinicalAI
