@@ -285,6 +285,170 @@
       ],
       "status": "open",
       "added": "2026-11-11"
+    },
+    {
+      "question": "Refresh: How does the FDA regulate AI in medicine?",
+      "category": "general",
+      "priority": 4,
+      "keywords": [
+        "FDA AI medical devices",
+        "FDA regulation of AI",
+        "AI device recalls"
+      ],
+      "status": "open",
+      "refresh_id": "how-does-fda-regulate-ai",
+      "note": "FDA reissued its Clinical Decision Support Software and General Wellness guidances in January 2026, which changes the CDS boundary the answer describes. The AI-enabled device list has also moved, so the answer needs rewriting against the current guidance pages and an updated device count.",
+      "added": "2026-12-03",
+      "from": "audit"
+    },
+    {
+      "question": "Refresh: Does my medical calculator or AI app need FDA clearance?",
+      "category": "building",
+      "priority": 4,
+      "keywords": [
+        "does my app need FDA approval",
+        "software as a medical device",
+        "clinical decision support FDA criteria"
+      ],
+      "status": "open",
+      "refresh_id": "does-my-medical-app-need-fda-approval",
+      "note": "The answer depends on the CDS, general wellness and device-software-function policies, all of whose links are now broken. FDA's January 2026 revisions to the CDS and general wellness guidances loosened when single-recommendation CDS tools and wearable or wellness tools fall outside device oversight, which sharpens the answer's bottom line.",
+      "added": "2026-12-03",
+      "from": "audit"
+    },
+    {
+      "question": "Who is liable for malpractice if a doctor follows an AI tool's recommendation and the patient is harmed?",
+      "category": "general",
+      "priority": 5,
+      "keywords": [
+        "AI malpractice liability doctor",
+        "who is responsible when medical AI is wrong",
+        "physician liability clinical decision support AI",
+        "AI medical error lawsuit standard of care"
+      ],
+      "status": "open",
+      "note": "This is one of the most common clinician questions about AI. The FAQ covers regulation and safety but not legal responsibility, and legal analyses and medical society policies (such as the AMA's) can answer it.",
+      "added": "2026-12-03",
+      "from": "audit"
+    },
+    {
+      "question": "Do patients have to be told, or give consent, before an ambient AI scribe records their visit?",
+      "category": "general",
+      "priority": 4,
+      "keywords": [
+        "ambient AI scribe patient consent",
+        "do I need consent for AI scribe recording",
+        "state recording consent laws AI scribe",
+        "telling patients about AI documentation"
+      ],
+      "status": "open",
+      "note": "AI scribes are spreading quickly and the FAQ covers their benefits and errors but not consent. State two-party consent laws and health-system policies give concrete answers.",
+      "added": "2026-12-03",
+      "from": "audit"
+    },
+    {
+      "question": "Is OpenEvidence or another medical-specific AI more accurate than ChatGPT for clinical questions?",
+      "category": "general",
+      "priority": 5,
+      "keywords": [
+        "OpenEvidence vs ChatGPT accuracy",
+        "is OpenEvidence reliable",
+        "best AI for clinical questions doctors",
+        "medical LLM comparison study"
+      ],
+      "status": "open",
+      "note": "Clinicians and trainees search heavily for tool comparisons. Published head-to-head evaluations now exist, and no FAQ answer or target covers them.",
+      "added": "2026-12-03",
+      "from": "audit"
+    },
+    {
+      "question": "Can I use ChatGPT or another AI to help write a research paper or abstract, and what must I disclose to the journal?",
+      "category": "education",
+      "priority": 4,
+      "keywords": [
+        "ICMJE AI disclosure manuscript",
+        "can AI be an author medical journal",
+        "using ChatGPT to write research paper residents",
+        "journal policy generative AI medical writing"
+      ],
+      "status": "open",
+      "note": "Trainees writing papers to build their CVs ask this often. ICMJE, COPE and journal policies give a clear, citable answer.",
+      "added": "2026-12-03",
+      "from": "audit"
+    },
+    {
+      "question": "Does ERAS require me to disclose AI use, and does it count as a violation of the application certification?",
+      "category": "applications",
+      "priority": 5,
+      "keywords": [
+        "ERAS AI disclosure",
+        "AAMC AI policy residency application",
+        "ERAS certification statement ChatGPT",
+        "is using AI on ERAS cheating"
+      ],
+      "status": "open",
+      "note": "Applicants want to know the official rule, not just best practice. AAMC's guidance and certification wording can settle it, and it is separate from the targets on personal statements and experience descriptions.",
+      "added": "2026-12-03",
+      "from": "audit"
+    },
+    {
+      "question": "How should I report a study of an LLM-based clinical tool, and which guidelines apply (TRIPOD-LLM, CONSORT-AI, DECIDE-AI)?",
+      "category": "building",
+      "priority": 3,
+      "keywords": [
+        "TRIPOD-LLM reporting guideline",
+        "CONSORT-AI SPIRIT-AI",
+        "DECIDE-AI early clinical evaluation",
+        "how to publish evaluation of medical AI app"
+      ],
+      "status": "open",
+      "note": "Clinician builders who want to publish need this practical, evidence-based answer. It complements the evaluation and IRB targets without overlapping them.",
+      "added": "2026-12-03",
+      "from": "audit"
+    },
+    {
+      "question": "Does the EU AI Act apply to my medical AI app, and how does it interact with MDR?",
+      "category": "building",
+      "priority": 3,
+      "keywords": [
+        "EU AI Act medical devices",
+        "EU AI Act high-risk medical AI",
+        "MDR and AI Act software",
+        "AI Act obligations health app 2026"
+      ],
+      "status": "open",
+      "note": "The FAQ's regulatory coverage is US-only. The AI Act's high-risk obligations are being phased in, and international readers and builders search for this.",
+      "added": "2026-12-03",
+      "from": "audit"
+    },
+    {
+      "question": "What is a predetermined change control plan (PCCP), and does my AI tool need one to be updated after FDA clearance?",
+      "category": "building",
+      "priority": 3,
+      "keywords": [
+        "FDA PCCP AI guidance",
+        "predetermined change control plan machine learning",
+        "updating AI model after FDA clearance",
+        "PCCP final guidance"
+      ],
+      "status": "open",
+      "note": "FDA has final guidance on PCCPs, and builders need to know how cleared models can change. The FAQ's FDA answers do not cover this.",
+      "added": "2026-12-03",
+      "from": "audit"
+    },
+    {
+      "question": "Can I cite or reuse the Collective's FAQ answers and evidence briefings?",
+      "category": "collective",
+      "priority": 2,
+      "keywords": [
+        "cite AI Medicine Collective",
+        "AI Medicine Collective license reuse",
+        "how to cite AI Medicine Collective FAQ"
+      ],
+      "status": "open",
+      "note": "The FAQ's stated goal is to be citable, so clear citation and licensing guidance supports that and helps AI assistants attribute answers correctly.",
+      "added": "2026-12-03",
+      "from": "audit"
     }
   ]
 }
