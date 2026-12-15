@@ -1,0 +1,14 @@
+An AI-education meta-analysis, and a brain MRI study where radiologists and AI each make the other better
+
+Both reviews ask the same question: what does AI actually add when it works next to learners or experts? A new meta-analysis finds AI-supported teaching linked to better clinical performance, though the evidence is weak. A randomised reader study in Nature Communications finds that radiologists and an AI each performed better with the other's help.
+
+Med-ed: AI-Supported Interventions in Health Professions Education: Instructional Component–Informed Systematic Review and Multilevel Meta-Analysis (JMIR Medical Education)
+AI vs physician: Bidirectional human-AI collaboration in brain tumour assessment improves both expert human and AI agent performance (Nature Communications)
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-14 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #HumanAiCollaboration #MetaAnalysis #NeuroOncology #Radiology #RandomisedCrossover #ReaderStudy
