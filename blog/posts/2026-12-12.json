@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-12",
+  "headline": "AI tutors show a low-certainty link to better clinical performance; radiologists get faster and more accurate on brain MRI with AI",
+  "intro": "This briefing looks at two kinds of evidence. A new meta-analysis asks whether AI-supported teaching actually improves trainees' clinical performance, and a reader study tests what happens when radiologists and an AI model inform each other's reads.",
+  "items": [
+    {
+      "title": "AI-Supported Interventions in Health Professions Education: Instructional Component–Informed Systematic Review and Multilevel Meta-Analysis",
+      "source": "JMIR Medical Education",
+      "url": "https://mededu.jmir.org/2026/1/e110601",
+      "published": "2026-12-09",
+      "category": "research",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "This systematic review and multilevel meta-analysis pools studies of AI-supported teaching in health professions education. It sorts them by the instructional components they used, and the included trials range from AI-guided problem-based learning to chatbot standardized patients. The authors conclude that AI-supported education showed a positive association with clinical performance, but they rate the certainty of evidence as low.",
+      "why_it_matters": "Educators adopting AI tutors and simulated patients now have a pooled estimate to work from. Because the evidence is low-certainty, new AI teaching tools should be rolled out with outcome evaluation built in, not taken on faith.",
+      "teaser": "Pooled evidence links AI-supported teaching to better clinical performance, though certainty is low"
+    },
+    {
+      "title": "Bidirectional human-AI collaboration in brain tumour assessment improves both expert human and AI agent performance",
+      "source": "Nature Communications",
+      "url": "https://www.nature.com/articles/s41467-026-79653-9",
+      "published": "2026-12-10",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_help_improved",
+      "summary": "The task was to review pre-contrast brain tumour MRI scans and judge whether a post-contrast-enhancing lesion was likely. An AI model supported the radiologists, and in the reverse arm, radiologists' assessments were fed back to guide the AI. Eleven consultant radiologists from six London hospitals read 564 scans drawn from 10 datasets across the UK, US, Netherlands and Nigeria. With AI support, radiologists' balanced accuracy rose from 0.698 to 0.743 and reporting time fell from 45.6 to 30.6 seconds per case. Eight of the 11 radiologists became more accurate, and the AI also improved with radiologist input. The main limitation is that this was a reader study of existing scans on one narrow task, not a test in live clinical practice.",
+      "why_it_matters": "The study treats AI as a two-way partner rather than a replacement. It also tracks whether readers' confidence matched their accuracy: working alone, the AI was highly confident in every one of its mistakes, a useful lesson for any trainee learning to weigh AI output.",
+      "teaser": "With AI support, radiologists read brain tumour MRIs more accurately and about a third faster"
+    }
+  ],
+  "tags": [
+    "ai tutors",
+    "health professions education",
+    "human-ai collaboration",
+    "jmir medical education",
+    "meta-analysis",
+    "nature communications",
+    "neuroradiology",
+    "radiology",
+    "reader study",
+    "simulation"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
