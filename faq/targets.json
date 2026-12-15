@@ -137,8 +137,10 @@
         "clinical prompt engineering",
         "how to ask ChatGPT medical questions"
       ],
-      "status": "open",
-      "added": "2026-11-11"
+      "status": "answered",
+      "added": "2026-11-11",
+      "answered_id": "how-do-i-write-good-prompts-for-clinical-questions",
+      "answered": "2026-12-09"
     },
     {
       "question": "Do AI virtual patients improve how students learn clinical skills?",

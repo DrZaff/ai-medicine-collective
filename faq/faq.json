@@ -1,6 +1,6 @@
 {
   "_about": "Frequently asked questions about AI in medicine, shown on faq.html (faq.js) and built into the page as static HTML and FAQPage data at deploy time (scripts/seo/build_seo.py). Answers are plain text; [1] marks cite the item's sources in order. The FAQ agent (scripts/blog_agent/faq_agent.py) proposes one new item every other day and the monthly audit (faq_audit.py) proposes refreshes, both by pull request: merging publishes. Every number in an answer must appear in a cited source.",
-  "updated": "2026-11-25",
+  "updated": "2026-12-09",
   "categories": [
     {
       "id": "general",
@@ -1173,6 +1173,29 @@
       ],
       "added": "2026-11-25",
       "updated": "2026-11-25"
+    },
+    {
+      "id": "how-do-i-write-good-prompts-for-clinical-questions",
+      "category": "education",
+      "question": "How do I write good prompts for clinical questions?",
+      "answer": "A good clinical prompt gives the AI the relevant de-identified facts and asks one specific, clearly worded question, and the answer should always be checked against trusted sources. Most of the evidence comes from benchmark and simulation studies, not from patient outcomes. In one study of 2,400 real patient cases, open-access LLMs based on Llama 2 diagnosed significantly worse than physicians [1]. The same study found that small wording changes, such as asking for the 'main diagnosis' instead of the 'final diagnosis', changed diagnostic accuracy. Changing the order of information gave performance ranges of up to 18.0% [1]. More information was not always better. The models typically did best when given only a single exam alongside the history of present illness, and removing normal laboratory results generally improved performance [1]. In practice, give the key findings and your exact question without burying the important facts. Ask for a ranked differential with reasons and uncertainty, then check every claim. This is general information, not clinical advice.",
+      "sources": [
+        {
+          "title": "Evaluation and mitigation of the limitations of large language models in clinical decision-making.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38965432/",
+          "source": "Nature Medicine",
+          "published": "2024-07-04"
+        }
+      ],
+      "keywords": [
+        "prompting for doctors",
+        "clinical prompt engineering",
+        "how to ask ChatGPT medical questions",
+        "LLM sensitivity to prompt wording",
+        "information order and quantity in clinical prompts"
+      ],
+      "added": "2026-12-09",
+      "updated": "2026-12-09"
     }
   ]
 }
