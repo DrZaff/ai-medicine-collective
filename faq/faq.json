@@ -1,6 +1,6 @@
 {
   "_about": "Frequently asked questions about AI in medicine, shown on faq.html (faq.js) and built into the page as static HTML and FAQPage data at deploy time (scripts/seo/build_seo.py). Answers are plain text; [1] marks cite the item's sources in order. The FAQ agent (scripts/blog_agent/faq_agent.py) proposes one new item every other day and the monthly audit (faq_audit.py) proposes refreshes, both by pull request: merging publishes. Every number in an answer must appear in a cited source.",
-  "updated": "2026-11-25",
+  "updated": "2026-12-05",
   "categories": [
     {
       "id": "general",
@@ -1173,6 +1173,47 @@
       ],
       "added": "2026-11-25",
       "updated": "2026-11-25"
+    },
+    {
+      "id": "can-ai-read-ecgs-better-than-cardiologists",
+      "category": "general",
+      "question": "Can AI read ECGs better than cardiologists?",
+      "answer": "On some narrow tasks, deep-learning ECG models have matched or beaten cardiologists in retrospective tests, but no trial shows that AI can safely replace cardiologist review in routine care. Researchers have reported cardiologist-level arrhythmia detection in ambulatory ECGs using a deep neural network [1], and automatic diagnosis of the 12-lead ECG with a deep neural network [2]. AI can also find disease that humans struggle to see on an ECG. On a set of 150 ECGs, EchoNext detected structural heart disease with 77.3% accuracy, compared with 64.0% for 13 board-certified cardiologists; cardiologists given the AI score improved to 69.2% but still lagged the AI alone [3]. In a pragmatic randomized trial of 15,965 hospitalized patients, AI-ECG alerts flagging high mortality risk were associated with lower 90-day all-cause mortality (3.6% vs 4.3%) [4]. Reader comparisons have been retrospective, and accuracy can fall in new settings: EchoNext showed a 5–7% drop in AUROC in external cohorts [3]. AI-ECG tools are best seen as a second reader or screening aid, with a clinician confirming the reading.",
+      "sources": [
+        {
+          "title": "Cardiologist-level arrhythmia detection and classification in ambulatory electrocardiograms using a deep neural network",
+          "url": "https://www.nature.com/articles/s41591-018-0268-3",
+          "source": "Nature Medicine",
+          "published": "2019-01"
+        },
+        {
+          "title": "Automatic diagnosis of the 12-lead ECG using a deep neural network",
+          "url": "https://uu.diva-portal.org/smash/get/diva2:1433751/FULLTEXT01.pdf",
+          "source": "Nature Communications",
+          "published": "2020-04"
+        },
+        {
+          "title": "Detecting structural heart disease from electrocardiograms using AI.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40670798/",
+          "source": "Nature",
+          "published": "2025-07-16"
+        },
+        {
+          "title": "AI-enabled electrocardiography alert intervention and all-cause mortality: a pragmatic randomized clinical trial.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38684860/",
+          "source": "Nature Medicine",
+          "published": "2024-04-29"
+        }
+      ],
+      "keywords": [
+        "AI ECG accuracy",
+        "AI electrocardiogram vs cardiologist",
+        "AI-ECG",
+        "deep learning ECG interpretation",
+        "EchoNext structural heart disease"
+      ],
+      "added": "2026-12-05",
+      "updated": "2026-12-05"
     }
   ]
 }
