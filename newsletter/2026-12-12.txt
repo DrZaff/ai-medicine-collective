@@ -4,24 +4,24 @@ Weekly digest, Dec 06 - Dec 12, 2026
 [[AMC:NOTE]]
 // THE ONE THING
 AI-Supported Interventions in Health Professions Education: Instructional Component–Informed Systematic Review and Multilevel Meta-Analysis
-Educators planning AI tutors or simulations get evidence that these tools can help with performance and knowledge. The authors found no statistically significant effect on clinical reasoning, so programs should not assume an AI tool trains reasoning without evaluating it.
+Educators adopting AI tutors and simulated patients now have a pooled estimate to work from. Because the evidence is low-certainty, new AI teaching tools should be rolled out with outcome evaluation built in, not taken on faith.
 https://mededu.jmir.org/2026/1/e110601
 
 // AI VS PHYSICIAN
 This week: AI helped improve
-A reasoning large language model for rare-disease diagnosis: a randomized AI physician-assistance trial
-For trainees who meet rare diseases only occasionally, this peer-reviewed randomized trial suggests a specialised reasoning model can beat a web search as a diagnostic aid. It also shows that physicians' confidence can rise faster than their accuracy, so calibrated use needs to be taught.
-https://www.nature.com/articles/s41591-026-04765-0
+Bidirectional human-AI collaboration in brain tumour assessment improves both expert human and AI agent performance
+The study treats AI as a two-way partner rather than a replacement. It also tracks whether readers' confidence matched their accuracy: working alone, the AI was highly confident in every one of its mistakes, a useful lesson for any trainee learning to weigh AI output.
+https://www.nature.com/articles/s41467-026-79653-9
 
 // ALSO THIS WEEK
+> AI-Supported Interventions in Health Professions Education: Instructional Component–Informed Systematic Review and Multilevel Meta-Analysis (JMIR Medical Education)
+  https://mededu.jmir.org/2026/1/e110601
+> A reasoning large language model for rare-disease diagnosis: a randomized AI physician-assistance trial (Nature Medicine)
+  https://www.nature.com/articles/s41591-026-04765-0
 > Implementing MedSimAI: An AI-Driven Tool for Flexible, Low-Stakes Clinical Skills Training in Medical Schools (JMIR Formative Research)
   https://formative.jmir.org/2026/1/e100065
 > Diagnostic performance of artificial intelligence on mammography for breast disease interpretation: a clinical trial study (European Radiology)
   https://link.springer.com/article/10.1007/s00330-026-13087-1
-> Artificial Intelligence in Undergraduate Medical Education: Learning Practices, Perceived Benefits, and Concerns (Dermato (MDPI))
-  https://www.mdpi.com/2673-6179/6/4/45
-> Diagnostic performance of expert physicians versus general-purpose artificial intelligence using standardized static coronary CT images: a dual-reference validation study (The International Journal of Cardiovascular Imaging (Springer))
-  https://link.springer.com/article/10.1007/s10554-026-03850-2
 
 // TOOL OF THE WEEK
 Obesity Phenotype Calculator
