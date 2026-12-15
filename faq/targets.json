@@ -187,8 +187,10 @@
         "BAA ChatGPT",
         "HIPAA vendor AI app"
       ],
-      "status": "open",
-      "added": "2026-11-11"
+      "status": "answered",
+      "added": "2026-11-11",
+      "answered_id": "what-is-a-business-associate-agreement-baa-and-when-does-my-ai-tool-ne",
+      "answered": "2026-12-11"
     },
     {
       "question": "Do I need IRB approval to study an AI tool I built?",
