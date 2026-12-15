@@ -1,0 +1,14 @@
+An AI-run OSCE practice platform, and radiologists and AI reading brain tumour scans together
+
+This issue's two reviews are about AI working alongside people. One is a platform that plays the standardised patient and scores medical students in OSCE-style practice. The other is a randomised crossover reader study in which radiologists and an AI model each supported the other's reads of brain tumour MRI.
+
+Med-ed: An end-to-end medical education platform integrating voice-based virtual patient simulation and automated real-time evaluation (npj Digital Medicine)
+AI vs physician: Bidirectional human-AI collaboration in brain tumour assessment improves both expert human and AI agent performance (Nature Communications)
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-15 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #AutomatedAssessment #HumanAiCollaboration #NeuroOncology #Osce #Radiology #ReaderStudy
