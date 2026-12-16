@@ -247,8 +247,10 @@
         "ChatGPT interview prep residency",
         "AI interview practice"
       ],
-      "status": "open",
-      "added": "2026-11-11"
+      "status": "answered",
+      "added": "2026-11-11",
+      "answered_id": "can-i-use-ai-to-prepare-for-residency-or-fellowship-interviews",
+      "answered": "2026-12-15"
     },
     {
       "question": "Can I use AI to write my ERAS experience descriptions?",

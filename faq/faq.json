@@ -1,6 +1,6 @@
 {
   "_about": "Frequently asked questions about AI in medicine, shown on faq.html (faq.js) and built into the page as static HTML and FAQPage data at deploy time (scripts/seo/build_seo.py). Answers are plain text; [1] marks cite the item's sources in order. The FAQ agent (scripts/blog_agent/faq_agent.py) proposes one new item every other day and the monthly audit (faq_audit.py) proposes refreshes, both by pull request: merging publishes. Every number in an answer must appear in a cited source.",
-  "updated": "2026-11-25",
+  "updated": "2026-12-15",
   "categories": [
     {
       "id": "general",
@@ -1173,6 +1173,34 @@
       ],
       "added": "2026-11-25",
       "updated": "2026-11-25"
+    },
+    {
+      "id": "can-i-use-ai-to-prepare-for-residency-or-fellowship-interviews",
+      "category": "applications",
+      "question": "Can I use AI to prepare for residency or fellowship interviews?",
+      "answer": "Yes. AI is a reasonable tool for practising residency and fellowship interviews: it can suggest likely questions, run mock interviews and give feedback on your answers. There is little evidence that it improves interview scores or Match results, though, and it should not write what you say. At one medical school, 214 of 365 final-year students (58.6%) used a virtual interview practice platform that gives AI feedback. Of only 29 survey respondents, 93% said it prepared them for virtual interviews [1]. That is a single-centre study that measured satisfaction, not outcomes. In a UK study, consultant interviewers scored ChatGPT's answers to neurosurgical selection questions below those of six of eight human applicants. They pointed to factual errors and answers that did not follow the expected structure or style [2]. No randomized trial has tested AI interview coaching. We found no public, interview-specific AI rules from ERAS, the AAMC or the NRMP, so check each program's instructions. Use AI for practice and feedback, answer in your own words using real experiences, and never use it during a live interview.",
+      "sources": [
+        {
+          "title": "Feasibility and Acceptability of A Self-Directed Virtual Interview Preparation Tool for Medical Students",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13355977/",
+          "source": "Medical Science Educator",
+          "published": "2026-03-11"
+        },
+        {
+          "title": "Can ChatGPT outperform a neurosurgical trainee? A prospective comparative study",
+          "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12090375/",
+          "source": "British Journal of Neurosurgery",
+          "published": "2024-02-02"
+        }
+      ],
+      "keywords": [
+        "AI mock interview residency",
+        "ChatGPT interview prep residency",
+        "AI interview practice",
+        "residency interview preparation AI feedback"
+      ],
+      "added": "2026-12-15",
+      "updated": "2026-12-15"
     }
   ]
 }
