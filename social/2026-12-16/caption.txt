@@ -1,0 +1,14 @@
+AI in radiology teaching: a meta-analysis of the trials, and an intern study that shows the catch
+
+Both reviews look at AI used to teach image reading. A new meta-analysis finds that AI-supported radiology instruction improves learner outcomes, and a crossover study of radiology interns reading CT angiograms shows both a clear gain in detection and a real risk of automation bias.
+
+Med-ed: Effects of artificial intelligence-supported instruction on learner outcomes in diagnostic radiology education: a systematic review and meta-analysis (BMC Medical Education)
+AI vs physician: AI-assisted head-and-neck CTA interpretation improves interns' accuracy and diagnostic confidence: a prospective, crossover educational study with blinded reference-standard readers (Frontiers in Medicine)
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-16 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #AiAssistedReading #AutomationBias #CtAngiography #MetaAnalysis #Radiology #Residents
