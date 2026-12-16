@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-16",
+  "headline": "AI in radiology teaching: a meta-analysis of the trials, and an intern study that shows the catch",
+  "intro": "Both reviews look at AI used to teach image reading. A new meta-analysis finds that AI-supported radiology instruction improves learner outcomes, and a crossover study of radiology interns reading CT angiograms shows both a clear gain in detection and a real risk of automation bias.",
+  "items": [
+    {
+      "title": "Effects of artificial intelligence-supported instruction on learner outcomes in diagnostic radiology education: a systematic review and meta-analysis",
+      "source": "BMC Medical Education",
+      "url": "https://link.springer.com/article/10.1186/s12909-026-11008-w",
+      "published": "2026-12-10",
+      "category": "research",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "This systematic review pooled 23 randomized controlled trials involving 1,233 learners and found that AI-supported instruction in diagnostic radiology improved learner outcomes compared with control teaching, with a large pooled effect (g = 0.96, 95% CI 0.75–1.16). Results varied a fair amount between trials (I² = 57.7%; prediction interval 0.22–1.69), and 15 of the 23 trials were Chinese-language reports. A wider exploratory analysis of 27 controlled studies with 1,397 learners gave a similar estimate (g = 0.99).",
+      "why_it_matters": "This is a useful evidence base for radiology educators deciding whether to build AI into image-interpretation teaching. Because the trials varied, it is worth looking at which kinds of intervention worked before copying any one approach.",
+      "teaser": "23 randomized trials, 1,233 learners: AI-supported radiology teaching shows a large pooled benefit"
+    },
+    {
+      "title": "AI-assisted head-and-neck CTA interpretation improves interns' accuracy and diagnostic confidence: a prospective, crossover educational study with blinded reference-standard readers",
+      "source": "Frontiers in Medicine",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13851551",
+      "published": "2026-11-26",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_help_improved",
+      "summary": "The task was reading 160 head-and-neck CT angiography studies (100 abnormal, 60 normal) for vascular disease. The AI was a commercial deep-learning assistant, uAI Sphere from United Imaging Intelligence. Thirty first-year radiology interns read every study twice, once without the AI and once with it, with at least a 6-week washout and a randomized reading order. The main measure was lesion-level sensitivity, which rose from 73.4% without the AI to 87.1% with it (P < 0.001). Study-level specificity did not change meaningfully (84.2% vs. 86.6%), and the gains varied by lesion type: dissection went from 55.6% to 74.1%, and rare or other disease only from 50.0% to 60.0%. The interns also showed automation bias: they accepted 38% of the AI's false-positive marks, went along with the AI's under-calls in 32% of cases, and grew more confident even on cases the AI got wrong. The most important limitation is that this was a single-centre study using a curated case set rather than live clinical reading.",
+      "why_it_matters": "AI assistance can sharpen what trainees detect on a complex scan, but it can also anchor them to the AI's mistakes. Educators should tailor AI-assisted teaching to lesion type and teach explicitly how to resist automation bias.",
+      "teaser": "With AI, interns caught more lesions on CT angiograms (73.4% to 87.1%) but also took on 38% of its false alarms"
+    }
+  ],
+  "tags": [
+    "ai-assisted reading",
+    "automation bias",
+    "ct angiography",
+    "medical education",
+    "meta-analysis",
+    "radiology",
+    "residents"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
