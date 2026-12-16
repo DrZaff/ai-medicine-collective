@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-15",
+  "headline": "An AI-run OSCE practice platform, and radiologists and AI reading brain tumour scans together",
+  "intro": "This issue's two reviews are about AI working alongside people. One is a platform that plays the standardised patient and scores medical students in OSCE-style practice. The other is a randomised crossover reader study in which radiologists and an AI model each supported the other's reads of brain tumour MRI.",
+  "items": [
+    {
+      "title": "An end-to-end medical education platform integrating voice-based virtual patient simulation and automated real-time evaluation",
+      "source": "npj Digital Medicine",
+      "url": "https://www.nature.com/articles/s41746-026-03547-9",
+      "published": "2026-12-11",
+      "category": "education",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "Researchers built CPX-MATE, an AI platform for clinical performance examination (OSCE-style) practice. It has two parts: a voice-based virtual standardised patient that students interview, and a real-time evaluator that scores the encounter against a checklist and gives feedback. The authors say OSCE training and assessment take a lot of resources and are hard to scale, and they tested how reliable, usable and affordable the platform was in real teaching workflows.",
+      "why_it_matters": "OSCE practice is limited by how many standardised patients and faculty raters a school can provide. A system that plays the patient and also scores the student could give learners far more practice, if its scoring proves reliable enough. Educators should read the reliability data before using automated scores for anything high-stakes.",
+      "teaser": "An AI that plays the standardised patient and scores the checklist: can it make OSCE practice scalable?"
+    },
+    {
+      "title": "Bidirectional human-AI collaboration in brain tumour assessment improves both expert human and AI agent performance",
+      "source": "Nature Communications",
+      "url": "https://www.nature.com/articles/s41467-026-79653-9",
+      "published": "2026-12-10",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_help_improved",
+      "summary": "Task: predict whether a brain tumour would show contrast enhancement using only pre-contrast MRI. The AI was a trained segmentation model from UCL, shown to radiologists as an overlay. In a multi-reader randomised crossover study, 11 consultant radiologists from six London hospitals read 564 cases drawn from ten datasets in the UK, US, Netherlands and Nigeria, with and without AI support. The study also tested the reverse: the AI given the radiologist's call. In the preprint version of the study, radiologists' balanced accuracy rose from 0.698 alone to 0.743 with AI support, and reading time fell from 45.6 to 30.6 seconds per case. The model scored 0.824 on its own and 0.841 with radiologist input. 8 of the 11 radiologists improved, 1 was unchanged and 2 declined slightly. Main limitation: this is one narrow task on stored scans, not a test in live clinical reporting.",
+      "why_it_matters": "Most AI studies only ask whether AI helps the clinician. This one also asks whether clinician input helps the AI, and finds that both gained, including in how well their confidence matched their accuracy. Trainees should note that the model alone still outscored the AI-assisted radiologists on this narrow task, and that not every reader improved.",
+      "teaser": "In a randomised crossover study, an AI overlay made 8 of 11 radiologists more accurate on brain tumour MRI"
+    }
+  ],
+  "tags": [
+    "automated assessment",
+    "human-ai collaboration",
+    "medical education",
+    "neuro-oncology",
+    "osce",
+    "radiology",
+    "reader study",
+    "virtual patients"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
