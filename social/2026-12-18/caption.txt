@@ -1,0 +1,14 @@
+AI as assessor and as reader: surgical skills grading and chest X-ray agreement
+
+This briefing looks at AI in two judging roles. One review asks how far AI-based assessment of surgical trainees has really got. The other asks whether vision-language models agree with radiologists on chest X-rays as well as radiologists agree with each other.
+
+Med-ed: AI in Surgical Education Assessment: Scoping Review (JMIR Medical Education)
+AI vs physician: Can Vision-Language Models Read Chest X-Rays Like Radiologists? A Multi-Reader Agreement Study (Applied Sciences (MDPI))
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-18 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #Assessment #ChestXRay #InterReaderAgreement #Radiology #SurgicalEducation #VisionLanguageModels
