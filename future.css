@@ -450,23 +450,18 @@
 
 /* === HERO: THE HEART ========================================
 
-   The hero holds still while the page scrolls past it (the .hero-scroll
-   wrapper is taller than the screen; the hero is sticky inside it). In
-   that time the heart, drawn by script.js (initHeart), turns into the
-   Collective's [+]. Reduced motion: no pinning, one still heart. */
+   The hero fills the screen under the header and scrolls away like any
+   section; as it goes, the heart, drawn by script.js (initHeart), turns
+   into the Collective's [+]. Reduced motion: one still heart. */
 
 .modern .hero-scroll {
   position: relative;
-  height: 185vh;
   margin: -36px calc(50% - 50vw) 0;
 }
 
-/* --head and --pin-top come from script.js (initHeart): the header's height,
-   and where the hero pins (under the header, or at the top on phones,
-   where the header scrolls away) */
+/* --head comes from script.js (initHeart): the header's height */
 .modern .hero {
-  position: sticky;
-  top: var(--pin-top, 0px);
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -573,7 +568,6 @@
 /* where the hero sits on a phone: the heart above, the words below */
 @media (max-width: 720px) {
   .modern .hero-scroll {
-    height: 160vh;
     margin-top: -20px;
   }
 
@@ -601,14 +595,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .modern .hero-scroll {
-    height: auto;
-  }
-
-  .modern .hero {
-    position: relative;
-  }
-
   .modern .hero::after {
     display: none;
   }

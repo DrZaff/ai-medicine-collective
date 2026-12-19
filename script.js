@@ -817,8 +817,8 @@ function initHeroNet() {
 document.addEventListener("DOMContentLoaded", initHeroNet);
 
 // The new look's hero (future.css): a cloud of points in the shape of a heart,
-// with its great vessels, that beats, turns towards the pointer and, while the
-// pinned hero is scrolled past, re-forms as the Collective's [+]. Drawn only
+// with its great vessels, that beats, turns towards the pointer and, as the
+// page is scrolled past the hero, re-forms as the Collective's [+]. Drawn only
 // in that look and only while the hero is on screen; one still frame for
 // people who ask for less motion.
 function initHeart() {
@@ -836,6 +836,8 @@ function initHeart() {
   let running = false;
   let onScreen = true;
   let progress = 0;
+  let room = 0; // on a phone, the height above the hero's words
+  let drift = 0; // how far the heart rides down as the page scrolls
   const turn = { x: 0, y: 0, tx: 0, ty: 0 };
 
   const norm = ([x, y, z]) => {
@@ -900,6 +902,9 @@ function initHeart() {
     width = hero.clientWidth;
     height = hero.clientHeight;
     narrow = width <= 720;
+    // on a phone, the room above the words
+    const kicker = hero.querySelector(".hero-kicker");
+    room = kicker && kicker.offsetTop > 120 ? kicker.offsetTop - 14 : height * 0.45;
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -907,10 +912,17 @@ function initHeart() {
   }
 
   // lub-dub, about 64 beats a minute
+  // One cardiac cycle, about 64 beats a minute: the atria squeeze a little
+  // first, then the ventricles contract smoothly for about a third of a
+  // second and relax, then the heart rests until the next beat. Each is a
+  // soft rise and fall (sin squared), never a twitch.
   function beat(seconds) {
     const phase = (seconds % 0.94) / 0.94;
-    const pulse = (centre) => Math.exp(-(((phase - centre) / 0.045) ** 2));
-    return pulse(0.06) + 0.6 * pulse(0.24);
+    const wave = (start, length) => {
+      const t = (phase - start) / length;
+      return t > 0 && t < 1 ? Math.sin(Math.PI * t) ** 2 : 0;
+    };
+    return { atria: wave(0, 0.2), ventricles: wave(0.14, 0.5) };
   }
 
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -946,22 +958,26 @@ function initHeart() {
       return;
     }
     const seconds = still ? 0 : now / 1000;
-    const morph = clamp((progress - 0.1) / 0.7);
+    const morph = progress;
     turn.x += (turn.tx - turn.x) * 0.06;
     turn.y += (turn.ty - turn.y) * 0.06;
     const face = 1 - ease(morph);
-    const yaw = (still ? -0.6 : 0.28 * Math.sin(seconds * 0.3) - 0.6 + turn.x * 0.5) * face;
+    const yaw = (still ? -0.6 : 0.16 * Math.sin(seconds * 0.22) - 0.6 + turn.x * 0.5) * face;
     const pitch = (0.32 + (still ? 0 : turn.y * 0.25)) * face;
-    const pulse = still ? 0 : beat(seconds) * face;
-    const scan = 1.15 - ((seconds * 0.32) % 1) * 2.6;
+    const cycle = still ? { atria: 0, ventricles: 0 } : beat(seconds);
+    const atria = cycle.atria * face;
+    const ventricles = cycle.ventricles * face;
     const cosY = Math.cos(yaw);
     const sinY = Math.sin(yaw);
     const cosX = Math.cos(pitch);
     const sinX = Math.sin(pitch);
-    const scale = narrow ? Math.min(width * 0.34, height * 0.14) : Math.min(width * 0.19, height * 0.31);
+    // on a phone the heart (and the [+] after it) fills the space above the
+    // words; the page's scroll carries it up at a little over half speed
+    const scale = narrow ? Math.min(width * 0.34, room / 2.5) : Math.min(width * 0.19, height * 0.31);
     const centreX = narrow ? width * 0.5 : width * 0.7;
-    const centreY = narrow ? height * 0.29 : height * 0.5;
+    const centreY = (narrow ? room * 0.53 : height * 0.5) + drift;
     const dotSize = narrow ? 1.5 : 1.8;
+    const logoSize = narrow ? 0.72 : 0.85;
 
     context.clearRect(0, 0, width, height);
     context.globalCompositeOperation = "lighter";
@@ -970,12 +986,17 @@ function initHeart() {
       const t = ease(clamp((morph - point.delay) / 0.6));
       const h = point.home;
       const l = point.logo;
-      // the ventricles squeeze on each beat; the vessels above barely move
-      const squeeze = 1 - 0.05 * pulse * clamp((0.35 - h[1]) / 0.8);
+      // the ventricles narrow and the apex rises towards the base as they
+      // contract; the atria (around the base) squeeze a little before them;
+      // the great vessels above stay still
+      const lower = clamp((0.3 - h[1]) / 0.7);
+      const base = clamp(1 - Math.abs(h[1] - 0.35) / 0.3);
+      const squeeze = 1 - 0.045 * ventricles * lower - 0.03 * atria * base;
       const hx = h[0] * squeeze;
       const hz = h[2] * squeeze;
-      const x = hx + (l[0] - hx) * t;
-      const y = h[1] - 0.15 + (l[1] - h[1] + 0.15) * t;
+      const hy = h[1] + (0.3 - h[1]) * 0.035 * ventricles * lower;
+      const x = hx + (l[0] * logoSize - hx) * t;
+      const y = hy - 0.15 + (l[1] * logoSize - hy + 0.15) * t;
       const z = hz + (l[2] - hz) * t;
       // turn about the vertical axis, then tip towards the pointer
       const rx = x * cosY + z * sinY;
@@ -1000,11 +1021,12 @@ function initHeart() {
         if (nz < 0.05) continue;
         shade = Math.max(shade, 0.95 * Math.min(1, nz * 4));
       }
+      shade += 0.08 * ventricles * lower;
       shade += (0.75 - shade) * t;
       const perspective = 3.4 / (3.4 - depth);
       const sx = centreX + rx * scale * perspective;
       const sy = centreY - ry * scale * perspective;
-      const lit = still ? 0 : Math.max(0, 1 - Math.abs(h[1] - scan) / 0.07) * face;
+      const lit = 0;
       const dot = dotSize * perspective;
       // points are drawn in batches of one colour each (building a colour
       // for every point on every frame was most of the cost)
@@ -1025,20 +1047,21 @@ function initHeart() {
     requestAnimationFrame(draw);
   }
 
-  // The hero fills the screen below the header, and pins under it where the
-  // header stays put (above phone size); future.css reads these two values
+  // The hero fills the screen below the header; future.css reads --head
   function fitHeader() {
     const header = document.querySelector(".terminal-frame > header");
-    const tall = header ? header.offsetHeight : 0;
-    const stays = header && getComputedStyle(header).position === "sticky";
-    pin.style.setProperty("--head", `${tall}px`);
-    pin.style.setProperty("--pin-top", stays ? `${tall}px` : "0px");
+    pin.style.setProperty("--head", `${header ? header.offsetHeight : 0}px`);
   }
 
+  // The heart turns into the [+] while the hero scrolls away: it starts
+  // once the page has moved a little and is done when the hero is about 40%
+  // gone (20% on a phone), so no scrolling is spent without the page moving
   function readProgress() {
-    const box = pin.getBoundingClientRect();
-    const travel = pin.offsetHeight - window.innerHeight;
-    progress = travel > 0 ? clamp(-box.top / travel) : 0;
+    const scrolled = Math.max(0, window.scrollY);
+    // (a phone has less room above the words, so the [+] forms sooner and
+    // moves with the page rather than riding down into the text)
+    progress = narrow ? clamp((scrolled - height * 0.02) / (height * 0.18)) : clamp((scrolled - height * 0.04) / (height * 0.36));
+    drift = still || narrow ? 0 : Math.min(scrolled, height) * 0.45;
     hero.style.setProperty("--p", progress.toFixed(3));
   }
 
@@ -1094,6 +1117,29 @@ document.addEventListener("DOMContentLoaded", () => {
   if ("requestIdleCallback" in window) requestIdleCallback(initHeart, { timeout: 300 });
   else setTimeout(initHeart, 0);
 });
+
+// Home page Member Creations: a short gameplay clip plays over a game's
+// screenshot while its card is on screen, and pauses when it leaves. Nothing
+// is downloaded until the card comes near; people who ask for less motion
+// keep the still picture.
+function initGameClips() {
+  const clips = document.querySelectorAll("video[data-clip]");
+  if (!clips.length || !("IntersectionObserver" in window)) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const seen = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const video = entry.target;
+      if (entry.isIntersecting) {
+        video.play().then(() => video.classList.add("is-playing")).catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  }, { threshold: 0.4 });
+  clips.forEach((video) => seen.observe(video));
+}
+
+document.addEventListener("DOMContentLoaded", initGameClips);
 
 // The new look's cards: a soft pool of light follows the mouse across a card
 // (future.css reads --mx and --my). Mouse only, and not for reduced motion.

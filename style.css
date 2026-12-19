@@ -7290,13 +7290,25 @@ button.meeting-undo {
 }
 
 /* the screenshot fills the 4:3 box instead of setting its height */
-.showcase-art img {
+.showcase-art img,
+.showcase-art video {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* a short gameplay clip plays over the screenshot while the card is on
+   screen (initGameClips in script.js); until it plays, the picture shows */
+.showcase-art video {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.showcase-art video.is-playing {
+  opacity: 1;
 }
 
 .showcase-art--jungle {
