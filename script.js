@@ -1085,21 +1085,25 @@ function initHeart() {
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   const clamp = (value) => Math.max(0, Math.min(1, value));
 
-  // Colours by light on the surface (deep teal in shadow, nearly white where
-  // the light falls) and by the scanning slice, made once
+  // Colours, made once: the heart is red (deep crimson in shadow, warm
+  // pink-white where the light falls), the scanning slice brightens it, and
+  // as it becomes the [+] it turns to the logo's mint
   const SHADES = 10;
   const LIT_STEPS = 3;
+  const HUES = 5;
+  const mix = (a, b, t) => a.map((value, index) => Math.round(value + (b[index] - value) * t));
   const STYLES = [];
   for (let s = 0; s < SHADES; s++) {
     for (let l = 0; l < LIT_STEPS; l++) {
-      const shade = s / (SHADES - 1);
-      const lit = l / (LIT_STEPS - 1);
-      const white = Math.min(1, shade * shade * 0.8 + lit * 0.5);
-      const alpha = Math.min(1, 0.1 + 0.95 * shade + 0.4 * lit);
-      const r = Math.round(45 + (225 - 45) * white);
-      const g = Math.round(190 + (255 - 190) * white);
-      const b = Math.round(200 + (245 - 200) * white);
-      STYLES.push(`rgb(${r} ${g} ${b} / ${alpha.toFixed(2)})`);
+      for (let h = 0; h < HUES; h++) {
+        const shade = s / (SHADES - 1);
+        const lit = l / (LIT_STEPS - 1);
+        const white = Math.min(1, shade * shade * 0.75 + lit * 0.45);
+        const alpha = Math.min(1, 0.1 + 0.95 * shade + 0.4 * lit);
+        const red = white < 0.4 ? mix([196, 30, 52], [255, 66, 82], white / 0.4) : mix([255, 66, 82], [255, 214, 216], (white - 0.4) / 0.6);
+        const mint = mix([45, 190, 200], [225, 255, 245], white);
+        STYLES.push(`rgb(${mix(red, mint, h / (HUES - 1)).join(" ")} / ${alpha.toFixed(2)})`);
+      }
     }
   }
   const buckets = STYLES.map(() => []);
@@ -1170,7 +1174,7 @@ function initHeart() {
       const dot = dotSize * perspective;
       // points are drawn in batches of one colour each (building a colour
       // for every point on every frame was most of the cost)
-      buckets[Math.round(clamp(shade) * (SHADES - 1)) * LIT_STEPS + Math.round(lit * (LIT_STEPS - 1))].push(sx - dot / 2, sy - dot / 2, dot);
+      buckets[(Math.round(clamp(shade) * (SHADES - 1)) * LIT_STEPS + Math.round(lit * (LIT_STEPS - 1))) * HUES + Math.round(t * (HUES - 1))].push(sx - dot / 2, sy - dot / 2, dot);
     }
     buckets.forEach((bucket, index) => {
       if (!bucket.length) return;
