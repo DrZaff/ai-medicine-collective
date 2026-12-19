@@ -632,11 +632,11 @@
   gap: 8px;
 }
 
-/* One spacing rhythm on the home page: 16px between boxes, 16px from a
-   section's heading to its boxes, 48px between sections (40px on a
+/* A compact home page, one spacing rhythm: 12px from a section's heading
+   to its boxes, 16px between boxes, 40px between sections (32px on a
    phone, where the hero's words sit 40px above the first heading) */
 .modern .home-section-head {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .modern .home-section-more {
@@ -644,31 +644,149 @@
 }
 
 .modern .home-section {
+  margin-top: 40px;
+}
+
+/* the creation cards: "The story behind it" sits beside the title, the
+   sentence below them, then the one button */
+.modern .showcase-body {
+  flex-flow: row wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 8px;
+  padding: 18px 20px 20px;
+}
+
+.modern .showcase-title {
+  flex: 1 1 auto;
+}
+
+.modern .showcase-story {
+  order: 1;
+  white-space: nowrap;
+}
+
+.modern .showcase-text {
+  flex: 1 0 100%;
+  order: 2;
+  margin-bottom: 6px;
+}
+
+.modern .showcase-action {
+  order: 3;
+}
+
+/* the readout's numbers line up at the top, whatever their labels' length */
+.modern .home-readout-item {
+  justify-content: flex-end;
+}
+
+.modern .home-join {
+  padding: 40px 40px;
+}
+
+.modern .footer {
   margin-top: 48px;
+}
+
+/* the briefing's summary is a preview: three lines at most */
+.modern #home-briefing .home-card-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 @media (max-width: 720px) {
   .modern .home-section {
-    margin-top: 40px;
+    margin-top: 32px;
   }
 
-  .modern .home-card,
+  .modern .home-section-title {
+    font-size: 1.65rem;
+  }
+
+  .modern .home-card {
+    gap: 8px;
+    padding: 18px;
+  }
+
+  .modern .home-card-title,
+  .modern .home-card--review .home-card-title,
+  .modern .showcase-title {
+    font-size: 1.3rem;
+  }
+
+  .modern .home-readout {
+    margin: 10px 0 12px;
+  }
+
+  .modern .home-finding {
+    padding: 12px 14px;
+  }
+
+  .modern .home-finding p {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .modern .home-alerts {
+    padding: 16px 18px;
+  }
+
+  /* pictures are wide and short on a phone (the drawn flashcard shrinks
+     to fit) */
+  .modern .showcase-art {
+    aspect-ratio: 16 / 10;
+  }
+
+  .modern .showcase-art .jc-card {
+    scale: 0.82;
+  }
+
+  .modern .hero-actions {
+    margin-top: 22px;
+  }
+
   .modern .showcase-body {
-    padding: 20px;
+    padding: 14px 18px 18px;
   }
 
   .modern .home-join {
-    padding: 32px 20px;
+    padding: 26px 18px;
+  }
+
+  .modern .home-join-text {
+    font-size: 1rem;
   }
 
   .modern .footer {
-    margin-top: 48px;
+    margin-top: 40px;
   }
 }
 
-/* numbers count up once when they come into view (initCountUp) */
+/* numbers count up once when they come into view (initCountUp), each
+   flipping up into place as it starts */
 .modern [data-count] {
+  display: inline-block;
   font-variant-numeric: tabular-nums;
+  transform-origin: 50% 100%;
+}
+
+.modern [data-count].is-counting {
+  animation: count-flip 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes count-flip {
+  from {
+    opacity: 0;
+    transform: perspective(300px) translateY(0.45em) rotateX(-75deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* === FOOTER ================================================== */

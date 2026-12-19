@@ -851,6 +851,9 @@ function initHeart() {
   // holds each point's position and outward normal; x is the patient's left,
   // y is up and z comes towards the viewer.
   let model = null;
+  let proxy = null; // the simplified mesh, for hiding what is behind
+  let proxyScreen = null;
+  const centre = [0, 0, 0]; // the middle of the heart, which it turns about
 
   // The [+] logo, as strokes of light
   const STROKES = [
@@ -884,6 +887,23 @@ function initHeart() {
       }
     };
     add(model.rings, 0);
+    // the middle of the heart's box: it turns about this point
+    const lowest = [9, 9, 9];
+    const highest = [-9, -9, -9];
+    for (const point of points) {
+      for (let k = 0; k < 3; k++) {
+        lowest[k] = Math.min(lowest[k], point.home[k]);
+        highest[k] = Math.max(highest[k], point.home[k]);
+      }
+    }
+    for (let k = 0; k < 3; k++) centre[k] = (lowest[k] + highest[k]) / 2;
+    if (model.proxy && !proxy) {
+      proxy = {
+        vertices: Float32Array.from(model.proxy.vertices, (value) => value / 1000),
+        faces: Uint16Array.from(model.proxy.faces),
+      };
+      proxyScreen = new Float32Array(proxy.vertices.length);
+    }
     model.coronaries.forEach((path) => add(path.points, 1));
     // each point flies to the part of the logo in the same direction from
     // the centre, so the heart unfolds into the [+] rather than scattering
@@ -950,7 +970,14 @@ function initHeart() {
   }
   const buckets = STYLES.map(() => []);
   const LIGHT = norm([-0.45, 0.6, 0.66]);
-  const SPIN = (Math.PI * 2) / 22;
+  const SPIN = (Math.PI * 2) / 24;
+  const DEPTH_CELL = 4; // pixels per cell of the depth map
+  const DEPTH_SLACK = 0.06; // model units: the simplified mesh is not exact
+  let depthMap = null;
+  let depthCols = 0;
+  let depthRows = 0;
+  let depthLeft = 0;
+  let depthTop = 0;
 
   function draw(now) {
     if (!document.documentElement.classList.contains("modern") || !canvas.offsetWidth) {
@@ -962,12 +989,12 @@ function initHeart() {
     turn.x += (turn.tx - turn.x) * 0.06;
     turn.y += (turn.ty - turn.y) * 0.06;
     const face = 1 - ease(morph);
-    // the heart turns slowly from its left side round to its right and
-    // back (about every 22 seconds) so its shape reads as solid; the back
-    // is never shown, since a shell of points seen from behind is a tangle
-    const swing = still ? 0 : 1.15 * Math.sin(seconds * SPIN);
-    const yaw = (-0.4 + swing + turn.x * 0.5) * face;
-    const pitch = (0.32 + (still ? 0 : turn.y * 0.25)) * face;
+    // the heart turns all the way round, once every 24 seconds, about its
+    // own centre; as it becomes the [+] it unwinds the shortest way back to
+    // facing the viewer
+    const spin = still ? 0 : seconds * SPIN;
+    const yaw = (-0.6 + Math.atan2(Math.sin(spin), Math.cos(spin)) + turn.x * 0.5) * face;
+    const pitch = (0.3 + (still ? 0 : turn.y * 0.25)) * face;
     const cycle = still ? { atria: 0, ventricles: 0 } : beat(seconds);
     const atria = cycle.atria * face;
     const ventricles = cycle.ventricles * face;
@@ -976,61 +1003,144 @@ function initHeart() {
     const cosX = Math.cos(pitch);
     const sinX = Math.sin(pitch);
     // on a phone the heart (and the [+] after it) fills the space above the
-    // words; the page's scroll carries it up at a little over half speed
-    // (it may reach a little into the words; they sit above it)
-    const scale = narrow ? Math.min(width * 0.43, room / 2.05) : Math.min(width * 0.25, height * 0.42);
+    // words (it may reach a little into them; they sit above it)
+    const scale = narrow ? Math.min(width * 0.41, room / 2.3) : Math.min(width * 0.24, height * 0.38);
     const centreX = narrow ? width * 0.5 : width * 0.68;
     const centreY = (narrow ? room * 0.56 : height * 0.5) + drift;
-    const dotSize = narrow ? 1.6 : 2;
+    const dotSize = narrow ? 1.7 : 2.2;
     const logoSize = narrow ? 0.58 : 0.64;
+
+    // the heart's shape at this moment of the beat, centred: the ventricles
+    // narrow and the apex rises towards the base as they contract; the
+    // atria (around the base) squeeze a little before them; the great
+    // vessels above stay still
+    const shape = (h, out) => {
+      const lower = clamp((0.3 - h[1]) / 0.7);
+      const base = clamp(1 - Math.abs(h[1] - 0.35) / 0.3);
+      const squeeze = 1 - 0.085 * ventricles * lower - 0.05 * atria * base;
+      out[0] = h[0] * squeeze - centre[0];
+      out[1] = h[1] + (0.3 - h[1]) * 0.07 * ventricles * lower - centre[1];
+      out[2] = h[2] * squeeze - centre[2];
+      return lower;
+    };
+    const at = [0, 0, 0];
+
+    // Hiding what is behind: the simplified mesh is drawn into a small
+    // depth map (one cell per DEPTH_CELL pixels), and a point further back
+    // than the surface in front of it is left out, so the far side's rings
+    // and arteries never cross the near side
+    const hide = face > 0.02 && proxy;
+    const cellSize = narrow ? 5 : DEPTH_CELL;
+    if (hide) {
+      const v = proxy.vertices;
+      const home = [0, 0, 0];
+      let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+      for (let i = 0; i < v.length; i += 3) {
+        home[0] = v[i];
+        home[1] = v[i + 1];
+        home[2] = v[i + 2];
+        shape(home, at);
+        const rx = at[0] * cosY + at[2] * sinY;
+        const rz = -at[0] * sinY + at[2] * cosY;
+        const ry = at[1] * cosX - rz * sinX;
+        const depth = at[1] * sinX + rz * cosX;
+        const perspective = 3.4 / (3.4 - depth);
+        const px = (centreX + rx * scale * perspective) / cellSize;
+        const py = (centreY - ry * scale * perspective) / cellSize;
+        proxyScreen[i] = px;
+        proxyScreen[i + 1] = py;
+        proxyScreen[i + 2] = depth;
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+      }
+      // the map covers only the heart's own box on screen
+      depthLeft = Math.floor(minX) - 1;
+      depthTop = Math.floor(minY) - 1;
+      const cols = Math.ceil(maxX) - depthLeft + 2;
+      const rows = Math.ceil(maxY) - depthTop + 2;
+      if (!depthMap || depthMap.length < cols * rows) depthMap = new Float32Array(cols * rows);
+      depthMap.fill(-9, 0, cols * rows);
+      depthCols = cols;
+      depthRows = rows;
+      const f = proxy.faces;
+      for (let i = 0; i < f.length; i += 3) {
+        const a = f[i] * 3;
+        const b = f[i + 1] * 3;
+        const c = f[i + 2] * 3;
+        const ax = proxyScreen[a] - depthLeft, ay = proxyScreen[a + 1] - depthTop, az = proxyScreen[a + 2];
+        const bx = proxyScreen[b] - depthLeft, by = proxyScreen[b + 1] - depthTop, bz = proxyScreen[b + 2];
+        const cx = proxyScreen[c] - depthLeft, cy = proxyScreen[c + 1] - depthTop, cz = proxyScreen[c + 2];
+        const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+        if (Math.abs(area) < 1e-6) continue;
+        const left = Math.max(0, Math.floor(Math.min(ax, bx, cx)));
+        const right = Math.min(cols - 1, Math.ceil(Math.max(ax, bx, cx)));
+        const top = Math.max(0, Math.floor(Math.min(ay, by, cy)));
+        const bottom = Math.min(rows - 1, Math.ceil(Math.max(ay, by, cy)));
+        for (let y = top; y <= bottom; y++) {
+          for (let x = left; x <= right; x++) {
+            const w0 = ((bx - x) * (cy - y) - (by - y) * (cx - x)) / area;
+            const w1 = ((cx - x) * (ay - y) - (cy - y) * (ax - x)) / area;
+            const w2 = 1 - w0 - w1;
+            if (w0 < -0.02 || w1 < -0.02 || w2 < -0.02) continue;
+            const z = w0 * az + w1 * bz + w2 * cz;
+            const cell = y * cols + x;
+            if (z > depthMap[cell]) depthMap[cell] = z;
+          }
+        }
+      }
+    }
 
     context.clearRect(0, 0, width, height);
     context.globalCompositeOperation = "lighter";
     for (const bucket of buckets) bucket.length = 0;
     for (const point of points) {
       const t = ease(clamp((morph - point.delay) / 0.6));
-      const h = point.home;
       const l = point.logo;
-      // the ventricles narrow and the apex rises towards the base as they
-      // contract; the atria (around the base) squeeze a little before them;
-      // the great vessels above stay still
-      const lower = clamp((0.3 - h[1]) / 0.7);
-      const base = clamp(1 - Math.abs(h[1] - 0.35) / 0.3);
-      const squeeze = 1 - 0.085 * ventricles * lower - 0.05 * atria * base;
-      const hx = h[0] * squeeze;
-      const hz = h[2] * squeeze;
-      const hy = h[1] + (0.3 - h[1]) * 0.07 * ventricles * lower;
-      const x = hx + (l[0] * logoSize - hx) * t;
-      const y = hy - 0.15 + (l[1] * logoSize - hy + 0.15) * t;
-      const z = hz + (l[2] - hz) * t;
+      const lower = shape(point.home, at);
+      const x = at[0] + (l[0] * logoSize - at[0]) * t;
+      const y = at[1] + (l[1] * logoSize - at[1]) * t;
+      const z = at[2] + (l[2] - at[2]) * t;
       // turn about the vertical axis, then tip towards the pointer
       const rx = x * cosY + z * sinY;
       const rz = -x * sinY + z * cosY;
       const ry = y * cosX - rz * sinX;
       const depth = y * sinX + rz * cosX;
+      const perspective = 3.4 / (3.4 - depth);
+      const sx = centreX + rx * scale * perspective;
+      const sy = centreY - ry * scale * perspective;
+      // behind the near surface? (only while it is still a heart)
+      let hidden = 0;
+      if (hide && t < 1) {
+        const col = Math.round(sx / cellSize) - depthLeft;
+        const row = Math.round(sy / cellSize) - depthTop;
+        if (col >= 0 && row >= 0 && col < depthCols && row < depthRows && depth < depthMap[row * depthCols + col] - DEPTH_SLACK) {
+          hidden = face * (1 - t);
+        }
+      }
+      if (point.vessel && hidden > 0.5) continue;
       const n = point.normal;
       const nx = n[0] * cosY + n[2] * sinY;
       const nz0 = -n[0] * sinY + n[2] * cosY;
       const ny = n[1] * cosX - nz0 * sinX;
       const nz = n[1] * sinX + nz0 * cosX;
       // light: what faces the viewer is lit by a lamp above and to the
-      // left, the outline glows, and what faces away is faint
+      // left and the outline glows; what is hidden is a faint ghost
       let shade;
       if (nz >= 0) {
         const diffuse = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
-        shade = 0.34 + 0.5 * diffuse + 0.55 * (1 - nz) ** 3;
+        shade = 0.42 + 0.55 * diffuse + 0.55 * (1 - nz) ** 3;
       } else {
         shade = 0.09 * (1 + nz);
       }
       if (point.vessel) {
-        if (nz < 0.05) continue;
-        shade = Math.max(shade, 0.95 * Math.min(1, nz * 4));
+        if (nz < 0.05 && hidden === 0 && !hide) continue;
+        shade = Math.max(shade, 0.95 * Math.min(1, Math.max(0, nz) * 4));
       }
       shade += 0.12 * ventricles * lower;
+      shade += (0.05 - shade) * hidden;
       shade += (0.75 - shade) * t;
-      const perspective = 3.4 / (3.4 - depth);
-      const sx = centreX + rx * scale * perspective;
-      const sy = centreY - ry * scale * perspective;
       const lit = 0;
       const dot = dotSize * perspective;
       // points are drawn in batches of one colour each (building a colour
@@ -1174,10 +1284,13 @@ document.addEventListener("DOMContentLoaded", initSpotlight);
 // once when they come into view. Without the script, or for reduced motion,
 // they simply show their value.
 function initCountUp(root) {
-  const marked = (root || document).querySelectorAll("[data-count]");
+  const marked = [...(root || document).querySelectorAll("[data-count]")];
   if (!marked.length) return;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (still || !("IntersectionObserver" in window)) return;
+  // numbers that sit together (the review card's readout) roll up one
+  // after another; each starts once it is a quarter of the way up the
+  // screen, so it is seen rather than finished before anyone looks
   const watcher = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -1185,16 +1298,23 @@ function initCountUp(root) {
       const node = entry.target;
       const target = Number(node.dataset.count);
       if (!Number.isFinite(target)) continue;
-      const begin = performance.now();
-      const step = (now) => {
-        const t = Math.min(1, (now - begin) / 900);
-        node.textContent = String(Math.round(target * (1 - (1 - t) ** 3)));
-        if (t < 1) requestAnimationFrame(step);
-      };
+      const siblings = node.parentElement && node.parentElement.parentElement
+        ? [...node.parentElement.parentElement.querySelectorAll("[data-count]")]
+        : [node];
+      const wait = Math.max(0, siblings.indexOf(node)) * 140;
       node.textContent = "0";
-      requestAnimationFrame(step);
+      setTimeout(() => {
+        node.classList.add("is-counting");
+        const begin = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - begin) / 1200);
+          node.textContent = String(Math.round(target * (1 - (1 - t) ** 3)));
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }, wait);
     }
-  }, { threshold: 0.6 });
+  }, { threshold: 1, rootMargin: "0px 0px -25% 0px" });
   marked.forEach((node) => watcher.observe(node));
 }
 

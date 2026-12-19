@@ -4,15 +4,18 @@
 
 Reads `heart-atlas.obj` and `heart-atlas-rings.json` (this folder): an
 original sculpted model of the adult heart's outside (no scan or patient
-data, no third-party geometry), with 36 horizontal cross sections and eight
-coronary routes worked out from it. The atlas, how it was made and the
+data, no third-party geometry), and the eight coronary routes worked out
+from it. The rings are cut from the mesh here (`LEVELS` horizontal slices). The atlas, how it was made and the
 sources checked are described in README.md here.
 
 The site draws the heart as glowing points, so this script spaces points
 evenly along every ring and coronary, takes each point's outward surface
 normal from the mesh (for lighting and to hide the far side), rounds the
-numbers and writes one small file. Needs numpy, trimesh, rtree and scipy
-(not needed by the site itself).
+numbers and writes one small file. It also writes a simplified copy of the
+mesh (`proxy`, about 1,500 triangles), which the page draws into a small
+depth map each frame so that points behind the near surface are hidden.
+Needs numpy, trimesh, rtree, scipy and fast-simplification (not needed by
+the site itself).
 """
 import json
 from pathlib import Path
@@ -22,7 +25,9 @@ import trimesh
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "data" / "heart.json"
-RING_SPACING = 0.036    # model units between ring points (about 2 mm): about 5,000 points
+RING_SPACING = 0.036    # model units between ring points (about 2 mm)
+LEVELS = 48             # horizontal slices: about 6,800 ring points
+PROXY_FACES = 1500
 CORONARY_SPACING = 0.016
 
 
@@ -62,11 +67,21 @@ def main():
     assert mesh.is_watertight and mesh.volume > 0
     rings = json.loads((HERE / "heart-atlas-rings.json").read_text())
 
+    low, high = mesh.bounds[0][1], mesh.bounds[1][1]
+    heights = np.linspace(low + 0.02, high - 0.02, LEVELS)
     ring_points = []
-    for level in rings["levels"]:
-        for contour in level["contours"]:
-            ring_points.append(resample(contour["points"], RING_SPACING, closed=True))
+    for height in heights:
+        section = mesh.section(plane_origin=[0, height, 0], plane_normal=[0, 1, 0])
+        if section is None:
+            continue
+        for loop in section.discrete:
+            loop = np.asarray(loop)
+            if np.allclose(loop[0], loop[-1]):
+                loop = loop[:-1]
+            if len(loop) >= 3:
+                ring_points.append(resample(loop, RING_SPACING, closed=True))
     ring_points = np.vstack(ring_points)
+    proxy = mesh.simplify_quadric_decimation(face_count=PROXY_FACES)
     coronaries = []
     for path in rings["coronaries"]:
         points = resample(path["points"], CORONARY_SPACING, closed=False)
@@ -75,11 +90,15 @@ def main():
     data = {
         "format": "amc-heart-points-1",
         "about": "Points on the outside of an original sculpted adult heart (no scan or patient data), "
-                 "in rings 2.36/36 units apart; x = patient's left, y = up, z = forwards, 1 unit = about 6 cm. "
+                 "in horizontal rings; x = patient's left, y = up, z = forwards, 1 unit = about 6 cm. "
                  "Each point is x, y, z in thousandths of a unit, then its outward normal nx, ny, nz in hundredths. Built by scripts/heart/build_heart_points.py.",
         "camera": rings["camera"],
         "rings": flat(ring_points, surface_normals(mesh, ring_points)),
         "coronaries": coronaries,
+        "proxy": {
+            "vertices": [int(round(float(v) * 1000)) for v in proxy.vertices.ravel()],
+            "faces": [int(i) for i in proxy.faces.ravel()],
+        },
     }
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, separators=(",", ":")) + "\n")
