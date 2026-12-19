@@ -593,6 +593,49 @@
   display: none;
 }
 
+/* behind the heart: a scan field, a fine grid with a stronger line every
+   fourth cell, faint rings and a crosshair through the heart's centre, all
+   fading out towards the edges; a dim red warmth sits right behind it */
+.modern .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--scan-x) var(--scan-y), rgb(244 63 94 / 0.07), transparent min(24vw, 300px)),
+    repeating-radial-gradient(circle at var(--scan-x) var(--scan-y), transparent 0 119px, rgb(153 246 228 / 0.1) 119px 120px),
+    linear-gradient(rgb(153 246 228 / 0.16), rgb(153 246 228 / 0.16)) var(--scan-x) 0 / 1px 100% no-repeat,
+    linear-gradient(rgb(153 246 228 / 0.16), rgb(153 246 228 / 0.16)) 0 var(--scan-y) / 100% 1px no-repeat,
+    linear-gradient(rgb(153 246 228 / 0.14) 1px, transparent 1px) 0 0 / 128px 128px,
+    linear-gradient(90deg, rgb(153 246 228 / 0.14) 1px, transparent 1px) 0 0 / 128px 128px,
+    linear-gradient(rgb(153 246 228 / 0.07) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgb(153 246 228 / 0.07) 1px, transparent 1px) 0 0 / 32px 32px;
+  -webkit-mask-image: radial-gradient(ellipse 44% 62% at var(--scan-x) var(--scan-y), #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 44% 62% at var(--scan-x) var(--scan-y), #000 30%, transparent 100%);
+  opacity: calc(1 - var(--p, 0) * 1.5);
+}
+
+.modern .hero {
+  --scan-x: 68%;
+  --scan-y: 56%;
+}
+
+/* the words stay above the field */
+.modern .hero-vision {
+  margin-top: 16px;
+}
+
+.modern .hero-vision a,
+.modern .hero-vision a:visited {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.modern .hero-vision a:hover {
+  color: var(--ink);
+}
+
 .modern .hero-heart {
   position: absolute;
   inset: 0;
@@ -688,6 +731,22 @@
 
   .modern .hero > :not(canvas) {
     max-width: 100%;
+  }
+
+  .modern .hero {
+    --scan-x: 50%;
+    --scan-y: 30%;
+  }
+
+  .modern .hero::before {
+    -webkit-mask-image: radial-gradient(ellipse 70% 34% at var(--scan-x) var(--scan-y), #000 30%, transparent 100%);
+    mask-image: radial-gradient(ellipse 70% 34% at var(--scan-x) var(--scan-y), #000 30%, transparent 100%);
+  }
+
+  .modern .hero > .hero-vision {
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
   }
 
   /* one line, not two */

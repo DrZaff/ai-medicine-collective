@@ -7145,6 +7145,21 @@ button.meeting-undo {
   color: var(--body);
 }
 
+/* "Our vision": a quiet link under the hero's buttons */
+.hero-vision {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+}
+
+.hero-vision a,
+.hero-vision a:visited {
+  color: var(--muted);
+}
+
+.hero-vision a:hover {
+  color: var(--text);
+}
+
 .home-section {
   margin-top: 36px;
   scroll-margin-top: 80px;

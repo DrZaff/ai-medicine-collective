@@ -922,18 +922,25 @@ function initHeart() {
   }
 
   function size() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const wasNarrow = narrow;
     width = hero.clientWidth;
     height = hero.clientHeight;
     narrow = width <= 720;
+    // phones draw a little finer than one dot per screen pixel and only as
+    // tall as the heart needs, which keeps every frame on time
+    const ratio = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2);
     // on a phone, the room above the words
     const kicker = hero.querySelector(".hero-kicker");
     room = kicker && kicker.offsetTop > 120 ? kicker.offsetTop - 14 : height * 0.45;
+    const tall = narrow ? Math.min(height, Math.round(room + 40)) : height;
+    canvas.style.height = narrow ? `${tall}px` : "";
     canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
+    canvas.height = Math.round(tall * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     if (model && (!points.length || wasNarrow !== narrow)) build();
+    // the scan field behind the heart (future.css) centres on it
+    hero.style.setProperty("--scan-x", `${Math.round(narrow ? width * 0.5 : width * 0.68)}px`);
+    hero.style.setProperty("--scan-y", `${Math.round(narrow ? room * 0.56 : height * 0.53)}px`);
   }
 
   // One cardiac cycle, about 64 beats a minute: the atria squeeze a little
@@ -955,7 +962,7 @@ function initHeart() {
   // Colours, made once: the heart is red (deep crimson in shadow, warm
   // pink-white where the light falls), the scanning slice brightens it, and
   // as it becomes the [+] it turns to the logo's mint
-  const SHADES = 10;
+  const SHADES = 32; // fine steps, so a dot never jumps in brightness
   const LIT_STEPS = 3;
   const HUES = 5;
   const mix = (a, b, t) => a.map((value, index) => Math.round(value + (b[index] - value) * t));
@@ -979,6 +986,7 @@ function initHeart() {
   const SPIN_LINGER = 0.62; // the front turns at 0.38 of the average speed, the back at 1.62
   const DEPTH_CELL = 4; // pixels per cell of the depth map
   const DEPTH_SLACK = 0.06; // model units: the simplified mesh is not exact
+  const DEPTH_FADE = 0.12; // and over this depth a point fades out behind it
   let depthMap = null;
   let depthCols = 0;
   let depthRows = 0;
@@ -991,6 +999,9 @@ function initHeart() {
       return;
     }
     const seconds = still ? 0 : now / 1000;
+    // the scroll is read here, once a frame, so the heart moves in step
+    // with the page rather than a frame behind it
+    if (!still) readProgress();
     const morph = progress;
     turn.x += (turn.tx - turn.x) * 0.06;
     turn.y += (turn.ty - turn.y) * 0.06;
@@ -1012,9 +1023,10 @@ function initHeart() {
     const sinX = Math.sin(pitch);
     // on a phone the heart (and the [+] after it) fills the space above the
     // words (it may reach a little into them; they sit above it)
-    const scale = narrow ? Math.min(width * 0.41, room / 2.3) : Math.min(width * 0.24, height * 0.38);
+    // (a little below the middle, with clear dark space above it)
+    const scale = narrow ? Math.min(width * 0.36, room / 2.75) : Math.min(width * 0.22, height * 0.32);
     const centreX = narrow ? width * 0.5 : width * 0.68;
-    const centreY = (narrow ? room * 0.56 : height * 0.5) + drift;
+    const centreY = (narrow ? room * 0.56 : height * 0.53) + drift;
     const dotSize = narrow ? 1.7 : 2.2;
     const logoSize = narrow ? 0.58 : 0.64;
 
@@ -1101,7 +1113,7 @@ function initHeart() {
     }
 
     context.clearRect(0, 0, width, height);
-    context.globalCompositeOperation = "lighter";
+    context.globalCompositeOperation = "source-over";
     for (const bucket of buckets) bucket.length = 0;
     for (const point of points) {
       const t = ease(clamp((morph - point.delay) / 0.6));
@@ -1119,12 +1131,15 @@ function initHeart() {
       const sx = centreX + rx * scale * perspective;
       const sy = centreY - ry * scale * perspective;
       // behind the near surface? (only while it is still a heart)
+      // (a point fades out as it goes behind, never pops: how hidden it is
+      // grows with how far behind the near surface it lies)
       let hidden = 0;
       if (hide && t < 1) {
         const col = Math.round(sx / cellSize) - depthLeft;
         const row = Math.round(sy / cellSize) - depthTop;
-        if (col >= 0 && row >= 0 && col < depthCols && row < depthRows && depth < depthMap[row * depthCols + col] - DEPTH_SLACK) {
-          hidden = face * (1 - t);
+        if (col >= 0 && row >= 0 && col < depthCols && row < depthRows) {
+          const behind = depthMap[row * depthCols + col] - DEPTH_SLACK - depth;
+          if (behind > 0) hidden = face * (1 - t) * Math.min(1, behind / DEPTH_FADE);
         }
       }
       if (point.vessel && hidden > 0.5) continue;
@@ -1159,7 +1174,9 @@ function initHeart() {
     buckets.forEach((bucket, index) => {
       if (!bucket.length) return;
       context.fillStyle = STYLES[index];
-      for (let i = 0; i < bucket.length; i += 3) context.fillRect(bucket[i], bucket[i + 1], bucket[i + 2], bucket[i + 2]);
+      context.beginPath();
+      for (let i = 0; i < bucket.length; i += 3) context.rect(bucket[i], bucket[i + 1], bucket[i + 2], bucket[i + 2]);
+      context.fill();
     });
     context.globalCompositeOperation = "source-over";
     if (running) requestAnimationFrame(draw);
@@ -1186,8 +1203,10 @@ function initHeart() {
     // moves with the page rather than riding down into the text)
     progress = narrow ? clamp((scrolled - height * 0.02) / (height * 0.18)) : clamp((scrolled - height * 0.04) / (height * 0.36));
     drift = still || narrow ? 0 : Math.min(scrolled, height) * 0.6;
-    hero.style.setProperty("--p", progress.toFixed(3));
+    const shown = progress.toFixed(3);
+    if (shown !== lastShown) hero.style.setProperty("--p", (lastShown = shown));
   }
+  let lastShown = "";
 
   fitHeader();
   size();
@@ -1208,7 +1227,10 @@ function initHeart() {
     if (still) draw(0);
   });
   if (!still) {
-    window.addEventListener("scroll", readProgress, { passive: true });
+    // (while it draws, each frame reads the scroll itself)
+    window.addEventListener("scroll", () => {
+      if (!running) readProgress();
+    }, { passive: true });
     hero.addEventListener("pointermove", (event) => {
       if (event.pointerType !== "mouse") return;
       turn.tx = (event.clientX / window.innerWidth) * 2 - 1;
