@@ -232,6 +232,78 @@
   background: rgb(10 21 24 / 0.7);
 }
 
+/* phones: the Collective's name on one line beside three round buttons
+   (Home, Terminal, and the menu as a three-line icon whose word stays for
+   screen readers) */
+@media (max-width: 600px) {
+  .modern .terminal-frame > header {
+    column-gap: 6px;
+  }
+
+  .modern .headline a,
+  .modern .headline a:visited {
+    font-size: 0.82rem;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .modern .home-button,
+  .modern .home-button:visited {
+    width: 44px;
+    height: 44px;
+  }
+
+  .modern .nav-toggle {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .modern .nav-toggle > span:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .modern .nav-toggle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 18px;
+    height: 14px;
+    background:
+      linear-gradient(currentColor, currentColor) top / 100% 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+      linear-gradient(currentColor, currentColor) bottom / 100% 2px no-repeat;
+  }
+}
+
+@media (max-width: 374px) {
+  .modern .headline a,
+  .modern .headline a:visited {
+    white-space: normal;
+  }
+}
+
+/* back links ("< Learning", "< Back"): the terminal's "<" is hidden in
+   this look, so a drawn arrow and the link colour say what they are */
+.modern .back-link,
+.modern .back-link:visited {
+  padding-left: 22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2334d399' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 8H3M7 4L3 8l4 4'/%3E%3C/svg%3E") left center / 16px 16px no-repeat;
+  color: var(--brand);
+}
+
+.modern .back-link:hover {
+  color: var(--brand-strong);
+}
+
 /* === BUTTONS ================================================= */
 
 /* the primary action: a solid bar of mint light with dark text. modern.css
@@ -383,6 +455,42 @@
 .modern .review-verdict {
   background: rgb(103 232 249 / 0.12);
   color: #a5f3fc;
+}
+
+/* light-theme text colours modern.css writes literally, which would be
+   dark on dark here */
+.modern .review-text {
+  color: var(--body);
+}
+
+.modern .member-tag--new,
+.modern .request-done {
+  background: rgb(103 232 249 / 0.12);
+  color: #a5f3fc;
+}
+
+.modern .blog-why-label,
+.modern .role-pending,
+.modern .onboard .subsection-title,
+.modern .onboard-box,
+.modern .dash-card--alert .dash-icon,
+.modern .dash-card--alert:hover .dash-icon {
+  color: #fde68a;
+}
+
+.modern .request-delete,
+.modern button.meeting-undo {
+  color: #fda4af;
+}
+
+/* the confidence labels on the paper: readable, the colour carried by the fill */
+.modern .confidence {
+  color: var(--ink);
+}
+
+/* the drawn flashcard's "Easy" button: dark text on mint */
+.modern .jc-grades span:nth-child(3) {
+  color: var(--page);
 }
 
 .modern .tag-em,

@@ -11,8 +11,8 @@ function niceDate(iso) {
 /* ========= ALL PAGES: two looks, one site ========= */
 
 // The site has two themes. "modern" (clean, light) is what everyone sees
-// first; "terminal" is the original green-on-black design, switched on with
-// the Dark mode button. The choice is remembered on this device. A one-line
+// first (dark glass when future.css is loaded); "terminal" is the original
+// green-on-black design, switched on with the Terminal button. The choice is remembered on this device. A one-line
 // script in each page's <head> applies it before the page is drawn; this
 // code adds the button and the transition. style.css is the terminal look
 // and the shared layout; modern.css restyles it when <html> has class "modern".
@@ -30,13 +30,14 @@ function setSiteTheme(theme) {
     // not remembered; the page still switches
   }
   document.querySelectorAll(".theme-toggle").forEach((btn) => {
-    // a moon for the light design's round phone button; the words stay for
-    // screen readers (modern.css hides them visually on phones only)
+    // a terminal prompt for the round phone button; the words stay for
+    // screen readers (modern.css hides them visually on phones only). Both
+    // looks are dark now, so the button names the look it switches to.
     const label = document.createElement("span");
     label.className = "theme-toggle-label";
-    label.textContent = theme === "terminal" ? "[ LIGHT MODE ]" : "Dark mode";
+    label.textContent = theme === "terminal" ? "[ EXIT TERMINAL ]" : "Terminal";
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
-      'stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+      'stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2-3 2M12 15h5"/></svg>';
     btn.append(label);
     btn.setAttribute("aria-pressed", String(theme === "terminal"));
   });
@@ -114,7 +115,7 @@ function initThemeToggle() {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "theme-toggle";
-  btn.title = "Switch between the light design and the original terminal design";
+  btn.title = "Switch between the new design and the original terminal design";
   let busy = false;
   btn.addEventListener("click", () => {
     if (busy) return;
