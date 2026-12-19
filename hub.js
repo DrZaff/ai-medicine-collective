@@ -147,40 +147,122 @@ const CREATION_BADGES = {
 // Games group with their gameplay screenshots. Add a new game here as well.
 const SITE_GAMES = [
   {
-    title: "Medical Crossword", href: "games/crossword/", image: "images/games/crossword.webp",
+    key: "crossword", title: "Medical Crossword", href: "games/crossword/", image: "images/games/crossword.webp",
     description: "Every clue comes from medicine. A new puzzle every Friday, plus random puzzles at three levels.",
     alt: "The Medical Crossword in play: an 11 by 11 grid with the current clue highlighted",
   },
   {
-    title: "Bearcat Pinball", href: "games/bearcat-pinball.html", image: "images/games/bearcat-pinball.webp",
+    key: "bearcat-pinball", remix: "games/bearcat-pinball.html", title: "Bearcat Pinball", href: "games/bearcat-pinball.html", image: "images/games/bearcat-pinball.webp",
     description: "Night shift pinball. Ride the Medevac ramp, admit to the ICU and work your way from MS1 to Attending.",
     alt: "Bearcat Pinball in play: red pop bumpers and the Bearcat mascot on the playfield",
   },
   {
-    title: "Antibiose", href: "games/antibiose.html", image: "images/games/antibiose.webp",
+    key: "antibiose", remix: "games/antibiose.html", title: "Antibiose", href: "games/antibiose.html", image: "images/games/antibiose.webp",
     description: "Load an antibiotic, antiviral, antifungal or antiparasitic and hit only the microbes it really kills.",
     alt: "Antibiose in play: microbes drifting across a microscope field",
   },
   {
-    title: "Hospital Kombat", href: "games/hospital-kombat.html", image: "images/games/hospital-kombat.webp",
+    key: "hospital-kombat", title: "Hospital Kombat", href: "games/hospital-kombat.html", image: "images/games/hospital-kombat.webp",
     description: "Pick a specialty and fight. Nine fighters, five hospital stages and a Final Procedure for each.",
     alt: "Hospital Kombat in play: a cardiologist and a hospitalist trading punches in an operating room",
   },
 ];
 
+// Little Log's App Store page
+const LITTLE_LOG_APP_STORE = "https://apps.apple.com/us/app/little-log-baby/id6824323933";
+
 // Other things the site itself offers, listed with the members' creations
 const SITE_CREATIONS = [
   {
-    title: "Signature Card Studio", href: "signature-card-studio.html", group: "Other", art: "document",
+    key: "signature-card-studio", title: "Signature Card Studio", href: "signature-card-studio.html", group: "Other", art: "document",
     description: "Design and download a business card in your browser.",
   },
   {
-    title: "CSV Cleaner", href: "apps/csv-cleaner.html", group: "Research tools", art: "table",
+    key: "csv-cleaner", remix: "apps/csv-cleaner.html", title: "CSV Cleaner", href: "apps/csv-cleaner.html", group: "Research tools", art: "table",
     image: "images/creations/csv-cleaner.webp", badge: "images/creations/logo-csv-cleaner.webp",
     alt: "CSV Cleaner: a cleaned table with changed cells marked and missing values flagged",
     description: "Clean a CSV or Excel export in one click: duplicates, extra spaces, capitalization, dates and your own rules, with every change listed and missing values flagged, never filled in. Files stay in your browser.",
   },
+  {
+    // A member's iPhone app, published on the App Store (2026-11-24). Native
+    // code, so it can't be remixed in the browser: its code is on GitHub.
+    key: "little-log", title: "Little Log", group: "Lifestyle & wellbeing",
+    href: LITTLE_LOG_APP_STORE, external: true, openLabel: "> APP STORE",
+    author: "Brandon Zaffuto", sort: "iPhone app · free on the App Store",
+    image: "images/creations/little-log.webp", badge: "images/creations/logo-little-log.webp",
+    alt: "Little Log on an iPhone: the Today screen, feeding trends and the ocean theme",
+    description: "A shared baby tracker for the whole family: feeds, sleep, diapers, growth with WHO percentiles, vaccines and appointments, with a notification when another caregiver logs something. Built by a member and published on Apple's App Store.",
+    code: "https://github.com/DrZaff/baby-tracker",
+    codeNote: "Little Log is a native iPhone app (SwiftUI and Firebase), so it can't be remixed in the browser. Its code is on GitHub: to make your own version you need Xcode on a Mac (or the repository's cloud build), an Apple Developer account and your own Firebase project. The README walks through it.",
+  },
 ];
+
+// Every site entry by its key (hub.html?site=<key> is its page)
+function siteEntry(key) {
+  return [...SITE_GAMES, ...SITE_CREATIONS].find((entry) => entry.key === key) || null;
+}
+
+/* ========= Remix and suggestions (migration 028) ========= */
+
+// Must match the bucket in migration 028
+const CREATION_CODE_BUCKET = "creation-code";
+const CREATION_CODE_MAX_KB = 1024;
+const REMIX_COLUMNS = "remix_open, remix_of, remix_of_site, remix_credit, code_path";
+
+let remixUpgradeCheck = null;
+// Whether migration 028 has run (asked once per page, like creationsUpgraded)
+function remixUpgraded() {
+  if (!remixUpgradeCheck) {
+    remixUpgradeCheck = db.from("projects").select("remix_open").limit(1)
+      .then(({ error }) => !error, () => false);
+  }
+  return remixUpgradeCheck;
+}
+
+// Things that look like passwords or keys, which must never be shared in an
+// app's code. Returns a short description of each, or [] when it looks clean.
+// A first check only: the person is still responsible for their code.
+const SECRET_PATTERNS = [
+  [/sk-ant-[A-Za-z0-9_-]{20,}/, "an Anthropic API key"],
+  [/\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}/, "an OpenAI-style API key"],
+  [/\bAKIA[0-9A-Z]{16}\b/, "an Amazon Web Services key"],
+  [/\bgh[pousr]_[A-Za-z0-9]{30,}/, "a GitHub token"],
+  [/\bxox[abposr]-[A-Za-z0-9-]{10,}/, "a Slack token"],
+  [/\b(?:sk|rk)_live_[A-Za-z0-9]{16,}/, "a Stripe live key"],
+  [/\bre_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}/, "a Resend API key"],
+  [/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/, "a private key"],
+  [/sb_secret_[A-Za-z0-9_-]{10,}/, "a Supabase secret key"],
+  [/service_role/i, "a Supabase service_role key"],
+  [/eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/, "a signed token (JWT)"],
+  [/(?:password|passwd|secret|api[_-]?key|token)["']?\s*[:=]\s*["'][^"'\s]{8,}["']/i, "a password or key written into the code"],
+];
+function findSecrets(text) {
+  return SECRET_PATTERNS.filter(([pattern]) => pattern.test(text)).map(([, what]) => what);
+}
+
+// Code files are single web pages: the bucket takes text/html only
+function codeFileProblem(file) {
+  if (!/\.html?$/i.test(file.name)) return "> THE CODE MUST BE ONE WEB PAGE: AN .html FILE.";
+  if (file.size > CREATION_CODE_MAX_KB * 1024) return "> THE CODE FILE IS LARGER THAN 1 MB.";
+  return null;
+}
+
+// Checks, then uploads into the member's own folder. Returns {path} or {error}.
+async function uploadCreationCode(userId, html) {
+  const secrets = findSecrets(html);
+  if (secrets.length) {
+    return { error: `> THIS CODE SEEMS TO CONTAIN ${secrets.join(", ").toUpperCase()}. Take it out (and change that key or password, since it may already be exposed), then try again.` };
+  }
+  const blob = new Blob([html], { type: "text/html" });
+  if (blob.size > CREATION_CODE_MAX_KB * 1024) return { error: "> THE CODE IS LARGER THAN 1 MB." };
+  const path = `${userId}/${crypto.randomUUID()}.html`;
+  const { error } = await db.storage.from(CREATION_CODE_BUCKET).upload(path, blob, { contentType: "text/html", upsert: false });
+  if (error) {
+    console.error(error);
+    return { error: "> COULD NOT UPLOAD THE CODE. Please try again." };
+  }
+  return { path };
+}
 
 let creationsUpgradeCheck = null;
 // Whether migration 025 has run: asks for the new column once per page
@@ -273,6 +355,9 @@ async function deleteProject(project) {
   if (project.file_path) {
     await db.storage.from(PROJECT_FILES_BUCKET).remove([project.file_path]);
   }
+  if (project.code_path) {
+    await db.storage.from(CREATION_CODE_BUCKET).remove([project.code_path]).catch(() => {});
+  }
   return db.from("projects").delete().eq("id", project.id);
 }
 
@@ -309,7 +394,9 @@ function initHubPage() {
   const isModerator = () => !!me && (me.role === "moderator" || me.role === "admin");
   // true once migration 025 has run (checked at start, Member Creations only)
   let upgraded = false;
-  const withPreview = (cols) => (upgraded ? `${cols}, preview_path` : cols);
+  // true once migration 028 has run: Remix, spin-offs and suggestions
+  let remixReady = false;
+  const withPreview = (cols) => (upgraded ? `${cols}, preview_path` : cols) + (remixReady ? `, ${REMIX_COLUMNS}` : "");
   const memberColumns = () => withPreview(PROJECT_COLUMNS);
   const columns = () => withPreview(me ? PROJECT_COLUMNS : PROJECT_PUBLIC_COLUMNS);
   // the categories the database accepts right now
@@ -539,6 +626,22 @@ function initHubPage() {
       actions.append(join, hubLink("> Sign in", "account.html", "btn"));
     }
     hero.append(actions);
+
+    // Remix and suggestions: what members can do with someone else's creation
+    if (remixReady) {
+      const remix = el("div", "creations-remix");
+      remix.append(
+        el("p", "creations-remix-title", "Make it yours: remix or suggest a change"),
+        el("p", "creations-remix-text",
+          "Creations marked “Open to remix” can be copied and changed by members: describe what you want, use your own AI (free or paid) or edit the code, and share your spin-off with credit to the creator. The original never changes. Any creation can get a suggested change, which goes straight to its creator.")
+      );
+      if (!me) {
+        remix.append(el("p", "note creations-remix-gate",
+          signedIn ? "// Members only. Remixing opens once your membership is approved; anyone can use the creations."
+            : "// Members only: join free to remix or suggest changes. Anyone can use the creations."));
+      }
+      hero.append(remix);
+    }
     return hero;
   }
 
@@ -551,6 +654,8 @@ function initHubPage() {
     } else if (url) {
       image = CREATION_SHOTS[url.hostname + url.pathname.replace(/\/$/, "")] || CREATION_SHOTS[url.hostname] || null;
     }
+    // a spin-off made on remix.html runs on play.html
+    const spinOff = !!project.remix_credit && !!project.code_path;
     return {
       project,
       title: project.title,
@@ -559,13 +664,18 @@ function initHubPage() {
       author: authorName(project),
       details: `${kind.page}?project=${encodeURIComponent(project.id)}`,
       url,
+      play: spinOff && !url ? `play.html?id=${encodeURIComponent(project.id)}` : null,
+      playLabel: "> OPEN",
       // one line on what it is and where it works
-      sort: !url || /\.(xlsx|docx|pptx|pdf)$/i.test(url.pathname) ? "File · download to use"
+      sort: spinOff && !url ? "Spin-off · runs in your browser"
+        : !url || /\.(xlsx|docx|pptx|pdf)$/i.test(url.pathname) ? "File · download to use"
         : url.hostname === "chatgpt.com" ? "Custom GPT · opens in ChatGPT"
         : "Web app · phone or computer",
       image,
       alt: `${project.title}: preview`,
       badge: url ? CREATION_BADGES[url.hostname] || null : null,
+      remix: !!project.remix_open,
+      spinOffOf: project.remix_credit || null,
     };
   }
 
@@ -576,12 +686,13 @@ function initHubPage() {
       description: game.description,
       group: "Games",
       author: "AI Medicine Collective",
-      details: "games.html",
+      details: `${kind.page}?site=${encodeURIComponent(game.key)}`,
       play: game.href,
       playLabel: "> PLAY",
       sort: "Game · plays in your browser",
       image: game.image,
       alt: game.alt,
+      remix: !!game.remix,
     };
   }
 
@@ -591,14 +702,18 @@ function initHubPage() {
       title: entry.title,
       description: entry.description,
       group: entry.group,
-      author: "AI Medicine Collective",
+      author: entry.author || "AI Medicine Collective",
+      details: `${kind.page}?site=${encodeURIComponent(entry.key)}`,
       play: entry.href,
-      playLabel: "> OPEN",
-      sort: "On this site · phone or computer",
+      external: !!entry.external,
+      playLabel: entry.openLabel || "> OPEN",
+      sort: entry.sort || "On this site · phone or computer",
       image: entry.image || null,
       alt: entry.alt || "",
       badge: entry.badge || null,
       art: entry.art,
+      remix: !!entry.remix,
+      code: !!entry.code,
     };
   }
 
@@ -641,22 +756,37 @@ function initHubPage() {
       pic.append(badge);
     }
 
+    const outward = (link) => {
+      if (item.external) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      return link;
+    };
+    outward(pic);
+
     const body = el("div", "creation-body");
-    body.append(el("span", "member-tag hub-cat creation-sort", item.sort));
+    const tags = el("span", "creation-tags");
+    tags.append(el("span", "member-tag hub-cat creation-sort", item.sort));
+    // Remixing is a core part of the page: say so on every card it applies to
+    if (remixReady && item.remix) tags.append(el("span", "member-tag creation-remix-tag", "Open to remix"));
+    if (item.code) tags.append(el("span", "member-tag creation-remix-tag", "Code on GitHub"));
+    body.append(tags);
     const title = el("h4", "creation-title");
-    title.append(hubLink(item.title, item.play || item.details, "creation-title-link"));
+    title.append(outward(hubLink(item.title, item.play || item.details, "creation-title-link")));
     body.append(title, el("p", "creation-desc", String(item.description || "").replace(/\s+/g, " ").trim()));
-    body.append(el("span", "hub-card-meta creation-by", `// by ${item.author}`));
+    body.append(el("span", "hub-card-meta creation-by",
+      item.spinOffOf ? `// by ${item.author} · spin-off of ${item.spinOffOf}` : `// by ${item.author}`));
 
     const actions = el("div", "creation-actions");
-    if (item.play) actions.append(hubLink(item.playLabel, item.play, "btn btn--primary"));
+    if (item.play) actions.append(outward(hubLink(item.playLabel, item.play, "btn btn--primary")));
     else if (item.url) actions.append(openLink(item.project, item.url, "> OPEN", "btn btn--primary"));
-    if (item.details) actions.append(hubLink(item.play ? "> ALL GAMES" : "> DETAILS", item.details, "btn"));
+    if (item.details) actions.append(hubLink("> DETAILS", item.details, "btn"));
     body.append(actions);
 
     card.append(pic, body);
     card.dataset.group = item.group;
-    card.dataset.search = `${item.title} ${item.description} ${item.group} ${item.sort} ${item.author}`.toLowerCase();
+    card.dataset.search = `${item.title} ${item.description} ${item.group} ${item.sort} ${item.author}${item.remix ? " remix" : ""}`.toLowerCase();
     return card;
   }
 
@@ -909,7 +1039,14 @@ function initHubPage() {
         : el("span", "account-name", authorName(project)),
       el("span", "note", `// submitted ${formatDate(project.created_at)}`));
     byline.append(avatar(project.author || {}), who);
-    article.append(byline, el("p", "hub-description", project.description), projectLinks(project, status));
+    const isSpinOff = !isMaterial && remixReady && !!project.remix_credit;
+    if (isSpinOff) article.append(spinOffNotice(project));
+    const links = projectLinks(project, status);
+    // a spin-off made on remix.html opens on play.html
+    if (isSpinOff && project.code_path && !project.link_url) {
+      links.prepend(hubLink(kind.linkText, `play.html?id=${encodeURIComponent(project.id)}`, "project-launch-btn"));
+    }
+    article.append(byline, el("p", "hub-description", project.description), links);
 
     // Published work is citable: one line to paste into a CV
     if (project.status === "published") {
@@ -975,10 +1112,34 @@ function initHubPage() {
       if (!isMaterial && upgraded) article.append(moderatorPreviewControl(project, status));
     }
 
+    // Remix: the creator's switch, then "Make it yours" for everyone
+    const remixable = !isMaterial && remixReady;
+    const isAuthor = !!me && !!project.author && project.author.id === me.id;
+    if (remixable && (isAuthor || isModerator())) article.append(remixControl(project, status));
+    if (remixable && project.status === "published") {
+      article.append(remixPanel({
+        name: project.title,
+        canRemix: !!project.remix_open,
+        remixHref: `remix.html?id=${encodeURIComponent(project.id)}`,
+      }));
+    }
+
     article.append(status);
     const nodes = [toolbar(null), article];
+    if (remixable && project.status === "published") {
+      nodes.push(await spinOffsSection({ id: project.id }));
+      if (me) {
+        nodes.push(await suggestionsSection({
+          projectId: project.id,
+          canMark: isAuthor || isModerator(),
+          creatorName: authorName(project),
+          redraw: () => renderProject(project.id),
+        }));
+      }
+    }
     if (me && project.status === "published") nodes.push(await commentsSection(project));
     show(...nodes);
+    if (window.location.hash === "#suggestions") document.getElementById("suggestions")?.scrollIntoView();
   }
 
   function contactForm(project) {
@@ -1022,6 +1183,310 @@ function initHubPage() {
       input.focus();
     }));
     return wrap;
+  }
+
+  /* ---- remix, spin-offs and suggestions (creations, once 028 has run) ---- */
+
+  // Where a site entry's spin-offs point (remix_of_site)
+  const siteForPath = (path) => [...SITE_GAMES, ...SITE_CREATIONS].find((entry) => entry.remix === path) || null;
+
+  // Members-only actions, as a link for visitors that says why
+  function memberGate(text) {
+    const gate = el("p", "note remix-gate");
+    gate.append(el("span", null, `// ${text} `),
+      signedIn ? hubLink("Check your membership", "account.html") : hubLink("Join free", "join.html"),
+      el("span", null, signedIn ? "." : " (members only)."));
+    return gate;
+  }
+
+  // "Make it yours": Remix (when open) and Suggest a change, on every creation page
+  function remixPanel({ remixHref, canRemix, name }) {
+    const panel = el("section", "remix-panel");
+    panel.append(el("h3", "remix-panel-title", "Make it yours"));
+    panel.append(el("p", "remix-panel-text", canRemix
+      ? `${name} is open to remixing. Members can make their own version (describe the change to your own AI, or edit the code), then share it here with credit. The original never changes.`
+      : `${name} can't be remixed here, but members can suggest a change to its creator.`));
+    const actions = el("div", "creation-actions");
+    if (me) {
+      if (canRemix) actions.append(hubLink("> REMIX THIS", remixHref, "btn btn--primary"));
+      const suggest = hubLink("> SUGGEST A CHANGE", "#suggestions", canRemix ? "btn" : "btn btn--primary");
+      suggest.addEventListener("click", (e) => {
+        const box = document.getElementById("suggestion-input");
+        if (!box) return;
+        e.preventDefault();
+        box.scrollIntoView({ block: "center" });
+        box.focus();
+      });
+      actions.append(suggest);
+      panel.append(actions);
+    } else {
+      panel.append(memberGate(canRemix ? "Remixing and suggesting changes are for members." : "Suggesting changes is for members."));
+    }
+    return panel;
+  }
+
+  // The creator (or a moderator) opens or closes remixing on a creation, and
+  // adds or replaces its code
+  function remixControl(project, statusNode) {
+    const wrap = el("details", "account-details remix-control");
+    wrap.append(el("summary", "account-details-summary",
+      project.remix_open ? "// Remixing is on for this creation" : "// Let members remix this creation"));
+    const body = el("div", "remix-control-body");
+    const box = el("input");
+    box.type = "checkbox";
+    box.id = "remix-open-toggle";
+    box.checked = !!project.remix_open;
+    const boxRow = el("label", "hub-confirm");
+    boxRow.append(box, " Let members remix this (they get a copy of the code; your original never changes)");
+    const code = el("input", "join-input");
+    code.type = "file";
+    code.id = "remix-code";
+    code.accept = ".html,.htm,text/html";
+    const codeLabel = el("label", "join-label", project.code_path ? "Replace the code (optional)" : "The app's code");
+    codeLabel.htmlFor = code.id;
+    const save = button("SAVE", "join-submit", async () => {
+      statusNode.classList.remove("is-error");
+      const fail = (text) => {
+        statusNode.textContent = text;
+        statusNode.classList.add("is-error");
+        save.disabled = false;
+      };
+      save.disabled = true;
+      let path = null;
+      const file = code.files[0];
+      if (file) {
+        if (codeFileProblem(file)) return fail(codeFileProblem(file));
+        statusNode.textContent = "> CHECKING AND UPLOADING THE CODE...";
+        const uploaded = await uploadCreationCode(me.id, await file.text());
+        if (uploaded.error) return fail(uploaded.error);
+        path = uploaded.path;
+      }
+      if (box.checked && !path && !project.code_path) return fail("> CHOOSE THE APP'S .html FILE FIRST.");
+      const { error } = await db.rpc("set_remix_open", { target: project.id, open: box.checked, new_code_path: path });
+      if (error) return fail(`> COULD NOT SAVE: ${error.message}`);
+      renderProject(project.id);
+    });
+    body.append(boxRow, codeLabel, code,
+      el("p", "join-hint", "// One web page (.html, up to 1 MB) that runs on its own. It's checked for passwords and keys before it's stored; leave out anything private. Only approved members can open it."),
+      save);
+    wrap.append(body);
+    return wrap;
+  }
+
+  // Published spin-offs of a creation (by id) or of a site entry (by path)
+  async function spinOffsSection(filter) {
+    const section = el("section", "hub-comments spinoffs");
+    let query = db.from("projects").select(columns()).eq("kind", "project").eq("status", "published");
+    query = filter.id ? query.eq("remix_of", filter.id) : query.eq("remix_of_site", filter.path);
+    const { data, error } = await query.order("created_at", { ascending: false });
+    section.append(el("h3", "subsection-title", `// Spin-offs (${error ? "?" : data.length})`));
+    if (error) {
+      section.append(el("p", "account-status is-error", "> COULD NOT LOAD SPIN-OFFS."));
+    } else if (!data.length) {
+      section.append(el("p", "note", "// No spin-offs yet. Members' versions appear here once a moderator approves them."));
+    } else {
+      const grid = el("div", "creations-grid");
+      grid.append(...data.map((p) => creationCard(creationItem(p))));
+      section.append(grid);
+    }
+    return section;
+  }
+
+  const SUGGESTION_LABELS = { open: "OPEN", planned: "PLANNED", done: "DONE", declined: "DECLINED" };
+
+  // Suggested changes, newest first, with votes. canMark: the creator or a moderator.
+  async function suggestionsSection({ projectId, siteKey, canMark, creatorName, redraw }) {
+    const section = el("section", "hub-comments suggestions");
+    section.id = "suggestions";
+    let query = db.from("creation_suggestions")
+      .select("id, body, status, created_at, author:profiles!creation_suggestions_author_id_fkey(id, full_name, avatar_url)");
+    query = projectId ? query.eq("project_id", projectId) : query.eq("site_key", siteKey);
+    const { data: list, error } = await query.order("created_at", { ascending: false });
+    section.append(el("h3", "subsection-title", `// Suggested changes (${error ? "?" : list.length})`));
+    if (error) {
+      section.append(el("p", "account-status is-error", "> COULD NOT LOAD SUGGESTIONS."));
+      return section;
+    }
+
+    let votes = [];
+    if (list.length) {
+      const { data } = await db.from("creation_suggestion_votes").select("suggestion_id, voter_id")
+        .in("suggestion_id", list.map((s) => s.id));
+      votes = data || [];
+    }
+    const count = (id) => votes.filter((v) => v.suggestion_id === id).length;
+    const mine = (id) => votes.some((v) => v.suggestion_id === id && v.voter_id === me.id);
+    // most votes first; finished and declined ideas sink
+    const rank = (s) => (s.status === "done" || s.status === "declined" ? 1 : 0);
+    list.sort((a, b) => rank(a) - rank(b) || count(b.id) - count(a.id));
+
+    const ul = el("ul", "mod-list");
+    for (const s of list) {
+      const item = el("li", "mod-row hub-comment suggestion");
+      const who = el("div", "account-who");
+      const author = s.author || {};
+      const head = el("span", "suggestion-head");
+      head.append(el("span", `member-tag suggestion-status suggestion-${s.status}`, SUGGESTION_LABELS[s.status] || s.status),
+        el("span", "note", `// ${author.full_name || "Member"} · ${formatDate(s.created_at)}`));
+      who.append(head, el("span", "hub-comment-body", s.body));
+      const actions = el("div", "mod-actions suggestion-actions");
+      const voted = mine(s.id);
+      const vote = button(`${voted ? "▲ VOTED" : "▲ ME TOO"} (${count(s.id)})`, voted ? "hub-tab suggestion-vote is-on" : "hub-tab suggestion-vote", async () => {
+        vote.disabled = true;
+        const { error: voteError } = voted
+          ? await db.from("creation_suggestion_votes").delete().eq("suggestion_id", s.id).eq("voter_id", me.id)
+          : await db.from("creation_suggestion_votes").insert({ suggestion_id: s.id });
+        if (!voteError) redraw();
+        else vote.disabled = false;
+      });
+      vote.setAttribute("aria-pressed", String(voted));
+      actions.append(vote);
+      if (canMark) {
+        const pick = el("select", "join-input suggestion-pick");
+        pick.setAttribute("aria-label", "Status of this suggestion");
+        for (const [value, label] of Object.entries(SUGGESTION_LABELS)) {
+          const option = el("option", null, label.charAt(0) + label.slice(1).toLowerCase());
+          option.value = value;
+          pick.append(option);
+        }
+        pick.value = s.status;
+        pick.addEventListener("change", async () => {
+          const { error: markError } = await db.rpc("set_suggestion_status", { target: s.id, new_status: pick.value });
+          if (!markError) redraw();
+        });
+        actions.append(pick);
+      }
+      if (isModerator() || author.id === me.id) {
+        actions.append(button("DELETE", "mod-decline", async () => {
+          if (!window.confirm("Delete this suggestion?")) return;
+          const { error: deleteError } = await db.from("creation_suggestions").delete().eq("id", s.id);
+          if (!deleteError) redraw();
+        }));
+      }
+      who.append(actions);
+      item.append(avatar(author), who);
+      ul.append(item);
+    }
+    if (list.length) section.append(ul);
+    else section.append(el("p", "note", "// No suggestions yet. What would make it better?"));
+
+    const form = el("form", "hub-comment-form");
+    const label = el("label", "join-label", "Suggest a change");
+    label.htmlFor = "suggestion-input";
+    const input = el("textarea", "join-input");
+    input.id = "suggestion-input";
+    input.rows = 3;
+    input.minLength = 5;
+    input.maxLength = 1000;
+    input.required = true;
+    input.placeholder = "One change you'd like: a feature, a fix, a different look. No patient information.";
+    const post = el("button", "join-submit", "> Send suggestion");
+    post.type = "submit";
+    const formStatus = el("p", "join-status");
+    formStatus.setAttribute("role", "status");
+    form.append(label, input, post, formStatus, el("p", "join-hint", projectId
+      ? `// ${creatorName || "The creator"} gets it in their inbox on this site. Other members can vote for it.`
+      : "// The Collective's moderators see it here. Other members can vote for it."));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = input.value.trim();
+      if (body.length < 5) return;
+      post.disabled = true;
+      const row = projectId ? { project_id: projectId, body } : { site_key: siteKey, body };
+      const { error: insertError } = await db.from("creation_suggestions").insert(row);
+      if (insertError) {
+        console.error(insertError);
+        post.disabled = false;
+        formStatus.textContent = /a lot of suggestions/.test(insertError.message || "")
+          ? "> THAT'S A LOT OF SUGGESTIONS FOR ONE DAY. Please try again tomorrow."
+          : "> COULD NOT SEND. Please try again.";
+        formStatus.classList.add("is-error");
+        return;
+      }
+      redraw();
+    });
+    section.append(form);
+    return section;
+  }
+
+  // The label every spin-off carries: who made the original, and that this
+  // version wasn't checked by them
+  function spinOffNotice(project) {
+    const notice = el("div", "spinoff-notice");
+    const line = el("p", null);
+    line.append(el("strong", null, "Spin-off of "));
+    const site = project.remix_of_site ? siteForPath(project.remix_of_site) : null;
+    const source = project.remix_of ? `${kind.page}?project=${encodeURIComponent(project.remix_of)}`
+      : site ? `${kind.page}?site=${encodeURIComponent(site.key)}` : null;
+    line.append(source ? hubLink(project.remix_credit, source) : el("span", null, project.remix_credit),
+      el("span", null, ": a modified version, not checked by the original creator."));
+    notice.append(line);
+    if (creationGroup(project) === "Clinical tools & calculators") {
+      notice.append(el("p", "spinoff-warning", "Not for clinical use. A changed clinical tool may give wrong answers."));
+    }
+    return notice;
+  }
+
+  /* ---- one of the Collective's own games or apps (hub.html?site=<key>) ---- */
+
+  async function renderSite(key) {
+    const entry = siteEntry(key);
+    if (!entry) {
+      show(toolbar(null), el("p", "account-status is-error", "> NOT FOUND"));
+      return;
+    }
+    const isGame = SITE_GAMES.includes(entry);
+    const item = isGame ? gameItem(entry) : siteItem(entry);
+    const article = el("article", "hub-detail");
+    const figure = el("div", "creation-detail-preview");
+    if (item.image) {
+      const img = el("img", "creation-shot");
+      img.src = item.image;
+      img.alt = item.alt;
+      img.width = 720;
+      img.height = 450;
+      figure.append(img);
+    } else {
+      figure.append(creationArt(item));
+    }
+    const head = el("div", "hub-card-head");
+    head.append(el("h3", "hub-title", entry.title), el("span", "member-tag hub-cat", item.group));
+    const byline = el("p", "note hub-byline-plain", `// by ${item.author}`);
+    const links = el("div", "project-actions");
+    const open = hubLink(item.playLabel.replace(/^> /, ""), item.play, "project-launch-btn");
+    if (item.external) {
+      open.target = "_blank";
+      open.rel = "noopener noreferrer";
+    }
+    links.append(open);
+    if (entry.code) {
+      const code = hubLink("Get the code on GitHub", entry.code, "project-doc-link");
+      code.target = "_blank";
+      code.rel = "noopener noreferrer";
+      links.append(code);
+    }
+    article.append(figure, head, byline, el("p", "hub-description", entry.description), links);
+    if (entry.codeNote) article.append(el("p", "note remix-code-note", `// ${entry.codeNote}`));
+    if (isGame) {
+      const all = el("p", "hub-edit");
+      all.append(hubLink("> ALL GAMES", "games.html", "account-mod-link"));
+      article.append(all);
+    }
+
+    const nodes = [toolbar(null), article];
+    if (remixReady) {
+      article.append(remixPanel({
+        name: entry.title,
+        canRemix: !!entry.remix,
+        remixHref: `remix.html?site=${encodeURIComponent(entry.remix || "")}`,
+      }));
+      if (entry.remix) nodes.push(await spinOffsSection({ path: entry.remix }));
+      if (me) {
+        nodes.push(await suggestionsSection({ siteKey: entry.key, canMark: isModerator(), redraw: () => renderSite(key) }));
+      }
+    }
+    show(...nodes);
+    if (window.location.hash === "#suggestions") document.getElementById("suggestions")?.scrollIntoView();
   }
 
   async function review(project, newStatus, note, statusNode) {
@@ -1262,6 +1727,20 @@ function initHubPage() {
     file.type = "file";
     file.accept = PROJECT_FILE_ACCEPT;
 
+    // Remix (creations, once migration 028 has run): a tick box and the code
+    let remixBox = null;
+    let codeFile = null;
+    if (!isMaterial && remixReady) {
+      remixBox = el("input");
+      remixBox.type = "checkbox";
+      remixBox.id = "project-remix";
+      remixBox.checked = !!(existing && existing.remix_open);
+      codeFile = el("input", "join-input");
+      codeFile.id = "project-code";
+      codeFile.type = "file";
+      codeFile.accept = ".html,.htm,text/html";
+    }
+
     const confirmRow = el("label", "hub-confirm");
     const confirmBox = el("input");
     confirmBox.type = "checkbox";
@@ -1308,6 +1787,20 @@ function initHubPage() {
         removeRow.append(dropPreview, " Remove the current preview picture");
         form.append(removeRow);
       }
+    }
+    if (remixBox) {
+      const remixWrap = el("fieldset", "remix-fieldset");
+      remixWrap.append(el("legend", "join-label", "Remixing"));
+      const remixRow = el("label", "hub-confirm");
+      remixRow.append(remixBox, " Let members remix this: they get a copy of the code to change and share as a spin-off, with credit to you. Your original never changes.");
+      const codeRow = field("App's code", codeFile);
+      remixWrap.append(remixRow, codeRow, el("p", "join-hint", existing && existing.code_path
+        ? "// The code is uploaded. Choose a file only to replace it."
+        : "// For web apps that are one page (.html, up to 1 MB) and run on their own. It's checked for passwords and keys before it's stored; only approved members can open it. Leave this off for anything with private keys or patient information."));
+      const syncCode = () => { codeRow.hidden = !remixBox.checked; };
+      remixBox.addEventListener("change", syncCode);
+      syncCode();
+      form.append(remixWrap);
     }
     form.append(
       confirmRow,
@@ -1373,6 +1866,21 @@ function initHubPage() {
         }
       }
 
+      // the code, for remixing (checked for keys and passwords first)
+      if (remixBox) {
+        row.remix_open = remixBox.checked;
+        row.code_path = existing ? existing.code_path || null : null;
+        const chosenCode = remixBox.checked ? codeFile.files[0] || null : null;
+        if (chosenCode) {
+          if (codeFileProblem(chosenCode)) return setError(codeFileProblem(chosenCode));
+          status.textContent = "> CHECKING AND UPLOADING THE CODE...";
+          const uploaded = await uploadCreationCode(me.id, await chosenCode.text());
+          if (uploaded.error) return setError(uploaded.error);
+          row.code_path = uploaded.path;
+        }
+        if (row.remix_open && !row.code_path) return setError("> TO LET MEMBERS REMIX IT, ADD THE APP'S .html FILE.");
+      }
+
       if (existing) {
         status.textContent = "> SAVING...";
         // author_id and kind can't change; the database only accepts these columns
@@ -1380,6 +1888,10 @@ function initHubPage() {
         const changes = { title: t, category: c, description: d, link_url, file_path, file_name };
         if (isMaterial) changes.folder = row.folder;
         if (preview) changes.preview_path = row.preview_path;
+        if (remixBox) {
+          changes.remix_open = row.remix_open;
+          changes.code_path = row.code_path;
+        }
         const { error: updateError } = await db.from("projects").update(changes).eq("id", existing.id);
         if (updateError) {
           console.error(updateError);
@@ -1458,10 +1970,11 @@ function initHubPage() {
       }
       // Otherwise: a visitor browsing published projects, read-only (me stays null)
       signedIn = !!session;
-      if (!isMaterial) upgraded = await creationsUpgraded();
+      if (!isMaterial) [upgraded, remixReady] = await Promise.all([creationsUpgraded(), remixUpgraded()]);
 
       if (params.get("view") === "edit" && params.get("project")) await renderEdit(params.get("project"));
       else if (params.get("project")) await renderProject(params.get("project"));
+      else if (!isMaterial && params.get("site")) await renderSite(params.get("site"));
       else if (params.get("view") === "submit") await renderSubmit();
       else if (params.get("view") === "mine") await renderMine();
       else await renderList();
@@ -1479,9 +1992,10 @@ function initProjectModeration() {
   if (!app) return;
 
   async function load(message) {
+    const remixReady = await remixUpgraded();
     const { data: projects, error } = await db
       .from("projects")
-      .select(PROJECT_COLUMNS)
+      .select(remixReady ? `${PROJECT_COLUMNS}, ${REMIX_COLUMNS}` : PROJECT_COLUMNS)
       .eq("status", "pending")
       .order("created_at", { ascending: true });
 
@@ -1507,6 +2021,15 @@ function initProjectModeration() {
           el("span", "mod-detail hub-description", project.description),
           projectLinks(project, status)
         );
+        // A spin-off is code that visitors will run: try it before publishing
+        if (project.remix_credit) {
+          const check = el("p", "mod-detail");
+          check.append(el("span", null, `SPIN-OFF of ${project.remix_credit}. `),
+            hubLink("> Try it (sandboxed)", `play.html?id=${encodeURIComponent(project.id)}`, "account-mod-link"));
+          who.append(check);
+        } else if (project.remix_open) {
+          who.append(el("span", "mod-detail", "OPEN TO REMIX: members will get a copy of its code."));
+        }
         const actions = el("div", "mod-actions");
         const act = async (label, newStatus, note) => {
           status.textContent = `> ${label}...`;

@@ -5005,3 +5005,151 @@ html.terminal::view-transition-new(root) {
     max-width: 72ch;
   }
 }
+
+/* === REMIX AND SUGGESTIONS (2026-12-05) ======================== */
+
+.modern .creation-remix-tag {
+  border: 0;
+  background: rgb(var(--cyan-rgb) / 0.1);
+  color: var(--cyan);
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+}
+
+.modern .creations-remix {
+  border-top: 1px solid rgb(var(--surface-rgb) / 0.18);
+}
+
+.modern .creations-remix-title {
+  color: var(--card);
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.modern .creations-remix-text,
+.modern .creations-remix-gate {
+  color: rgb(var(--surface-rgb) / 0.82);
+}
+
+.modern .remix-panel,
+.modern .remix-way {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.modern .remix-panel {
+  border-top: 3px solid var(--spark);
+}
+
+.modern .remix-panel-title,
+.modern .remix-way-title {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.modern .remix-fieldset {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.modern .suggestion-status {
+  border: 0;
+  background: var(--page);
+  font-family: var(--font-label);
+}
+
+.modern .suggestion-planned {
+  background: rgb(var(--cyan-rgb) / 0.1);
+}
+
+.modern .suggestion-done {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.modern .spinoff-notice,
+.modern .play-bar {
+  border-left: 0;
+  border-radius: 12px;
+  background: rgb(var(--cyan-rgb) / 0.07);
+}
+
+.modern .remix-frame {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.modern .remix-code {
+  border-radius: 12px;
+  font-family: var(--font-label);
+}
+
+/* === HOME: "NOW ON THE APP STORE" BAND (2026-12-05) ============== */
+
+.modern .home-launch {
+  position: relative;
+  overflow: hidden;
+  margin: 22px 0 10px;
+  padding: 20px 24px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+/* the mint-to-cyan sweep along the top edge, like the home panels */
+.modern .home-launch::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--grad-bright);
+}
+
+.modern .home-launch-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.modern .home-launch-kicker {
+  color: var(--brand);
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+}
+
+.modern .home-launch-title {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 2.4vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+
+.modern .home-remix-line strong {
+  color: var(--ink);
+}
+
+@media (max-width: 600px) {
+  .modern .home-launch {
+    padding: 18px;
+  }
+
+  .modern .home-launch-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+  }
+}
