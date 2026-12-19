@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-18",
+  "headline": "AI as assessor and as reader: surgical skills grading and chest X-ray agreement",
+  "intro": "This briefing looks at AI in two judging roles. One review asks how far AI-based assessment of surgical trainees has really got. The other asks whether vision-language models agree with radiologists on chest X-rays as well as radiologists agree with each other.",
+  "items": [
+    {
+      "title": "AI in Surgical Education Assessment: Scoping Review",
+      "source": "JMIR Medical Education",
+      "url": "https://mededu.jmir.org/2026/1/e101081",
+      "published": "2026-12-17",
+      "category": "research",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "This peer-reviewed scoping review maps how AI is used to assess surgical trainees, including its main applications and the types of algorithms involved. The authors found that AI could make assessment more objective and scalable and could improve feedback, but so far it has been applied to only a narrow set of uses. Evidence is still limited for complex clinical settings, for non-technical skills and for responsible use, and the authors call for ethical guidelines and validation in real operating rooms.",
+      "why_it_matters": "Programme directors who are considering AI-based skills assessment should treat it as a promising add-on that has not yet been validated, especially for high-stakes or non-technical competency decisions.",
+      "teaser": "AI grading of surgical skill looks promising but is mostly untested outside narrow, controlled tasks."
+    },
+    {
+      "title": "Can Vision-Language Models Read Chest X-Rays Like Radiologists? A Multi-Reader Agreement Study",
+      "source": "Applied Sciences (MDPI)",
+      "url": "https://www.mdpi.com/2076-3417/16/24/12499",
+      "published": "2026-12-17",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "humans_ahead",
+      "summary": "The task was to grade 14 CheXpert-style findings on 300 chest X-rays as absent, uncertain or present. The AI systems were five variants of three vision-language models (CLIP, BioViL-T and CheXagent), used zero-shot, meaning without training for this task. Six physicians read the same cases through a web portal. Agreement was measured against each reader, against the chief radiologist and against a majority-vote consensus. The radiologists agreed with each other only moderately (Fleiss' kappa about 0.42), and every model stayed below the human agreement ceiling (quadratic-weighted kappa about 0.56): BioViL-T came closest (about 0.32), followed by CheXagent (about 0.16), while general-purpose CLIP was near chance (about 0.00). The most important limitation is that the study measures agreement with readers rather than accuracy against a confirmed diagnosis, on a modest set of 300 cases with six readers.",
+      "why_it_matters": "Even the best model here agreed with radiologists less than they agreed with each other, so it cannot stand in for a human reader on this task. The study also shows how much experts themselves disagree, which is worth teaching when trainees learn to judge any 'radiologist-level' claim.",
+      "teaser": "Radiologists only moderately agreed on chest X-rays, and every vision-language model tested agreed less."
+    }
+  ],
+  "tags": [
+    "assessment",
+    "chest x-ray",
+    "inter-reader agreement",
+    "medical education",
+    "radiology",
+    "surgical education",
+    "vision-language models"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
