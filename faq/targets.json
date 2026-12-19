@@ -90,8 +90,10 @@
         "ambient documentation hallucinations",
         "AI note accuracy"
       ],
-      "status": "open",
-      "added": "2026-11-11"
+      "status": "answered",
+      "added": "2026-11-11",
+      "answered_id": "do-ai-scribes-make-errors-in-clinical-notes",
+      "answered": "2026-12-19"
     },
     {
       "question": "How accurate is AI at triage in the emergency department?",
