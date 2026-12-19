@@ -718,7 +718,13 @@ function initHeroNet() {
     }));
   }
 
+  let onScreen = true;
+
   function draw() {
+    if (!canvas.offsetWidth) {
+      running = false;
+      return;
+    }
     if (frame++ % 60 === 0) readColour();
     context.clearRect(0, 0, width, height);
     const reach = 130;
@@ -794,12 +800,13 @@ function initHeroNet() {
   new MutationObserver(() => {
     readColour();
     if (still) draw();
+    else if (onScreen) start();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   if (still) return;
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
-      const visible = entries.some((entry) => entry.isIntersecting);
-      if (visible) start();
+      onScreen = entries.some((entry) => entry.isIntersecting);
+      if (onScreen) start();
       else running = false;
     }).observe(hero);
   } else {
@@ -808,6 +815,300 @@ function initHeroNet() {
 }
 
 document.addEventListener("DOMContentLoaded", initHeroNet);
+
+// The new look's hero (future.css): a cloud of points in the shape of a heart,
+// with its great vessels, that beats, turns towards the pointer and, while the
+// pinned hero is scrolled past, re-forms as the Collective's [+]. Drawn only
+// in that look and only while the hero is on screen; one still frame for
+// people who ask for less motion.
+function initHeart() {
+  const canvas = document.querySelector(".hero-heart");
+  if (!canvas || !canvas.getContext) return;
+  const hero = canvas.closest(".hero");
+  const pin = canvas.closest(".hero-scroll") || hero;
+  const context = canvas.getContext("2d");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rand = (low, high) => low + Math.random() * (high - low);
+  let width = 0;
+  let height = 0;
+  let narrow = false;
+  let points = [];
+  let running = false;
+  let onScreen = true;
+  let progress = 0;
+  const turn = { x: 0, y: 0, tx: 0, ty: 0 };
+
+  // A heart (Taubin's surface: z is up), points kept near its skin
+  function heartPoint() {
+    for (;;) {
+      const x = rand(-1.2, 1.2);
+      const y = rand(-0.75, 0.75);
+      const z = rand(-1.05, 1.3);
+      const a = x * x + 2.25 * y * y + z * z - 1;
+      const f = a * a * a - x * x * z * z * z - 0.1125 * y * y * z * z * z;
+      if (f < 0 && f > -0.05) return [x * 0.8, -z * 0.8 + 0.12, y * 0.8];
+    }
+  }
+
+  // A point inside a tube of the given radius around a point on a curve
+  function around([x, y, z], radius) {
+    const a = rand(0, Math.PI * 2);
+    const b = Math.acos(rand(-1, 1));
+    const r = radius * Math.cbrt(Math.random());
+    return [x + r * Math.sin(b) * Math.cos(a), y + r * Math.cos(b), z + r * Math.sin(b) * Math.sin(a)];
+  }
+
+  // The aortic arch with its three branches, and the pulmonary trunk.
+  // The arch rises from between the lobes and falls away behind on the left.
+  const arch = (t) => [-0.28 + 0.3 * Math.cos(t), -0.55 - 0.42 * Math.sin(t), -0.05 - 0.12 * (t / Math.PI)];
+  function vesselPoint() {
+    const pick = Math.random();
+    if (pick < 0.5) return around(arch(rand(0, Math.PI)), 0.075);
+    if (pick < 0.62) {
+      const t = Math.random();
+      return around([-0.58, -0.55 + 0.45 * t, -0.17], 0.07);
+    }
+    if (pick < 0.8) {
+      const [x, y, z] = arch([0.35, 0.5, 0.65][Math.floor(Math.random() * 3)] * Math.PI);
+      const up = Math.random();
+      return around([x - up * 0.04, y - up * 0.28, z], 0.032);
+    }
+    const t = Math.random();
+    return around([0.16 - 0.22 * t, -0.52 - 0.3 * t, 0.26 + 0.04 * t], 0.06);
+  }
+
+  // The [+] logo, as strokes of light
+  const STROKES = [
+    [-0.98, -0.72, -0.98, 0.72], [-0.98, -0.72, -0.68, -0.72], [-0.98, 0.72, -0.68, 0.72],
+    [0.98, -0.72, 0.98, 0.72], [0.98, -0.72, 0.68, -0.72], [0.98, 0.72, 0.68, 0.72],
+    [-0.42, 0, 0.42, 0], [0, -0.42, 0, 0.42],
+  ];
+  const strokeLengths = STROKES.map(([x1, y1, x2, y2]) => Math.hypot(x2 - x1, y2 - y1));
+  const totalLength = strokeLengths.reduce((sum, length) => sum + length, 0);
+  function logoPoint() {
+    let pick = Math.random() * totalLength;
+    let index = 0;
+    while (pick > strokeLengths[index]) pick -= strokeLengths[index++];
+    const [x1, y1, x2, y2] = STROKES[index];
+    const t = Math.random();
+    return [x1 + (x2 - x1) * t + rand(-0.05, 0.05), y1 + (y2 - y1) * t + rand(-0.05, 0.05), rand(-0.06, 0.06)];
+  }
+
+  function build() {
+    const count = narrow ? 1500 : 2600;
+    points = Array.from({ length: count }, (_, index) => {
+      const home = index < count * 0.8 ? heartPoint() : vesselPoint();
+      return { home, logo: logoPoint(), delay: (home[1] + 1.2) / 2.6 * 0.35 + Math.random() * 0.1 };
+    });
+  }
+
+  function size() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const wasNarrow = narrow;
+    width = hero.clientWidth;
+    height = hero.clientHeight;
+    narrow = width <= 720;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (!points.length || wasNarrow !== narrow) build();
+  }
+
+  // lub-dub, about 64 beats a minute
+  function beat(seconds) {
+    const phase = (seconds % 0.94) / 0.94;
+    const pulse = (centre) => Math.exp(-(((phase - centre) / 0.045) ** 2));
+    return pulse(0.06) + 0.6 * pulse(0.24);
+  }
+
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const clamp = (value) => Math.max(0, Math.min(1, value));
+
+  // Colours by nearness (cyan at the back, mint at the front) and by the
+  // scanning line's light, made once
+  const NEAR_STEPS = 8;
+  const LIT_STEPS = 3;
+  const STYLES = [];
+  for (let n = 0; n < NEAR_STEPS; n++) {
+    for (let l = 0; l < LIT_STEPS; l++) {
+      const near = n / (NEAR_STEPS - 1);
+      const alpha = Math.min(1, 0.3 + 0.6 * near + 0.5 * (l / (LIT_STEPS - 1)));
+      STYLES.push(`rgb(${Math.round(103 + 50 * near)} ${Math.round(232 + 14 * near)} ${Math.round(249 - 21 * near)} / ${alpha.toFixed(2)})`);
+    }
+  }
+  const buckets = STYLES.map(() => []);
+
+  function draw(now) {
+    if (!document.documentElement.classList.contains("modern") || !canvas.offsetWidth) {
+      running = false;
+      return;
+    }
+    const seconds = still ? 0 : now / 1000;
+    const morph = clamp((progress - 0.1) / 0.7);
+    turn.x += (turn.tx - turn.x) * 0.06;
+    turn.y += (turn.ty - turn.y) * 0.06;
+    const face = 1 - ease(morph);
+    const yaw = (still ? -0.35 : 0.45 * Math.sin(seconds * 0.35) + turn.x * 0.7) * face;
+    const pitch = (still ? 0.1 : turn.y * 0.35) * face;
+    const swell = 1 + 0.045 * beat(seconds) * face * (still ? 0 : 1);
+    const scan = Math.sin(seconds * 0.55) * 1.1;
+    const cosY = Math.cos(yaw);
+    const sinY = Math.sin(yaw);
+    const cosX = Math.cos(pitch);
+    const sinX = Math.sin(pitch);
+    const scale = narrow ? Math.min(width * 0.4, height * 0.17) : Math.min(width * 0.2, height * 0.34);
+    const centreX = narrow ? width * 0.5 : width * 0.7;
+    const centreY = narrow ? height * 0.3 : height * 0.5;
+
+    context.clearRect(0, 0, width, height);
+    context.globalCompositeOperation = "lighter";
+    const dotSize = narrow ? 1.7 : 2;
+    for (const bucket of buckets) bucket.length = 0;
+    for (const point of points) {
+      const t = ease(clamp((morph - point.delay) / (1 - 0.45)));
+      const h = point.home;
+      const l = point.logo;
+      let x = (h[0] + (l[0] - h[0]) * t) * (t < 1 ? swell : 1);
+      let y = (h[1] + (l[1] - h[1]) * t) * (t < 1 ? swell : 1);
+      let z = h[2] + (l[2] - h[2]) * t;
+      // turn: around the vertical axis, then tip towards the pointer
+      const rx = x * cosY + z * sinY;
+      const rz = -x * sinY + z * cosY;
+      const ry = y * cosX - rz * sinX;
+      const depth = y * sinX + rz * cosX;
+      const perspective = 3.2 / (3.2 + depth);
+      const sx = centreX + rx * scale * perspective;
+      const sy = centreY + ry * scale * perspective;
+      const near = clamp(0.5 - depth * 0.5);
+      const lit = still ? 0 : Math.max(0, 1 - Math.abs(h[1] - scan) / 0.06) * face;
+      const dot = dotSize * perspective;
+      // points are drawn in batches of one colour each (building a colour
+      // for every point on every frame was most of the cost)
+      buckets[Math.round(near * (NEAR_STEPS - 1)) * LIT_STEPS + Math.round(lit * (LIT_STEPS - 1))].push(sx - dot / 2, sy - dot / 2, dot);
+    }
+    buckets.forEach((bucket, index) => {
+      if (!bucket.length) return;
+      context.fillStyle = STYLES[index];
+      for (let i = 0; i < bucket.length; i += 3) context.fillRect(bucket[i], bucket[i + 1], bucket[i + 2], bucket[i + 2]);
+    });
+    context.globalCompositeOperation = "source-over";
+    if (running) requestAnimationFrame(draw);
+  }
+
+  function start() {
+    if (running || still || !onScreen) return;
+    running = true;
+    requestAnimationFrame(draw);
+  }
+
+  // The hero fills the screen below the header, and pins under it where the
+  // header stays put (above phone size); future.css reads these two values
+  function fitHeader() {
+    const header = document.querySelector(".terminal-frame > header");
+    const tall = header ? header.offsetHeight : 0;
+    const stays = header && getComputedStyle(header).position === "sticky";
+    pin.style.setProperty("--head", `${tall}px`);
+    pin.style.setProperty("--pin-top", stays ? `${tall}px` : "0px");
+  }
+
+  function readProgress() {
+    const box = pin.getBoundingClientRect();
+    const travel = pin.offsetHeight - window.innerHeight;
+    progress = travel > 0 ? clamp(-box.top / travel) : 0;
+    hero.style.setProperty("--p", progress.toFixed(3));
+  }
+
+  fitHeader();
+  size();
+  readProgress();
+  draw(0);
+  window.addEventListener("resize", () => {
+    fitHeader();
+    size();
+    if (still) draw(0);
+  });
+  if (!still) {
+    window.addEventListener("scroll", readProgress, { passive: true });
+    hero.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse") return;
+      turn.tx = (event.clientX / window.innerWidth) * 2 - 1;
+      turn.ty = (event.clientY / window.innerHeight) * 2 - 1;
+    });
+    hero.addEventListener("pointerleave", () => {
+      turn.tx = 0;
+      turn.ty = 0;
+    });
+  }
+  // the theme button: start when the new look comes back
+  new MutationObserver(() => {
+    if (still) draw(0);
+    else start();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  if (still) return;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      onScreen = entries.some((entry) => entry.isIntersecting);
+      if (onScreen) start();
+      else running = false;
+    }).observe(hero);
+  } else {
+    start();
+  }
+}
+
+document.addEventListener("DOMContentLoaded", initHeart);
+
+// The new look's cards: a soft pool of light follows the mouse across a card
+// (future.css reads --mx and --my). Mouse only, and not for reduced motion.
+function initSpotlight() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches) return;
+  const CARDS = ".home-card, .showcase-card, .tile, .tool-card, .dash-card, .creation-card, .evidence-card, " +
+    ".glance-card, .course-card, .game-card, .blog-item, .hub-detail, a.roster-card, a.project-item, .faq-item";
+  let lit = null;
+  document.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || !document.documentElement.classList.contains("modern")) return;
+    const card = event.target.closest ? event.target.closest(CARDS) : null;
+    if (lit && lit !== card) {
+      lit.style.removeProperty("--mx");
+      lit.style.removeProperty("--my");
+    }
+    lit = card;
+    if (!card) return;
+    const box = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${Math.round(event.clientX - box.left)}px`);
+    card.style.setProperty("--my", `${Math.round(event.clientY - box.top)}px`);
+  }, { passive: true });
+}
+
+document.addEventListener("DOMContentLoaded", initSpotlight);
+
+// Numbers marked data-count (filled from real data, never typed in) count up
+// once when they come into view. Without the script, or for reduced motion,
+// they simply show their value.
+function initCountUp(root) {
+  const marked = (root || document).querySelectorAll("[data-count]");
+  if (!marked.length) return;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still || !("IntersectionObserver" in window)) return;
+  const watcher = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      watcher.unobserve(entry.target);
+      const node = entry.target;
+      const target = Number(node.dataset.count);
+      if (!Number.isFinite(target)) continue;
+      const begin = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - begin) / 900);
+        node.textContent = String(Math.round(target * (1 - (1 - t) ** 3)));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      node.textContent = "0";
+      requestAnimationFrame(step);
+    }
+  }, { threshold: 0.6 });
+  marked.forEach((node) => watcher.observe(node));
+}
 
 /* ========= TOOLS PAGE: launcher ========= */
 
@@ -1175,6 +1476,19 @@ function initLivingReview() {
         const title = el("a", "home-card-title", "How AI is changing what physicians can do");
         title.href = "ai-vs-physician.html";
         const nodes = [meta, title];
+        // The new look's readout: the edition's own numbers, counting up
+        const readout = el("dl", "home-readout m-only");
+        const landmarkCount = review.studies.filter((study) => study.tier === "landmark").length;
+        [[review.studies.length, "studies weighed"], [landmarkCount, "landmark studies"], [review.edition, "edition"]]
+          .forEach(([value, label]) => {
+            if (!Number.isFinite(Number(value))) return;
+            const item = el("div", "home-readout-item");
+            const number = el("dd", "home-readout-value", String(value));
+            number.dataset.count = String(value);
+            item.append(el("dt", "home-readout-label", label), number);
+            readout.append(item);
+          });
+        if (readout.children.length) nodes.push(readout);
         // One finding from the current edition, word for word (its own qualifications intact)
         const finding = (review.key_findings || [])[0];
         if (finding) {
@@ -1183,6 +1497,7 @@ function initLivingReview() {
           nodes.push(box);
         }
         feature.replaceChildren(...nodes);
+        initCountUp(feature);
       }
       if (!app) return;
       if (!ready) {

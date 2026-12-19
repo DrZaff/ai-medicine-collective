@@ -16,6 +16,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="modern.css" />
+  <link rel="stylesheet" href="future.css" />
   <script>try{if(localStorage.getItem("amc-theme")==="terminal")document.documentElement.className="terminal"}catch(e){}</script>
 </head>
 <body class="home">
@@ -40,10 +41,15 @@
 
     <main>
 
+      <!-- The wrapper is taller than the screen in the new look, so the hero
+           holds still while the heart turns into the [+] (future.css). -->
+      <div class="hero-scroll">
       <section class="hero">
         <!-- A slowly drifting network of points, drawn by script.js (initHeroNet);
              still on phones and for people who ask for less motion -->
         <canvas class="hero-net" aria-hidden="true"></canvas>
+        <!-- The new look's heart, drawn by script.js (initHeart) -->
+        <canvas class="hero-heart m-only" aria-hidden="true"></canvas>
         <p class="hero-kicker">// Clinicians building with AI &middot; Est. 2025</p>
         <h2 class="hero-title">
           Let&rsquo;s create<br />
@@ -56,6 +62,7 @@
           <a class="btn btn--primary" href="#vision" data-vision>&gt; Our vision</a>
         </div>
       </section>
+      </div>
 
       <!-- 1. The evidence: the living review beside the latest briefing.
            script.js fills #home-review (initLivingReview) and #home-briefing

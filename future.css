@@ -1,0 +1,729 @@
+/* =============================================================
+   FUTURE LAYER (proposal, 2026-12-19): "clinical sci-fi"
+   Loads after modern.css and replaces the light look with a dark one:
+   near-black glass, mint and cyan light, a condensed display face.
+   Every rule starts with .modern, so the terminal theme never sees it.
+
+   The rule that keeps it from looking generated: only the hero's heart
+   moves on its own. Everything else moves because the visitor did
+   something (pointer, scroll, focus). Reduced motion: all of it still.
+   ============================================================= */
+
+/* === TYPEFACES =============================================== */
+
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/barlow-semi-condensed-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/barlow-semi-condensed-700.woff2") format("woff2");
+}
+
+/* === TOKENS ================================================== */
+
+.modern {
+  --page: #04090b;
+  --card: #0a1518;
+  --card-2: #0e1c20;           /* a raised surface: inputs, nested boxes */
+  --ink: #ecfdf8;
+  --body: #c3d4d0;
+  --muted: #8aa29d;
+  --brand: #34d399;            /* links and key numbers */
+  --brand-strong: #6ee7b7;
+  --brand-soft: rgb(52 211 153 / 0.1);
+  --spark: #2dd4bf;
+  --spark-soft: #99f6e4;
+  --night: #020607;
+  --grad: linear-gradient(var(--spark-soft), var(--spark-soft));
+  --grad-bright: linear-gradient(90deg, var(--spark), #22d3ee);
+
+  --text: var(--brand);
+  --accent: #4b6560;
+  --error: #fb7185;
+  --cyan: #67e8f9;
+  --yellow: #fcd34d;
+  --pink: #9fb3ae;
+  --amber: #fcd34d;
+  --teal: #5eead4;
+  --line: rgb(153 246 228 / 0.1);
+  --line-strong: rgb(153 246 228 / 0.22);
+
+  --surface-rgb: 10 21 24;
+  --green-rgb: 153 246 228;
+  --glow-rgb: 45 212 191;
+  --yellow-rgb: 252 211 77;
+  --cyan-rgb: 103 232 249;
+  --pink-rgb: 159 179 174;
+  --error-rgb: 251 113 133;
+  --amber-rgb: 252 211 77;
+  --teal-rgb: 94 234 212;
+
+  --shadow: inset 0 1px 0 rgb(255 255 255 / 0.03), 0 12px 32px rgb(0 0 0 / 0.45);
+  --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 18px 44px rgb(0 0 0 / 0.55);
+
+  --font-hud: "Barlow Semi Condensed", "Inter", system-ui, sans-serif;
+  --font-serif: var(--font-hud);
+
+  color-scheme: dark;
+  scrollbar-color: #1d3236 var(--page);
+}
+
+/* === BASE ==================================================== */
+
+/* a faint measuring grid and one pool of light at the top: the room the
+   site sits in. Fixed, so it never scrolls with the text. */
+.modern body {
+  background:
+    radial-gradient(1200px 600px at 70% -10%, rgb(45 212 191 / 0.1), transparent 60%),
+    linear-gradient(rgb(153 246 228 / 0.025) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgb(153 246 228 / 0.025) 1px, transparent 1px) 0 0 / 48px 48px,
+    var(--page);
+  background-attachment: fixed;
+  color: var(--body);
+}
+
+.modern ::selection {
+  background: rgb(45 212 191 / 0.35);
+  color: #fff;
+}
+
+.modern :focus-visible {
+  outline: 2px solid var(--spark);
+  outline-offset: 3px;
+}
+
+/* inputs sit a step above their card */
+.modern input:not([type="checkbox"]):not([type="radio"]),
+.modern select,
+.modern textarea {
+  border-color: var(--line-strong);
+  background: var(--card-2);
+  color: var(--ink);
+}
+
+.modern input::placeholder,
+.modern textarea::placeholder {
+  color: #6b827d;
+}
+
+/* === TYPE ==================================================== */
+
+/* page and section titles: condensed capitals, like labels on an instrument */
+.modern .section-title,
+.modern .home-section-title,
+.modern .creations-hero-title,
+.modern .review-title,
+.modern .vision-title {
+  font-family: var(--font-hud);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.modern .section-title {
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  line-height: 0.95;
+}
+
+.modern .home-section-title {
+  font-size: clamp(1.9rem, 4.4vw, 2.9rem);
+  line-height: 1;
+}
+
+/* card and story titles: the same face in sentence case, lighter */
+.modern .home-card-title,
+.modern .showcase-title,
+.modern .blog-item-title,
+.modern .creation-title,
+.modern .subsection-title,
+.modern .faq-q,
+.modern .course-card-title,
+.modern .game-title {
+  font-family: var(--font-hud);
+  font-weight: 500;
+  letter-spacing: 0.005em;
+}
+
+.modern .home-card-title,
+.modern .showcase-title {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+/* the bar under page titles: a thin beam, mint into cyan */
+.modern .section-title::after {
+  width: 72px;
+  height: 2px;
+  border-radius: 0;
+  background: var(--grad-bright);
+  box-shadow: 0 0 12px rgb(45 212 191 / 0.6);
+}
+
+/* small labels: monospace, in light */
+.modern .home-section-kicker,
+.modern .home-card-label,
+.modern .hero-kicker {
+  color: var(--spark);
+}
+
+/* === HEADER ================================================== */
+
+/* frosted dark glass that stays at the top */
+.modern .terminal-frame > header {
+  border-image: var(--grad-bright) 1 / 2px 0 0 / 0 100vmax;
+  background: rgb(4 9 11 / 0.72);
+  box-shadow: 0 1px 0 var(--line);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+.modern .headline a,
+.modern .headline a:visited {
+  color: var(--ink);
+  font-family: var(--font-hud);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.modern .nav a,
+.modern .nav a:visited {
+  color: var(--body);
+}
+
+.modern .nav a:hover {
+  background: rgb(153 246 228 / 0.08);
+  color: var(--ink);
+}
+
+.modern .nav a[aria-current="page"] {
+  background: rgb(45 212 191 / 0.12);
+  color: var(--spark-soft);
+}
+
+.modern .nav-drop {
+  border-color: var(--line-strong);
+  background: rgb(8 16 19 / 0.96);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.6);
+}
+
+.modern .theme-toggle {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--body);
+}
+
+.modern .theme-toggle:hover {
+  border-color: var(--spark);
+  background: rgb(45 212 191 / 0.08);
+  color: var(--ink);
+}
+
+.modern .members-bar {
+  border-color: var(--line);
+  background: rgb(10 21 24 / 0.7);
+}
+
+/* === BUTTONS ================================================= */
+
+/* the primary action: a solid bar of mint light with dark text. modern.css
+   paints this family with var(--grad) and white text (some with
+   !important), so the text colour is set here the same way. */
+.modern .btn--primary,
+.modern .btn--primary:visited,
+.modern .nav a.nav-cta,
+.modern .nav a.nav-cta:visited,
+.modern .hero-actions .btn--primary,
+.modern .hero-actions .btn--primary:visited,
+.modern .signin-btn,
+.modern .join-submit,
+.modern .hub-tab--submit,
+.modern .hub-tab--submit:visited,
+.modern button.hub-tab--submit,
+.modern .project-launch-btn,
+.modern .project-launch-btn:visited,
+.modern .video-play,
+.modern .ms-cta--signup {
+  border-color: transparent;
+  background: var(--spark-soft);
+  color: #03201a !important;
+  transition: background-color 0.18s ease-out, box-shadow 0.18s ease-out;
+}
+
+.modern .btn--primary:hover,
+.modern .nav a.nav-cta:hover,
+.modern .hero-actions .btn--primary:hover,
+.modern .signin-btn:hover,
+.modern .join-submit:hover,
+.modern .hub-tab--submit:hover,
+.modern .project-launch-btn:hover,
+.modern .video-play:hover,
+.modern .ms-cta--signup:hover {
+  background: #ccfbf1 !important;
+  box-shadow: 0 0 0 4px rgb(45 212 191 / 0.18);
+  color: #03201a !important;
+}
+
+/* the chosen tab or filter: lit, not inverted */
+.modern .hub-tab[aria-current="page"],
+.modern .filter-btn[aria-pressed="true"] {
+  border-color: rgb(45 212 191 / 0.5);
+  background: rgb(45 212 191 / 0.16);
+  color: var(--spark-soft);
+}
+
+.modern .btn:not(.btn--primary),
+.modern .btn:not(.btn--primary):visited,
+.modern .hub-tab:not(.hub-tab--submit):not([aria-current="page"]),
+.modern .filter-btn:not([aria-pressed="true"]) {
+  background: transparent;
+}
+
+.modern .btn,
+.modern .btn:visited {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.modern .btn:not(.btn--primary):hover {
+  border-color: var(--spark);
+  background: rgb(45 212 191 / 0.08);
+  color: var(--ink);
+}
+
+.modern button:hover {
+  background: rgb(153 246 228 / 0.08);
+}
+
+.modern .nav a.nav-account,
+.modern .nav a.nav-account:visited {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+/* === CARDS: GLASS WITH A POINTER LIGHT ========================
+
+   Cards are dark glass with a hairline edge. When the pointer is over one,
+   script.js (initSpotlight) sets --mx and --my on it and a soft pool of
+   light follows the pointer across the card. Touch screens and reduced
+   motion get the plain card. */
+
+.modern .home-card,
+.modern .showcase-card,
+.modern .tile,
+.modern .tool-card,
+.modern .dash-card,
+.modern .creation-card,
+.modern .evidence-card,
+.modern .glance-card,
+.modern .course-card,
+.modern .game-card,
+.modern .blog-item,
+.modern .hub-detail,
+.modern a.roster-card,
+.modern a.project-item,
+.modern .faq-item {
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(360px circle at var(--mx, -400px) var(--my, -400px), rgb(45 212 191 / 0.1), transparent 60%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 40%),
+    var(--card);
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+.modern .home-card:hover,
+.modern .showcase-card:hover,
+.modern .tile:hover,
+.modern .tool-card:hover,
+.modern .dash-card:hover,
+.modern .creation-card:hover,
+.modern .evidence-card:hover,
+.modern .glance-card:hover,
+.modern .course-card:hover,
+.modern .game-card:hover,
+.modern a.roster-card:hover,
+.modern a.project-item:hover {
+  border-color: rgb(45 212 191 / 0.4);
+  box-shadow: var(--shadow-lift);
+}
+
+/* boxes inside cards: a step lighter, never another card */
+.modern .home-finding,
+.modern .review-findings,
+.modern .review-answer {
+  border-color: rgb(45 212 191 / 0.22);
+  background: rgb(45 212 191 / 0.06);
+}
+
+/* === LIGHT-ON-DARK FIXES ======================================
+   modern.css writes some pale fills and dark text as literal colours;
+   here they become tints of the dark palette. */
+
+.modern .blog-cat,
+.modern .ms-date,
+.modern .vision-close,
+.modern .swap-row--head,
+.modern .hub-cite-text,
+.modern .path-bar {
+  background: rgb(153 246 228 / 0.07);
+  color: var(--body);
+}
+
+.modern .tag-medpeds,
+.modern .blog-item--versus .blog-cat,
+.modern .review-verdict {
+  background: rgb(103 232 249 / 0.12);
+  color: #a5f3fc;
+}
+
+.modern .tag-em,
+.modern .member-tag--path,
+.modern .mod-hidden-tag,
+.modern .members-bar a.members-bar-unread,
+.modern .members-bar a.members-bar-unread:visited,
+.modern .blog-item--versus .blog-verdict--ai_help_harmed,
+.modern .review-verdict--ai_help_no_benefit,
+.modern .archive-labels .blog-verdict {
+  background: rgb(252 211 77 / 0.12);
+  color: #fde68a;
+}
+
+.modern .status-rejected,
+.modern .spot-word.is-missed {
+  background: rgb(251 113 133 / 0.14);
+  color: #fecdd3;
+}
+
+.modern .spot-word.is-flagged,
+.modern .spot-word.is-extra {
+  background: rgb(252 211 77 / 0.18);
+  color: #fef3c7;
+}
+
+.modern .dash-card--alert,
+.modern .dash-card--alert:visited,
+.modern .onboard,
+.modern .meeting-confirmed,
+.modern .section .blog-why {
+  border-color: rgb(252 211 77 / 0.25);
+  background: rgb(252 211 77 / 0.06);
+  color: var(--body);
+}
+
+.modern .dash-card--alert:hover .dash-icon {
+  background: rgb(252 211 77 / 0.25);
+}
+
+.modern .mod-delete:hover {
+  background: rgb(251 113 133 / 0.12);
+}
+
+.modern .blog-cat,
+.modern .project-desc,
+.modern .blog-intro,
+.modern .toolbox-card .project-desc {
+  color: var(--muted);
+}
+
+.modern .review-summary,
+.modern .review-list li,
+.modern .glance-line,
+.modern .review-citation,
+.modern .home-card-text,
+.modern .showcase-text {
+  color: var(--body);
+}
+
+.modern .loading-bar {
+  background: linear-gradient(90deg, rgb(153 246 228 / 0.04) 0, rgb(153 246 228 / 0.12) 50%, rgb(153 246 228 / 0.04) 100%);
+  background-size: 200% 100%;
+}
+
+/* === HERO: THE HEART ========================================
+
+   The hero holds still while the page scrolls past it (the .hero-scroll
+   wrapper is taller than the screen; the hero is sticky inside it). In
+   that time the heart, drawn by script.js (initHeart), turns into the
+   Collective's [+]. Reduced motion: no pinning, one still heart. */
+
+.modern .hero-scroll {
+  position: relative;
+  height: 185vh;
+  margin: -36px calc(50% - 50vw) 0;
+}
+
+/* --head and --pin-top come from script.js (initHeart): the header's height,
+   and where the hero pins (under the header, or at the top on phones,
+   where the header scrolls away) */
+.modern .hero {
+  position: sticky;
+  top: var(--pin-top, 0px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  height: calc(100vh - var(--head, 0px));
+  height: calc(100svh - var(--head, 0px));
+  margin: 0;
+  padding: 24px max(24px, calc(50vw - 560px)) 48px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(52vw 52vw at 72% 50%, rgb(45 212 191 / 0.1), transparent 62%),
+    transparent;
+  box-shadow: none;
+  text-align: left;
+}
+
+.modern .hero-net {
+  display: none;
+}
+
+.modern .hero-heart {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.modern .hero > :not(canvas) {
+  position: relative;
+  z-index: 1;
+  max-width: min(560px, 48%);
+}
+
+.modern .hero-kicker {
+  margin-bottom: 18px;
+  letter-spacing: 0.18em;
+}
+
+.modern .hero-title {
+  font-family: var(--font-hud);
+  font-size: clamp(3.6rem, 8.4vw, 7.4rem);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* "together": the one human word, in the serif's italic */
+.modern .hero-em {
+  display: inline-block;
+  padding-right: 0.1em;
+  color: var(--spark-soft);
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  text-shadow: 0 0 40px rgb(45 212 191 / 0.35);
+}
+
+.modern .hero-text {
+  margin: 22px auto 0 0;
+  color: var(--body);
+  font-family: var(--font-read);
+  font-size: 1.15rem;
+  text-align: left;
+}
+
+.modern .hero-text strong {
+  color: var(--ink);
+  font-family: var(--font-read);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.modern .hero-actions {
+  justify-content: flex-start;
+}
+
+/* the cue to scroll: fades as the heart turns into the [+] */
+.modern .hero::after {
+  content: "Scroll";
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  z-index: 1;
+  padding-bottom: 26px;
+  background: linear-gradient(var(--spark), var(--spark)) center bottom / 1px 20px no-repeat;
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: calc(1 - var(--p, 0) * 4);
+  translate: -50% 0;
+}
+
+/* where the hero sits on a phone: the heart above, the words below */
+@media (max-width: 720px) {
+  .modern .hero-scroll {
+    height: 160vh;
+    margin-top: -20px;
+  }
+
+  .modern .hero {
+    justify-content: flex-end;
+    padding: 0 20px 64px;
+    background: radial-gradient(90vw 90vw at 50% 30%, rgb(45 212 191 / 0.12), transparent 62%);
+  }
+
+  .modern .hero > :not(canvas) {
+    max-width: 100%;
+  }
+
+  .modern .hero-title {
+    font-size: clamp(3.2rem, 15vw, 4.4rem);
+  }
+
+  .modern .hero-text strong {
+    font-size: 1.1rem;
+  }
+
+  .modern .hero::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modern .hero-scroll {
+    height: auto;
+  }
+
+  .modern .hero {
+    position: relative;
+  }
+
+  .modern .hero::after {
+    display: none;
+  }
+}
+
+/* === HOME SECTIONS =========================================== */
+
+.modern .home-section {
+  position: relative;
+}
+
+.modern .home-join {
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(600px circle at 50% 0%, rgb(45 212 191 / 0.14), transparent 70%),
+    var(--card);
+  box-shadow: var(--shadow);
+}
+
+.modern .home-join .home-section-title {
+  color: var(--ink);
+}
+
+/* numbers count up once when they come into view (initCountUp) */
+.modern [data-count] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* === FOOTER ================================================== */
+
+.modern .footer {
+  border-top: 1px solid var(--line);
+  background: transparent;
+  box-shadow: 0 0 0 100vmax var(--night);
+  clip-path: inset(0 -100vmax);
+}
+
+/* the review card's readout: the edition's own numbers (script.js) */
+.modern .home-readout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 18px 0 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--line);
+}
+
+.modern .home-readout-item {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--card);
+}
+
+.modern .home-readout-value {
+  margin: 0;
+  color: var(--spark-soft);
+  font-family: var(--font-hud);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.modern .home-readout-label {
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* === LIGHT-ON-DARK FIXES (more) =============================== */
+
+.modern .role-pending,
+.modern .status-pending,
+.modern .request-claimed,
+.modern .blog-item--versus .blog-verdict--ai_ahead,
+.modern .blog-item--versus .blog-verdict--humans_ahead,
+.modern .blog-item--versus .blog-verdict--ai_help_improved,
+.modern .review-verdict--mixed,
+.modern .review-verdict--ai_help_harmed {
+  background: rgb(252 211 77 / 0.12);
+  color: #fde68a;
+}
+
+.modern .role-rejected {
+  background: rgb(251 113 133 / 0.14);
+  color: #fecdd3;
+}
+
+.modern .verdict-chart {
+  border-color: var(--line);
+  background: rgb(153 246 228 / 0.03);
+}
+
+.modern .exercise {
+  background:
+    radial-gradient(360px 160px at 100% 0, rgb(45 212 191 / 0.12), transparent 70%),
+    var(--card-2);
+  box-shadow: inset 0 0 0 1px rgb(45 212 191 / 0.2);
+}
+
+.modern .mod-delete {
+  background: transparent;
+}
+
+.modern .hub-tab:not(.hub-tab--submit):hover,
+.modern .filter-btn:hover,
+.modern .project-doc-link:hover,
+.modern .ms-cta:hover {
+  border-color: var(--spark);
+  background: rgb(45 212 191 / 0.08);
+  color: var(--ink);
+}
