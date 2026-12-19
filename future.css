@@ -725,7 +725,7 @@
 
   .modern .hero {
     justify-content: flex-end;
-    padding: 0 16px 40px;
+    padding: 0 16px 24px;
     background: radial-gradient(90vw 90vw at 50% 30%, rgb(45 212 191 / 0.12), transparent 62%);
   }
 

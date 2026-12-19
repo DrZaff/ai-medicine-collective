@@ -940,7 +940,7 @@ function initHeart() {
     if (model && (!points.length || wasNarrow !== narrow)) build();
     // the scan field behind the heart (future.css) centres on it
     hero.style.setProperty("--scan-x", `${Math.round(narrow ? width * 0.5 : width * 0.68)}px`);
-    hero.style.setProperty("--scan-y", `${Math.round(narrow ? room * 0.56 : height * 0.53)}px`);
+    hero.style.setProperty("--scan-y", `${Math.round(narrow ? room * 0.54 : height * 0.53)}px`);
   }
 
   // One cardiac cycle, about 64 beats a minute: the atria squeeze a little
@@ -1024,9 +1024,9 @@ function initHeart() {
     // on a phone the heart (and the [+] after it) fills the space above the
     // words (it may reach a little into them; they sit above it)
     // (a little below the middle, with clear dark space above it)
-    const scale = narrow ? Math.min(width * 0.36, room / 2.75) : Math.min(width * 0.22, height * 0.32);
+    const scale = narrow ? Math.min(width * 0.4, room / 2.45) : Math.min(width * 0.22, height * 0.32);
     const centreX = narrow ? width * 0.5 : width * 0.68;
-    const centreY = (narrow ? room * 0.56 : height * 0.53) + drift;
+    const centreY = (narrow ? room * 0.54 : height * 0.53) + drift;
     const dotSize = narrow ? 1.7 : 2.2;
     const logoSize = narrow ? 0.58 : 0.64;
 
