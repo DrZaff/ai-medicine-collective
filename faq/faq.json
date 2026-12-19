@@ -1,6 +1,6 @@
 {
   "_about": "Frequently asked questions about AI in medicine, shown on faq.html (faq.js) and built into the page as static HTML and FAQPage data at deploy time (scripts/seo/build_seo.py). Answers are plain text; [1] marks cite the item's sources in order. The FAQ agent (scripts/blog_agent/faq_agent.py) proposes one new item every other day and the monthly audit (faq_audit.py) proposes refreshes, both by pull request: merging publishes. Every number in an answer must appear in a cited source.",
-  "updated": "2026-11-25",
+  "updated": "2026-12-19",
   "categories": [
     {
       "id": "general",
@@ -1173,6 +1173,41 @@
       ],
       "added": "2026-11-25",
       "updated": "2026-11-25"
+    },
+    {
+      "id": "do-ai-scribes-make-errors-in-clinical-notes",
+      "category": "general",
+      "question": "Do AI scribes make errors in clinical notes?",
+      "answer": "Yes. AI scribes can make errors in the notes they draft, including inaccuracies and invented content (hallucinations), so the clinician has to check every note before signing it. Researchers have built a validated instrument to measure the accuracy and safety of AI-enabled scribes [1]. Others have built a framework to assess clinical safety and hallucination rates when large language models summarise medical text [2]. One blinded study compared AI notes with physician-written reference notes from 97 outpatient encounters across five specialties. It rated the AI notes as comparable in quality, but the physician notes scored slightly higher overall (4.25/5 vs. 4.20/5) and on accuracy. The AI notes were more thorough but less succinct, and reviewers found hallucinations in 31% of AI notes versus 20% of physician notes [3]. That study tested a single product on encounters from October 2024, so error rates for other tools and newer versions are not well known. Read each draft against your memory of the visit, paying special attention to medications, laterality, negations and plans.",
+      "sources": [
+        {
+          "title": "Accuracy and Safety of AI-Enabled Scribe Technology: Instrument Validation Study",
+          "url": "https://www.jmir.org/2025/1/e64993",
+          "source": "Journal of Medical Internet Research",
+          "published": "2025"
+        },
+        {
+          "title": "A framework to assess clinical safety and hallucination rates of LLMs for medical text summarisation",
+          "url": "https://www.nature.com/articles/s41746-025-01670-7.pdf",
+          "source": "npj Digital Medicine",
+          "published": "2025-05"
+        },
+        {
+          "title": "Assessing the quality of AI-generated clinical notes: validated evaluation of a large language model ambient scribe",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/41199808/",
+          "source": "Frontiers in Artificial Intelligence",
+          "published": "2025"
+        }
+      ],
+      "keywords": [
+        "AI scribe errors",
+        "ambient documentation hallucinations",
+        "AI note accuracy",
+        "AI scribe omissions",
+        "ambient AI clinical note safety"
+      ],
+      "added": "2026-12-19",
+      "updated": "2026-12-19"
     }
   ]
 }
