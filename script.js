@@ -30,7 +30,14 @@ function setSiteTheme(theme) {
     // not remembered; the page still switches
   }
   document.querySelectorAll(".theme-toggle").forEach((btn) => {
-    btn.textContent = theme === "terminal" ? "[ LIGHT MODE ]" : "Dark mode";
+    // a moon for the light design's round phone button; the words stay for
+    // screen readers (modern.css hides them visually on phones only)
+    const label = document.createElement("span");
+    label.className = "theme-toggle-label";
+    label.textContent = theme === "terminal" ? "[ LIGHT MODE ]" : "Dark mode";
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+      'stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+    btn.append(label);
     btn.setAttribute("aria-pressed", String(theme === "terminal"));
   });
 }
@@ -670,26 +677,6 @@ function initHome() {
 
 document.addEventListener("DOMContentLoaded", initHome);
 
-// Elements marked data-reveal rise into view as the page is scrolled
-// (light design only: the styling lives in modern.css). Without this
-// script, or for people who ask for reduced motion, they are simply visible.
-function initReveal() {
-  const marked = document.querySelectorAll("[data-reveal]");
-  if (!marked.length || !("IntersectionObserver" in window)) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  document.body.classList.add("reveal-ready");
-  const watcher = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add("is-in");
-      watcher.unobserve(entry.target);
-    }
-  }, { rootMargin: "0px 0px -8% 0px" });
-  marked.forEach((item) => watcher.observe(item));
-}
-
-document.addEventListener("DOMContentLoaded", initReveal);
-
 // The home hero's backdrop: points drifting slowly, joined by faint lines
 // when they come close, and drawn towards the pointer. The colour comes from
 // the canvas's CSS colour, so each theme sets its own. It only runs while
@@ -731,7 +718,13 @@ function initHeroNet() {
     }));
   }
 
+  let onScreen = true;
+
   function draw() {
+    if (!canvas.offsetWidth) {
+      running = false;
+      return;
+    }
     if (frame++ % 60 === 0) readColour();
     context.clearRect(0, 0, width, height);
     const reach = 130;
@@ -807,12 +800,13 @@ function initHeroNet() {
   new MutationObserver(() => {
     readColour();
     if (still) draw();
+    else if (onScreen) start();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   if (still) return;
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
-      const visible = entries.some((entry) => entry.isIntersecting);
-      if (visible) start();
+      onScreen = entries.some((entry) => entry.isIntersecting);
+      if (onScreen) start();
       else running = false;
     }).observe(hero);
   } else {
@@ -821,6 +815,494 @@ function initHeroNet() {
 }
 
 document.addEventListener("DOMContentLoaded", initHeroNet);
+
+// The new look's hero (future.css): a cloud of points in the shape of a heart,
+// with its great vessels, that beats, turns towards the pointer and, while the
+// pinned hero is scrolled past, re-forms as the Collective's [+]. Drawn only
+// in that look and only while the hero is on screen; one still frame for
+// people who ask for less motion.
+function initHeart() {
+  const canvas = document.querySelector(".hero-heart");
+  if (!canvas || !canvas.getContext) return;
+  const hero = canvas.closest(".hero");
+  const pin = canvas.closest(".hero-scroll") || hero;
+  const context = canvas.getContext("2d");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rand = (low, high) => low + Math.random() * (high - low);
+  let width = 0;
+  let height = 0;
+  let narrow = false;
+  let points = [];
+  let running = false;
+  let onScreen = true;
+  let progress = 0;
+  const turn = { x: 0, y: 0, tx: 0, ty: 0 };
+
+  // An anatomical heart, seen from the front: x is the patient's left (the
+  // viewer's right), y is up, z comes towards the viewer. Each chamber and
+  // vessel is a simple shape; blended together they make one surface.
+  const norm = ([x, y, z]) => {
+    const length = Math.hypot(x, y, z) || 1;
+    return [x / length, y / length, z / length];
+  };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+  // an egg shape with its long axis along `axis`
+  function egg(centre, axis, radii) {
+    const u = norm(axis);
+    const v = norm(Math.abs(u[2]) > 0.9 ? cross(u, [1, 0, 0]) : cross(u, [0, 0, 1]));
+    const w = cross(u, v);
+    const [r0, r1, r2] = radii;
+    const shape = (x, y, z) => {
+      const dx = x - centre[0];
+      const dy = y - centre[1];
+      const dz = z - centre[2];
+      const a = (dx * u[0] + dy * u[1] + dz * u[2]) / r0;
+      const b = (dx * v[0] + dy * v[1] + dz * v[2]) / r1;
+      const c = (dx * w[0] + dy * w[1] + dz * w[2]) / r2;
+      const k0 = Math.sqrt(a * a + b * b + c * c);
+      const k1 = Math.sqrt((a / r0) ** 2 + (b / r1) ** 2 + (c / r2) ** 2);
+      return k1 ? (k0 * (k0 - 1)) / k1 : -r0;
+    };
+    const reach = Math.max(r0, r1, r2);
+    shape.low = centre[1] - reach;
+    shape.high = centre[1] + reach;
+    return shape;
+  }
+  // a tube from a to b whose radius goes from ra to rb
+  function tube(a, b, ra, rb = ra) {
+    const ba = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const bb = dot(ba, ba);
+    const shape = (x, y, z) => {
+      const px = x - a[0];
+      const py = y - a[1];
+      const pz = z - a[2];
+      const h = Math.max(0, Math.min(1, (px * ba[0] + py * ba[1] + pz * ba[2]) / bb));
+      const qx = px - ba[0] * h;
+      const qy = py - ba[1] * h;
+      const qz = pz - ba[2] * h;
+      return Math.sqrt(qx * qx + qy * qy + qz * qz) - (ra + (rb - ra) * h);
+    };
+    shape.low = Math.min(a[1], b[1]) - Math.max(ra, rb);
+    shape.high = Math.max(a[1], b[1]) + Math.max(ra, rb);
+    return shape;
+  }
+  // a tube along a list of points
+  const path = (list, radius) => list.slice(1).map((point, index) => tube(list[index], point, radius));
+
+  // the aortic arch rises from the heart, turns back over the pulmonary
+  // arteries and falls behind on the patient's left
+  const arch = (t) => [0.08 - 0.3 * Math.cos(t), 0.72 + 0.24 * Math.sin(t), 0.02 - 0.7 * (t / Math.PI)];
+  const archTop = (share, lean) => {
+    const [x, y, z] = arch(share * Math.PI);
+    return tube([x, y, z], [x + lean * 1.4, y + 0.3, z + 0.02], 0.07, 0.06);
+  };
+  const LEFT_VENTRICLE = egg([0.2, -0.3, -0.05], [0.42, -0.85, 0.12], [0.74, 0.47, 0.46]);
+  const RIGHT_VENTRICLE = egg([-0.14, -0.2, 0.2], [0.55, -0.78, 0.12], [0.64, 0.44, 0.3]);
+  const SHAPES = [
+    LEFT_VENTRICLE,
+    RIGHT_VENTRICLE,
+    egg([-0.6, 0.12, 0.0], [0, 1, 0], [0.36, 0.32, 0.31]), // right atrium
+    egg([-0.42, 0.4, 0.2], [0.4, 0.4, 0.7], [0.17, 0.12, 0.1]), // right auricle
+    egg([0.14, 0.3, -0.4], [1, 0, 0], [0.42, 0.25, 0.25]), // left atrium
+    egg([0.52, 0.28, 0.1], [1, -0.35, 0.6], [0.19, 0.1, 0.08]), // left auricle
+    tube([-0.1, 0.15, 0.05], arch(0), 0.15), // ascending aorta
+    ...path([0, 0.2, 0.4, 0.6, 0.8, 1].map((share) => arch(share * Math.PI)), 0.145), // arch
+    tube(arch(Math.PI), [0.36, -0.35, -0.74], 0.13), // descending aorta
+    archTop(0.3, -0.08), archTop(0.5, 0), archTop(0.7, 0.05), // the arch's three branches
+    tube([-0.56, 0.2, -0.06], [-0.53, 1.02, -0.06], 0.12), // superior vena cava
+    tube([-0.62, -0.1, -0.12], [-0.64, -0.5, -0.16], 0.12), // inferior vena cava
+    tube([0.04, 0.12, 0.38], [0.18, 0.52, 0.12], 0.14, 0.13), // pulmonary trunk
+    tube([0.18, 0.52, 0.12], [0.66, 0.5, -0.16], 0.1, 0.09), // left pulmonary artery
+    ...path([[0.18, 0.52, 0.12], [-0.08, 0.54, -0.22], [-0.42, 0.5, -0.3]], 0.095), // right pulmonary artery
+    tube([0.5, 0.38, -0.46], [0.8, 0.42, -0.5], 0.06), // pulmonary veins
+    tube([0.5, 0.2, -0.46], [0.78, 0.16, -0.5], 0.06),
+    tube([-0.18, 0.36, -0.48], [-0.4, 0.4, -0.56], 0.06),
+  ];
+  // the shapes melt together where they meet
+  // (near the surface, a shape more than the blend's width away changes
+  // nothing, so each slice only asks the shapes that reach its height)
+  const BLEND = 0.09;
+  const near = (y) => SHAPES.filter((shape) => shape.low - 0.15 < y && shape.high + 0.15 > y);
+  function field(x, y, z, shapes = SHAPES) {
+    let d = 9;
+    for (const shape of shapes) {
+      const e = shape(x, y, z);
+      const h = Math.max(0, Math.min(1, 0.5 + (0.5 * (e - d)) / BLEND));
+      d = e + (d - e) * h - BLEND * h * (1 - h);
+    }
+    return d;
+  }
+  function normalAt([x, y, z]) {
+    const e = 0.004;
+    const shapes = near(y);
+    return norm([
+      field(x + e, y, z, shapes) - field(x - e, y, z, shapes),
+      field(x, y + e, z, shapes) - field(x, y - e, z, shapes),
+      field(x, y, z + e, shapes) - field(x, y, z - e, shapes),
+    ]);
+  }
+
+  // The surface is drawn as a stack of slices, like a scan: in each level,
+  // the outline of the heart (marching squares), with points set evenly along it
+  function slicePoints(levels, budget) {
+    const cells = 54;
+    const low = -1.15;
+    const step = 2.3 / cells;
+    const segments = [];
+    let total = 0;
+    for (let level = 0; level < levels; level++) {
+      const y = -1.08 + (2.36 * (level + 0.5)) / levels;
+      const shapes = near(y);
+      const grid = [];
+      for (let i = 0; i <= cells; i++) {
+        grid.push([]);
+        for (let k = 0; k <= cells; k++) grid[i].push(field(low + i * step, y, low + k * step, shapes));
+      }
+      const cut = (i1, k1, i2, k2) => {
+        const a = grid[i1][k1];
+        const t = a / (a - grid[i2][k2]);
+        return [low + (i1 + (i2 - i1) * t) * step, low + (k1 + (k2 - k1) * t) * step];
+      };
+      for (let i = 0; i < cells; i++) {
+        for (let k = 0; k < cells; k++) {
+          const crossings = [];
+          if (grid[i][k] < 0 !== grid[i + 1][k] < 0) crossings.push(cut(i, k, i + 1, k));
+          if (grid[i + 1][k] < 0 !== grid[i + 1][k + 1] < 0) crossings.push(cut(i + 1, k, i + 1, k + 1));
+          if (grid[i][k + 1] < 0 !== grid[i + 1][k + 1] < 0) crossings.push(cut(i, k + 1, i + 1, k + 1));
+          if (grid[i][k] < 0 !== grid[i][k + 1] < 0) crossings.push(cut(i, k, i, k + 1));
+          for (let c = 0; c + 1 < crossings.length; c += 2) {
+            const [a, b] = [crossings[c], crossings[c + 1]];
+            const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            segments.push([a, b, length, y, level]);
+            total += length;
+          }
+        }
+      }
+    }
+    const spacing = total / budget;
+    const found = [];
+    let along = Math.random() * spacing;
+    for (const [a, b, length, y, level] of segments) {
+      for (; along < length; along += spacing) {
+        const t = along / length;
+        const home = [a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t];
+        found.push({ home, normal: normalAt(home), level, vessel: 0 });
+      }
+      along -= length;
+    }
+    return found;
+  }
+
+  // the coronary arteries, traced on the front of the heart: a line of
+  // light found by looking along -z until it meets the surface
+  function onFront(x, y) {
+    let z = 1.4;
+    const shapes = near(y);
+    for (let step = 0; step < 80 && z > -1; step++) {
+      const d = field(x, y, z, shapes);
+      if (d < 0.002) break;
+      z -= Math.max(d, 0.01);
+    }
+    return [x, y, z + 0.012];
+  }
+  // the anterior descending artery runs down the groove where the two
+  // ventricles meet
+  function groove(y) {
+    let low = -0.6;
+    let high = 0.8;
+    for (let step = 0; step < 24; step++) {
+      const x = (low + high) / 2;
+      const [, , z] = onFront(x, y);
+      if (LEFT_VENTRICLE(x, y, z) < RIGHT_VENTRICLE(x, y, z)) high = x;
+      else low = x;
+    }
+    return (low + high) / 2;
+  }
+  function coronaryPoints(count) {
+    const found = [];
+    for (let index = 0; index < count; index++) {
+      const y = 0.1 - Math.random() * 1.02;
+      const x = groove(y);
+      const home = onFront(x, y);
+      found.push({ home, normal: normalAt(home), level: -1, vessel: 1 });
+    }
+    return found;
+  }
+
+  // The [+] logo, as strokes of light
+  const STROKES = [
+    [-0.98, -0.72, -0.98, 0.72], [-0.98, -0.72, -0.68, -0.72], [-0.98, 0.72, -0.68, 0.72],
+    [0.98, -0.72, 0.98, 0.72], [0.98, -0.72, 0.68, -0.72], [0.98, 0.72, 0.68, 0.72],
+    [-0.42, 0, 0.42, 0], [0, -0.42, 0, 0.42],
+  ];
+  const strokeLengths = STROKES.map(([x1, y1, x2, y2]) => Math.hypot(x2 - x1, y2 - y1));
+  const totalLength = strokeLengths.reduce((sum, length) => sum + length, 0);
+  function logoPoint() {
+    let pick = Math.random() * totalLength;
+    let index = 0;
+    while (pick > strokeLengths[index]) pick -= strokeLengths[index++];
+    const [x1, y1, x2, y2] = STROKES[index];
+    const t = Math.random();
+    return [x1 + (x2 - x1) * t + rand(-0.028, 0.028), y1 + (y2 - y1) * t + rand(-0.028, 0.028), rand(-0.03, 0.03)];
+  }
+
+  function build() {
+    const count = narrow ? 2000 : 2800;
+    const shell = slicePoints(narrow ? 22 : 27, Math.round(count * 0.95));
+    points = shell.concat(coronaryPoints(count - shell.length));
+    // each point flies to the part of the logo in the same direction from
+    // the centre, so the heart unfolds into the [+] rather than scattering
+    const turnOf = ([x, y]) => Math.atan2(y - 0.05, x);
+    const logo = points.map(logoPoint).sort((a, b) => turnOf(a) - turnOf(b));
+    points.sort((a, b) => turnOf(a.home) - turnOf(b.home));
+    points.forEach((point, index) => {
+      point.logo = logo[index];
+      point.delay = ((1.15 - point.home[1]) / 2.3) * 0.35 + Math.random() * 0.08;
+    });
+  }
+
+  function size() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const wasNarrow = narrow;
+    width = hero.clientWidth;
+    height = hero.clientHeight;
+    narrow = width <= 720;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (!points.length || wasNarrow !== narrow) build();
+  }
+
+  // lub-dub, about 64 beats a minute
+  function beat(seconds) {
+    const phase = (seconds % 0.94) / 0.94;
+    const pulse = (centre) => Math.exp(-(((phase - centre) / 0.045) ** 2));
+    return pulse(0.06) + 0.6 * pulse(0.24);
+  }
+
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const clamp = (value) => Math.max(0, Math.min(1, value));
+
+  // Colours, made once: the heart is red (deep crimson in shadow, warm
+  // pink-white where the light falls), the scanning slice brightens it, and
+  // as it becomes the [+] it turns to the logo's mint
+  const SHADES = 10;
+  const LIT_STEPS = 3;
+  const HUES = 5;
+  const mix = (a, b, t) => a.map((value, index) => Math.round(value + (b[index] - value) * t));
+  const STYLES = [];
+  for (let s = 0; s < SHADES; s++) {
+    for (let l = 0; l < LIT_STEPS; l++) {
+      for (let h = 0; h < HUES; h++) {
+        const shade = s / (SHADES - 1);
+        const lit = l / (LIT_STEPS - 1);
+        const white = Math.min(1, shade * shade * 0.75 + lit * 0.45);
+        const alpha = Math.min(1, 0.1 + 0.95 * shade + 0.4 * lit);
+        const red = white < 0.4 ? mix([196, 30, 52], [255, 66, 82], white / 0.4) : mix([255, 66, 82], [255, 214, 216], (white - 0.4) / 0.6);
+        const mint = mix([45, 190, 200], [225, 255, 245], white);
+        STYLES.push(`rgb(${mix(red, mint, h / (HUES - 1)).join(" ")} / ${alpha.toFixed(2)})`);
+      }
+    }
+  }
+  const buckets = STYLES.map(() => []);
+  const LIGHT = norm([-0.45, 0.6, 0.66]);
+
+  function draw(now) {
+    if (!document.documentElement.classList.contains("modern") || !canvas.offsetWidth) {
+      running = false;
+      return;
+    }
+    const seconds = still ? 0 : now / 1000;
+    const morph = clamp((progress - 0.1) / 0.7);
+    turn.x += (turn.tx - turn.x) * 0.06;
+    turn.y += (turn.ty - turn.y) * 0.06;
+    const face = 1 - ease(morph);
+    const yaw = (still ? -0.6 : 0.28 * Math.sin(seconds * 0.3) - 0.6 + turn.x * 0.5) * face;
+    const pitch = (0.42 + (still ? 0 : turn.y * 0.25)) * face;
+    const pulse = still ? 0 : beat(seconds) * face;
+    const scan = 1.15 - ((seconds * 0.32) % 1) * 2.6;
+    const cosY = Math.cos(yaw);
+    const sinY = Math.sin(yaw);
+    const cosX = Math.cos(pitch);
+    const sinX = Math.sin(pitch);
+    const scale = narrow ? Math.min(width * 0.34, height * 0.14) : Math.min(width * 0.19, height * 0.31);
+    const centreX = narrow ? width * 0.5 : width * 0.7;
+    const centreY = narrow ? height * 0.29 : height * 0.5;
+    const dotSize = narrow ? 1.5 : 1.8;
+
+    context.clearRect(0, 0, width, height);
+    context.globalCompositeOperation = "lighter";
+    for (const bucket of buckets) bucket.length = 0;
+    for (const point of points) {
+      const t = ease(clamp((morph - point.delay) / 0.6));
+      const h = point.home;
+      const l = point.logo;
+      // the ventricles squeeze on each beat; the vessels above barely move
+      const squeeze = 1 - 0.05 * pulse * clamp((0.35 - h[1]) / 0.8);
+      const hx = h[0] * squeeze;
+      const hz = h[2] * squeeze;
+      const x = hx + (l[0] - hx) * t;
+      const y = h[1] - 0.1 + (l[1] - h[1] + 0.1) * t;
+      const z = hz + (l[2] - hz) * t;
+      // turn about the vertical axis, then tip towards the pointer
+      const rx = x * cosY + z * sinY;
+      const rz = -x * sinY + z * cosY;
+      const ry = y * cosX - rz * sinX;
+      const depth = y * sinX + rz * cosX;
+      const n = point.normal;
+      const nx = n[0] * cosY + n[2] * sinY;
+      const nz0 = -n[0] * sinY + n[2] * cosY;
+      const ny = n[1] * cosX - nz0 * sinX;
+      const nz = n[1] * sinX + nz0 * cosX;
+      // light: what faces the viewer is lit by a lamp above and to the
+      // left, the outline glows, and what faces away is faint
+      let shade;
+      if (nz >= 0) {
+        const diffuse = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+        shade = 0.34 + 0.5 * diffuse + 0.55 * (1 - nz) ** 3;
+      } else {
+        shade = 0.09 * (1 + nz);
+      }
+      if (point.vessel) shade = nz > 0.1 ? Math.max(shade, 0.85) : shade;
+      shade += (0.75 - shade) * t;
+      const perspective = 3.4 / (3.4 - depth);
+      const sx = centreX + rx * scale * perspective;
+      const sy = centreY - ry * scale * perspective;
+      const lit = still ? 0 : Math.max(0, 1 - Math.abs(h[1] - scan) / 0.07) * face;
+      const dot = dotSize * perspective;
+      // points are drawn in batches of one colour each (building a colour
+      // for every point on every frame was most of the cost)
+      buckets[(Math.round(clamp(shade) * (SHADES - 1)) * LIT_STEPS + Math.round(lit * (LIT_STEPS - 1))) * HUES + Math.round(t * (HUES - 1))].push(sx - dot / 2, sy - dot / 2, dot);
+    }
+    buckets.forEach((bucket, index) => {
+      if (!bucket.length) return;
+      context.fillStyle = STYLES[index];
+      for (let i = 0; i < bucket.length; i += 3) context.fillRect(bucket[i], bucket[i + 1], bucket[i + 2], bucket[i + 2]);
+    });
+    context.globalCompositeOperation = "source-over";
+    if (running) requestAnimationFrame(draw);
+  }
+
+  function start() {
+    if (running || still || !onScreen) return;
+    running = true;
+    requestAnimationFrame(draw);
+  }
+
+  // The hero fills the screen below the header, and pins under it where the
+  // header stays put (above phone size); future.css reads these two values
+  function fitHeader() {
+    const header = document.querySelector(".terminal-frame > header");
+    const tall = header ? header.offsetHeight : 0;
+    const stays = header && getComputedStyle(header).position === "sticky";
+    pin.style.setProperty("--head", `${tall}px`);
+    pin.style.setProperty("--pin-top", stays ? `${tall}px` : "0px");
+  }
+
+  function readProgress() {
+    const box = pin.getBoundingClientRect();
+    const travel = pin.offsetHeight - window.innerHeight;
+    progress = travel > 0 ? clamp(-box.top / travel) : 0;
+    hero.style.setProperty("--p", progress.toFixed(3));
+  }
+
+  fitHeader();
+  size();
+  readProgress();
+  draw(0);
+  window.addEventListener("resize", () => {
+    fitHeader();
+    size();
+    if (still) draw(0);
+  });
+  if (!still) {
+    window.addEventListener("scroll", readProgress, { passive: true });
+    hero.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse") return;
+      turn.tx = (event.clientX / window.innerWidth) * 2 - 1;
+      turn.ty = (event.clientY / window.innerHeight) * 2 - 1;
+    });
+    hero.addEventListener("pointerleave", () => {
+      turn.tx = 0;
+      turn.ty = 0;
+    });
+  }
+  // the theme button: start when the new look comes back
+  new MutationObserver(() => {
+    if (still) draw(0);
+    else start();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  if (still) return;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      onScreen = entries.some((entry) => entry.isIntersecting);
+      if (onScreen) start();
+      else running = false;
+    }).observe(hero);
+  } else {
+    start();
+  }
+}
+
+// (built just after the page first paints, so the words never wait for it)
+document.addEventListener("DOMContentLoaded", () => {
+  if ("requestIdleCallback" in window) requestIdleCallback(initHeart, { timeout: 300 });
+  else setTimeout(initHeart, 0);
+});
+
+// The new look's cards: a soft pool of light follows the mouse across a card
+// (future.css reads --mx and --my). Mouse only, and not for reduced motion.
+function initSpotlight() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches) return;
+  const CARDS = ".home-card, .showcase-card, .tile, .tool-card, .dash-card, .creation-card, .evidence-card, " +
+    ".glance-card, .course-card, .game-card, .blog-item, .hub-detail, a.roster-card, a.project-item, .faq-item";
+  let lit = null;
+  document.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || !document.documentElement.classList.contains("modern")) return;
+    const card = event.target.closest ? event.target.closest(CARDS) : null;
+    if (lit && lit !== card) {
+      lit.style.removeProperty("--mx");
+      lit.style.removeProperty("--my");
+    }
+    lit = card;
+    if (!card) return;
+    const box = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${Math.round(event.clientX - box.left)}px`);
+    card.style.setProperty("--my", `${Math.round(event.clientY - box.top)}px`);
+  }, { passive: true });
+}
+
+document.addEventListener("DOMContentLoaded", initSpotlight);
+
+// Numbers marked data-count (filled from real data, never typed in) count up
+// once when they come into view. Without the script, or for reduced motion,
+// they simply show their value.
+function initCountUp(root) {
+  const marked = (root || document).querySelectorAll("[data-count]");
+  if (!marked.length) return;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still || !("IntersectionObserver" in window)) return;
+  const watcher = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      watcher.unobserve(entry.target);
+      const node = entry.target;
+      const target = Number(node.dataset.count);
+      if (!Number.isFinite(target)) continue;
+      const begin = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - begin) / 900);
+        node.textContent = String(Math.round(target * (1 - (1 - t) ** 3)));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      node.textContent = "0";
+      requestAnimationFrame(step);
+    }
+  }, { threshold: 0.6 });
+  marked.forEach((node) => watcher.observe(node));
+}
 
 /* ========= TOOLS PAGE: launcher ========= */
 
@@ -1188,6 +1670,19 @@ function initLivingReview() {
         const title = el("a", "home-card-title", "How AI is changing what physicians can do");
         title.href = "ai-vs-physician.html";
         const nodes = [meta, title];
+        // The new look's readout: the edition's own numbers, counting up
+        const readout = el("dl", "home-readout m-only");
+        const landmarkCount = review.studies.filter((study) => study.tier === "landmark").length;
+        [[review.studies.length, "studies weighed"], [landmarkCount, "landmark studies"], [review.edition, "edition"]]
+          .forEach(([value, label]) => {
+            if (!Number.isFinite(Number(value))) return;
+            const item = el("div", "home-readout-item");
+            const number = el("dd", "home-readout-value", String(value));
+            number.dataset.count = String(value);
+            item.append(el("dt", "home-readout-label", label), number);
+            readout.append(item);
+          });
+        if (readout.children.length) nodes.push(readout);
         // One finding from the current edition, word for word (its own qualifications intact)
         const finding = (review.key_findings || [])[0];
         if (finding) {
@@ -1196,6 +1691,7 @@ function initLivingReview() {
           nodes.push(box);
         }
         feature.replaceChildren(...nodes);
+        initCountUp(feature);
       }
       if (!app) return;
       if (!ready) {
