@@ -573,12 +573,19 @@
 
   .modern .hero {
     justify-content: flex-end;
-    padding: 0 20px 64px;
+    padding: 0 16px 40px;
     background: radial-gradient(90vw 90vw at 50% 30%, rgb(45 212 191 / 0.12), transparent 62%);
   }
 
   .modern .hero > :not(canvas) {
     max-width: 100%;
+  }
+
+  /* one line, not two */
+  .modern .hero-kicker {
+    margin-bottom: 14px;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
   }
 
   .modern .hero-title {
@@ -616,6 +623,47 @@
 
 .modern .home-join .home-section-title {
   color: var(--ink);
+}
+
+/* The briefing: a little air between the headline and its summary */
+.modern #home-briefing {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* One spacing rhythm on the home page: 16px between boxes, 16px from a
+   section's heading to its boxes, 48px between sections (40px on a
+   phone, where the hero's words sit 40px above the first heading) */
+.modern .home-section-head {
+  margin-bottom: 16px;
+}
+
+.modern .home-section-more {
+  margin-top: 16px;
+}
+
+.modern .home-section {
+  margin-top: 48px;
+}
+
+@media (max-width: 720px) {
+  .modern .home-section {
+    margin-top: 40px;
+  }
+
+  .modern .home-card,
+  .modern .showcase-body {
+    padding: 20px;
+  }
+
+  .modern .home-join {
+    padding: 32px 20px;
+  }
+
+  .modern .footer {
+    margin-top: 48px;
+  }
 }
 
 /* numbers count up once when they come into view (initCountUp) */

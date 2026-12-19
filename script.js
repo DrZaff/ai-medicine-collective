@@ -911,7 +911,6 @@ function initHeart() {
     if (model && (!points.length || wasNarrow !== narrow)) build();
   }
 
-  // lub-dub, about 64 beats a minute
   // One cardiac cycle, about 64 beats a minute: the atria squeeze a little
   // first, then the ventricles contract smoothly for about a third of a
   // second and relax, then the heart rests until the next beat. Each is a
@@ -951,6 +950,7 @@ function initHeart() {
   }
   const buckets = STYLES.map(() => []);
   const LIGHT = norm([-0.45, 0.6, 0.66]);
+  const SPIN = (Math.PI * 2) / 22;
 
   function draw(now) {
     if (!document.documentElement.classList.contains("modern") || !canvas.offsetWidth) {
@@ -962,7 +962,11 @@ function initHeart() {
     turn.x += (turn.tx - turn.x) * 0.06;
     turn.y += (turn.ty - turn.y) * 0.06;
     const face = 1 - ease(morph);
-    const yaw = (still ? -0.6 : 0.16 * Math.sin(seconds * 0.22) - 0.6 + turn.x * 0.5) * face;
+    // the heart turns slowly from its left side round to its right and
+    // back (about every 22 seconds) so its shape reads as solid; the back
+    // is never shown, since a shell of points seen from behind is a tangle
+    const swing = still ? 0 : 1.15 * Math.sin(seconds * SPIN);
+    const yaw = (-0.4 + swing + turn.x * 0.5) * face;
     const pitch = (0.32 + (still ? 0 : turn.y * 0.25)) * face;
     const cycle = still ? { atria: 0, ventricles: 0 } : beat(seconds);
     const atria = cycle.atria * face;
@@ -973,11 +977,12 @@ function initHeart() {
     const sinX = Math.sin(pitch);
     // on a phone the heart (and the [+] after it) fills the space above the
     // words; the page's scroll carries it up at a little over half speed
-    const scale = narrow ? Math.min(width * 0.34, room / 2.5) : Math.min(width * 0.19, height * 0.31);
-    const centreX = narrow ? width * 0.5 : width * 0.7;
-    const centreY = (narrow ? room * 0.53 : height * 0.5) + drift;
-    const dotSize = narrow ? 1.5 : 1.8;
-    const logoSize = narrow ? 0.72 : 0.85;
+    // (it may reach a little into the words; they sit above it)
+    const scale = narrow ? Math.min(width * 0.43, room / 2.05) : Math.min(width * 0.25, height * 0.42);
+    const centreX = narrow ? width * 0.5 : width * 0.68;
+    const centreY = (narrow ? room * 0.56 : height * 0.5) + drift;
+    const dotSize = narrow ? 1.6 : 2;
+    const logoSize = narrow ? 0.58 : 0.64;
 
     context.clearRect(0, 0, width, height);
     context.globalCompositeOperation = "lighter";
@@ -991,10 +996,10 @@ function initHeart() {
       // the great vessels above stay still
       const lower = clamp((0.3 - h[1]) / 0.7);
       const base = clamp(1 - Math.abs(h[1] - 0.35) / 0.3);
-      const squeeze = 1 - 0.045 * ventricles * lower - 0.03 * atria * base;
+      const squeeze = 1 - 0.085 * ventricles * lower - 0.05 * atria * base;
       const hx = h[0] * squeeze;
       const hz = h[2] * squeeze;
-      const hy = h[1] + (0.3 - h[1]) * 0.035 * ventricles * lower;
+      const hy = h[1] + (0.3 - h[1]) * 0.07 * ventricles * lower;
       const x = hx + (l[0] * logoSize - hx) * t;
       const y = hy - 0.15 + (l[1] * logoSize - hy + 0.15) * t;
       const z = hz + (l[2] - hz) * t;
@@ -1021,7 +1026,7 @@ function initHeart() {
         if (nz < 0.05) continue;
         shade = Math.max(shade, 0.95 * Math.min(1, nz * 4));
       }
-      shade += 0.08 * ventricles * lower;
+      shade += 0.12 * ventricles * lower;
       shade += (0.75 - shade) * t;
       const perspective = 3.4 / (3.4 - depth);
       const sx = centreX + rx * scale * perspective;
@@ -1061,7 +1066,7 @@ function initHeart() {
     // (a phone has less room above the words, so the [+] forms sooner and
     // moves with the page rather than riding down into the text)
     progress = narrow ? clamp((scrolled - height * 0.02) / (height * 0.18)) : clamp((scrolled - height * 0.04) / (height * 0.36));
-    drift = still || narrow ? 0 : Math.min(scrolled, height) * 0.45;
+    drift = still || narrow ? 0 : Math.min(scrolled, height) * 0.6;
     hero.style.setProperty("--p", progress.toFixed(3));
   }
 
