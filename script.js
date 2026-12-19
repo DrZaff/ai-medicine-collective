@@ -838,43 +838,197 @@ function initHeart() {
   let progress = 0;
   const turn = { x: 0, y: 0, tx: 0, ty: 0 };
 
-  // A heart (Taubin's surface: z is up), points kept near its skin
-  function heartPoint() {
-    for (;;) {
-      const x = rand(-1.2, 1.2);
-      const y = rand(-0.75, 0.75);
-      const z = rand(-1.05, 1.3);
-      const a = x * x + 2.25 * y * y + z * z - 1;
-      const f = a * a * a - x * x * z * z * z - 0.1125 * y * y * z * z * z;
-      if (f < 0 && f > -0.05) return [x * 0.8, -z * 0.8 + 0.12, y * 0.8];
+  // An anatomical heart, seen from the front: x is the patient's left (the
+  // viewer's right), y is up, z comes towards the viewer. Each chamber and
+  // vessel is a simple shape; blended together they make one surface.
+  const norm = ([x, y, z]) => {
+    const length = Math.hypot(x, y, z) || 1;
+    return [x / length, y / length, z / length];
+  };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+  // an egg shape with its long axis along `axis`
+  function egg(centre, axis, radii) {
+    const u = norm(axis);
+    const v = norm(Math.abs(u[2]) > 0.9 ? cross(u, [1, 0, 0]) : cross(u, [0, 0, 1]));
+    const w = cross(u, v);
+    const [r0, r1, r2] = radii;
+    const shape = (x, y, z) => {
+      const dx = x - centre[0];
+      const dy = y - centre[1];
+      const dz = z - centre[2];
+      const a = (dx * u[0] + dy * u[1] + dz * u[2]) / r0;
+      const b = (dx * v[0] + dy * v[1] + dz * v[2]) / r1;
+      const c = (dx * w[0] + dy * w[1] + dz * w[2]) / r2;
+      const k0 = Math.sqrt(a * a + b * b + c * c);
+      const k1 = Math.sqrt((a / r0) ** 2 + (b / r1) ** 2 + (c / r2) ** 2);
+      return k1 ? (k0 * (k0 - 1)) / k1 : -r0;
+    };
+    const reach = Math.max(r0, r1, r2);
+    shape.low = centre[1] - reach;
+    shape.high = centre[1] + reach;
+    return shape;
+  }
+  // a tube from a to b whose radius goes from ra to rb
+  function tube(a, b, ra, rb = ra) {
+    const ba = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const bb = dot(ba, ba);
+    const shape = (x, y, z) => {
+      const px = x - a[0];
+      const py = y - a[1];
+      const pz = z - a[2];
+      const h = Math.max(0, Math.min(1, (px * ba[0] + py * ba[1] + pz * ba[2]) / bb));
+      const qx = px - ba[0] * h;
+      const qy = py - ba[1] * h;
+      const qz = pz - ba[2] * h;
+      return Math.sqrt(qx * qx + qy * qy + qz * qz) - (ra + (rb - ra) * h);
+    };
+    shape.low = Math.min(a[1], b[1]) - Math.max(ra, rb);
+    shape.high = Math.max(a[1], b[1]) + Math.max(ra, rb);
+    return shape;
+  }
+  // a tube along a list of points
+  const path = (list, radius) => list.slice(1).map((point, index) => tube(list[index], point, radius));
+
+  // the aortic arch rises from the heart, turns back over the pulmonary
+  // arteries and falls behind on the patient's left
+  const arch = (t) => [0.08 - 0.3 * Math.cos(t), 0.72 + 0.24 * Math.sin(t), 0.02 - 0.7 * (t / Math.PI)];
+  const archTop = (share, lean) => {
+    const [x, y, z] = arch(share * Math.PI);
+    return tube([x, y, z], [x + lean * 1.4, y + 0.3, z + 0.02], 0.07, 0.06);
+  };
+  const LEFT_VENTRICLE = egg([0.2, -0.3, -0.05], [0.42, -0.85, 0.12], [0.74, 0.47, 0.46]);
+  const RIGHT_VENTRICLE = egg([-0.14, -0.2, 0.2], [0.55, -0.78, 0.12], [0.64, 0.44, 0.3]);
+  const SHAPES = [
+    LEFT_VENTRICLE,
+    RIGHT_VENTRICLE,
+    egg([-0.6, 0.12, 0.0], [0, 1, 0], [0.36, 0.32, 0.31]), // right atrium
+    egg([-0.42, 0.4, 0.2], [0.4, 0.4, 0.7], [0.17, 0.12, 0.1]), // right auricle
+    egg([0.14, 0.3, -0.4], [1, 0, 0], [0.42, 0.25, 0.25]), // left atrium
+    egg([0.52, 0.28, 0.1], [1, -0.35, 0.6], [0.19, 0.1, 0.08]), // left auricle
+    tube([-0.1, 0.15, 0.05], arch(0), 0.15), // ascending aorta
+    ...path([0, 0.2, 0.4, 0.6, 0.8, 1].map((share) => arch(share * Math.PI)), 0.145), // arch
+    tube(arch(Math.PI), [0.36, -0.35, -0.74], 0.13), // descending aorta
+    archTop(0.3, -0.08), archTop(0.5, 0), archTop(0.7, 0.05), // the arch's three branches
+    tube([-0.56, 0.2, -0.06], [-0.53, 1.02, -0.06], 0.12), // superior vena cava
+    tube([-0.62, -0.1, -0.12], [-0.64, -0.5, -0.16], 0.12), // inferior vena cava
+    tube([0.04, 0.12, 0.38], [0.18, 0.52, 0.12], 0.14, 0.13), // pulmonary trunk
+    tube([0.18, 0.52, 0.12], [0.66, 0.5, -0.16], 0.1, 0.09), // left pulmonary artery
+    ...path([[0.18, 0.52, 0.12], [-0.08, 0.54, -0.22], [-0.42, 0.5, -0.3]], 0.095), // right pulmonary artery
+    tube([0.5, 0.38, -0.46], [0.8, 0.42, -0.5], 0.06), // pulmonary veins
+    tube([0.5, 0.2, -0.46], [0.78, 0.16, -0.5], 0.06),
+    tube([-0.18, 0.36, -0.48], [-0.4, 0.4, -0.56], 0.06),
+  ];
+  // the shapes melt together where they meet
+  // (near the surface, a shape more than the blend's width away changes
+  // nothing, so each slice only asks the shapes that reach its height)
+  const BLEND = 0.09;
+  const near = (y) => SHAPES.filter((shape) => shape.low - 0.15 < y && shape.high + 0.15 > y);
+  function field(x, y, z, shapes = SHAPES) {
+    let d = 9;
+    for (const shape of shapes) {
+      const e = shape(x, y, z);
+      const h = Math.max(0, Math.min(1, 0.5 + (0.5 * (e - d)) / BLEND));
+      d = e + (d - e) * h - BLEND * h * (1 - h);
     }
+    return d;
+  }
+  function normalAt([x, y, z]) {
+    const e = 0.004;
+    const shapes = near(y);
+    return norm([
+      field(x + e, y, z, shapes) - field(x - e, y, z, shapes),
+      field(x, y + e, z, shapes) - field(x, y - e, z, shapes),
+      field(x, y, z + e, shapes) - field(x, y, z - e, shapes),
+    ]);
   }
 
-  // A point inside a tube of the given radius around a point on a curve
-  function around([x, y, z], radius) {
-    const a = rand(0, Math.PI * 2);
-    const b = Math.acos(rand(-1, 1));
-    const r = radius * Math.cbrt(Math.random());
-    return [x + r * Math.sin(b) * Math.cos(a), y + r * Math.cos(b), z + r * Math.sin(b) * Math.sin(a)];
+  // The surface is drawn as a stack of slices, like a scan: in each level,
+  // the outline of the heart (marching squares), with points set evenly along it
+  function slicePoints(levels, budget) {
+    const cells = 54;
+    const low = -1.15;
+    const step = 2.3 / cells;
+    const segments = [];
+    let total = 0;
+    for (let level = 0; level < levels; level++) {
+      const y = -1.08 + (2.36 * (level + 0.5)) / levels;
+      const shapes = near(y);
+      const grid = [];
+      for (let i = 0; i <= cells; i++) {
+        grid.push([]);
+        for (let k = 0; k <= cells; k++) grid[i].push(field(low + i * step, y, low + k * step, shapes));
+      }
+      const cut = (i1, k1, i2, k2) => {
+        const a = grid[i1][k1];
+        const t = a / (a - grid[i2][k2]);
+        return [low + (i1 + (i2 - i1) * t) * step, low + (k1 + (k2 - k1) * t) * step];
+      };
+      for (let i = 0; i < cells; i++) {
+        for (let k = 0; k < cells; k++) {
+          const crossings = [];
+          if (grid[i][k] < 0 !== grid[i + 1][k] < 0) crossings.push(cut(i, k, i + 1, k));
+          if (grid[i + 1][k] < 0 !== grid[i + 1][k + 1] < 0) crossings.push(cut(i + 1, k, i + 1, k + 1));
+          if (grid[i][k + 1] < 0 !== grid[i + 1][k + 1] < 0) crossings.push(cut(i, k + 1, i + 1, k + 1));
+          if (grid[i][k] < 0 !== grid[i][k + 1] < 0) crossings.push(cut(i, k, i, k + 1));
+          for (let c = 0; c + 1 < crossings.length; c += 2) {
+            const [a, b] = [crossings[c], crossings[c + 1]];
+            const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            segments.push([a, b, length, y, level]);
+            total += length;
+          }
+        }
+      }
+    }
+    const spacing = total / budget;
+    const found = [];
+    let along = Math.random() * spacing;
+    for (const [a, b, length, y, level] of segments) {
+      for (; along < length; along += spacing) {
+        const t = along / length;
+        const home = [a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t];
+        found.push({ home, normal: normalAt(home), level, vessel: 0 });
+      }
+      along -= length;
+    }
+    return found;
   }
 
-  // The aortic arch with its three branches, and the pulmonary trunk.
-  // The arch rises from between the lobes and falls away behind on the left.
-  const arch = (t) => [-0.28 + 0.3 * Math.cos(t), -0.55 - 0.42 * Math.sin(t), -0.05 - 0.12 * (t / Math.PI)];
-  function vesselPoint() {
-    const pick = Math.random();
-    if (pick < 0.5) return around(arch(rand(0, Math.PI)), 0.075);
-    if (pick < 0.62) {
-      const t = Math.random();
-      return around([-0.58, -0.55 + 0.45 * t, -0.17], 0.07);
+  // the coronary arteries, traced on the front of the heart: a line of
+  // light found by looking along -z until it meets the surface
+  function onFront(x, y) {
+    let z = 1.4;
+    const shapes = near(y);
+    for (let step = 0; step < 80 && z > -1; step++) {
+      const d = field(x, y, z, shapes);
+      if (d < 0.002) break;
+      z -= Math.max(d, 0.01);
     }
-    if (pick < 0.8) {
-      const [x, y, z] = arch([0.35, 0.5, 0.65][Math.floor(Math.random() * 3)] * Math.PI);
-      const up = Math.random();
-      return around([x - up * 0.04, y - up * 0.28, z], 0.032);
+    return [x, y, z + 0.012];
+  }
+  // the anterior descending artery runs down the groove where the two
+  // ventricles meet
+  function groove(y) {
+    let low = -0.6;
+    let high = 0.8;
+    for (let step = 0; step < 24; step++) {
+      const x = (low + high) / 2;
+      const [, , z] = onFront(x, y);
+      if (LEFT_VENTRICLE(x, y, z) < RIGHT_VENTRICLE(x, y, z)) high = x;
+      else low = x;
     }
-    const t = Math.random();
-    return around([0.16 - 0.22 * t, -0.52 - 0.3 * t, 0.26 + 0.04 * t], 0.06);
+    return (low + high) / 2;
+  }
+  function coronaryPoints(count) {
+    const found = [];
+    for (let index = 0; index < count; index++) {
+      const y = 0.1 - Math.random() * 1.02;
+      const x = groove(y);
+      const home = onFront(x, y);
+      found.push({ home, normal: normalAt(home), level: -1, vessel: 1 });
+    }
+    return found;
   }
 
   // The [+] logo, as strokes of light
@@ -891,14 +1045,21 @@ function initHeart() {
     while (pick > strokeLengths[index]) pick -= strokeLengths[index++];
     const [x1, y1, x2, y2] = STROKES[index];
     const t = Math.random();
-    return [x1 + (x2 - x1) * t + rand(-0.05, 0.05), y1 + (y2 - y1) * t + rand(-0.05, 0.05), rand(-0.06, 0.06)];
+    return [x1 + (x2 - x1) * t + rand(-0.028, 0.028), y1 + (y2 - y1) * t + rand(-0.028, 0.028), rand(-0.03, 0.03)];
   }
 
   function build() {
-    const count = narrow ? 1500 : 2600;
-    points = Array.from({ length: count }, (_, index) => {
-      const home = index < count * 0.8 ? heartPoint() : vesselPoint();
-      return { home, logo: logoPoint(), delay: (home[1] + 1.2) / 2.6 * 0.35 + Math.random() * 0.1 };
+    const count = narrow ? 2000 : 2800;
+    const shell = slicePoints(narrow ? 22 : 27, Math.round(count * 0.95));
+    points = shell.concat(coronaryPoints(count - shell.length));
+    // each point flies to the part of the logo in the same direction from
+    // the centre, so the heart unfolds into the [+] rather than scattering
+    const turnOf = ([x, y]) => Math.atan2(y - 0.05, x);
+    const logo = points.map(logoPoint).sort((a, b) => turnOf(a) - turnOf(b));
+    points.sort((a, b) => turnOf(a.home) - turnOf(b.home));
+    points.forEach((point, index) => {
+      point.logo = logo[index];
+      point.delay = ((1.15 - point.home[1]) / 2.3) * 0.35 + Math.random() * 0.08;
     });
   }
 
@@ -924,19 +1085,25 @@ function initHeart() {
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   const clamp = (value) => Math.max(0, Math.min(1, value));
 
-  // Colours by nearness (cyan at the back, mint at the front) and by the
-  // scanning line's light, made once
-  const NEAR_STEPS = 8;
+  // Colours by light on the surface (deep teal in shadow, nearly white where
+  // the light falls) and by the scanning slice, made once
+  const SHADES = 10;
   const LIT_STEPS = 3;
   const STYLES = [];
-  for (let n = 0; n < NEAR_STEPS; n++) {
+  for (let s = 0; s < SHADES; s++) {
     for (let l = 0; l < LIT_STEPS; l++) {
-      const near = n / (NEAR_STEPS - 1);
-      const alpha = Math.min(1, 0.3 + 0.6 * near + 0.5 * (l / (LIT_STEPS - 1)));
-      STYLES.push(`rgb(${Math.round(103 + 50 * near)} ${Math.round(232 + 14 * near)} ${Math.round(249 - 21 * near)} / ${alpha.toFixed(2)})`);
+      const shade = s / (SHADES - 1);
+      const lit = l / (LIT_STEPS - 1);
+      const white = Math.min(1, shade * shade * 0.8 + lit * 0.5);
+      const alpha = Math.min(1, 0.1 + 0.95 * shade + 0.4 * lit);
+      const r = Math.round(45 + (225 - 45) * white);
+      const g = Math.round(190 + (255 - 190) * white);
+      const b = Math.round(200 + (245 - 200) * white);
+      STYLES.push(`rgb(${r} ${g} ${b} / ${alpha.toFixed(2)})`);
     }
   }
   const buckets = STYLES.map(() => []);
+  const LIGHT = norm([-0.45, 0.6, 0.66]);
 
   function draw(now) {
     if (!document.documentElement.classList.contains("modern") || !canvas.offsetWidth) {
@@ -948,43 +1115,62 @@ function initHeart() {
     turn.x += (turn.tx - turn.x) * 0.06;
     turn.y += (turn.ty - turn.y) * 0.06;
     const face = 1 - ease(morph);
-    const yaw = (still ? -0.35 : 0.45 * Math.sin(seconds * 0.35) + turn.x * 0.7) * face;
-    const pitch = (still ? 0.1 : turn.y * 0.35) * face;
-    const swell = 1 + 0.045 * beat(seconds) * face * (still ? 0 : 1);
-    const scan = Math.sin(seconds * 0.55) * 1.1;
+    const yaw = (still ? -0.6 : 0.28 * Math.sin(seconds * 0.3) - 0.6 + turn.x * 0.5) * face;
+    const pitch = (0.42 + (still ? 0 : turn.y * 0.25)) * face;
+    const pulse = still ? 0 : beat(seconds) * face;
+    const scan = 1.15 - ((seconds * 0.32) % 1) * 2.6;
     const cosY = Math.cos(yaw);
     const sinY = Math.sin(yaw);
     const cosX = Math.cos(pitch);
     const sinX = Math.sin(pitch);
-    const scale = narrow ? Math.min(width * 0.4, height * 0.17) : Math.min(width * 0.2, height * 0.34);
+    const scale = narrow ? Math.min(width * 0.34, height * 0.14) : Math.min(width * 0.19, height * 0.31);
     const centreX = narrow ? width * 0.5 : width * 0.7;
-    const centreY = narrow ? height * 0.3 : height * 0.5;
+    const centreY = narrow ? height * 0.29 : height * 0.5;
+    const dotSize = narrow ? 1.5 : 1.8;
 
     context.clearRect(0, 0, width, height);
     context.globalCompositeOperation = "lighter";
-    const dotSize = narrow ? 1.7 : 2;
     for (const bucket of buckets) bucket.length = 0;
     for (const point of points) {
-      const t = ease(clamp((morph - point.delay) / (1 - 0.45)));
+      const t = ease(clamp((morph - point.delay) / 0.6));
       const h = point.home;
       const l = point.logo;
-      let x = (h[0] + (l[0] - h[0]) * t) * (t < 1 ? swell : 1);
-      let y = (h[1] + (l[1] - h[1]) * t) * (t < 1 ? swell : 1);
-      let z = h[2] + (l[2] - h[2]) * t;
-      // turn: around the vertical axis, then tip towards the pointer
+      // the ventricles squeeze on each beat; the vessels above barely move
+      const squeeze = 1 - 0.05 * pulse * clamp((0.35 - h[1]) / 0.8);
+      const hx = h[0] * squeeze;
+      const hz = h[2] * squeeze;
+      const x = hx + (l[0] - hx) * t;
+      const y = h[1] - 0.1 + (l[1] - h[1] + 0.1) * t;
+      const z = hz + (l[2] - hz) * t;
+      // turn about the vertical axis, then tip towards the pointer
       const rx = x * cosY + z * sinY;
       const rz = -x * sinY + z * cosY;
       const ry = y * cosX - rz * sinX;
       const depth = y * sinX + rz * cosX;
-      const perspective = 3.2 / (3.2 + depth);
+      const n = point.normal;
+      const nx = n[0] * cosY + n[2] * sinY;
+      const nz0 = -n[0] * sinY + n[2] * cosY;
+      const ny = n[1] * cosX - nz0 * sinX;
+      const nz = n[1] * sinX + nz0 * cosX;
+      // light: what faces the viewer is lit by a lamp above and to the
+      // left, the outline glows, and what faces away is faint
+      let shade;
+      if (nz >= 0) {
+        const diffuse = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+        shade = 0.34 + 0.5 * diffuse + 0.55 * (1 - nz) ** 3;
+      } else {
+        shade = 0.09 * (1 + nz);
+      }
+      if (point.vessel) shade = nz > 0.1 ? Math.max(shade, 0.85) : shade;
+      shade += (0.75 - shade) * t;
+      const perspective = 3.4 / (3.4 - depth);
       const sx = centreX + rx * scale * perspective;
-      const sy = centreY + ry * scale * perspective;
-      const near = clamp(0.5 - depth * 0.5);
-      const lit = still ? 0 : Math.max(0, 1 - Math.abs(h[1] - scan) / 0.06) * face;
+      const sy = centreY - ry * scale * perspective;
+      const lit = still ? 0 : Math.max(0, 1 - Math.abs(h[1] - scan) / 0.07) * face;
       const dot = dotSize * perspective;
       // points are drawn in batches of one colour each (building a colour
       // for every point on every frame was most of the cost)
-      buckets[Math.round(near * (NEAR_STEPS - 1)) * LIT_STEPS + Math.round(lit * (LIT_STEPS - 1))].push(sx - dot / 2, sy - dot / 2, dot);
+      buckets[Math.round(clamp(shade) * (SHADES - 1)) * LIT_STEPS + Math.round(lit * (LIT_STEPS - 1))].push(sx - dot / 2, sy - dot / 2, dot);
     }
     buckets.forEach((bucket, index) => {
       if (!bucket.length) return;
@@ -1056,7 +1242,11 @@ function initHeart() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", initHeart);
+// (built just after the page first paints, so the words never wait for it)
+document.addEventListener("DOMContentLoaded", () => {
+  if ("requestIdleCallback" in window) requestIdleCallback(initHeart, { timeout: 300 });
+  else setTimeout(initHeart, 0);
+});
 
 // The new look's cards: a soft pool of light follows the mouse across a card
 // (future.css reads --mx and --my). Mouse only, and not for reduced motion.
