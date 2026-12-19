@@ -943,17 +943,19 @@ function initHeart() {
     hero.style.setProperty("--scan-y", `${Math.round(narrow ? room * 0.54 : height * 0.53)}px`);
   }
 
-  // One cardiac cycle, about 64 beats a minute: the atria squeeze a little
-  // first, then the ventricles contract smoothly for about a third of a
-  // second and relax, then the heart rests until the next beat. Each is a
-  // soft rise and fall (sin squared), never a twitch.
+  // One cardiac cycle, about 64 beats a minute (0.94 s), in the real order:
+  // the atria contract first (about 150 ms, the P wave), the impulse waits
+  // at the AV node, then the ventricles contract and relax (about 400 ms,
+  // starting some 170 ms after the atria, like a normal PR interval), then
+  // the whole heart rests until the next beat. Each is a soft rise and fall
+  // (sin squared), never a twitch.
   function beat(seconds) {
     const phase = (seconds % 0.94) / 0.94;
     const wave = (start, length) => {
       const t = (phase - start) / length;
       return t > 0 && t < 1 ? Math.sin(Math.PI * t) ** 2 : 0;
     };
-    return { atria: wave(0, 0.2), ventricles: wave(0.14, 0.5) };
+    return { atria: wave(0, 0.16), ventricles: wave(0.18, 0.44) };
   }
 
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -1030,16 +1032,19 @@ function initHeart() {
     const dotSize = narrow ? 1.7 : 2.2;
     const logoSize = narrow ? 0.58 : 0.64;
 
-    // the heart's shape at this moment of the beat, centred: the ventricles
-    // narrow and the apex rises towards the base as they contract; the
-    // atria (around the base) squeeze a little before them; the great
-    // vessels above stay still
+    // the heart's shape at this moment of the beat, centred. The groove
+    // between atria and ventricles (where the right coronary and circumflex
+    // arteries run) lies at about y 0 to 0.3 in the model: the atria are
+    // above it and contract first, drawing in towards the middle; the
+    // ventricles below it narrow and the apex rises towards the base; the
+    // great vessels above the atria stay still
+    let upper = 0;
     const shape = (h, out) => {
-      const lower = clamp((0.3 - h[1]) / 0.7);
-      const base = clamp(1 - Math.abs(h[1] - 0.35) / 0.3);
-      const squeeze = 1 - 0.085 * ventricles * lower - 0.05 * atria * base;
+      const lower = clamp((0.12 - h[1]) / 0.42);
+      upper = clamp(1 - Math.abs(h[1] - 0.4) / 0.32);
+      const squeeze = 1 - 0.085 * ventricles * lower - 0.075 * atria * upper;
       out[0] = h[0] * squeeze - centre[0];
-      out[1] = h[1] + (0.3 - h[1]) * 0.07 * ventricles * lower - centre[1];
+      out[1] = h[1] + (0.15 - h[1]) * 0.07 * ventricles * lower - 0.025 * atria * upper - centre[1];
       out[2] = h[2] * squeeze - centre[2];
       return lower;
     };
@@ -1161,7 +1166,7 @@ function initHeart() {
         if (nz < 0.05 && hidden === 0 && !hide) continue;
         shade = Math.max(shade, 0.95 * Math.min(1, Math.max(0, nz) * 4));
       }
-      shade += 0.12 * ventricles * lower;
+      shade += 0.12 * ventricles * lower + 0.1 * atria * upper;
       shade *= 1 - (1 - point.cap) * 0.9 * (1 - t);
       shade += (0.05 - shade) * hidden;
       shade += (0.75 - shade) * t;
