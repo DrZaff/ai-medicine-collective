@@ -390,6 +390,7 @@
 
 .modern .home-card,
 .modern .showcase-card,
+.modern .feed-card,
 .modern .tile,
 .modern .tool-card,
 .modern .dash-card,
@@ -985,5 +986,20 @@
 .modern .ms-cta:hover {
   border-color: var(--spark);
   background: rgb(45 212 191 / 0.08);
+  color: var(--ink);
+}
+
+/* Creations first (draft, 2026-12-19): the live list, Build with us */
+.modern .build-example {
+  border: 1px solid rgb(45 212 191 / 0.25);
+  background: rgb(45 212 191 / 0.07);
+}
+
+.modern .hero-vision,
+.modern .hero-vision:visited {
+  color: var(--muted);
+}
+
+.modern .hero-vision:hover {
   color: var(--ink);
 }

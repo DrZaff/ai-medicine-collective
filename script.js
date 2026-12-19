@@ -678,6 +678,114 @@ function initHome() {
 
 document.addEventListener("DOMContentLoaded", initHome);
 
+// The home page's Member Creations tabs: Featured (the three cards written in
+// index.html) and three lists read live from the published creations, which
+// anyone may read. The tabs stay hidden until that request works. Text only.
+const CREATION_FEED_GROUPS = {
+  clinical: ["Clinical tools & calculators", "Patient care", "Guidelines"],
+  study: ["Study tools & Anki add-ons", "Medical education", "Learning"],
+};
+const CREATION_FEED_SHOWN = 6;
+
+function initCreationFeed() {
+  const tabs = document.querySelector(".feed-tabs");
+  const list = document.getElementById("creation-feed");
+  const featured = document.querySelector('[data-feed-panel="featured"]');
+  if (!tabs || !list || !featured) return;
+
+  const node = (tag, className, text) => {
+    const made = document.createElement(tag);
+    if (className) made.className = className;
+    if (text !== undefined) made.textContent = text;
+    return made;
+  };
+  const httpsHref = (url) => {
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === "https:" ? parsed.href : null;
+    } catch {
+      return null;
+    }
+  };
+
+  function card(project) {
+    const item = node("article", "feed-card");
+    const details = `hub.html?project=${encodeURIComponent(project.id)}`;
+    if (project.category) item.append(node("p", "feed-card-tag", project.category));
+    const title = node("a", "feed-card-title", project.title || "Untitled");
+    title.href = details;
+    item.append(title);
+    if (project.description) item.append(node("p", "feed-card-text", project.description));
+    const who = (project.author && project.author.full_name) || "A member";
+    const date = project.created_at ? ` · ${niceDate(project.created_at.slice(0, 10))}` : "";
+    item.append(node("p", "feed-card-meta", `by ${who}${date}`));
+    const actions = node("div", "feed-card-actions");
+    const open = httpsHref(project.link_url);
+    if (open) {
+      const launch = node("a", "btn btn--primary", "Open");
+      launch.href = open;
+      launch.target = "_blank";
+      launch.rel = "noopener noreferrer";
+      actions.append(launch);
+    }
+    const more = node("a", "btn", "Details");
+    more.href = details;
+    actions.append(more);
+    item.append(actions);
+    return item;
+  }
+
+  function show(projects, which) {
+    const chosen = which === "new"
+      ? projects
+      : projects.filter((p) => CREATION_FEED_GROUPS[which].includes(p.category));
+    if (!chosen.length) {
+      const empty = node("p", "feed-empty", "Nothing here yet. ");
+      const share = node("a", "", "Share the first one");
+      share.href = "hub.html?view=submit";
+      empty.append(share);
+      list.replaceChildren(empty);
+      return;
+    }
+    list.replaceChildren(...chosen.slice(0, CREATION_FEED_SHOWN).map(card));
+  }
+
+  (async () => {
+    let projects;
+    try {
+      const query = new URLSearchParams({
+        select: "id,title,category,description,link_url,created_at,author:profiles!projects_author_id_fkey(full_name)",
+        status: "eq.published",
+        kind: "eq.project",
+        order: "created_at.desc",
+        limit: "60",
+      });
+      const response = await fetch(`${PUBLIC_API_URL}/projects?${query}`, {
+        headers: { apikey: PUBLIC_API_KEY, Authorization: `Bearer ${PUBLIC_API_KEY}` },
+      });
+      if (!response.ok) return;
+      projects = await response.json();
+    } catch {
+      return; // the featured cards are enough
+    }
+    if (!Array.isArray(projects) || !projects.length) return;
+
+    const buttons = tabs.querySelectorAll("[data-feed]");
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const which = button.dataset.feed;
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+        featured.hidden = which !== "featured";
+        list.hidden = which === "featured";
+        if (which !== "featured") show(projects, which);
+      });
+    });
+    tabs.hidden = false;
+  })();
+}
+
+document.addEventListener("DOMContentLoaded", initCreationFeed);
+
 // The home hero's backdrop: points drifting slowly, joined by faint lines
 // when they come close, and drawn towards the pointer. The colour comes from
 // the canvas's CSS colour, so each theme sets its own. It only runs while
@@ -1261,7 +1369,7 @@ document.addEventListener("DOMContentLoaded", initGameClips);
 // (future.css reads --mx and --my). Mouse only, and not for reduced motion.
 function initSpotlight() {
   if (window.matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches) return;
-  const CARDS = ".home-card, .showcase-card, .tile, .tool-card, .dash-card, .creation-card, .evidence-card, " +
+  const CARDS = ".home-card, .showcase-card, .feed-card, .tile, .tool-card, .dash-card, .creation-card, .evidence-card, " +
     ".glance-card, .course-card, .game-card, .blog-item, .hub-detail, a.roster-card, a.project-item, .faq-item";
   let lit = null;
   document.addEventListener("pointermove", (event) => {

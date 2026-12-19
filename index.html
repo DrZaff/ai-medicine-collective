@@ -56,61 +56,38 @@
           <em class="hero-em">together</em><span class="cursor" aria-hidden="true">_</span>
         </h2>
         <p class="hero-text">
-          <strong>Free AI tools and research briefings from a volunteer community of clinicians and trainees.</strong>
+          <strong>Build something for a problem you hit at work. Share it here. Other clinicians find it, use it and make it better.</strong>
         </p>
         <div class="hero-actions">
-          <a class="btn btn--primary" href="#vision" data-vision>&gt; Our vision</a>
+          <a class="btn btn--primary" href="hub.html?view=submit">&gt; Share a creation</a>
+          <a class="btn btn--quiet" href="#creations">&gt; Browse creations</a>
+          <a class="hero-vision" href="#vision" data-vision>Our vision</a>
         </div>
       </section>
       </div>
 
-      <!-- 1. The evidence: the living review beside the latest briefing.
-           script.js fills #home-review (initLivingReview) and #home-briefing
-           (initHome); the text here shows if that fails. -->
-      <section class="home-section home-evidence" id="evidence" aria-labelledby="evidence-heading">
-        <div class="home-section-head">
-          <p class="home-section-kicker">// The evidence</p>
-          <h3 id="evidence-heading" class="home-section-title">What the research says about AI in medicine</h3>
-        </div>
-        <div class="evidence-grid">
-          <article class="home-card home-card--review">
-            <p class="home-card-label">// AI vs Physician &middot; a living review</p>
-            <div id="home-review">
-              <a class="home-card-title" href="ai-vs-physician.html">How AI is changing what physicians can do</a>
-              <p class="home-card-text">Every study we can find that measures AI against clinicians, or clinicians with and without AI, weighed in one paper and rewritten every month.</p>
-            </div>
-            <a class="home-card-link" href="ai-vs-physician.html">&gt; Read the living review</a>
-          </article>
-
-          <div class="evidence-side">
-            <article class="home-card home-card--briefing">
-              <p class="home-card-label">// Latest briefing</p>
-              <div id="home-briefing">
-                <a class="home-card-title" href="blog.html">AI in medicine and medical education, three times a week</a>
-                <p class="home-card-text">Two reviewed studies in each post, one on AI in medical education and one that pits AI against clinicians.</p>
-              </div>
-              <a class="home-card-link home-card-link--quiet" href="blog.html">&gt; All briefings</a>
-            </article>
-
-            <!-- The same box as on the blog page (initBlogAlerts in script.js) -->
-            <div class="blog-alerts home-alerts" id="blog-alerts">
-              <a href="account.html?alerts=blog" class="btn btn--primary blog-alerts-btn">Get new briefings by email</a>
-              <p class="blog-alerts-note">Free for members: one short email when a new post goes up.</p>
-              <p class="blog-alerts-on" hidden>You'll get new briefings by email &#10003; <a href="account.html#blog-alerts">(change)</a></p>
-            </div>
+      <!-- 1. Member Creations, first: three featured cards, and tabs that show
+           the newest published creations, read live by script.js
+           (initCreationFeed). The tabs stay hidden until that request
+           works, so without it the featured cards are all there is. To
+           feature something else, rewrite one card; keep claims to what it
+           really does. The interviews live on their own pages (features/). -->
+      <section class="home-section home-creations" id="creations" aria-labelledby="creations-heading">
+        <div class="home-section-head home-section-head--split">
+          <div>
+            <p class="home-section-kicker">// Member Creations</p>
+            <h3 id="creations-heading" class="home-section-title">Free tools and games, built by members</h3>
           </div>
+          <a class="btn btn--primary home-share" href="hub.html?view=submit">&gt; Share yours</a>
         </div>
-      </section>
-
-      <!-- 2. Member Creations: the collection, then three examples. To feature
-           something else, rewrite one card; keep claims to what it really
-           does. The interviews live on their own pages (features/). -->
-      <section class="home-section home-creations" aria-labelledby="creations-heading">
-        <div class="home-section-head">
-          <p class="home-section-kicker">// Member Creations</p>
-          <h3 id="creations-heading" class="home-section-title">Explore free tools and games built by members</h3>
+        <div class="feed-tabs" role="group" aria-label="Show creations" hidden>
+          <button type="button" class="filter-btn" data-feed="featured" aria-pressed="true">Featured</button>
+          <button type="button" class="filter-btn" data-feed="new" aria-pressed="false">Newest</button>
+          <button type="button" class="filter-btn" data-feed="clinical" aria-pressed="false">Clinical tools</button>
+          <button type="button" class="filter-btn" data-feed="study" aria-pressed="false">Study tools</button>
         </div>
-        <div class="showcase-grid">
+        <div class="feed-list" id="creation-feed" aria-live="polite" hidden></div>
+        <div class="showcase-grid" data-feed-panel="featured">
           <article class="showcase-card">
             <!-- JungleCards' own background photo; its licence asks for the credit below -->
             <div class="showcase-art showcase-art--jungle">
@@ -165,7 +142,82 @@
         </p>
       </section>
 
-      <!-- 3. Membership: what members get, and how to join. The join part is
+      <!-- 2. Where creations come from: the problem board (the members-only
+           Requests page) and build nights. Written by the organizers; no
+           member content here, because page files are public. -->
+      <section class="home-section home-build" aria-labelledby="build-heading">
+        <div class="home-section-head">
+          <p class="home-section-kicker">// Build with us</p>
+          <h3 id="build-heading" class="home-section-title">Every creation starts as a problem on shift</h3>
+        </div>
+        <div class="build-grid">
+          <article class="home-card home-card--problems">
+            <p class="home-card-label">// Problems worth solving</p>
+            <p class="home-card-text">Members post the problems they hit at work, vote for the ones they share,
+              and say &ldquo;I&rsquo;ll build this&rdquo; when they want to take one on. You don&rsquo;t need to code
+              to post one: the best ideas come from the people who live with the problem.</p>
+            <p class="build-example"><span class="build-example-label">First up</span>
+              Making the call schedule readable at a glance, practised on made-up schedules.</p>
+            <div class="build-actions">
+              <a class="btn btn--primary" href="requests.html">&gt; See the problem board</a>
+              <span class="build-note">Members only</span>
+            </div>
+          </article>
+          <article class="home-card home-card--nights">
+            <p class="home-card-label">// Build nights</p>
+            <p class="home-card-text">Bring a laptop and a problem. We build something with AI, live, from a blank
+              page to a working tool, and nobody needs to have coded before.</p>
+            <ul class="build-list">
+              <li>A live AI coding demo</li>
+              <li>A no-code workshop on a real problem, with pizza</li>
+            </ul>
+            <div class="build-actions">
+              <a class="btn" href="schedule.html">&gt; Meetings and dates</a>
+              <span class="build-note">Dates are set in the monthly meeting poll</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3. The research: the living review beside the latest briefing.
+           script.js fills #home-review (initLivingReview) and #home-briefing
+           (initHome); the text here shows if that fails. -->
+      <section class="home-section home-evidence" id="evidence" aria-labelledby="evidence-heading">
+        <div class="home-section-head">
+          <p class="home-section-kicker">// The research</p>
+          <h3 id="evidence-heading" class="home-section-title">What the evidence says about AI in medicine</h3>
+        </div>
+        <div class="evidence-grid">
+          <article class="home-card home-card--review">
+            <p class="home-card-label">// AI vs Physician &middot; a living review</p>
+            <div id="home-review">
+              <a class="home-card-title" href="ai-vs-physician.html">How AI is changing what physicians can do</a>
+              <p class="home-card-text">Every study we can find that measures AI against clinicians, or clinicians with and without AI, weighed in one paper and rewritten every month.</p>
+            </div>
+            <a class="home-card-link" href="ai-vs-physician.html">&gt; Read the living review</a>
+          </article>
+
+          <div class="evidence-side">
+            <article class="home-card home-card--briefing">
+              <p class="home-card-label">// Latest briefing</p>
+              <div id="home-briefing">
+                <a class="home-card-title" href="blog.html">AI in medicine and medical education, three times a week</a>
+                <p class="home-card-text">Two reviewed studies in each post, one on AI in medical education and one that pits AI against clinicians.</p>
+              </div>
+              <a class="home-card-link home-card-link--quiet" href="blog.html">&gt; All briefings</a>
+            </article>
+
+            <!-- The same box as on the blog page (initBlogAlerts in script.js) -->
+            <div class="blog-alerts home-alerts" id="blog-alerts">
+              <a href="account.html?alerts=blog" class="btn btn--primary blog-alerts-btn">Get new briefings by email</a>
+              <p class="blog-alerts-note">Free for members: one short email when a new post goes up.</p>
+              <p class="blog-alerts-on" hidden>You'll get new briefings by email &#10003; <a href="account.html#blog-alerts">(change)</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Membership: what members get, and how to join. The join part is
            for visitors who haven't signed in; members see a nudge to share. -->
       <section class="home-section home-join" aria-labelledby="join-heading">
         <p class="home-section-kicker">// Membership</p>
