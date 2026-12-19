@@ -4450,58 +4450,12 @@ html.terminal::view-transition-new(root) {
   color: var(--muted);
 }
 
-/* creations first (draft): the live list and Build with us */
-.modern .feed-card {
-  gap: 10px;
-  padding: 20px 22px;
+.modern .home-band {
+  padding: 28px;
   border: 0;
   border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--shadow);
-}
-
-.modern .feed-card-tag,
-.modern .build-example-label {
-  color: var(--brand);
-  font-family: var(--font-label);
-  font-weight: 700;
-}
-
-.modern .feed-card-title,
-.modern .feed-card-title:visited {
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  font-weight: 500;
-}
-
-.modern .feed-card-title:hover {
-  color: var(--brand);
-}
-
-.modern .feed-card-meta,
-.modern .build-note {
-  font-size: 0.875rem;
-}
-
-.modern .feed-tabs .filter-btn {
-  color: var(--ink);
-  border-color: var(--line-strong);
-}
-
-.modern .feed-empty {
-  border-radius: var(--radius-sm);
-}
-
-.modern .build-example {
-  border-radius: var(--radius-sm);
-  background: var(--brand-soft);
-}
-
-.modern .hero-vision,
-.modern .hero-vision:visited {
-  color: #d1fae5;
-  font-weight: 600;
 }
 
 .modern .home-finding {
