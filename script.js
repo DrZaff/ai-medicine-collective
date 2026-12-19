@@ -855,6 +855,7 @@ function initHeart() {
   let proxy = null; // the simplified mesh, for hiding what is behind
   let proxyScreen = null;
   const centre = [0, 0, 0]; // the middle of the heart, which it turns about
+  const reach = { heart: 1, logo: 1 };
 
   // The [+] logo, as strokes of light
   const STROKES = [
@@ -919,6 +920,9 @@ function initHeart() {
       point.logo = logo[index];
       point.delay = ((1.15 - point.home[1]) / 2.3) * 0.35 + Math.random() * 0.08;
     });
+    // how far the heart, and the [+], reach below their centre
+    reach.heart = centre[1] - lowest[1];
+    reach.logo = Math.max(...logo.map((l) => -l[1]));
   }
 
   function size() {
@@ -931,8 +935,8 @@ function initHeart() {
     const ratio = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2);
     // on a phone, the room above the words
     const kicker = hero.querySelector(".hero-kicker");
-    room = kicker && kicker.offsetTop > 120 ? kicker.offsetTop - 14 : height * 0.45;
-    const tall = narrow ? Math.min(height, Math.round(room + 40)) : height;
+    room = kicker ? Math.max(120, kicker.offsetTop - 14) : height * 0.45;
+    const tall = narrow ? Math.min(height, Math.round(room + 30)) : height;
     canvas.style.height = narrow ? `${tall}px` : "";
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(tall * ratio);
@@ -940,13 +944,14 @@ function initHeart() {
     if (model && (!points.length || wasNarrow !== narrow)) build();
     // the scan field behind the heart (future.css) centres on it
     hero.style.setProperty("--scan-x", `${Math.round(narrow ? width * 0.5 : width * 0.68)}px`);
-    hero.style.setProperty("--scan-y", `${Math.round(narrow ? room * 0.54 : height * 0.53)}px`);
+    hero.style.setProperty("--scan-y", `${Math.round(narrow ? room * 0.55 : height * 0.53)}px`);
   }
 
   // One cardiac cycle, about 64 beats a minute (0.94 s), in the real order:
   // the atria contract first (about 150 ms, the P wave), the impulse waits
   // at the AV node, then the ventricles contract and relax (about 400 ms,
-  // starting some 170 ms after the atria, like a normal PR interval), then
+  // starting some 235 ms after the atria began, a long-normal PR interval, so
+  // the two are seen apart), then
   // the whole heart rests until the next beat. Each is a soft rise and fall
   // (sin squared), never a twitch.
   function beat(seconds) {
@@ -955,7 +960,7 @@ function initHeart() {
       const t = (phase - start) / length;
       return t > 0 && t < 1 ? Math.sin(Math.PI * t) ** 2 : 0;
     };
-    return { atria: wave(0, 0.16), ventricles: wave(0.18, 0.44) };
+    return { atria: wave(0, 0.17), ventricles: wave(0.25, 0.42) };
   }
 
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -1004,7 +1009,22 @@ function initHeart() {
     // the scroll is read here, once a frame, so the heart moves in step
     // with the page rather than a frame behind it
     if (!still) readProgress();
-    const morph = progress;
+    // the change into the [+] follows the scroll but never faster than
+    // about a second, so a quick flick still shows the heart becoming it
+    const step = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0;
+    lastFrame = now;
+    shownProgress = still ? progress : shownProgress + (progress - shownProgress) * (1 - Math.exp(-step / (narrow ? 0.6 : 0.45)));
+    if (Math.abs(progress - shownProgress) < 0.002) shownProgress = progress;
+    const shown = shownProgress.toFixed(3);
+    if (shown !== lastShown) hero.style.setProperty("--p", (lastShown = shown));
+    const morph = shownProgress;
+    // on a phone the heart holds its place on the screen while it becomes
+    // the [+], as far as the words coming up beneath it allow (the [+] is
+    // smaller than the heart, so it can follow them down)
+    if (narrow && !still) {
+      const below = (reach.heart + (reach.logo * logoScale - reach.heart) * ease(morph)) * 1.1;
+      drift = Math.max(0, Math.min(window.scrollY, room + 2 - room * 0.55 - below * Math.min(width * 0.5, room / 1.9)));
+    }
     turn.x += (turn.tx - turn.x) * 0.06;
     turn.y += (turn.ty - turn.y) * 0.06;
     const face = 1 - ease(morph);
@@ -1026,11 +1046,11 @@ function initHeart() {
     // on a phone the heart (and the [+] after it) fills the space above the
     // words (it may reach a little into them; they sit above it)
     // (a little below the middle, with clear dark space above it)
-    const scale = narrow ? Math.min(width * 0.4, room / 2.45) : Math.min(width * 0.22, height * 0.32);
+    const scale = narrow ? Math.min(width * 0.5, room / 1.9) : Math.min(width * 0.22, height * 0.32);
     const centreX = narrow ? width * 0.5 : width * 0.68;
-    const centreY = (narrow ? room * 0.54 : height * 0.53) + drift;
+    const centreY = (narrow ? room * 0.55 : height * 0.53) + drift;
     const dotSize = narrow ? 1.7 : 2.2;
-    const logoSize = narrow ? 0.58 : 0.64;
+    const logoSize = narrow ? logoScale : 0.64;
 
     // the heart's shape at this moment of the beat, centred. The groove
     // between atria and ventricles (where the right coronary and circumflex
@@ -1042,9 +1062,9 @@ function initHeart() {
     const shape = (h, out) => {
       const lower = clamp((0.12 - h[1]) / 0.42);
       upper = clamp(1 - Math.abs(h[1] - 0.4) / 0.32);
-      const squeeze = 1 - 0.085 * ventricles * lower - 0.075 * atria * upper;
+      const squeeze = 1 - 0.085 * ventricles * lower - 0.16 * atria * upper;
       out[0] = h[0] * squeeze - centre[0];
-      out[1] = h[1] + (0.15 - h[1]) * 0.07 * ventricles * lower - 0.025 * atria * upper - centre[1];
+      out[1] = h[1] + (0.15 - h[1]) * 0.07 * ventricles * lower - 0.05 * atria * upper - centre[1];
       out[2] = h[2] * squeeze - centre[2];
       return lower;
     };
@@ -1055,7 +1075,7 @@ function initHeart() {
     // than the surface in front of it is left out, so the far side's rings
     // and arteries never cross the near side
     const hide = face > 0.02 && proxy;
-    const cellSize = narrow ? 5 : DEPTH_CELL;
+    const cellSize = narrow ? 6 : DEPTH_CELL;
     if (hide) {
       const v = proxy.vertices;
       const home = [0, 0, 0];
@@ -1166,7 +1186,7 @@ function initHeart() {
         if (nz < 0.05 && hidden === 0 && !hide) continue;
         shade = Math.max(shade, 0.95 * Math.min(1, Math.max(0, nz) * 4));
       }
-      shade += 0.12 * ventricles * lower + 0.1 * atria * upper;
+      shade += 0.12 * ventricles * lower + 0.32 * atria * upper;
       shade *= 1 - (1 - point.cap) * 0.9 * (1 - t);
       shade += (0.05 - shade) * hidden;
       shade += (0.75 - shade) * t;
@@ -1206,16 +1226,21 @@ function initHeart() {
     const scrolled = Math.max(0, window.scrollY);
     // (a phone has less room above the words, so the [+] forms sooner and
     // moves with the page rather than riding down into the text)
-    progress = narrow ? clamp((scrolled - height * 0.02) / (height * 0.18)) : clamp((scrolled - height * 0.04) / (height * 0.36));
+    progress = narrow ? clamp((scrolled - height * 0.03) / (height * 0.2)) : clamp((scrolled - height * 0.04) / (height * 0.4));
+    // (on a phone the heart holds its place while it changes: see draw)
     drift = still || narrow ? 0 : Math.min(scrolled, height) * 0.6;
-    const shown = progress.toFixed(3);
-    if (shown !== lastShown) hero.style.setProperty("--p", (lastShown = shown));
+    if (still || !running) shownProgress = progress;
   }
   let lastShown = "";
+  let shownProgress = 0;
+  const logoScale = 0.58; // the [+] on a phone, against the heart's size
+  let lastFrame = 0;
 
   fitHeader();
   size();
   readProgress();
+  // the words' web fonts can move where the room above them ends
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { size(); if (still) draw(0); });
   fetch("data/heart.json")
     .then((response) => (response.ok ? response.json() : null))
     .then((data) => {

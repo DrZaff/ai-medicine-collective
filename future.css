@@ -720,9 +720,13 @@
     margin-top: -20px;
   }
 
+  /* the heart always has at least this much room above the words: on a
+     short phone the hero grows past the screen rather than shrink it */
   .modern .hero {
     justify-content: flex-end;
-    padding: 0 16px 24px;
+    height: auto;
+    min-height: calc(100svh - var(--head, 0px));
+    padding: max(250px, 36svh) 16px 24px;
     background: radial-gradient(90vw 90vw at 50% 30%, rgb(45 212 191 / 0.12), transparent 62%);
   }
 
@@ -1077,5 +1081,27 @@
     display: flex;
     justify-content: center;
     text-align: center;
+  }
+}
+
+/* phones wide enough: the hero's two buttons side by side, which leaves
+   the heart more room */
+@media (min-width: 360px) and (max-width: 600px) {
+  .modern .hero-actions {
+    flex-direction: row;
+    max-width: none;
+    gap: 8px;
+  }
+
+  .modern .hero-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+    white-space: nowrap;
+  }
+
+  .modern .hero > .hero-vision {
+    max-width: none;
   }
 }
