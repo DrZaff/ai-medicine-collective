@@ -52,7 +52,7 @@ function initCourse() {
     const fill = document.getElementById("course-progress-fill");
     const text = document.getElementById("course-progress-text");
     const count = lessons.filter((lesson) => done.has(lesson.dataset.lesson)).length;
-    if (fill) fill.style.width = `${(count / lessons.length) * 100}%`;
+    if (fill) fill.style.transform = `scaleX(${count / lessons.length})`;
     if (text) {
       text.textContent = count === lessons.length
         ? `All ${lessons.length} lessons done. Keep the checklist below.`

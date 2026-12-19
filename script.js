@@ -30,7 +30,14 @@ function setSiteTheme(theme) {
     // not remembered; the page still switches
   }
   document.querySelectorAll(".theme-toggle").forEach((btn) => {
-    btn.textContent = theme === "terminal" ? "[ LIGHT MODE ]" : "Dark mode";
+    // a moon for the light design's round phone button; the words stay for
+    // screen readers (modern.css hides them visually on phones only)
+    const label = document.createElement("span");
+    label.className = "theme-toggle-label";
+    label.textContent = theme === "terminal" ? "[ LIGHT MODE ]" : "Dark mode";
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+      'stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+    btn.append(label);
     btn.setAttribute("aria-pressed", String(theme === "terminal"));
   });
 }
@@ -669,26 +676,6 @@ function initHome() {
 }
 
 document.addEventListener("DOMContentLoaded", initHome);
-
-// Elements marked data-reveal rise into view as the page is scrolled
-// (light design only: the styling lives in modern.css). Without this
-// script, or for people who ask for reduced motion, they are simply visible.
-function initReveal() {
-  const marked = document.querySelectorAll("[data-reveal]");
-  if (!marked.length || !("IntersectionObserver" in window)) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  document.body.classList.add("reveal-ready");
-  const watcher = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add("is-in");
-      watcher.unobserve(entry.target);
-    }
-  }, { rootMargin: "0px 0px -8% 0px" });
-  marked.forEach((item) => watcher.observe(item));
-}
-
-document.addEventListener("DOMContentLoaded", initReveal);
 
 // The home hero's backdrop: points drifting slowly, joined by faint lines
 // when they come close, and drawn towards the pointer. The colour comes from
