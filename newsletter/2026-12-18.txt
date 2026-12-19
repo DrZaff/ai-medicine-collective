@@ -3,30 +3,30 @@ Weekly digest, Dec 12 - Dec 18, 2026
 
 [[AMC:NOTE]]
 // THE ONE THING
-Effects of artificial intelligence-supported instruction on learner outcomes in diagnostic radiology education: a systematic review and meta-analysis
-This is a useful evidence base for radiology educators deciding whether to build AI into image-interpretation teaching. Because the trials varied, it is worth looking at which kinds of intervention worked before copying any one approach.
-https://link.springer.com/article/10.1186/s12909-026-11008-w
+AI in Surgical Education Assessment: Scoping Review
+Programme directors who are considering AI-based skills assessment should treat it as a promising add-on that has not yet been validated, especially for high-stakes or non-technical competency decisions.
+https://mededu.jmir.org/2026/1/e101081
 
 // AI VS PHYSICIAN
-This week: AI helped improve
-AI-assisted head-and-neck CTA interpretation improves interns' accuracy and diagnostic confidence: a prospective, crossover educational study with blinded reference-standard readers
-AI assistance can sharpen what trainees detect on a complex scan, but it can also anchor them to the AI's mistakes. Educators should tailor AI-assisted teaching to lesion type and teach explicitly how to resist automation bias.
-https://pmc.ncbi.nlm.nih.gov/articles/PMC13851551
+This week: Physicians outperformed AI
+Can Vision-Language Models Read Chest X-Rays Like Radiologists? A Multi-Reader Agreement Study
+Even the best model here agreed with radiologists less than they agreed with each other, so it cannot stand in for a human reader on this task. The study also shows how much experts themselves disagree, which is worth teaching when trainees learn to judge any 'radiologist-level' claim.
+https://www.mdpi.com/2076-3417/16/24/12499
 
 // ALSO THIS WEEK
+> Effects of artificial intelligence-supported instruction on learner outcomes in diagnostic radiology education: a systematic review and meta-analysis (BMC Medical Education)
+  https://link.springer.com/article/10.1186/s12909-026-11008-w
+> AI-assisted head-and-neck CTA interpretation improves interns' accuracy and diagnostic confidence: a prospective, crossover educational study with blinded reference-standard readers (Frontiers in Medicine)
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC13851551
 > An end-to-end medical education platform integrating voice-based virtual patient simulation and automated real-time evaluation (npj Digital Medicine)
   https://www.nature.com/articles/s41746-026-03547-9
 > Bidirectional human-AI collaboration in brain tumour assessment improves both expert human and AI agent performance (Nature Communications)
   https://www.nature.com/articles/s41467-026-79653-9
-> AI-Supported Interventions in Health Professions Education: Instructional Component–Informed Systematic Review and Multilevel Meta-Analysis (JMIR Medical Education)
-  https://mededu.jmir.org/2026/1/e110601
-> Bidirectional human-AI collaboration in brain tumour assessment improves both expert human and AI agent performance (Nature Communications)
-  https://pmc.ncbi.nlm.nih.gov/articles/PMC13855956
 
 // TOOL OF THE WEEK
-QT Interval Corrector
-Clinical micro-app that corrects the QT interval, built with ClinicalToolsDEV. Opens in the browser on phone or computer.
-https://www.aimedicinecollective.com/hub.html?project=86dfa07e-7e5c-4997-9858-a9212713c8bd
+HEART Score Calculator
+Clinical micro-app that calculates the HEART score, built with ClinicalToolsDEV. Opens in the browser on phone or computer.
+https://www.aimedicinecollective.com/hub.html?project=0707470a-6a02-4f6c-b753-caee52b37fb5
 
 // THIS WEEK'S CROSSWORD
 Week 2 - Medium - 11x11
