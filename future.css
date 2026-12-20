@@ -1198,7 +1198,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.modern .hero-kicker::before {
+.modern .hero > .hero-kicker::before {
   content: "Plate 01 \00b7  ";
   color: var(--ap-arterial-text);
 }
@@ -1400,5 +1400,55 @@ html.modern::view-transition-new(root) {
   font-family: var(--font-label);
   font-weight: 500;
   font-size: var(--ap-text-2xs);
+  letter-spacing: 0.08em;
+}
+
+/* === ANATOMY PLATE: CRITIQUE FIXES (step 5, 2026-12-20) === */
+/* the rule under a page title runs the full width, like the line under a
+   plate's title, instead of a short accent bar */
+.modern .section-title::after {
+  width: 100%;
+  height: 1px;
+  margin-top: var(--ap-space-4);
+  background: var(--line-strong);
+}
+/* a group's tabs read as an index line: plain labels, the current one
+   underlined in red; no boxes */
+.modern .section-tabs {
+  gap: var(--ap-space-5);
+  margin-bottom: var(--ap-space-4);
+}
+.modern .section-tabs .hub-tab,
+.modern .section-tabs .hub-tab:visited {
+  padding: var(--ap-space-1) 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--ap-text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.modern .section-tabs .hub-tab:hover {
+  background: transparent;
+  color: var(--ink);
+}
+.modern .section-tabs .hub-tab[aria-current="page"] {
+  border-color: var(--ap-arterial);
+  background: transparent;
+  color: var(--ink);
+}
+/* the interviews' label is a plain line, not a pill */
+.modern .interview-kicker {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--ap-text-2xs);
+  font-weight: 500;
   letter-spacing: 0.08em;
 }

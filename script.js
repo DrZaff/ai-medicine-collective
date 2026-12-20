@@ -1315,7 +1315,9 @@ function initHeart() {
       for (const c of side) { c.ly = Math.max(c.y, last + 30); last = c.ly; }
       for (const c of side) {
         const alpha = c.shown * fade;
-        const lx = s ? Math.min(width - 150, right + 28) : Math.max(150, left - 28);
+        context.font = '500 14px "Instrument Sans", system-ui, sans-serif';
+        const room = 26 + context.measureText(c.name).width + 8;
+        const lx = s ? Math.min(width - room, right + 28) : Math.max(room, left - 28);
         const dir = s ? 1 : -1;
         context.strokeStyle = `rgb(${PARCHMENT.join(" ")} / ${(0.45 * alpha).toFixed(2)})`;
         context.lineWidth = 1;
