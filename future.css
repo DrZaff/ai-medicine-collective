@@ -22,17 +22,17 @@
    site sits in. Fixed, so it never scrolls with the text. */
 .modern body {
   background:
-    radial-gradient(1200px 600px at 70% -10%, rgb(var(--c-teal-400-rgb) / 0.1), transparent 60%),
-    linear-gradient(rgb(var(--c-teal-200-rgb) / 0.025) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(90deg, rgb(var(--c-teal-200-rgb) / 0.025) 1px, transparent 1px) 0 0 / 48px 48px,
+    radial-gradient(1200px 600px at 70% -10%, rgb(var(--ap-venous-rgb) / 0.1), transparent 60%),
+    linear-gradient(rgb(var(--ap-venous-rgb) / 0.025) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgb(var(--ap-venous-rgb) / 0.025) 1px, transparent 1px) 0 0 / 48px 48px,
     var(--page);
   background-attachment: fixed;
   color: var(--body);
 }
 
 .modern ::selection {
-  background: rgb(var(--c-teal-400-rgb) / 0.35);
-  color: var(--c-white);
+  background: rgb(var(--ap-venous-rgb) / 0.35);
+  color: var(--ap-parchment);
 }
 
 .modern :focus-visible {
@@ -51,7 +51,7 @@
 
 .modern input::placeholder,
 .modern textarea::placeholder {
-  color: var(--c-x6b827d);
+  color: var(--ap-muted);
 }
 
 /* === TYPE ==================================================== */
@@ -104,7 +104,7 @@
   height: 2px;
   border-radius: 0;
   background: var(--grad-bright);
-  box-shadow: 0 0 12px rgb(var(--c-teal-400-rgb) / 0.6);
+  box-shadow: 0 0 12px rgb(var(--ap-venous-rgb) / 0.6);
 }
 
 /* small labels: monospace, in light */
@@ -119,7 +119,7 @@
 /* frosted dark glass that stays at the top */
 .modern .terminal-frame > header {
   border-image: var(--grad-bright) 1 / 2px 0 0 / 0 100vmax;
-  background: rgb(var(--c-x04090b-rgb) / 0.72);
+  background: rgb(var(--ap-ink-rgb) / 0.72);
   box-shadow: 0 1px 0 var(--line);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
@@ -139,18 +139,18 @@
 }
 
 .modern .nav a:hover {
-  background: rgb(var(--c-teal-200-rgb) / 0.08);
+  background: rgb(var(--ap-venous-rgb) / 0.08);
   color: var(--ink);
 }
 
 .modern .nav a[aria-current="page"] {
-  background: rgb(var(--c-teal-400-rgb) / 0.12);
+  background: rgb(var(--ap-venous-rgb) / 0.12);
   color: var(--spark-soft);
 }
 
 .modern .nav-drop {
   border-color: var(--line-strong);
-  background: rgb(var(--c-x081013-rgb) / 0.96);
+  background: rgb(var(--ap-ink-rgb) / 0.96);
   box-shadow: 0 18px 44px rgb(var(--c-black-rgb) / 0.6);
 }
 
@@ -162,13 +162,13 @@
 
 .modern .theme-toggle:hover {
   border-color: var(--spark);
-  background: rgb(var(--c-teal-400-rgb) / 0.08);
+  background: rgb(var(--ap-venous-rgb) / 0.08);
   color: var(--ink);
 }
 
 .modern .members-bar {
   border-color: var(--line);
-  background: rgb(var(--c-x0a1518-rgb) / 0.7);
+  background: rgb(var(--ap-ink-rgb) / 0.7);
 }
 
 /* phones: the Collective's name on one line beside three round buttons
@@ -250,8 +250,6 @@
    !important), so the text colour is set here the same way. */
 .modern .btn--primary,
 .modern .btn--primary:visited,
-.modern .nav a.nav-cta,
-.modern .nav a.nav-cta:visited,
 .modern .hero-actions .btn--primary,
 .modern .hero-actions .btn--primary:visited,
 .modern .signin-btn,
@@ -264,13 +262,12 @@
 .modern .video-play,
 .modern .ms-cta--signup {
   border-color: transparent;
-  background: var(--spark-soft);
-  color: var(--c-x03201a) !important;
+  background: var(--ap-arterial);
+  color: var(--ap-ink) !important;
   transition: background-color 0.18s ease-out, box-shadow 0.18s ease-out;
 }
 
 .modern .btn--primary:hover,
-.modern .nav a.nav-cta:hover,
 .modern .hero-actions .btn--primary:hover,
 .modern .signin-btn:hover,
 .modern .join-submit:hover,
@@ -278,16 +275,16 @@
 .modern .project-launch-btn:hover,
 .modern .video-play:hover,
 .modern .ms-cta--signup:hover {
-  background: var(--c-teal-100) !important;
-  box-shadow: 0 0 0 4px rgb(var(--c-teal-400-rgb) / 0.18);
-  color: var(--c-x03201a) !important;
+  background: var(--ap-arterial-text) !important;
+  box-shadow: 0 0 0 4px rgb(var(--ap-venous-rgb) / 0.18);
+  color: var(--ap-ink) !important;
 }
 
 /* the chosen tab or filter: lit, not inverted */
 .modern .hub-tab[aria-current="page"],
 .modern .filter-btn[aria-pressed="true"] {
-  border-color: rgb(var(--c-teal-400-rgb) / 0.5);
-  background: rgb(var(--c-teal-400-rgb) / 0.16);
+  border-color: rgb(var(--ap-venous-rgb) / 0.5);
+  background: rgb(var(--ap-venous-rgb) / 0.16);
   color: var(--spark-soft);
 }
 
@@ -306,12 +303,12 @@
 
 .modern .btn:not(.btn--primary):hover {
   border-color: var(--spark);
-  background: rgb(var(--c-teal-400-rgb) / 0.08);
+  background: rgb(var(--ap-venous-rgb) / 0.08);
   color: var(--ink);
 }
 
 .modern button:hover {
-  background: rgb(var(--c-teal-200-rgb) / 0.08);
+  background: rgb(var(--ap-venous-rgb) / 0.08);
 }
 
 .modern .nav a.nav-account,
@@ -345,8 +342,8 @@
 .modern .faq-item {
   border: 1px solid var(--line);
   background:
-    radial-gradient(360px circle at var(--mx, -400px) var(--my, -400px), rgb(var(--c-teal-400-rgb) / 0.1), transparent 60%),
-    linear-gradient(180deg, rgb(var(--c-white-rgb) / 0.025), transparent 40%),
+    radial-gradient(360px circle at var(--mx, -400px) var(--my, -400px), rgb(var(--ap-venous-rgb) / 0.1), transparent 60%),
+    linear-gradient(180deg, rgb(var(--ap-parchment-rgb) / 0.025), transparent 40%),
     var(--card);
   box-shadow: var(--shadow);
   transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out;
@@ -364,7 +361,7 @@
 .modern .game-card:hover,
 .modern a.roster-card:hover,
 .modern a.project-item:hover {
-  border-color: rgb(var(--c-teal-400-rgb) / 0.4);
+  border-color: rgb(var(--ap-venous-rgb) / 0.4);
   box-shadow: var(--shadow-lift);
 }
 
@@ -372,8 +369,8 @@
 .modern .home-finding,
 .modern .review-findings,
 .modern .review-answer {
-  border-color: rgb(var(--c-teal-400-rgb) / 0.22);
-  background: rgb(var(--c-teal-400-rgb) / 0.06);
+  border-color: rgb(var(--ap-venous-rgb) / 0.22);
+  background: rgb(var(--ap-venous-rgb) / 0.06);
 }
 
 /* === LIGHT-ON-DARK FIXES ======================================
@@ -386,15 +383,15 @@
 .modern .swap-row--head,
 .modern .hub-cite-text,
 .modern .path-bar {
-  background: rgb(var(--c-teal-200-rgb) / 0.07);
+  background: rgb(var(--ap-venous-rgb) / 0.07);
   color: var(--body);
 }
 
 .modern .tag-medpeds,
 .modern .blog-item--versus .blog-cat,
 .modern .review-verdict {
-  background: rgb(var(--c-cyan-300-rgb) / 0.12);
-  color: var(--c-cyan-200);
+  background: rgb(var(--ap-venous-rgb) / 0.12);
+  color: var(--ap-venous-text);
 }
 
 /* light-theme text colours modern.css writes literally, which would be
@@ -405,8 +402,8 @@
 
 .modern .member-tag--new,
 .modern .request-done {
-  background: rgb(var(--c-cyan-300-rgb) / 0.12);
-  color: var(--c-cyan-200);
+  background: rgb(var(--ap-venous-rgb) / 0.12);
+  color: var(--ap-venous-text);
 }
 
 .modern .blog-why-label,
@@ -415,12 +412,12 @@
 .modern .onboard-box,
 .modern .dash-card--alert .dash-icon,
 .modern .dash-card--alert:hover .dash-icon {
-  color: var(--c-amber-200);
+  color: var(--ap-warning);
 }
 
 .modern .request-delete,
 .modern button.meeting-undo {
-  color: var(--c-rose-300);
+  color: var(--ap-arterial-text);
 }
 
 /* the confidence labels on the paper: readable, the colour carried by the fill */
@@ -441,20 +438,20 @@
 .modern .blog-item--versus .blog-verdict--ai_help_harmed,
 .modern .review-verdict--ai_help_no_benefit,
 .modern .archive-labels .blog-verdict {
-  background: rgb(var(--c-amber-300-rgb) / 0.12);
-  color: var(--c-amber-200);
+  background: rgb(var(--ap-warning-rgb) / 0.12);
+  color: var(--ap-warning);
 }
 
 .modern .status-rejected,
 .modern .spot-word.is-missed {
-  background: rgb(var(--c-rose-400-rgb) / 0.14);
-  color: var(--c-rose-200);
+  background: rgb(var(--ap-arterial-rgb) / 0.14);
+  color: var(--ap-arterial-text);
 }
 
 .modern .spot-word.is-flagged,
 .modern .spot-word.is-extra {
-  background: rgb(var(--c-amber-300-rgb) / 0.18);
-  color: var(--c-amber-100);
+  background: rgb(var(--ap-warning-rgb) / 0.18);
+  color: var(--ap-warning);
 }
 
 .modern .dash-card--alert,
@@ -462,17 +459,17 @@
 .modern .onboard,
 .modern .meeting-confirmed,
 .modern .section .blog-why {
-  border-color: rgb(var(--c-amber-300-rgb) / 0.25);
-  background: rgb(var(--c-amber-300-rgb) / 0.06);
+  border-color: rgb(var(--ap-warning-rgb) / 0.25);
+  background: rgb(var(--ap-warning-rgb) / 0.06);
   color: var(--body);
 }
 
 .modern .dash-card--alert:hover .dash-icon {
-  background: rgb(var(--c-amber-300-rgb) / 0.25);
+  background: rgb(var(--ap-warning-rgb) / 0.25);
 }
 
 .modern .mod-delete:hover {
-  background: rgb(var(--c-rose-400-rgb) / 0.12);
+  background: rgb(var(--ap-arterial-rgb) / 0.12);
 }
 
 .modern .blog-cat,
@@ -492,7 +489,7 @@
 }
 
 .modern .loading-bar {
-  background: linear-gradient(90deg, rgb(var(--c-teal-200-rgb) / 0.04) 0, rgb(var(--c-teal-200-rgb) / 0.12) 50%, rgb(var(--c-teal-200-rgb) / 0.04) 100%);
+  background: linear-gradient(90deg, rgb(var(--ap-venous-rgb) / 0.04) 0, rgb(var(--ap-venous-rgb) / 0.12) 50%, rgb(var(--ap-venous-rgb) / 0.04) 100%);
   background-size: 200% 100%;
 }
 
@@ -522,7 +519,7 @@
   border: 0;
   border-radius: 0;
   background:
-    radial-gradient(52vw 52vw at 72% 50%, rgb(var(--c-teal-400-rgb) / 0.1), transparent 62%),
+    radial-gradient(52vw 52vw at 72% 50%, rgb(var(--ap-venous-rgb) / 0.1), transparent 62%),
     transparent;
   box-shadow: none;
   text-align: left;
@@ -541,9 +538,9 @@
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at var(--scan-x) var(--scan-y), rgb(var(--c-rose-500-rgb) / 0.07), transparent min(24vw, 300px)),
-    linear-gradient(rgb(var(--c-teal-200-rgb) / 0.13) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(90deg, rgb(var(--c-teal-200-rgb) / 0.13) 1px, transparent 1px) 0 0 / 48px 48px;
+    radial-gradient(circle at var(--scan-x) var(--scan-y), rgb(var(--ap-arterial-rgb) / 0.07), transparent min(24vw, 300px)),
+    linear-gradient(rgb(var(--ap-venous-rgb) / 0.13) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgb(var(--ap-venous-rgb) / 0.13) 1px, transparent 1px) 0 0 / 48px 48px;
   /* the same squares as the page's own faint grid (fixed, like it), so
      the two never sit side by side as doubled lines */
   background-attachment: scroll, fixed, fixed;
@@ -612,7 +609,7 @@
   font-style: italic;
   letter-spacing: -0.02em;
   text-transform: none;
-  text-shadow: 0 0 40px rgb(var(--c-teal-400-rgb) / 0.35);
+  text-shadow: 0 0 40px rgb(var(--ap-venous-rgb) / 0.35);
 }
 
 .modern .hero-text {
@@ -666,7 +663,7 @@
     height: auto;
     min-height: calc(100svh - var(--head, 0px));
     padding: max(280px, 40svh) var(--ap-space-4) var(--ap-space-5);
-    background: radial-gradient(90vw 90vw at 50% 30%, rgb(var(--c-teal-400-rgb) / 0.12), transparent 62%);
+    background: radial-gradient(90vw 90vw at 50% 30%, rgb(var(--ap-venous-rgb) / 0.12), transparent 62%);
   }
 
   .modern .hero > :not(canvas) {
@@ -720,7 +717,7 @@
 .modern .home-join {
   border: 1px solid var(--line);
   background:
-    radial-gradient(600px circle at 50% 0%, rgb(var(--c-teal-400-rgb) / 0.14), transparent 70%),
+    radial-gradient(600px circle at 50% 0%, rgb(var(--ap-venous-rgb) / 0.14), transparent 70%),
     var(--card);
   box-shadow: var(--shadow);
 }
@@ -973,25 +970,25 @@
 .modern .blog-item--versus .blog-verdict--ai_help_improved,
 .modern .review-verdict--mixed,
 .modern .review-verdict--ai_help_harmed {
-  background: rgb(var(--c-amber-300-rgb) / 0.12);
-  color: var(--c-amber-200);
+  background: rgb(var(--ap-warning-rgb) / 0.12);
+  color: var(--ap-warning);
 }
 
 .modern .role-rejected {
-  background: rgb(var(--c-rose-400-rgb) / 0.14);
-  color: var(--c-rose-200);
+  background: rgb(var(--ap-arterial-rgb) / 0.14);
+  color: var(--ap-arterial-text);
 }
 
 .modern .verdict-chart {
   border-color: var(--line);
-  background: rgb(var(--c-teal-200-rgb) / 0.03);
+  background: rgb(var(--ap-venous-rgb) / 0.03);
 }
 
 .modern .exercise {
   background:
-    radial-gradient(360px 160px at 100% 0, rgb(var(--c-teal-400-rgb) / 0.12), transparent 70%),
+    radial-gradient(360px 160px at 100% 0, rgb(var(--ap-venous-rgb) / 0.12), transparent 70%),
     var(--card-2);
-  box-shadow: inset 0 0 0 1px rgb(var(--c-teal-400-rgb) / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(var(--ap-venous-rgb) / 0.2);
 }
 
 .modern .mod-delete {
@@ -1003,7 +1000,7 @@
 .modern .project-doc-link:hover,
 .modern .ms-cta:hover {
   border-color: var(--spark);
-  background: rgb(var(--c-teal-400-rgb) / 0.08);
+  background: rgb(var(--ap-venous-rgb) / 0.08);
   color: var(--ink);
 }
 
@@ -1113,4 +1110,48 @@
 .modern body {
   font-feature-settings: "kern", "liga";
   text-rendering: optimizeLegibility;
+}
+
+/* === ANATOMY PLATE: COLOUR (pass 2, 2026-12-20) === */
+/* One red action per screen: the header's Join is a quiet blue outline,
+   so the page's own primary button is the only red one. */
+.modern .nav a.nav-cta,
+.modern .nav a.nav-cta:visited {
+  border: 1px solid rgb(var(--ap-venous-rgb) / 0.6);
+  background: transparent;
+  color: var(--ap-venous-text) !important;
+}
+.modern .nav a.nav-cta:hover {
+  border-color: var(--ap-venous-text);
+  background: rgb(var(--ap-venous-rgb) / 0.12);
+  color: var(--ap-parchment) !important;
+}
+/* text on arterial red is ink (4.6:1); parchment on red is too weak */
+.modern .btn--primary,
+.modern .btn--primary:visited,
+.modern a.btn--primary {
+  color: var(--ap-ink);
+}
+/* tags: a ruled outline rather than a fill that vanishes on the plate */
+.modern .member-tag,
+.modern .tile-tag,
+.modern .blog-tag,
+.modern .blog-cat {
+  border: 1px solid var(--ap-rule-strong);
+  background: transparent;
+  color: var(--ap-muted);
+}
+/* the creation cards' Open/Play buttons sit three to a row: outlined, so
+   the hero's Share a creation stays the one red action */
+.modern .btn--primary.showcase-action,
+.modern .btn--primary.showcase-action:visited {
+  border: 1px solid rgb(var(--ap-venous-rgb) / 0.6);
+  background: transparent;
+  color: var(--ap-venous-text) !important;
+}
+.modern .btn--primary.showcase-action:hover {
+  border-color: var(--ap-venous-text);
+  background: rgb(var(--ap-venous-rgb) / 0.12) !important;
+  box-shadow: none;
+  color: var(--ap-parchment) !important;
 }

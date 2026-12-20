@@ -245,6 +245,12 @@
   --ap-success: #6FBF8E;
   --ap-warning: #E3A94B;
   --ap-error: #EE5A4F;
+  --ap-ink-rgb: 15 13 12;
+  --ap-parchment-rgb: 237 230 214;
+  --ap-arterial-rgb: 224 65 58;
+  --ap-venous-rgb: 74 120 208;
+  --ap-warning-rgb: 227 169 75;
+  --ap-error-rgb: 238 90 79;
 
   --ap-font-display: "Newsreader", Georgia, serif;
   --ap-font-text: "Instrument Sans", system-ui, sans-serif;
@@ -432,4 +438,75 @@
   --heart-light: 255 214 216;
   --heart-logo-deep: 45 190 200;
   --heart-logo-light: 225 255 245;
+}
+
+/* Anatomy Plate colour (pass 2, 2026-12-20): the default look's tokens
+   pointed at the palette in DESIGN.md. Red is the heart and the one primary
+   action, blue is links, parchment is text on warm near-black. */
+.modern {
+  --page: var(--ap-ink);
+  --card: var(--ap-plate);
+  --card-2: var(--ap-plate-2);
+  --ink: var(--ap-parchment);
+  --body: var(--ap-parchment);
+  --muted: var(--ap-muted);
+  --brand: var(--ap-venous-text);
+  --brand-strong: var(--ap-parchment);
+  --brand-soft: rgb(var(--ap-venous-rgb) / 0.12);
+  --spark: var(--ap-venous-text);   /* accents are blue; red is kept for --grad, the primary action */
+  --spark-soft: var(--ap-venous-text);
+  --night: #0A0908;
+  --grad: linear-gradient(var(--ap-arterial), var(--ap-arterial));
+  --grad-bright: linear-gradient(var(--ap-venous), var(--ap-venous));
+
+  --text: var(--brand);
+  --accent: var(--ap-faint);
+  --error: var(--ap-error);
+  --cyan: var(--ap-venous-text);
+  --yellow: var(--ap-warning);
+  --pink: var(--ap-muted);
+  --amber: var(--ap-warning);
+  --teal: var(--ap-venous-text);
+  --line: var(--ap-rule);
+  --line-strong: var(--ap-rule-strong);
+
+  --surface-rgb: 27 24 22;
+  --green-rgb: var(--ap-parchment-rgb);
+  --glow-rgb: var(--ap-venous-rgb);
+  --yellow-rgb: var(--ap-warning-rgb);
+  --cyan-rgb: 122 157 230;
+  --pink-rgb: 163 156 143;
+  --error-rgb: var(--ap-error-rgb);
+  --amber-rgb: var(--ap-warning-rgb);
+  --teal-rgb: 122 157 230;
+
+  --icon-bg: var(--ap-plate);
+  --icon-a: var(--ap-arterial-text);
+  --icon-b: var(--ap-venous-text);
+  --icon-a-rgb: 238 90 79;
+
+  --v-up: var(--ap-venous);
+  --v-even: var(--ap-parchment);
+  --v-down: var(--ap-arterial);
+  --v-mixed: var(--ap-muted);
+  --ev-strong: var(--ap-parchment);
+  --ev-moderate: var(--ap-venous-text);
+  --ev-limited: var(--ap-muted);
+
+  scrollbar-color: var(--ap-plate-2) var(--page);
+
+  /* the few palette colours style.css's own rules name */
+  --c-green-500-a40: rgb(var(--ap-venous-rgb) / 0.25);
+  --c-green-500-a60: rgb(var(--ap-venous-rgb) / 0.38);
+  --c-green-500-rgb: var(--ap-venous-rgb);
+  --c-x00ff9c: var(--ap-venous-text);
+  --c-x00ff9c-rgb: var(--ap-venous-rgb);
+  --c-x00ff9d: var(--ap-venous-text);
+  --c-x051505: var(--ap-ink);
+  --c-x061a06: var(--ap-ink);
+  --c-x071707: var(--ap-plate);
+  --c-x0b2d0b: var(--ap-plate-2);
+  --c-xb6ffd0: var(--ap-parchment);
+  --c-xff6ad5-rgb: var(--ap-arterial-rgb);
+  --c-xff80c7: var(--ap-arterial-text);
 }
