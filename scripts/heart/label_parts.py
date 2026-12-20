@@ -10,9 +10,10 @@ how far it lies from each part's surface and gives it the nearest part, so
 the page can move each chamber and vessel on its own (initHeart in
 script.js, and its ?heartmap view for checking the labels).
 
-Writes "parts": the list of part names, and "labels": one character per
-point ("0" is the first part), first for the rings, then for each coronary
-in order. Needs only numpy. build_heart_points.py runs it after it writes
+Writes "parts": the list of part names; "labels": one character per
+point ("0" is the first part, base 36), first for the rings, then for each
+coronary in order; "motion": four characters per point (see motion()); and
+"proxy.nearest": for each corner of the hidden mesh, its nearest point. Needs only numpy. build_heart_points.py runs it after it writes
 the file, so the labels always match the points.
 """
 import json
@@ -108,17 +109,59 @@ def positions(flat):
     return np.asarray(flat, float).reshape(-1, 6)[:, :3] / 1000
 
 
+BLEND = 0.12    # model units (about 7 mm): weights are averaged over this
+AURICLE_SQUEEZE = 0.55   # the auricles are thin lobes: squeezed fully they pinch shut
+B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+
+def motion(points, parts, names):
+    """Per point, how it moves in the beat (initHeart in script.js reads
+    these): how much it is ventricle and how much of that is the left
+    ventricle and how much it is atrium (the auricles count for less), averaged
+    over BLEND so that neighbouring parts never tear apart; and, for a
+    vessel, how far it lies from the chamber it leaves (its root moves with
+    the heart, the rest holds still). Four characters a point."""
+    role = np.array(["v" if "ventricle" in n else "a" if ("atrium" in n or "auricle" in n) else "x" for n in names])[parts]
+    is_v = role == "v"
+    is_a = role == "a"
+    is_left = np.array(["left ventricle" in n for n in names])[parts]
+    squeeze = np.array([AURICLE_SQUEEZE if "auricle" in n else 1.0 for n in names])[parts]
+    out = []
+    chambers = points[~(role == "x")]
+    for start in range(0, len(points), 400):
+        chunk = points[start:start + 400]
+        d = np.linalg.norm(chunk[:, None, :] - points[None, :, :], axis=2)
+        w = np.clip(1 - d / BLEND, 0, None)
+        total = w.sum(axis=1)
+        v = (w * is_v).sum(axis=1) / total
+        lv = (w * (is_v & is_left)).sum(axis=1) / np.maximum((w * is_v).sum(axis=1), 1e-9)
+        a = (w * is_a * squeeze).sum(axis=1) / total
+        root = np.linalg.norm(chunk[:, None, :] - chambers[None, :, :], axis=2).min(axis=1)
+        for i in range(len(chunk)):
+            vessel = role[start + i] == "x"
+            out.append(B36[int(round(v[i] * 9))] + B36[int(round(lv[i] * 9))]
+                       + B36[int(round(a[i] * 9))]
+                       + (B36[min(35, int(round(root[i] / 0.02)))] if vessel else "0"))
+    return "".join(out)
+
+
 def main():
     atlas = json.loads((HERE / "heart-atlas-parts.json").read_text())
     data = json.loads(DATA.read_text())
     lists = [data["rings"]] + [path["points"] for path in data["coronaries"]]
-    labels = "".join("".join(str(i) if i < 10 else chr(ord("a") + i - 10) for i in label(positions(flat), atlas))
-                     for flat in lists)
-    data["parts"] = [part["name"] for part in atlas["parts"]]
-    data["labels"] = labels
+    points = np.vstack([positions(flat) for flat in lists])
+    parts = np.concatenate([label(positions(flat), atlas) for flat in lists])
+    names = [part["name"] for part in atlas["parts"]]
+    data["parts"] = names
+    data["labels"] = "".join(B36[i] for i in parts)
+    data["motion"] = motion(points, parts, names)
+    # the hidden mesh (proxy) moves with its nearest point
+    corners = np.asarray(data["proxy"]["vertices"], float).reshape(-1, 3) / 1000
+    data["proxy"]["nearest"] = [int(np.argmin(np.linalg.norm(points - c, axis=1))) for c in corners]
     DATA.write_text(json.dumps(data, separators=(",", ":")) + "\n")
-    counts = {name: labels.count(str(i) if i < 10 else chr(ord("a") + i - 10)) for i, name in enumerate(data["parts"])}
+    counts = {name: int((parts == i).sum()) for i, name in enumerate(names)}
     print(", ".join(f"{name} {n}" for name, n in counts.items()))
+    print(f"{DATA.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":

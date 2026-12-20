@@ -867,6 +867,7 @@ function initHeart() {
   let model = null;
   let proxy = null; // the simplified mesh, for hiding what is behind
   let proxyScreen = null;
+  let proxyMotion = [];
   const centre = [0, 0, 0]; // the middle of the heart, which it turns about
   const reach = { heart: 1, logo: 1 };
   // The heart's own frame, found from its coronary arteries, which run in
@@ -952,6 +953,71 @@ function initHeart() {
     Object.assign(frame, { groove: mid, base, apex, axis, length: dot(sub(mid, apex), axis), left, atria: count ? atria : mid });
   }
 
+  // How each point moves in the beat, worked out from its part when the
+  // data file is built (label_parts.py, four characters a point):
+  //   v: how much it is ventricle (0 to 1), and lv: how much of that is
+  //      the left ventricle, which squeezes harder than the right;
+  //   a: how much it is atrium: its wall moves straight inward, along the
+  //      surface's own normal;
+  //   follow: how far it is carried down when the base descends: fully at
+  //      the AV groove, less up the atria (their roof is held by the veins),
+  //      and along a vessel only from its root, tapering to nothing over a
+  //      few centimetres (ROOTS), as a real artery stretches about a fifth
+  //      of its length rather than kinking.
+  // The weights are averaged over about 7 mm where two parts meet, so
+  // neighbouring points never tear apart.
+  // per vessel: how far its root is carried (null: as far as the atrial
+  // wall it enters), and over what length (model units) that fades out;
+  // the arteries leave the ventricles' base, the veins enter the atria
+  const ROOTS = {
+    aorta: [1, 0.5],
+    "pulmonary artery": [1, 0.5],
+    "inferior vena cava": [null, 0.8], // a short stub: it rides with the atrium
+    "superior vena cava": [null, 0.4],
+    "pulmonary veins": [null, 0.4],
+  };
+  const B36 = "0123456789abcdefghijklmnopqrstuvwxyz";
+  // (each point's motion also holds its fixed place in the heart's frame,
+  // worked out once here, so each frame is a few multiplications a point)
+  const motionOf = (index, home, part, normal) => {
+    const names = model.parts || [];
+    const code = typeof model.motion === "string" && index >= 0 ? model.motion.slice(index * 4, index * 4 + 4) : "";
+    const height = dot(sub(home, frame.groove), frame.base); // above (+) or below the AV groove
+    // where it lies along the long axis, apex 0 to the AV groove 1, its
+    // offset from the axis and the direction it turns in
+    const fromApex = sub(home, frame.apex);
+    const along = dot(fromApex, frame.axis);
+    const off = [fromApex[0] - along * frame.axis[0], fromApex[1] - along * frame.axis[1], fromApex[2] - along * frame.axis[2]];
+    const turned = cross(frame.axis, off);
+    const m = {
+      v: 0, lv: 0.5, a: 0, follow: 0,
+      along, t: clamp(along / frame.length), wring: clamp(1 - height / 0.3),
+      ox: off[0], oy: off[1], oz: off[2], tx: turned[0], ty: turned[1], tz: turned[2],
+      nx: normal[0], ny: normal[1], nz: normal[2],
+    };
+    if (code.length < 4) {
+      // no motion data: guess the part from its height
+      m.v = height < 0 ? 1 : 0;
+      m.a = height >= 0 && height < 0.4 ? 1 : 0;
+      m.follow = height < 0.4 ? 1 : 0.15;
+      return m;
+    }
+    const digit = (i) => B36.indexOf(code[i]);
+    const root = ROOTS[names[part] || ""];
+    let follow = 1 - 0.6 * clamp(height / 0.45);
+    if (root) {
+      const fade = clamp((digit(3) * 0.02) / root[1]);
+      follow = (root[0] === null ? follow : root[0]) * 0.5 * (1 + Math.cos(Math.PI * fade));
+    }
+    // (the auricles count for about half: they are thin lobes, and moved
+    // in as far as the atrial walls they would pinch shut)
+    m.v = digit(0) / 9;
+    m.lv = digit(1) / 9;
+    m.a = digit(2) / 9;
+    m.follow = follow;
+    return m;
+  };
+
   // The [+] logo, as strokes of light
   const STROKES = [
     [-0.98, -0.72, -0.98, 0.72], [-0.98, -0.72, -0.68, -0.72], [-0.98, 0.72, -0.68, 0.72],
@@ -986,6 +1052,10 @@ function initHeart() {
           normal: [list[i + 3] / 100, list[i + 4] / 100, list[i + 5] / 100],
           vessel,
           part: code >= 97 ? code - 87 : code >= 48 ? code - 48 : -1,
+          index: offset + i / 6,
+          motion: null,
+          v: 0, // how much it is ventricle and atrium, for its glow (motionOf)
+          a: 0,
         });
       }
       offset += list.length / 6;
@@ -1026,6 +1096,32 @@ function initHeart() {
     // how far the heart, and the [+], reach below their centre
     reach.heart = centre[1] - lowest[1];
     reach.logo = Math.max(...logo.map((l) => -l[1]));
+    // how each point, and each corner of the hidden mesh, moves in the beat
+    for (const point of points) {
+      point.motion = motionOf(point.index, point.home, point.part, point.normal);
+      point.v = point.motion.v;
+      point.a = point.motion.a;
+    }
+    // the hidden mesh moves with its nearest point (label_parts.py)
+    const nearest = model.proxy && model.proxy.nearest;
+    proxyMotion = [];
+    if (proxy) {
+      const labels = typeof model.labels === "string" ? model.labels : "";
+      const lists = [model.rings, ...model.coronaries.map((path) => path.points)];
+      const normalAt = (index) => {
+        for (const list of lists) {
+          if (index < list.length / 6) return [list[index * 6 + 3] / 100, list[index * 6 + 4] / 100, list[index * 6 + 5] / 100];
+          index -= list.length / 6;
+        }
+        return [0, 0, 0];
+      };
+      for (let i = 0; i < proxy.vertices.length; i += 3) {
+        const home = [proxy.vertices[i], proxy.vertices[i + 1], proxy.vertices[i + 2]];
+        const index = nearest ? nearest[i / 3] : -1;
+        const code = index >= 0 ? labels.charCodeAt(index) : NaN;
+        proxyMotion.push(motionOf(index, home, code >= 97 ? code - 87 : code >= 48 ? code - 48 : -1, index >= 0 ? normalAt(index) : [0, 0, 0]));
+      }
+    }
   }
 
   function size() {
@@ -1156,47 +1252,33 @@ function initHeart() {
     const dotSize = narrow ? 1.7 : 2.2;
     const logoSize = narrow ? logoScale : 0.64;
 
-    // the heart's shape at this moment of the beat, centred, moved in its
-    // own frame (findAxes):
-    // - the atria (above the AV groove) contract first, drawing in towards
-    //   their middle;
-    // - then the ventricles contract: the AV groove, and the atria with
-    //   it, is pulled down the long axis towards an apex that barely moves
-    //   (the base descends about 1.2 cm); the walls draw in towards the
-    //   axis, the left ventricle more than the right; and the ventricles
-    //   wring, the apex turning about 10 degrees anticlockwise and the base
-    //   about 4 degrees clockwise as seen from the apex;
-    // - meanwhile the atria fill and swell a little, and the great vessels,
-    //   held from above, barely move: only their roots follow the base
-    let upper = 0;
-    const shape = (h, out) => {
-      const rel = sub(h, frame.groove);
-      const height = dot(rel, frame.base); // above (+) or below the AV groove
-      const lower = clamp((-height - 0.02) / 0.2); // ventricle
-      // great vessels, above the atria: their roots ride with the base,
-      // the rest is held from above and takes no part in the atria's squeeze
-      const vessel = clamp((height - 0.35) / 0.45);
-      upper = clamp((height + 0.02) / 0.15) * (1 - vessel) * (1 - vessel); // atrium
-      // where it lies along the long axis, apex 0 to the AV groove 1, and
-      // its offset from the axis
-      const fromApex = sub(h, frame.apex);
-      const along = dot(fromApex, frame.axis);
-      const t = clamp(along / frame.length);
-      const off = [fromApex[0] - along * frame.axis[0], fromApex[1] - along * frame.axis[1], fromApex[2] - along * frame.axis[2]];
-      const leftSide = clamp(0.5 + dot(rel, frame.left) / 0.4);
-      const inward = 1 - ventricles * lower * (0.05 + 0.04 * leftSide);
-      const angle = ventricles * clamp(1 - height / 0.3) * (0.07 * t - 0.17 * (1 - t));
-      const c = Math.cos(angle);
-      const sn = Math.sin(angle);
-      const turned = cross(frame.axis, off);
-      const descent = 0.2 * ventricles * t * (1 - 0.85 * vessel);
-      // the atria draw in towards their middle, then fill
-      const atrial = upper * (0.19 * atria - 0.04 * ventricles);
-      for (let k = 0; k < 3; k++) {
-        const moved = frame.apex[k] + frame.axis[k] * (along - descent) + (off[k] * c + turned[k] * sn) * inward;
-        out[k] = moved + (frame.atria[k] - h[k]) * atrial - centre[k];
-      }
-      return lower;
+    // the heart's shape at this moment of the beat, centred, each part
+    // moving as it does in a real heart (motionOf gives every point its
+    // share), in the heart's own frame (findAxes):
+    // - the atria contract first, their walls moving straight in; the
+    //   veins that enter them hold still;
+    // - then the ventricles contract: the AV groove is pulled down the long
+    //   axis towards an apex that barely moves (the base descends about
+    //   1 cm), carrying the atria part of the way; the walls draw in
+    //   towards the axis, the left ventricle more than the right; and the
+    //   ventricles wring, the apex turning about 10 degrees anticlockwise
+    //   and the base about 4 degrees clockwise as seen from the apex;
+    // - meanwhile the atria refill and swell a little, and the great
+    //   vessels move only at their roots
+    const shape = (out, m) => {
+      const inward = 1 - ventricles * m.v * (0.05 + 0.04 * m.lv);
+      const angle = ventricles * m.v * m.wring * (0.07 * m.t - 0.17 * (1 - m.t));
+      const c = angle ? Math.cos(angle) * inward : inward;
+      const sn = angle ? Math.sin(angle) * inward : 0;
+      const slide = m.along - 0.17 * ventricles * m.t * m.follow;
+      // the atrial walls move straight in (about 3.5 mm), then fill and
+      // swell a little
+      const atrial = m.a * (0.06 * atria - 0.015 * ventricles);
+      const axis = frame.axis;
+      const apex = frame.apex;
+      out[0] = apex[0] + axis[0] * slide + m.ox * c + m.tx * sn - m.nx * atrial - centre[0];
+      out[1] = apex[1] + axis[1] * slide + m.oy * c + m.ty * sn - m.ny * atrial - centre[1];
+      out[2] = apex[2] + axis[2] * slide + m.oz * c + m.tz * sn - m.nz * atrial - centre[2];
     };
     const at = [0, 0, 0];
 
@@ -1208,13 +1290,9 @@ function initHeart() {
     const cellSize = narrow ? 6 : DEPTH_CELL;
     if (hide) {
       const v = proxy.vertices;
-      const home = [0, 0, 0];
       let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
       for (let i = 0; i < v.length; i += 3) {
-        home[0] = v[i];
-        home[1] = v[i + 1];
-        home[2] = v[i + 2];
-        shape(home, at);
+        shape(at, proxyMotion[i / 3]);
         const rx = at[0] * cosY + at[2] * sinY;
         const rz = -at[0] * sinY + at[2] * cosY;
         const ry = at[1] * cosX - rz * sinX;
@@ -1273,7 +1351,7 @@ function initHeart() {
     for (const point of points) {
       const t = ease(clamp((morph - point.delay) / 0.6));
       const l = point.logo;
-      const lower = shape(point.home, at);
+      shape(at, point.motion);
       const x = at[0] + (l[0] * logoSize - at[0]) * t;
       const y = at[1] + (l[1] * logoSize - at[1]) * t;
       const z = at[2] + (l[2] - at[2]) * t;
@@ -1316,7 +1394,7 @@ function initHeart() {
         if (nz < 0.05 && hidden === 0 && !hide) continue;
         shade = Math.max(shade, 0.95 * Math.min(1, Math.max(0, nz) * 4));
       }
-      shade += 0.12 * ventricles * lower + 0.4 * atria * upper;
+      shade += 0.12 * ventricles * point.v + 0.4 * atria * point.a;
       shade *= 1 - (1 - point.cap) * 0.9 * (1 - t);
       shade += (0.05 - shade) * hidden;
       shade += (0.75 - shade) * t;
