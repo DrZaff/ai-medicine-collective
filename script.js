@@ -979,6 +979,11 @@ function initHeart() {
     "pulmonary veins": [null, 0.4],
   };
   const B36 = "0123456789abcdefghijklmnopqrstuvwxyz";
+  // the systolic pulse: how far an artery's wall swells out (model units,
+  // about 1.8 mm, more than a real aorta's few per cent so it can be seen),
+  // and in how many steps of delay it travels along the vessel
+  const PULSE = 0.03;
+  const PULSES = 8;
   // (each point's motion also holds its fixed place in the heart's frame,
   // worked out once here, so each frame is a few multiplications a point)
   const motionOf = (index, home, part, normal) => {
@@ -992,7 +997,7 @@ function initHeart() {
     const off = [fromApex[0] - along * frame.axis[0], fromApex[1] - along * frame.axis[1], fromApex[2] - along * frame.axis[2]];
     const turned = cross(frame.axis, off);
     const m = {
-      v: 0, lv: 0.5, a: 0, follow: 0,
+      v: 0, lv: 0.5, a: 0, follow: 0, pulse: 0, pb: 0,
       along, t: clamp(along / frame.length), wring: clamp(1 - height / 0.3),
       ox: off[0], oy: off[1], oz: off[2], tx: turned[0], ty: turned[1], tz: turned[2],
       nx: normal[0], ny: normal[1], nz: normal[2],
@@ -1018,6 +1023,14 @@ function initHeart() {
     m.lv = digit(1) / 9;
     m.a = digit(2) / 9;
     m.follow = follow;
+    // the arteries swell as the ventricles empty into them, the swelling
+    // running out from the heart (PULSES: how late it reaches this point)
+    if (/aorta|pulmonary artery/.test(names[part] || "")) {
+      // (fading in over the first centimetre, so the root stays joined to
+      // the ventricle it leaves)
+      m.pulse = PULSE * clamp((digit(3) * 0.02) / 0.16);
+      m.pb = Math.min(PULSES - 1, Math.round(((digit(3) * 0.02) / 1.4) * (PULSES - 1)));
+    }
     return m;
   };
 
@@ -1165,8 +1178,13 @@ function initHeart() {
       if (t <= 0 || t >= 1) return 0;
       return t < rise ? 0.5 - 0.5 * Math.cos((Math.PI * t) / rise) : 0.5 + 0.5 * Math.cos((Math.PI * (t - rise)) / (1 - rise));
     };
+    // the arteries swell while the ventricles eject, a little later the
+    // further out (the pulse wave)
+    for (let i = 0; i < PULSES; i++) pulses[i] = wave(0.3 + (0.08 * i) / (PULSES - 1), 0.5, 0.3);
     return { atria: wave(0, 0.24, 0.5), ventricles: wave(0.28, 0.4, 0.4) };
   }
+  const pulses = new Float32Array(PULSES);
+  const NO_PULSE = new Float32Array(PULSES);
 
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   const clamp = (value) => Math.max(0, Math.min(1, value));
@@ -1242,7 +1260,9 @@ function initHeart() {
     const spin = still ? 0 : round - SPIN_LINGER * Math.sin(round);
     const yaw = mapView ? -0.6 + mapTurn.yaw : (-0.6 + Math.atan2(Math.sin(spin), Math.cos(spin)) + turn.x * 0.5) * face;
     const pitch = mapView ? 0.3 + mapTurn.pitch : (0.3 + (still ? 0 : turn.y * 0.25)) * face;
-    const cycle = still || (mapView && !mapBeat) ? { atria: 0, ventricles: 0 } : beat(seconds);
+    const resting = still || (mapView && !mapBeat);
+    const cycle = resting ? { atria: 0, ventricles: 0 } : beat(seconds);
+    const swell = resting ? NO_PULSE : pulses;
     const atria = cycle.atria * face;
     const ventricles = cycle.ventricles * face;
     const cosY = Math.cos(yaw);
@@ -1279,7 +1299,8 @@ function initHeart() {
       const slide = m.along - 0.2 * ventricles * m.t * m.follow;
       // the atrial walls move straight in (about 4.5 mm), then fill and
       // swell a little
-      const atrial = m.a * (0.075 * atria - 0.015 * ventricles);
+      // (and an artery's wall swells out with the pulse)
+      const atrial = m.a * (0.075 * atria - 0.015 * ventricles) - m.pulse * swell[m.pb] * face;
       const axis = frame.axis;
       const apex = frame.apex;
       out[0] = apex[0] + axis[0] * slide + m.ox * c + m.tx * sn - m.nx * atrial - centre[0];
