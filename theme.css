@@ -521,3 +521,10 @@
   --shadow-lift: var(--ap-shadow-1);
   --glow: var(--ap-shadow-1);
 }
+
+/* the heart becomes the plate logo's [+]: red deepening to parchment
+   (read by initHeart; pass 4, 2026-12-20) */
+.modern {
+  --heart-logo-deep: var(--ap-arterial-rgb);
+  --heart-logo-light: var(--ap-parchment-rgb);
+}

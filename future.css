@@ -1183,3 +1183,141 @@
 .modern .ms-cta {
   border-radius: var(--ap-radius-2);
 }
+
+/* === ANATOMY PLATE: LAYOUT (pass 4, 2026-12-20) === */
+/* Plate headers: "Plate 05 · Evidence" above each page title (initPlates
+   in script.js), and on the home page the hero's line opens Plate 01. */
+.modern .plate-label,
+.modern .hero-kicker,
+.modern .home-section-kicker {
+  margin: 0 0 var(--ap-space-2);
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--ap-text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.modern .hero-kicker::before {
+  content: "Plate 01 \00b7  ";
+  color: var(--ap-arterial-text);
+}
+/* the home page's sections are numbered parts of that plate */
+.modern main {
+  counter-reset: part;
+}
+.modern .home-section-kicker {
+  counter-increment: part;
+}
+.modern .home-section-kicker::before {
+  content: "01." counter(part) " \00b7  ";
+  color: var(--ap-arterial-text);
+}
+
+/* Specimens: one large creation and two small, each numbered */
+.modern .showcase-grid {
+  counter-reset: specimen;
+}
+.modern .showcase-card {
+  counter-increment: specimen;
+  background: transparent;
+  border: 1px solid var(--line);
+}
+.modern .showcase-title::before {
+  content: "No. " counter(specimen, decimal-leading-zero);
+  display: block;
+  margin-bottom: var(--ap-space-1);
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--ap-text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+@media (min-width: 901px) {
+  .modern .showcase-grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+  .modern .showcase-card:first-child {
+    grid-row: span 2;
+  }
+  .modern .showcase-card:first-child .showcase-art {
+    flex: 1 1 auto;
+    aspect-ratio: auto;
+    min-height: 360px;
+  }
+  .modern .showcase-card:not(:first-child) {
+    flex-direction: row;
+  }
+  .modern .showcase-card:not(:first-child) .showcase-art {
+    flex: 0 0 46%;
+    aspect-ratio: auto;
+  }
+  .modern .showcase-card:not(:first-child) .showcase-body {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* The evidence: the living review is a figure (a venous rule above, its
+   caption below); the latest briefing is a ruled row beside it. */
+.modern .home-card--review,
+.modern .home-card--briefing {
+  padding: var(--ap-space-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.modern .home-card--review {
+  border-top: 2px solid var(--ap-venous);
+}
+.modern .home-card--review .home-card-label {
+  order: 10;
+  padding-top: var(--ap-space-2);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 500;
+}
+.modern .home-card--review .home-card-label::before {
+  content: "Fig. 1 \00b7  ";
+  color: var(--ap-venous-text);
+}
+.modern .home-card--briefing .home-card-label {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Lists are ruled rows, not boxes: FAQ answers, library folds, the
+   questions at a glance and the paper's studies */
+.modern .resource-group,
+.modern .faq-item {
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.modern .resource-group:first-of-type,
+.modern .faq-group .faq-item:first-of-type {
+  border-top: 1px solid var(--line);
+}
+.modern .resource-summary {
+  padding-inline: 0;
+}
+.modern .glance-card,
+.modern .glance-card:visited {
+  padding: var(--ap-space-3) 0 0;
+  border-width: 2px 0 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.modern .review-study {
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  box-shadow: none;
+}

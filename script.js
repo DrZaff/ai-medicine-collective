@@ -587,6 +587,33 @@ function initCurrentNav() {
 
 document.addEventListener("DOMContentLoaded", initCurrentNav);
 
+/* ========= DEFAULT LOOK: plate headers (Anatomy Plate, 2026-12-20) ========= */
+
+// Each page opens like a plate in an atlas: "Plate 05 · Evidence" above its
+// title. Numbers follow the footer's page order, so they never repeat; the
+// name is the menu group's, or the page's own. The label is m-only, so the
+// terminal theme never shows it. Home's plate line is drawn by CSS.
+const PLATE_ORDER = [["index", "Home"], ["hub", "Member Creations"], ["games", "Games"], ["blog", "Briefings"],
+  ["ai-vs-physician", "AI vs Physician"], ["faq", "FAQs"], ["learn", "Learn"], ["members", "Members"],
+  ["schedule", "Meetings"], ["chat", "Chat"], ["requests", "Requests"]];
+
+function initPlates() {
+  let here = window.location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
+  if (here.startsWith("briefing-")) here = "blog";
+  if (here === "ai-vs-human") here = "ai-vs-physician";
+  if (here.startsWith("course-")) here = "learn";
+  const index = PLATE_ORDER.findIndex(([page]) => page === here);
+  const title = document.querySelector(".terminal-frame main .section-title");
+  if (index < 0 || !title || document.querySelector(".plate-label")) return;
+  const group = MENU_GROUPS.find((g) => g.tabs.some(([page]) => page === here));
+  const label = document.createElement("p");
+  label.className = "plate-label m-only";
+  label.textContent = `Plate ${String(index + 1).padStart(2, "0")} \u00b7 ${group ? group.label : PLATE_ORDER[index][1]}`;
+  title.before(label);
+}
+
+document.addEventListener("DOMContentLoaded", initPlates);
+
 /* ========= ALL PAGES: collapsible menu on phones ========= */
 
 // Adds a "> MENU" button before each .nav. CSS only collapses the nav
@@ -1191,7 +1218,7 @@ function initHeart() {
 
   // Colours, made once: the heart is red (deep crimson in shadow, warm
   // pink-white where the light falls), the scanning slice brightens it, and
-  // as it becomes the [+] it turns to the logo's mint
+  // as it becomes the [+] it turns to the logo's colours (--heart-logo-*)
   const SHADES = 32; // fine steps, so a dot never jumps in brightness
   const LIT_STEPS = 3;
   const HUES = 5;

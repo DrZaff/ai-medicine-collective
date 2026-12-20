@@ -171,8 +171,7 @@
   flex: 0 0 auto;
   width: 36px;
   height: 36px;
-  background: url("images/logo.svg") center / contain no-repeat;
-  filter: drop-shadow(0 2px 5px rgb(var(--ap-ink-rgb) / 0.22));
+  background: url("images/logo-plate.svg") center / contain no-repeat;
 }
 
 .modern .headline a:hover {
@@ -2881,7 +2880,7 @@ html.terminal::view-transition-new(root) {
   left: 20px;
   width: 22px;
   height: 22px;
-  background: url("images/logo.svg") center / contain no-repeat;
+  background: url("images/logo-plate.svg") center / contain no-repeat;
   opacity: 0.9;
 }
 
@@ -3011,7 +3010,7 @@ html.terminal::view-transition-new(root) {
   content: "";
   width: 30px;
   height: 30px;
-  background: url("images/logo.svg") center / contain no-repeat;
+  background: url("images/logo-plate.svg") center / contain no-repeat;
 }
 
 .modern .footer-brand:hover {
