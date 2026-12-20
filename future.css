@@ -726,7 +726,7 @@
     justify-content: flex-end;
     height: auto;
     min-height: calc(100svh - var(--head, 0px));
-    padding: max(250px, 36svh) 16px 24px;
+    padding: max(280px, 40svh) 16px 24px;
     background: radial-gradient(90vw 90vw at 50% 30%, rgb(45 212 191 / 0.12), transparent 62%);
   }
 
