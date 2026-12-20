@@ -1146,14 +1146,16 @@ function initHeart() {
     //   wring, the apex turning about 10 degrees anticlockwise and the base
     //   about 4 degrees clockwise as seen from the apex;
     // - meanwhile the atria fill and swell a little, and the great vessels,
-    //   held from above, follow the base only part of the way
+    //   held from above, barely move: only their roots follow the base
     let upper = 0;
     const shape = (h, out) => {
       const rel = sub(h, frame.groove);
       const height = dot(rel, frame.base); // above (+) or below the AV groove
       const lower = clamp((-height - 0.02) / 0.2); // ventricle
-      const vessel = clamp((height - 0.5) / 0.35); // great vessels, above the atria
-      upper = clamp((height + 0.02) / 0.15) * (1 - vessel); // atrium
+      // great vessels, above the atria: their roots ride with the base,
+      // the rest is held from above and takes no part in the atria's squeeze
+      const vessel = clamp((height - 0.35) / 0.45);
+      upper = clamp((height + 0.02) / 0.15) * (1 - vessel) * (1 - vessel); // atrium
       // where it lies along the long axis, apex 0 to the AV groove 1, and
       // its offset from the axis
       const fromApex = sub(h, frame.apex);
@@ -1166,9 +1168,9 @@ function initHeart() {
       const c = Math.cos(angle);
       const sn = Math.sin(angle);
       const turned = cross(frame.axis, off);
-      const descent = 0.2 * ventricles * t * (1 - 0.6 * vessel);
+      const descent = 0.2 * ventricles * t * (1 - 0.85 * vessel);
       // the atria draw in towards their middle, then fill
-      const atrial = upper * (0.13 * atria - 0.04 * ventricles);
+      const atrial = upper * (0.19 * atria - 0.04 * ventricles);
       for (let k = 0; k < 3; k++) {
         const moved = frame.apex[k] + frame.axis[k] * (along - descent) + (off[k] * c + turned[k] * sn) * inward;
         out[k] = moved + (frame.atria[k] - h[k]) * atrial - centre[k];
@@ -1293,7 +1295,7 @@ function initHeart() {
         if (nz < 0.05 && hidden === 0 && !hide) continue;
         shade = Math.max(shade, 0.95 * Math.min(1, Math.max(0, nz) * 4));
       }
-      shade += 0.12 * ventricles * lower + 0.32 * atria * upper;
+      shade += 0.12 * ventricles * lower + 0.4 * atria * upper;
       shade *= 1 - (1 - point.cap) * 0.9 * (1 - t);
       shade += (0.05 - shade) * hidden;
       shade += (0.75 - shade) * t;
