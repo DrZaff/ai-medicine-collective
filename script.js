@@ -587,6 +587,33 @@ function initCurrentNav() {
 
 document.addEventListener("DOMContentLoaded", initCurrentNav);
 
+/* ========= DEFAULT LOOK: plate headers (Anatomy Plate, 2026-12-20) ========= */
+
+// Each page opens like a plate in an atlas: "Plate 05 · Evidence" above its
+// title. Numbers follow the footer's page order, so they never repeat; the
+// name is the menu group's, or the page's own. The label is m-only, so the
+// terminal theme never shows it. Home's plate line is drawn by CSS.
+const PLATE_ORDER = [["index", "Home"], ["hub", "Member Creations"], ["games", "Games"], ["blog", "Briefings"],
+  ["ai-vs-physician", "AI vs Physician"], ["faq", "FAQs"], ["learn", "Learn"], ["members", "Members"],
+  ["schedule", "Meetings"], ["chat", "Chat"], ["requests", "Requests"]];
+
+function initPlates() {
+  let here = window.location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
+  if (here.startsWith("briefing-")) here = "blog";
+  if (here === "ai-vs-human") here = "ai-vs-physician";
+  if (here.startsWith("course-")) here = "learn";
+  const index = PLATE_ORDER.findIndex(([page]) => page === here);
+  const title = document.querySelector(".terminal-frame main .section-title");
+  if (index < 0 || !title || document.querySelector(".plate-label")) return;
+  const group = MENU_GROUPS.find((g) => g.tabs.some(([page]) => page === here));
+  const label = document.createElement("p");
+  label.className = "plate-label m-only";
+  label.textContent = `Plate ${String(index + 1).padStart(2, "0")} \u00b7 ${group ? group.label : PLATE_ORDER[index][1]}`;
+  title.before(label);
+}
+
+document.addEventListener("DOMContentLoaded", initPlates);
+
 /* ========= ALL PAGES: collapsible menu on phones ========= */
 
 // Adds a "> MENU" button before each .nav. CSS only collapses the nav
@@ -865,6 +892,12 @@ function initHeart() {
   // holds each point's position and outward normal; x is the patient's left,
   // y is up and z comes towards the viewer.
   let model = null;
+  // Numbered callouts (Anatomy Plate): a label on a leader line names each
+  // part while it faces the viewer; wide screens only, never in the [+]
+  const CALLOUTS = [["aorta", "Aorta"], ["pulmonary artery", "Pulmonary trunk"],
+    ["superior vena cava", "Superior vena cava"], ["right atrium", "Right atrium"],
+    ["left ventricle", "Left ventricle"], ["right ventricle", "Right ventricle"]];
+  let calloutOf = [];
   let proxy = null; // the simplified mesh, for hiding what is behind
   let proxyScreen = null;
   let proxyMotion = [];
@@ -1191,11 +1224,23 @@ function initHeart() {
 
   // Colours, made once: the heart is red (deep crimson in shadow, warm
   // pink-white where the light falls), the scanning slice brightens it, and
-  // as it becomes the [+] it turns to the logo's mint
+  // as it becomes the [+] it turns to the logo's colours (--heart-logo-*)
   const SHADES = 32; // fine steps, so a dot never jumps in brightness
   const LIT_STEPS = 3;
   const HUES = 5;
   const mix = (a, b, t) => a.map((value, index) => Math.round(value + (b[index] - value) * t));
+  // the heart's colours are tokens in theme.css ("r g b"), with these as
+  // the fallback
+  const heartStyle = getComputedStyle(canvas);
+  const tone = (name, fallback) => {
+    const found = /(\d+)[\s,]+(\d+)[\s,]+(\d+)/.exec(heartStyle.getPropertyValue(name));
+    return found ? found.slice(1, 4).map(Number) : fallback;
+  };
+  const HEART_DEEP = tone("--heart-deep", [196, 30, 52]);
+  const HEART = tone("--heart", [255, 66, 82]);
+  const HEART_LIGHT = tone("--heart-light", [255, 214, 216]);
+  const LOGO_DEEP = tone("--heart-logo-deep", [45, 190, 200]);
+  const LOGO_LIGHT = tone("--heart-logo-light", [225, 255, 245]);
   const STYLES = [];
   for (let s = 0; s < SHADES; s++) {
     for (let l = 0; l < LIT_STEPS; l++) {
@@ -1204,8 +1249,8 @@ function initHeart() {
         const lit = l / (LIT_STEPS - 1);
         const white = Math.min(1, shade * shade * 0.75 + lit * 0.45);
         const alpha = Math.min(1, 0.1 + 0.95 * shade + 0.4 * lit);
-        const red = white < 0.4 ? mix([196, 30, 52], [255, 66, 82], white / 0.4) : mix([255, 66, 82], [255, 214, 216], (white - 0.4) / 0.6);
-        const mint = mix([45, 190, 200], [225, 255, 245], white);
+        const red = white < 0.4 ? mix(HEART_DEEP, HEART, white / 0.4) : mix(HEART, HEART_LIGHT, (white - 0.4) / 0.6);
+        const mint = mix(LOGO_DEEP, LOGO_LIGHT, white);
         STYLES.push(`rgb(${mix(red, mint, h / (HUES - 1)).join(" ")} / ${alpha.toFixed(2)})`);
       }
     }
@@ -1223,6 +1268,86 @@ function initHeart() {
   let depthRows = 0;
   let depthLeft = 0;
   let depthTop = 0;
+
+  const INK = tone("--ap-ink-rgb", [15, 13, 12]);
+  const PARCHMENT = tone("--ap-parchment-rgb", [237, 230, 214]);
+  const ARTERIAL = tone("--ap-arterial-rgb", [224, 65, 58]);
+  // where the hero's words end, measured now and then (a label on the
+  // left of the heart never crosses them)
+  let wordsEdge = 0, wordsChecked = 0;
+  function drawCallouts(labelling, left, right, morph) {
+    const sides = [[], []];
+    if (labelling && wordsChecked-- <= 0) {
+      wordsChecked = 30;
+      const from = canvas.getBoundingClientRect().left;
+      wordsEdge = Math.max(0, ...[...hero.querySelectorAll(".hero-kicker, .hero-title, .hero-text, .hero-actions")]
+        .map((node) => node.getBoundingClientRect().right - from));
+    }
+    context.font = '500 14px "Instrument Sans", system-ui, sans-serif';
+    for (const c of calloutOf) {
+      if (!c) continue;
+      const seen = labelling && c.total > 0 && c.xs.length > 8 && c.xs.length / c.total > 0.3;
+      if (seen) {
+        // anchor on the visible point nearest the part's middle, so it
+        // always sits on the surface (an arch's middle is in the air)
+        const mx = c.xs.reduce((a, b) => a + b, 0) / c.xs.length;
+        const my = c.ys.reduce((a, b) => a + b, 0) / c.ys.length;
+        let best = 0, far = Infinity;
+        for (let i = 0; i < c.xs.length; i++) {
+          const d = (c.xs[i] - mx) ** 2 + (c.ys[i] - my) ** 2;
+          if (d < far) { far = d; best = i; }
+        }
+        const follow = c.placed && !still ? 0.2 : 1;
+        c.x += (c.xs[best] - c.x) * follow;
+        c.y += (c.ys[best] - c.y) * follow;
+        c.placed = true;
+      }
+      c.shown = still ? (seen ? 1 : 0) : c.shown + ((seen ? 1 : 0) - c.shown) * 0.12;
+      if (!labelling || c.shown < 0.02) continue;
+      const leftX = Math.max(150, left - 28);
+      const fits = leftX - 26 - context.measureText(c.name).width > wordsEdge + 16;
+      sides[c.x < (left + right) / 2 && fits ? 0 : 1].push(c);
+    }
+    const fade = 1 - morph / 0.15;
+    sides.forEach((side, s) => {
+      side.sort((a, b) => a.y - b.y);
+      let last = -Infinity;
+      for (const c of side) { c.ly = Math.max(c.y, last + 30); last = c.ly; }
+      for (const c of side) {
+        const alpha = c.shown * fade;
+        context.font = '500 14px "Instrument Sans", system-ui, sans-serif';
+        const room = 26 + context.measureText(c.name).width + 8;
+        const lx = s ? Math.min(width - room, right + 28) : Math.max(room, left - 28);
+        const dir = s ? 1 : -1;
+        context.strokeStyle = `rgb(${PARCHMENT.join(" ")} / ${(0.45 * alpha).toFixed(2)})`;
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(c.x, c.y);
+        context.lineTo(lx - dir * 12, c.ly);
+        context.lineTo(lx, c.ly);
+        context.stroke();
+        context.fillStyle = `rgb(${PARCHMENT.join(" ")} / ${alpha.toFixed(2)})`;
+        context.beginPath();
+        context.arc(c.x, c.y, 2.5, 0, Math.PI * 2);
+        context.fill();
+        const cx = lx + dir * 10;
+        context.fillStyle = `rgb(${INK.join(" ")} / ${(0.9 * alpha).toFixed(2)})`;
+        context.strokeStyle = `rgb(${ARTERIAL.join(" ")} / ${alpha.toFixed(2)})`;
+        context.beginPath();
+        context.arc(cx, c.ly, 10, 0, Math.PI * 2);
+        context.fill();
+        context.stroke();
+        context.fillStyle = `rgb(${PARCHMENT.join(" ")} / ${alpha.toFixed(2)})`;
+        context.font = '500 11px "Spline Sans Mono", ui-monospace, monospace';
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(String(c.number), cx, c.ly + 0.5);
+        context.font = '500 14px "Instrument Sans", system-ui, sans-serif';
+        context.textAlign = s ? "left" : "right";
+        context.fillText(c.name, cx + dir * 16, c.ly + 0.5);
+      }
+    });
+  }
 
   function draw(now) {
     if (!document.documentElement.classList.contains("modern") || !canvas.offsetWidth) {
@@ -1375,6 +1500,9 @@ function initHeart() {
     context.clearRect(0, 0, width, height);
     context.globalCompositeOperation = "source-over";
     for (const bucket of buckets) bucket.length = 0;
+    const labelling = !mapView && !narrow && morph < 0.15;
+    let left = Infinity, right = -Infinity;
+    for (const c of calloutOf) if (c) { c.xs.length = 0; c.ys.length = 0; c.total = 0; }
     for (const point of points) {
       const t = ease(clamp((morph - point.delay) / 0.6));
       const l = point.logo;
@@ -1402,12 +1530,16 @@ function initHeart() {
           if (behind > 0) hidden = face * (1 - t) * Math.min(1, behind / DEPTH_FADE);
         }
       }
+      const callout = labelling ? calloutOf[point.part] : null;
+      if (callout) callout.total++;
+      if (labelling) { if (sx < left) left = sx; if (sx > right) right = sx; }
       if (point.vessel && hidden > 0.5) continue;
       const n = point.normal;
       const nx = n[0] * cosY + n[2] * sinY;
       const nz0 = -n[0] * sinY + n[2] * cosY;
       const ny = n[1] * cosX - nz0 * sinX;
       const nz = n[1] * sinX + nz0 * cosX;
+      if (callout && hidden < 0.3 && nz > 0.25) { callout.xs.push(sx); callout.ys.push(sy); }
       // light: what faces the viewer is lit by a lamp above and to the
       // left and the outline glows; what is hidden is a faint ghost
       let shade;
@@ -1453,6 +1585,7 @@ function initHeart() {
       context.fill();
     });
     context.globalCompositeOperation = "source-over";
+    drawCallouts(labelling, left, right, morph);
     if (running) requestAnimationFrame(draw);
   }
 
@@ -1556,6 +1689,11 @@ function initHeart() {
     .then((data) => {
       if (!data || !Array.isArray(data.rings)) return;
       model = data;
+      calloutOf = [];
+      CALLOUTS.forEach(([part, name], index) => {
+        const at = (Array.isArray(data.parts) ? data.parts : []).indexOf(part);
+        if (at >= 0) calloutOf[at] = { number: index + 1, name, xs: [], ys: [], total: 0, x: 0, y: 0, shown: 0, placed: false };
+      });
       build();
       if (mapView) showMap();
       if (still) draw(0);
@@ -1659,7 +1797,9 @@ function initCountUp(root) {
   const marked = [...(root || document).querySelectorAll("[data-count]")];
   if (!marked.length) return;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (still || !("IntersectionObserver" in window)) return;
+  // the default look (Anatomy Plate) shows numbers as they are: only the
+  // heart moves on its own there
+  if (still || document.documentElement.classList.contains("modern") || !("IntersectionObserver" in window)) return;
   // numbers that sit together (the review card's readout) roll up one
   // after another; each starts once it is a quarter of the way up the
   // screen, so it is seen rather than finished before anyone looks

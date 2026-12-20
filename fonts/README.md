@@ -5,6 +5,9 @@ browsers do not contact an outside font service.
 
 | File | Typeface | Licence |
 |---|---|---|
+| `newsreader.woff2`, `newsreader-italic.woff2` | Newsreader (variable, Latin, optical sizes) — titles in the Anatomy Plate redesign | SIL Open Font License 1.1, © The Newsreader Project Authors (https://github.com/productiontype/Newsreader) |
+| `instrument-sans.woff2` | Instrument Sans (variable, Latin) — reading text and buttons in the Anatomy Plate redesign | SIL Open Font License 1.1, © The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) |
+| `spline-sans-mono-400.woff2`, `spline-sans-mono-500.woff2` | Spline Sans Mono (Latin, 400 and 500) — labels, plate and figure numbers | SIL Open Font License 1.1, © The Spline Sans Mono Project Authors (https://github.com/SorkinType/SplineSansMono) |
 | `fraunces.woff2`, `fraunces-italic.woff2` | Fraunces (variable, Latin) — headlines | SIL Open Font License 1.1, © The Fraunces Project Authors (https://github.com/undercasetype/Fraunces) |
 | `inter.woff2` | Inter (variable, Latin) — text | SIL Open Font License 1.1, © The Inter Project Authors (https://github.com/rsms/inter) |
 | `bungee.woff2` | Bungee (Latin) — Bearcat Pinball display lettering | SIL Open Font License 1.1, © The Bungee Project Authors (https://github.com/djrrb/Bungee) |
