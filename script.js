@@ -338,6 +338,33 @@ function markTerminalText(textNode) {
   mark.textContent = match[2];
   textNode.data = textNode.data.slice(match[0].length);
   parent.insertBefore(mark, textNode);
+  if (match[2] === "> " && parent.closest(STATUS_TEXT)) sentenceCaseStatus(textNode);
+}
+
+// Status and error lines start with a phrase in capitals ("> COULD NOT
+// SAVE. Please try again."). The terminal look keeps the capitals; the
+// default look reads it as a sentence ("Could not save. Please try
+// again."). Both versions stay in the page, one hidden in each look.
+const STATUS_TEXT = ".account-status, .account-form-status, .join-status, .blog-status, " +
+  ".loading-label, .empty-state-title, .is-error, [role=status]";
+const CAPS_RUN = /^(?:[A-Z0-9(][A-Z0-9'’(),/&+-]*(?:\.\.\.|[.:!?])?(?:\s+|$))+/;
+const KEEP_CAPS = /\b(ai|faq|png|jpeg|webp|mb|pdf|url|id|phi|ok)\b/g;
+
+function sentenceCaseStatus(textNode) {
+  const run = (CAPS_RUN.exec(textNode.data) || [""])[0];
+  if ((run.match(/[A-Z]/g) || []).length < 4) return;
+  const plain = run.toLowerCase()
+    .replace(KEEP_CAPS, (word) => word.toUpperCase())
+    .replace(/(^|[.!?]\s+|welcome,\s+)([a-z])/g, (all, lead, letter) => lead + letter.toUpperCase());
+  const terminal = document.createElement("span");
+  terminal.className = "t-only";
+  terminal.textContent = run;
+  const modern = document.createElement("span");
+  modern.className = "m-only";
+  modern.textContent = plain;
+  textNode.data = textNode.data.slice(run.length);
+  textNode.parentNode.insertBefore(terminal, textNode);
+  textNode.parentNode.insertBefore(modern, textNode);
 }
 
 function markTerminalTextIn(node) {
@@ -1797,9 +1824,7 @@ function initCountUp(root) {
   const marked = [...(root || document).querySelectorAll("[data-count]")];
   if (!marked.length) return;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // the default look (Anatomy Plate) shows numbers as they are: only the
-  // heart moves on its own there
-  if (still || document.documentElement.classList.contains("modern") || !("IntersectionObserver" in window)) return;
+  if (still || !("IntersectionObserver" in window)) return;
   // numbers that sit together (the review card's readout) roll up one
   // after another; each starts once it is a quarter of the way up the
   // screen, so it is seen rather than finished before anyone looks
