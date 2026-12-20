@@ -7148,7 +7148,7 @@ button.meeting-undo {
 /* "Our vision": a quiet link under the hero's buttons */
 .hero-vision {
   margin: 14px 0 0;
-  font-size: 0.9rem;
+  font-size: 1.05rem;
 }
 
 .hero-vision a,
@@ -7363,6 +7363,10 @@ button.meeting-undo {
   margin: 0 0 4px;
   font-family: var(--font-read);
   line-height: 1.5;
+}
+
+.showcase-action {
+  align-self: center;
 }
 
 .showcase-story,

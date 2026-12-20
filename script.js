@@ -1054,18 +1054,31 @@ function initHeart() {
 
     // the heart's shape at this moment of the beat, centred. The groove
     // between atria and ventricles (where the right coronary and circumflex
-    // arteries run) lies at about y 0 to 0.3 in the model: the atria are
-    // above it and contract first, drawing in towards the middle; the
-    // ventricles below it narrow and the apex rises towards the base; the
-    // great vessels above the atria stay still
+    // arteries run) lies at about y 0 to 0.3 in the model; the apex is at
+    // about y -0.89. As in a real heart:
+    // - the atria (above the groove) contract first, drawing in;
+    // - then the ventricles squeeze: they narrow, wring (the base turns one
+    //   way, the apex the other), and the base, with the groove and the
+    //   atria, is pulled down towards an apex that barely moves; the
+    //   atria fill and swell a little while this happens, and the great
+    //   vessels, held from above, follow the base only part of the way
     let upper = 0;
     const shape = (h, out) => {
-      const lower = clamp((0.12 - h[1]) / 0.42);
-      upper = clamp(1 - Math.abs(h[1] - 0.4) / 0.32);
-      const squeeze = 1 - 0.085 * ventricles * lower - 0.16 * atria * upper;
-      out[0] = h[0] * squeeze - centre[0];
-      out[1] = h[1] + (0.15 - h[1]) * 0.07 * ventricles * lower - 0.05 * atria * upper - centre[1];
-      out[2] = h[2] * squeeze - centre[2];
+      const y = h[1];
+      const lower = clamp((0.12 - y) / 0.42);
+      upper = clamp(1 - Math.abs(y - 0.4) / 0.32);
+      // how far up from the apex (0) to the base (1)
+      const along = clamp((y + 0.89) / 1.0);
+      const held = clamp((y - 0.75) / 0.45); // the vessels' upper ends
+      const squeeze = 1 - 0.075 * ventricles * lower - 0.14 * atria * upper + 0.04 * ventricles * upper;
+      const twist = ventricles * (0.09 * along - 0.05 * (1 - along)) * clamp((0.5 - y) / 0.4);
+      const c = Math.cos(twist);
+      const sn = Math.sin(twist);
+      const x = h[0] * squeeze;
+      const z = h[2] * squeeze;
+      out[0] = x * c - z * sn - centre[0];
+      out[1] = y - 0.11 * ventricles * along * (1 - 0.7 * held) - 0.03 * atria * upper - centre[1];
+      out[2] = x * sn + z * c - centre[2];
       return lower;
     };
     const at = [0, 0, 0];
