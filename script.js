@@ -868,11 +868,6 @@ function initHeart() {
   let proxy = null; // the simplified mesh, for hiding what is behind
   let proxyScreen = null;
   let proxyMotion = [];
-  let coronaryPaths = []; // each coronary's points, in order along it (drawn as a line)
-  let ringPaths = [];
-  let lowRes = false; // drawing at one canvas pixel per screen pixel (see draw)
-  let lastBeat = 0; // when the last frame was drawn
-  const frameGaps = []; // each ring's points in order round it (drawn as a line; a closed ring ends on its first point)
   const centre = [0, 0, 0]; // the middle of the heart, which it turns about
   const reach = { heart: 1, logo: 1 };
   // The heart's own frame, found from its coronary arteries, which run in
@@ -984,11 +979,6 @@ function initHeart() {
     "pulmonary veins": [null, 0.4],
   };
   const B36 = "0123456789abcdefghijklmnopqrstuvwxyz";
-  // the systolic pulse: how far an artery's wall swells out (model units,
-  // about 1.8 mm, more than a real aorta's few per cent so it can be seen),
-  // and in how many steps of delay it travels along the vessel
-  const PULSE = 0.03;
-  const PULSES = 8;
   // (each point's motion also holds its fixed place in the heart's frame,
   // worked out once here, so each frame is a few multiplications a point)
   const motionOf = (index, home, part, normal) => {
@@ -1002,7 +992,7 @@ function initHeart() {
     const off = [fromApex[0] - along * frame.axis[0], fromApex[1] - along * frame.axis[1], fromApex[2] - along * frame.axis[2]];
     const turned = cross(frame.axis, off);
     const m = {
-      v: 0, lv: 0.5, a: 0, follow: 0, pulse: 0, pb: 0,
+      v: 0, lv: 0.5, a: 0, follow: 0,
       along, t: clamp(along / frame.length), wring: clamp(1 - height / 0.3),
       ox: off[0], oy: off[1], oz: off[2], tx: turned[0], ty: turned[1], tz: turned[2],
       nx: normal[0], ny: normal[1], nz: normal[2],
@@ -1028,14 +1018,6 @@ function initHeart() {
     m.lv = digit(1) / 9;
     m.a = digit(2) / 9;
     m.follow = follow;
-    // the arteries swell as the ventricles empty into them, the swelling
-    // running out from the heart (PULSES: how late it reaches this point)
-    if (/aorta|pulmonary artery/.test(names[part] || "")) {
-      // (fading in over the first centimetre, so the root stays joined to
-      // the ventricle it leaves)
-      m.pulse = PULSE * clamp((digit(3) * 0.02) / 0.16);
-      m.pb = Math.min(PULSES - 1, Math.round(((digit(3) * 0.02) / 1.4) * (PULSES - 1)));
-    }
     return m;
   };
 
@@ -1066,7 +1048,6 @@ function initHeart() {
     const labels = typeof model.labels === "string" ? model.labels : "";
     let offset = 0;
     const add = (list, vessel) => {
-      const added = [];
       for (let i = 0; i + 5 < list.length; i += 6 * every) {
         const code = labels.charCodeAt(offset + i / 6);
         points.push({
@@ -1078,55 +1059,11 @@ function initHeart() {
           motion: null,
           v: 0, // how much it is ventricle and atrium, for its glow (motionOf)
           a: 0,
-          on: false, // (a coronary point drawn as part of its line this frame, and where)
-          sx: 0,
-          sy: 0,
-          dot: 0,
-          shade: 0,
-          nz: 0,
         });
-        added.push(points[points.length - 1]);
       }
       offset += list.length / 6;
-      return added;
     };
-    // the rings, one at a time (loops: each ring's length, and whether it
-    // closes), every other point of each on a phone
-    ringPaths = [];
-    const loops = Array.isArray(model.loops) ? model.loops : [model.rings.length / 6, 0];
-    {
-      const list = model.rings;
-      let start = 0;
-      for (let k = 0; k < loops.length; k += 2) {
-        const count = loops[k];
-        const path = [];
-        for (let j = 0; j < count; j += narrow ? 2 : 1) {
-          const i = (start + j) * 6;
-          const code = labels.charCodeAt(start + j);
-          path.push({
-            home: [list[i] / 1000, list[i + 1] / 1000, list[i + 2] / 1000],
-            normal: [list[i + 3] / 100, list[i + 4] / 100, list[i + 5] / 100],
-            vessel: 0,
-            part: code >= 97 ? code - 87 : code >= 48 ? code - 48 : -1,
-            index: start + j,
-            motion: null,
-            v: 0,
-            a: 0,
-            on: false,
-            sx: 0,
-            sy: 0,
-            dot: 0,
-            shade: 0,
-            nz: 0,
-          });
-        }
-        points.push(...path);
-        if (loops[k + 1] && path.length > 2) path.push(path[0]);
-        if (path.length > 1) ringPaths.push(path);
-        start += count;
-      }
-      offset = start;
-    }
+    add(model.rings, 0);
     findAxes();
     // the middle of the heart's box: it turns about this point
     const lowest = [9, 9, 9];
@@ -1138,13 +1075,9 @@ function initHeart() {
       }
     }
     for (let k = 0; k < 3; k++) centre[k] = (lowest[k] + highest[k]) / 2;
-    // the great vessels are cut off: their last rings fade out rather than
-    // ending abruptly (ends: how far each point is from a cut end, 0 to 9,
-    // build_heart_points.py; older files fade the top of the heart instead)
-    const ends = typeof model.ends === "string" ? model.ends : "";
-    for (const point of points) {
-      point.cap = ends ? Number(ends[point.index] || 9) / 9 : clamp((highest[1] - point.home[1]) / 0.24);
-    }
+    // the great vessels are cut off at the top: their last rings fade out
+    // rather than ending in flat dashed lines
+    for (const point of points) point.cap = clamp((highest[1] - point.home[1]) / 0.24);
     if (model.proxy && !proxy) {
       proxy = {
         vertices: Float32Array.from(model.proxy.vertices, (value) => value / 1000),
@@ -1152,7 +1085,7 @@ function initHeart() {
       };
       proxyScreen = new Float32Array(proxy.vertices.length);
     }
-    coronaryPaths = model.coronaries.map((path) => add(path.points, 1));
+    model.coronaries.forEach((path) => add(path.points, 1));
     for (const point of points) if (point.cap === undefined) point.cap = 1;
     // each point flies to the part of the logo in the same direction from
     // the centre, so the heart unfolds into the [+] rather than scattering
@@ -1200,10 +1133,8 @@ function initHeart() {
     height = hero.clientHeight;
     narrow = width <= 720;
     // phones draw a little finer than one dot per screen pixel and only as
-    // tall as the heart needs, which keeps every frame on time; a device
-    // that still cannot keep up drops to one canvas pixel per screen pixel
-    // (lowRes, see draw: the ring lines cost most at high resolution)
-    const ratio = Math.min(window.devicePixelRatio || 1, lowRes ? 1 : narrow ? 1.5 : 2);
+    // tall as the heart needs, which keeps every frame on time
+    const ratio = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2);
     // on a phone, the room above the words
     const kicker = hero.querySelector(".hero-kicker");
     room = kicker ? Math.max(120, kicker.offsetTop - 14) : height * 0.45;
@@ -1234,16 +1165,8 @@ function initHeart() {
       if (t <= 0 || t >= 1) return 0;
       return t < rise ? 0.5 - 0.5 * Math.cos((Math.PI * t) / rise) : 0.5 + 0.5 * Math.cos((Math.PI * (t - rise)) / (1 - rise));
     };
-    // the arteries swell while the ventricles eject, a little later the
-    // further out (the pulse wave); the coronary arteries fill in diastole,
-    // once the ventricles relax and stop squeezing them
-    for (let i = 0; i < PULSES; i++) pulses[i] = wave(0.3 + (0.08 * i) / (PULSES - 1), 0.5, 0.3);
-    const late = ((phase - 0.6 + 1) % 1) / 0.66;
-    const fill = late >= 1 ? 0 : late < 0.3 ? 0.5 - 0.5 * Math.cos((Math.PI * late) / 0.3) : 0.5 + 0.5 * Math.cos((Math.PI * (late - 0.3)) / 0.7);
-    return { atria: wave(0, 0.24, 0.5), ventricles: wave(0.28, 0.4, 0.4), fill };
+    return { atria: wave(0, 0.24, 0.5), ventricles: wave(0.28, 0.4, 0.4) };
   }
-  const pulses = new Float32Array(PULSES);
-  const NO_PULSE = new Float32Array(PULSES);
 
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   const clamp = (value) => Math.max(0, Math.min(1, value));
@@ -1270,8 +1193,6 @@ function initHeart() {
     }
   }
   const buckets = STYLES.map(() => []);
-  const LINE_LEVELS = 12; // brightness steps for the ring lines (one stroke each)
-  const ringBuckets = Array.from({ length: LINE_LEVELS }, () => []);
   const mapBuckets = mapView ? Array.from({ length: MAP_COLOURS.length * MAP_SHADES }, () => []) : [];
   const LIGHT = norm([-0.45, 0.6, 0.66]);
   const SPIN = (Math.PI * 2) / 24;
@@ -1288,22 +1209,7 @@ function initHeart() {
   function draw(now) {
     if (!document.documentElement.classList.contains("modern") || !canvas.offsetWidth) {
       running = false;
-      lastBeat = 0;
       return;
-    }
-    // too slow? if the middle of 40 frames takes longer than 22 ms, draw at
-    // a lower resolution from then on
-    if (!lowRes && !still) {
-      if (lastBeat) frameGaps.push(now - lastBeat);
-      lastBeat = now;
-      if (frameGaps.length === 40) {
-        frameGaps.sort((a, b) => a - b);
-        if (frameGaps[20] > 22 && (window.devicePixelRatio || 1) > 1) {
-          lowRes = true;
-          size();
-        }
-        frameGaps.length = 0;
-      }
     }
     const seconds = still ? 0 : now / 1000;
     // the scroll is read here, once a frame, so the heart moves in step
@@ -1336,12 +1242,9 @@ function initHeart() {
     const spin = still ? 0 : round - SPIN_LINGER * Math.sin(round);
     const yaw = mapView ? -0.6 + mapTurn.yaw : (-0.6 + Math.atan2(Math.sin(spin), Math.cos(spin)) + turn.x * 0.5) * face;
     const pitch = mapView ? 0.3 + mapTurn.pitch : (0.3 + (still ? 0 : turn.y * 0.25)) * face;
-    const resting = still || (mapView && !mapBeat);
-    const cycle = resting ? { atria: 0, ventricles: 0, fill: 0 } : beat(seconds);
+    const cycle = still || (mapView && !mapBeat) ? { atria: 0, ventricles: 0 } : beat(seconds);
     const atria = cycle.atria * face;
     const ventricles = cycle.ventricles * face;
-    const fill = cycle.fill * face;
-    const swell = resting ? NO_PULSE : pulses;
     const cosY = Math.cos(yaw);
     const sinY = Math.sin(yaw);
     const cosX = Math.cos(pitch);
@@ -1376,8 +1279,7 @@ function initHeart() {
       const slide = m.along - 0.2 * ventricles * m.t * m.follow;
       // the atrial walls move straight in (about 4.5 mm), then fill and
       // swell a little
-      // (and an artery's wall swells out with the pulse)
-      const atrial = m.a * (0.075 * atria - 0.015 * ventricles) - m.pulse * swell[m.pb] * face;
+      const atrial = m.a * (0.075 * atria - 0.015 * ventricles);
       const axis = frame.axis;
       const apex = frame.apex;
       out[0] = apex[0] + axis[0] * slide + m.ox * c + m.tx * sn - m.nx * atrial - centre[0];
@@ -1453,7 +1355,6 @@ function initHeart() {
     context.globalCompositeOperation = "source-over";
     for (const bucket of buckets) bucket.length = 0;
     for (const point of points) {
-      point.on = false;
       const t = ease(clamp((morph - point.delay) / 0.6));
       const l = point.logo;
       shape(at, point.motion);
@@ -1497,28 +1398,13 @@ function initHeart() {
       }
       if (point.vessel) {
         if (nz < 0.05 && hidden === 0 && !hide) continue;
-        // (lit like the surface it lies on, a little brighter, so it fades
-        // as it curves away rather than looking drawn on)
-        shade = Math.min(1, shade * 1.2);
+        shade = Math.max(shade, 0.95 * Math.min(1, Math.max(0, nz) * 4));
       }
-      // (the great vessels a little dimmer, so the chambers lead)
-      if (!point.vessel && point.part >= 6) shade *= 0.75;
       shade += 0.2 * ventricles * point.v + 0.45 * atria * point.a;
       shade *= 1 - (1 - point.cap) * 0.9 * (1 - t);
       shade += (0.05 - shade) * hidden;
       shade += (0.75 - shade) * t;
       const dot = dotSize * perspective;
-      // the rings and coronary arteries are drawn as lines through their
-      // points (below) until they start to fly into the [+]
-      if (t < 0.02 && !mapView) {
-        point.nz = nz > 0 ? nz : 0;
-        point.on = true;
-        point.sx = sx;
-        point.sy = sy;
-        point.dot = dot;
-        point.shade = clamp(shade);
-        continue;
-      }
       if (mapView) {
         if (point.part < 0 || (mapOnly >= 0 && point.part !== mapOnly)) continue;
         mapBuckets[point.part * MAP_SHADES + Math.round(clamp(shade) * (MAP_SHADES - 1))].push(sx - dot / 2, sy - dot / 2, dot);
@@ -1545,75 +1431,6 @@ function initHeart() {
       for (let i = 0; i < bucket.length; i += 3) context.rect(bucket[i], bucket[i + 1], bucket[i + 2], bucket[i + 2]);
       context.fill();
     });
-    // the coronary arteries: a thicker line along each, broken where it
-    // goes out of sight and split into runs of one brightness; it swells a
-    // little in diastole, when the coronaries fill
-    context.lineCap = "round";
-    context.lineJoin = "round";
-    // the rings: thin lines, gathered into one path per brightness (one
-    // stroke each, however many rings), broken where a ring goes out of
-    // sight; what lies fully behind the near surface is left out
-    for (const bucket of ringBuckets) bucket.length = 0;
-    for (const path of ringPaths) {
-      let i = 0;
-      while (i < path.length) {
-        if (!path[i].on) {
-          i++;
-          continue;
-        }
-        const level = Math.round(path[i].shade * (LINE_LEVELS - 1));
-        let j = i;
-        while (j + 1 < path.length && path[j + 1].on && Math.round(path[j + 1].shade * (LINE_LEVELS - 1)) === level) j++;
-        const end = j + 1 < path.length && path[j + 1].on ? j + 1 : j;
-        if (level > 0 && end > i) {
-          const bucket = ringBuckets[level];
-          bucket.push(end - i + 1);
-          for (let k = i; k <= end; k++) bucket.push(path[k].sx, path[k].sy);
-        }
-        i = j + 1;
-      }
-    }
-    context.lineWidth = narrow ? 0.9 : 1.1;
-    context.lineCap = "butt";
-    context.lineJoin = "miter";
-    ringBuckets.forEach((bucket, level) => {
-      if (!bucket.length) return;
-      context.strokeStyle = STYLES[Math.round((level / (LINE_LEVELS - 1)) * (SHADES - 1)) * LIT_STEPS * HUES];
-      context.beginPath();
-      for (let i = 0; i < bucket.length; ) {
-        const count = bucket[i++];
-        context.moveTo(bucket[i], bucket[i + 1]);
-        for (let k = 1; k < count; k++) context.lineTo(bucket[i + 2 * k], bucket[i + 2 * k + 1]);
-        i += 2 * count;
-      }
-      context.stroke();
-    });
-    context.lineCap = "round";
-    context.lineJoin = "round";
-    // the coronary arteries: thicker, thinning as they curve away
-    const lineWidth = (narrow ? 1.7 : 2.3) * (1 + 0.4 * fill);
-    for (const path of coronaryPaths) {
-      let i = 0;
-      while (i < path.length) {
-        if (!path[i].on) {
-          i++;
-          continue;
-        }
-        const level = Math.round(path[i].shade * 7);
-        let j = i;
-        while (j + 1 < path.length && path[j + 1].on && Math.round(path[j + 1].shade * 7) === level) j++;
-        // (each run reaches on to the next point, so the runs join up)
-        const end = j + 1 < path.length && path[j + 1].on ? j + 1 : j;
-        context.strokeStyle = STYLES[Math.round((level / 7) * (SHADES - 1)) * LIT_STEPS * HUES];
-        context.lineWidth = (lineWidth * path[i].dot * (0.45 + 0.55 * path[i].nz)) / dotSize;
-        context.beginPath();
-        context.moveTo(path[i].sx, path[i].sy);
-        for (let k = i + 1; k <= end; k++) context.lineTo(path[k].sx, path[k].sy);
-        if (end === i) context.lineTo(path[i].sx + 0.01, path[i].sy);
-        context.stroke();
-        i = j + 1;
-      }
-    }
     context.globalCompositeOperation = "source-over";
     if (running) requestAnimationFrame(draw);
   }
