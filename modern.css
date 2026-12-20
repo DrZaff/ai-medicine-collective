@@ -161,7 +161,7 @@
 .modern .headline a:visited {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--ap-space-2);
   color: var(--ink);
 }
 
@@ -221,7 +221,7 @@
   margin-left: var(--ap-space-2);
   padding: var(--ap-space-2) var(--ap-space-4);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-2);
   background: var(--grad);
   color: var(--ap-parchment);
   font-weight: 600;
@@ -235,10 +235,10 @@
 
 .modern .nav a.nav-account,
 .modern .nav a.nav-account:visited {
-  margin-left: 6px;
-  padding: 7px var(--ap-space-4);
+  margin-left: var(--ap-space-1);
+  padding: var(--ap-space-2) var(--ap-space-4);
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--ap-radius-2);
 }
 
 .modern .nav a.nav-account:hover,
@@ -251,9 +251,9 @@
   grid-column: 3;
   grid-row: 1;
   margin: 0;
-  padding: 7px 14px;
+  padding: var(--ap-space-2) var(--ap-space-3);
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--ap-radius-2);
   background: var(--ink);
   color: var(--ap-parchment);
   font-size: var(--ap-text-2xs);
@@ -338,7 +338,7 @@
 
   .modern .terminal-frame > header {
     grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: var(--ap-space-2) 10px;
+    gap: var(--ap-space-2) var(--ap-space-2);
   }
 
   .modern .headline {
@@ -348,7 +348,7 @@
   }
 
   .modern .theme-toggle {
-    padding: 6px 10px;
+    padding: var(--ap-space-1) var(--ap-space-2);
     font-size: var(--ap-text-2xs);
   }
 
@@ -358,14 +358,14 @@
     grid-row: 1;
     width: auto;
     margin: 0;
-    padding: 6px 10px;
+    padding: var(--ap-space-1) var(--ap-space-2);
     border: 1px solid var(--line-strong);
-    border-radius: 999px;
+    border-radius: var(--ap-radius-2);
     background: var(--card);
     color: var(--ink);
     font-size: var(--ap-text-2xs);
     letter-spacing: 0;
-    gap: 6px;
+    gap: var(--ap-space-1);
   }
 
   .modern .nav-toggle[aria-expanded="true"] {
@@ -419,12 +419,12 @@
   height: 4px;
   margin-top: var(--ap-space-3);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-2);
   background: var(--grad-bright);
 }
 
 .modern .subsection-title {
-  margin: 28px 0 var(--ap-space-3);
+  margin: var(--ap-space-5) 0 var(--ap-space-3);
   color: var(--ink);
   font-size: var(--ap-text-md);
   font-weight: 700;
@@ -460,7 +460,7 @@
 
 .modern .back-link,
 .modern .back-link:visited {
-  margin-top: 28px;
+  margin-top: var(--ap-space-5);
   color: var(--muted);
   font-size: var(--ap-text-sm);
   font-weight: 600;
@@ -544,7 +544,7 @@
 .modern .ms-cta:visited {
   padding: var(--ap-space-2) var(--ap-space-4);
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--ap-radius-2);
   background: var(--card);
   color: var(--ink);
   font-size: var(--ap-text-xs);
@@ -586,9 +586,9 @@
 .modern .project-launch-btn:visited,
 .modern .video-play,
 .modern .ms-cta--signup {
-  padding: 9px 18px;
+  padding: var(--ap-space-2) var(--ap-space-4);
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-2);
   background: var(--grad) border-box;
   color: var(--ap-parchment);
   font-size: var(--ap-text-xs);
@@ -616,7 +616,7 @@
 .modern .tile-tag,
 .modern .blog-tag,
 .modern .blog-cat {
-  padding: 2px 10px;
+  padding: 2px var(--ap-space-2);
   border: 0;
   border-radius: 999px;
   background: var(--ap-plate-2);
@@ -727,7 +727,7 @@
 .modern .hero {
   position: relative;
   margin-top: var(--ap-space-1);
-  padding: var(--ap-space-8) 40px 40px;
+  padding: var(--ap-space-8) var(--ap-space-6) var(--ap-space-6);
   overflow: hidden;
   border-radius: var(--radius);
   background:
@@ -736,13 +736,13 @@
     linear-gradient(rgb(var(--ap-parchment-rgb) / 0.045) 1px, transparent 1px) 0 0 / 100% 32px,
     linear-gradient(90deg, rgb(var(--ap-parchment-rgb) / 0.045) 1px, transparent 1px) 0 0 / 32px 100%,
     linear-gradient(140deg, var(--ap-ink) 0%, var(--ap-ink) 55%, var(--ap-ink) 100%);
-  box-shadow: 0 24px 48px -20px rgb(var(--ap-ink-rgb) / 0.55);
+  box-shadow: none;
   color: var(--ap-parchment);
 }
 
 .modern .hero-kicker {
   display: block;
-  margin-bottom: 20px;
+  margin-bottom: var(--ap-space-4);
   color: var(--spark-soft);
   font-family: var(--font-label);
   font-size: var(--ap-text-2xs);
@@ -770,12 +770,12 @@
 }
 
 .modern .hero-actions {
-  margin-top: 28px;
+  margin-top: var(--ap-space-5);
 }
 
 .modern .hero-actions .btn,
 .modern .hero-actions .btn:visited {
-  padding: 11px 22px;
+  padding: var(--ap-space-3) var(--ap-space-5);
   border-color: rgb(var(--ap-parchment-rgb) / 0.25);
   background: rgb(var(--ap-parchment-rgb) / 0.07);
   color: var(--ap-parchment);
@@ -803,14 +803,14 @@
 
 .modern .hero .hero-stats {
   overflow: hidden;
-  margin-top: 40px;
+  margin-top: var(--ap-space-6);
   border-color: rgb(var(--ap-parchment-rgb) / 0.14);
   background: rgb(var(--ap-parchment-rgb) / 0.06);
   box-shadow: none;
 }
 
 .modern .hero-stat {
-  padding: 18px var(--ap-space-3);
+  padding: var(--ap-space-4) var(--ap-space-3);
 }
 
 .modern .hero-stat + .hero-stat {
@@ -859,7 +859,7 @@
 }
 
 .modern .tile {
-  padding: 18px;
+  padding: var(--ap-space-4);
 }
 
 .modern .tile:hover .tile-title {
@@ -870,7 +870,7 @@
 .modern .tile-title::after {
   content: "\2192";
   display: inline-block;
-  margin-left: 6px;
+  margin-left: var(--ap-space-1);
   color: var(--spark);
   opacity: 0;
   translate: -6px 0;
@@ -904,7 +904,7 @@
 /* === ACCOUNT, DASHBOARD, FORMS =============================== */
 
 .modern .account-panel {
-  padding: 28px;
+  padding: var(--ap-space-5);
 }
 
 .modern .account-status {
@@ -933,7 +933,7 @@
 .modern .dash-card {
   position: relative;
   border-top: 1px solid var(--line);
-  padding: 18px;
+  padding: var(--ap-space-4);
 }
 
 /* each card's icon, in its top corner */
@@ -945,7 +945,7 @@
   box-sizing: border-box;
   width: 38px;
   height: 38px;
-  padding: 9px;
+  padding: var(--ap-space-2);
   border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
@@ -971,7 +971,7 @@
 
 /* keep the label clear of the icon */
 .modern .dash-card .dash-title {
-  padding-right: 46px;
+  padding-right: var(--ap-space-7);
 }
 
 .modern .dash-card--alert,
@@ -1013,7 +1013,7 @@
 }
 
 .modern .join-input {
-  padding: 10px var(--ap-space-3);
+  padding: var(--ap-space-2) var(--ap-space-3);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-xs);
   background: var(--card);
@@ -1091,7 +1091,7 @@
 }
 
 .modern .hub-detail {
-  padding: 28px;
+  padding: var(--ap-space-5);
 }
 
 .modern .hub-title {
@@ -1139,7 +1139,7 @@
 }
 
 .modern .path {
-  padding: var(--ap-space-2) 20px var(--ap-space-4);
+  padding: var(--ap-space-2) var(--ap-space-4) var(--ap-space-4);
   border-top: 1px solid var(--line);
 }
 
@@ -1162,7 +1162,7 @@
 }
 
 .modern .resource-summary {
-  padding: 14px 18px;
+  padding: var(--ap-space-3) var(--ap-space-4);
   border-bottom: 0;
 }
 
@@ -1193,7 +1193,7 @@
 }
 
 .modern .blog-item {
-  padding: 22px var(--ap-space-5);
+  padding: var(--ap-space-5) var(--ap-space-5);
   border-left: 1px solid var(--line);
 }
 
@@ -1259,7 +1259,7 @@
 }
 
 .modern .poll-slot {
-  border-radius: 999px;
+  border-radius: var(--ap-radius-2);
   color: var(--body);
   font-weight: 500;
 }
@@ -1324,13 +1324,13 @@
    soft light behind the staff */
 .modern .join-emblem {
   align-self: stretch;
-  padding: 28px 0;
+  padding: var(--ap-space-5) 0;
   border: 0;
   border-radius: var(--radius);
   background:
     radial-gradient(circle at 50% 45%, rgb(var(--ap-venous-rgb) / 0.3), transparent 60%),
     var(--icon-bg);
-  box-shadow: inset 0 0 0 1px rgb(var(--ap-parchment-rgb) / 0.06), 0 14px 32px rgb(var(--ap-ink-rgb) / 0.25);
+  box-shadow: inset 0 0 0 1px rgb(var(--ap-parchment-rgb) / 0.06);
 }
 
 .modern .join-title {
@@ -1430,8 +1430,8 @@
 
 /* "About me": a quiet label, a serif opening paragraph, then easy reading */
 .modern .about-me {
-  margin: 18px 0 20px;
-  padding: 18px 0 2px;
+  margin: var(--ap-space-4) 0 var(--ap-space-4);
+  padding: var(--ap-space-4) 0 2px;
   border-top: 1px solid var(--line);
 }
 
@@ -1483,7 +1483,7 @@
 }
 
 .modern .guide-status {
-  margin-bottom: 10px;
+  margin-bottom: var(--ap-space-2);
   font-size: var(--ap-text-2xs);
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1562,12 +1562,12 @@
 
 @media (max-width: 600px) {
   .modern .hero {
-    padding: 40px 18px 22px;
+    padding: var(--ap-space-6) var(--ap-space-4) var(--ap-space-5);
     border-radius: var(--radius);
   }
 
   .modern .hero .hero-stats {
-    margin-top: 28px;
+    margin-top: var(--ap-space-5);
   }
 
   .modern .headline a {
@@ -1622,8 +1622,8 @@
     top: 0;
     z-index: 50;
     background: rgb(var(--ap-parchment-rgb) / 0.78);
-    -webkit-backdrop-filter: saturate(1.6) blur(16px);
-    backdrop-filter: saturate(1.6) blur(16px);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
@@ -1649,18 +1649,18 @@
 .modern .nav a.nav-cta:visited,
 .modern .nav a.nav-account,
 .modern .nav a.nav-account:visited {
-  margin-left: 3px;
-  padding: 7px 13px;
+  margin-left: var(--ap-space-1);
+  padding: var(--ap-space-2) var(--ap-space-3);
 }
 
 .modern .blog-tags {
-  margin-top: 28px;
+  margin-top: var(--ap-space-5);
 }
 
 /* --- page titles and headings in the serif --- */
 
 .modern .section-title {
-  margin: 20px 0 18px;
+  margin: var(--ap-space-4) 0 var(--ap-space-4);
   font-family: var(--font-serif);
   font-size: var(--ap-text-2xl);
   font-weight: 500;
@@ -1669,11 +1669,11 @@
 }
 
 .modern .section-title::after {
-  margin-top: 18px;
+  margin-top: var(--ap-space-4);
 }
 
 .modern .subsection-title {
-  margin: 44px 0 var(--ap-space-4);
+  margin: var(--ap-space-7) 0 var(--ap-space-4);
   font-family: var(--font-serif);
   font-size: var(--ap-text-xl);
   font-weight: 500;
@@ -1706,7 +1706,7 @@
 }
 
 .modern .blog-headline {
-  margin: 10px 0 var(--ap-space-4);
+  margin: var(--ap-space-2) 0 var(--ap-space-4);
   font-family: var(--font-serif);
   font-size: var(--ap-text-2xl);
   font-weight: 500;
@@ -1722,8 +1722,8 @@
 
 /* "Email me new blog posts": a soft brand-tinted strip, not a banner */
 .modern .blog-alerts {
-  gap: 10px 18px;
-  padding: 14px 18px;
+  gap: var(--ap-space-2) var(--ap-space-4);
+  padding: var(--ap-space-3) var(--ap-space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--brand-soft);
@@ -1740,7 +1740,7 @@
 }
 
 .modern .blog-item {
-  padding: 28px;
+  padding: var(--ap-space-5);
   border-left-width: 1px;
   border-left-color: var(--line);
   border-top: 4px solid var(--brand);
@@ -1793,7 +1793,7 @@
 .modern a.roster-card {
   flex-direction: column;
   gap: var(--ap-space-4);
-  padding: var(--ap-space-6) 20px 26px;
+  padding: var(--ap-space-6) var(--ap-space-4) var(--ap-space-5);
   text-align: center;
 }
 
@@ -1835,7 +1835,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .hero {
   margin-top: 0;
-  padding: var(--ap-space-9) 40px 40px;
+  padding: var(--ap-space-9) var(--ap-space-6) var(--ap-space-6);
   border-radius: var(--radius);
   background:
     radial-gradient(720px 380px at 50% -60px, rgb(var(--ap-venous-rgb) / 0.4), transparent 70%),
@@ -1860,18 +1860,18 @@ html.terminal::view-transition-new(root) {
 
 .modern .hero-text {
   max-width: 54ch;
-  margin-top: 28px;
+  margin-top: var(--ap-space-5);
   font-size: var(--ap-text-md);
   line-height: 1.6;
 }
 
 .modern .hero-actions {
-  margin-top: 36px;
+  margin-top: var(--ap-space-6);
 }
 
 /* the three figures sit on a hairline, not in a box */
 .modern .hero .hero-stats {
-  margin-top: 72px;
+  margin-top: var(--ap-space-8);
   border: 0;
   border-top: 1px solid rgb(var(--ap-parchment-rgb) / 0.14);
   border-radius: 0;
@@ -1879,7 +1879,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .hero-stat {
-  padding: 28px var(--ap-space-3) var(--ap-space-1);
+  padding: var(--ap-space-5) var(--ap-space-3) var(--ap-space-1);
 }
 
 .modern .hero-stat + .hero-stat {
@@ -1894,7 +1894,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .hero-stat dd {
-  margin-top: 10px;
+  margin-top: var(--ap-space-2);
 }
 
 /* --- the grid of unequal cards --- */
@@ -1922,7 +1922,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .bento-apps {
   gap: var(--ap-space-3);
-  margin-bottom: 20px;
+  margin-bottom: var(--ap-space-4);
 }
 
 .modern .bento-apps img {
@@ -1930,13 +1930,13 @@ html.terminal::view-transition-new(root) {
   height: 56px;
   border: 0;
   border-radius: var(--radius-sm);
-  box-shadow: 0 6px 16px rgb(var(--ap-ink-rgb) / 0.16);
+  box-shadow: none;
 }
 
 .modern .bento-faces {
   gap: 0;
-  margin-bottom: 20px;
-  padding-left: 10px;
+  margin-bottom: var(--ap-space-4);
+  padding-left: var(--ap-space-2);
 }
 
 .modern .bento-faces img {
@@ -1956,7 +1956,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .tile {
-  gap: 6px;
+  gap: var(--ap-space-1);
   padding: var(--ap-space-5);
   border: 0;
   border-radius: var(--radius);
@@ -1967,7 +1967,7 @@ html.terminal::view-transition-new(root) {
   width: 44px;
   height: 44px;
   margin-bottom: var(--ap-space-3);
-  padding: 11px;
+  padding: var(--ap-space-3);
   border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
@@ -1990,13 +1990,13 @@ html.terminal::view-transition-new(root) {
 
 @media (max-width: 600px) {
   .modern .terminal-frame > header {
-    margin-bottom: 20px;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    margin-bottom: var(--ap-space-4);
+    padding-top: var(--ap-space-2);
+    padding-bottom: var(--ap-space-2);
   }
 
   .modern .hero {
-    padding: 56px 20px var(--ap-space-5);
+    padding: var(--ap-space-7) var(--ap-space-4) var(--ap-space-5);
     border-radius: var(--radius);
   }
 
@@ -2005,11 +2005,11 @@ html.terminal::view-transition-new(root) {
   }
 
   .modern .hero .hero-stats {
-    margin-top: 44px;
+    margin-top: var(--ap-space-7);
   }
 
   .modern .hero-stat {
-    padding: 20px 6px var(--ap-space-1);
+    padding: var(--ap-space-4) var(--ap-space-1) var(--ap-space-1);
   }
 
   .modern .footer {
@@ -2017,7 +2017,7 @@ html.terminal::view-transition-new(root) {
   }
 
   .modern .tile {
-    padding: 18px;
+    padding: var(--ap-space-4);
   }
 
   .modern .bento-apps img {
@@ -2041,8 +2041,8 @@ html.terminal::view-transition-new(root) {
 
 .modern .evidence-card,
 .modern .evidence-card:visited {
-  gap: 10px;
-  padding: 28px;
+  gap: var(--ap-space-2);
+  padding: var(--ap-space-5);
   border: 0;
   border-radius: var(--radius);
   background: var(--night);
@@ -2072,7 +2072,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .evidence-go {
-  margin-top: 6px;
+  margin-top: var(--ap-space-1);
   color: var(--spark-soft);
   font-size: var(--ap-text-xs);
   letter-spacing: 0;
@@ -2096,7 +2096,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .review-title {
-  margin: var(--ap-space-3) 0 18px;
+  margin: var(--ap-space-3) 0 var(--ap-space-4);
   font-family: var(--font-serif);
   font-size: var(--ap-text-2xl);
   font-weight: 500;
@@ -2126,18 +2126,18 @@ html.terminal::view-transition-new(root) {
 
 .modern .review-findings {
   margin-top: var(--ap-space-6);
-  padding: 26px 28px 14px;
+  padding: var(--ap-space-5) var(--ap-space-5) var(--ap-space-3);
   border: 1px solid var(--ap-rule-strong);
   border-radius: var(--radius);
   background: var(--brand-soft);
 }
 
 .modern .review-section {
-  margin-top: 44px;
+  margin-top: var(--ap-space-7);
 }
 
 .modern .review-heading {
-  margin-bottom: 14px;
+  margin-bottom: var(--ap-space-3);
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: var(--ap-text-xl);
@@ -2147,7 +2147,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .review-study {
-  padding: 22px var(--ap-space-5) var(--ap-space-3) var(--ap-space-8);
+  padding: var(--ap-space-5) var(--ap-space-5) var(--ap-space-3) var(--ap-space-8);
   border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--shadow);
@@ -2206,13 +2206,13 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .glance-grid {
-  gap: 14px;
+  gap: var(--ap-space-3);
 }
 
 .modern .glance-card,
 .modern .glance-card:visited {
-  gap: 10px;
-  padding: 18px 20px;
+  gap: var(--ap-space-2);
+  padding: var(--ap-space-4) var(--ap-space-4);
   border: 0;
   border-top: 4px solid var(--ev-limited);
   border-radius: var(--radius);
@@ -2279,8 +2279,8 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .review-answer {
-  margin-bottom: 22px;
-  padding: 18px 22px;
+  margin-bottom: var(--ap-space-5);
+  padding: var(--ap-space-4) var(--ap-space-5);
   border: 1px solid var(--ap-rule-strong);
   border-radius: var(--radius);
   background: var(--brand-soft);
@@ -2294,15 +2294,15 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .evidence-map {
-  gap: 6px;
-  padding: 18px 20px;
+  gap: var(--ap-space-1);
+  padding: var(--ap-space-4) var(--ap-space-4);
   border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--shadow);
 }
 
 .modern .evidence-map-row {
-  gap: 6px;
+  gap: var(--ap-space-1);
 }
 
 .modern .evidence-map-col,
@@ -2353,7 +2353,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .review-faq,
 .modern .review-faq:visited {
-  padding: var(--ap-space-5) 26px;
+  padding: var(--ap-space-5) var(--ap-space-5);
   border: 0;
   border-radius: var(--radius);
   background: var(--night);
@@ -2381,12 +2381,12 @@ html.terminal::view-transition-new(root) {
 
 @media (max-width: 600px) {
   .modern .review-study {
-    padding: 18px 18px var(--ap-space-2);
+    padding: var(--ap-space-4) var(--ap-space-4) var(--ap-space-2);
   }
 
   .modern .review-study::before {
     display: block;
-    margin-bottom: 10px;
+    margin-bottom: var(--ap-space-2);
   }
 }
 
@@ -2441,13 +2441,13 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .site-note {
-  margin-top: 56px;
+  margin-top: var(--ap-space-7);
   font-size: var(--ap-text-xs);
 }
 
 .modern .site-note + .footer,
 .modern .site-note + .bottom-rule + .footer {
-  margin-top: 28px;
+  margin-top: var(--ap-space-5);
 }
 
 .modern .mod-hidden-tag {
@@ -2477,9 +2477,9 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .site-social a {
-  padding: 9px 18px;
+  padding: var(--ap-space-2) var(--ap-space-4);
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--ap-radius-2);
   background: var(--card);
   color: var(--ink);
 }
@@ -2505,15 +2505,15 @@ html.terminal::view-transition-new(root) {
 /* --- the Tools page: one card per tool --- */
 
 .modern .toolbox-card {
-  gap: 14px;
-  padding: 22px;
+  gap: var(--ap-space-3);
+  padding: var(--ap-space-5);
 }
 
 .modern .toolbox-card .tool-icon {
   width: 56px;
   height: 56px;
   border-radius: var(--radius-sm);
-  box-shadow: 0 4px 12px rgb(var(--ap-ink-rgb) / 0.14);
+  box-shadow: none;
 }
 
 .modern .toolbox-title,
@@ -2546,7 +2546,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .hero-text strong {
   display: block;
-  margin-bottom: 10px;
+  margin-bottom: var(--ap-space-2);
   color: var(--ap-parchment);
   font-family: var(--font-serif);
   font-size: var(--ap-text-lg);
@@ -2563,7 +2563,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .section-tabs .hub-tab {
-  padding: 6px 14px;
+  padding: var(--ap-space-1) var(--ap-space-3);
   font-size: var(--ap-text-2xs);
 }
 
@@ -2622,7 +2622,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .section-tabs .hub-tab {
-  padding: 7px 15px;
+  padding: var(--ap-space-2) var(--ap-space-4);
   font-size: var(--ap-text-2xs);
 }
 
@@ -2677,21 +2677,21 @@ html.terminal::view-transition-new(root) {
 
 /* cards breathe a little more, and sections sit further apart */
 .modern .projects-list.hub-grid {
-  gap: 18px;
+  gap: var(--ap-space-4);
 }
 
 .modern .roster-grid {
-  gap: 18px;
+  gap: var(--ap-space-4);
 }
 
 .modern .back-link {
   display: inline-block;
-  margin-top: 40px;
+  margin-top: var(--ap-space-6);
 }
 
 @media (max-width: 600px) {
   .modern .hub-detail {
-    padding: 22px 18px;
+    padding: var(--ap-space-5) var(--ap-space-4);
   }
 
   .modern .theme-toggle,
@@ -2804,9 +2804,9 @@ html.terminal::view-transition-new(root) {
 
 /* --- the chart --- */
 .modern .verdict-chart {
-  gap: 18px;
-  margin: 22px 0 var(--ap-space-4);
-  padding: 18px 20px;
+  gap: var(--ap-space-4);
+  margin: var(--ap-space-5) 0 var(--ap-space-4);
+  padding: var(--ap-space-4) var(--ap-space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: rgb(var(--ap-parchment-rgb) / 0.7);
@@ -2850,7 +2850,7 @@ html.terminal::view-transition-new(root) {
 
 /* --- the archive: covers in the style of the Instagram posts --- */
 .modern .blog-archive-month {
-  margin: 28px 0 var(--ap-space-3);
+  margin: var(--ap-space-5) 0 var(--ap-space-3);
   color: var(--brand);
   font-family: var(--font-label);
   font-size: var(--ap-text-2xs);
@@ -2858,13 +2858,13 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .blog-archive-list {
-  gap: 18px;
+  gap: var(--ap-space-4);
 }
 
 .modern .archive-cover {
   position: relative;
-  gap: 14px;
-  padding: 20px 20px 52px;
+  gap: var(--ap-space-3);
+  padding: var(--ap-space-4) var(--ap-space-4) var(--ap-space-7);
   border: 0;
   border-radius: var(--radius-sm);
   background:
@@ -2887,7 +2887,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .archive-kicker {
   align-self: flex-start;
-  padding: 3px 10px;
+  padding: var(--ap-space-1) var(--ap-space-2);
   border: 1px solid rgb(var(--ap-venous-rgb) / 0.35);
   border-radius: 999px;
   color: var(--spark-soft);
@@ -2917,7 +2917,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .archive-labels .blog-verdict {
-  padding: 3px 9px;
+  padding: var(--ap-space-1) var(--ap-space-2);
   border-radius: var(--radius-xs);
   background: rgb(var(--ap-warning-rgb) / 0.14);
   color: var(--ap-warning);
@@ -2965,8 +2965,8 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .meet-week {
-  gap: 6px;
-  margin: 0 0 18px;
+  gap: var(--ap-space-1);
+  margin: 0 0 var(--ap-space-4);
 }
 
 .modern .meet-week li {
@@ -2983,8 +2983,8 @@ html.terminal::view-transition-new(root) {
 /* --- the footer: name, menu and Instagram in the dark band --- */
 .modern .footer {
   flex-direction: column;
-  gap: 18px;
-  padding: 44px 0 30px;
+  gap: var(--ap-space-4);
+  padding: var(--ap-space-7) 0 var(--ap-space-6);
 }
 
 .modern .footer-nav {
@@ -2999,7 +2999,7 @@ html.terminal::view-transition-new(root) {
 .modern .footer-brand:visited {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--ap-space-2);
   color: var(--ap-parchment);
   font-family: var(--font-serif);
   font-size: var(--ap-text-lg);
@@ -3021,7 +3021,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .footer-links {
   justify-content: center;
-  gap: 6px 22px;
+  gap: var(--ap-space-1) var(--ap-space-5);
 }
 
 .modern .footer-links a,
@@ -3045,7 +3045,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .footer-legal {
-  margin-top: 10px;
+  margin-top: var(--ap-space-2);
 }
 
 .modern .footer-legal a,
@@ -3061,7 +3061,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .site-social + .site-note {
-  margin-top: 56px;
+  margin-top: var(--ap-space-7);
 }
 
 .modern p:has(> .back-link[href="index.html"]:only-child) {
@@ -3075,7 +3075,7 @@ html.terminal::view-transition-new(root) {
   }
 
   .modern .archive-cover {
-    padding: 14px 14px 44px;
+    padding: var(--ap-space-3) var(--ap-space-3) var(--ap-space-7);
   }
 
   .modern .archive-cover::after {
@@ -3123,7 +3123,7 @@ html.terminal::view-transition-new(root) {
 .modern .game-icon {
   border: 0;
   border-radius: var(--radius);
-  box-shadow: inset 0 0 0 1px rgb(var(--ap-parchment-rgb) / 0.06), 0 6px 16px rgb(var(--ap-ink-rgb) / 0.25);
+  box-shadow: inset 0 0 0 1px rgb(var(--ap-parchment-rgb) / 0.06);
 }
 
 .modern .game-shot {
@@ -3159,7 +3159,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .nav-drop {
   top: calc(100% + 4px);
-  padding: 6px;
+  padding: var(--ap-space-1);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--card);
@@ -3207,17 +3207,17 @@ html.terminal::view-transition-new(root) {
   border: 0;
   border-radius: var(--radius);
   background: var(--card);
-  box-shadow: 0 24px 64px rgb(var(--ap-ink-rgb) / 0.3);
+  box-shadow: var(--ap-shadow-2);
   color: var(--body);
 }
 
 .modern .vision-dialog::backdrop {
   background: rgb(var(--ap-ink-rgb) / 0.55);
-  backdrop-filter: blur(3px);
+  backdrop-filter: none;
 }
 
 .modern .vision-body {
-  padding: 44px var(--ap-space-7) 38px;
+  padding: var(--ap-space-7) var(--ap-space-7) var(--ap-space-6);
   background:
     radial-gradient(520px 220px at 0 0, rgb(var(--ap-venous-rgb) / 0.12), transparent 70%),
     radial-gradient(420px 200px at 100% 0, rgb(var(--ap-venous-rgb) / 0.08), transparent 70%);
@@ -3290,11 +3290,11 @@ html.terminal::view-transition-new(root) {
 
 @media (max-width: 600px) {
   .modern .vision-body {
-    padding: 36px 22px 26px;
+    padding: var(--ap-space-6) var(--ap-space-5) var(--ap-space-5);
   }
 
   .modern .vision-actions {
-    padding: var(--ap-space-3) 22px;
+    padding: var(--ap-space-3) var(--ap-space-5);
   }
 }
 
@@ -3304,11 +3304,11 @@ html.terminal::view-transition-new(root) {
 
 .modern .jc-card {
   width: min(340px, 100%);
-  padding: 22px 22px 18px;
+  padding: var(--ap-space-5) var(--ap-space-5) var(--ap-space-4);
   border: 0;
   border-radius: var(--radius);
   background: var(--card);
-  box-shadow: 0 24px 50px rgb(var(--c-black-rgb) / 0.35);
+  box-shadow: none;
   transform: rotate(-3deg);
 }
 
@@ -3323,7 +3323,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .jc-topic {
   display: inline-block;
-  padding: 3px 10px;
+  padding: var(--ap-space-1) var(--ap-space-2);
   border-radius: 999px;
   background: var(--brand-soft);
   color: var(--brand);
@@ -3333,7 +3333,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .jc-cloze {
-  margin: 14px 0 var(--ap-space-3);
+  margin: var(--ap-space-3) 0 var(--ap-space-3);
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: var(--ap-text-lg);
@@ -3341,7 +3341,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .jc-blank {
-  padding: 0 6px;
+  padding: 0 var(--ap-space-1);
   border-radius: var(--radius-xs);
   background: rgb(var(--ap-venous-rgb) / 0.35);
   color: var(--brand);
@@ -3360,7 +3360,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .jc-grades span {
-  padding: 6px 0;
+  padding: var(--ap-space-1) 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-xs);
   color: var(--muted);
@@ -3400,7 +3400,7 @@ html.terminal::view-transition-new(root) {
 .modern .footer .site-note {
   max-width: 72ch;
   margin: var(--ap-space-1) auto 0;
-  padding: 18px var(--ap-space-4) 0;
+  padding: var(--ap-space-4) var(--ap-space-4) 0;
   border-top: 1px solid rgb(var(--ap-parchment-rgb) / 0.1);
   color: rgb(var(--ap-parchment-rgb) / 0.55);
   font-family: var(--font-display);
@@ -3415,7 +3415,7 @@ html.terminal::view-transition-new(root) {
    and an arcade-style Games card; the team closes the page. */
 
 .modern .hero {
-  padding: 124px 40px var(--ap-space-8);
+  padding: 124px var(--ap-space-6) var(--ap-space-8);
 }
 
 /* The drifting network below is the page's one moving moment (2026-12-19:
@@ -3485,7 +3485,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .qa {
-  margin-bottom: 28px;
+  margin-bottom: var(--ap-space-5);
 }
 
 .modern .qa-who {
@@ -3512,8 +3512,8 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .pull-quote {
-  margin: 36px 0;
-  padding: 6px 0 6px 22px;
+  margin: var(--ap-space-6) 0;
+  padding: var(--ap-space-1) 0 var(--ap-space-1) var(--ap-space-5);
   border-left: 4px solid var(--spark);
   color: var(--ink);
   font-family: var(--font-serif);
@@ -3549,12 +3549,12 @@ html.terminal::view-transition-new(root) {
 
 .modern .team-grid {
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--ap-space-2);
 }
 
 .modern .team-person,
 .modern .team-person:visited {
-  padding: var(--ap-space-4) 6px 14px;
+  padding: var(--ap-space-4) var(--ap-space-1) var(--ap-space-3);
   border: 0;
   border-radius: var(--radius);
   background: rgb(var(--ap-parchment-rgb) / 0.05);
@@ -3570,7 +3570,7 @@ html.terminal::view-transition-new(root) {
   width: 64px;
   height: 64px;
   border: 0;
-  box-shadow: 0 0 0 2px rgb(var(--ap-venous-rgb) / 0.55), 0 8px 18px rgb(var(--c-black-rgb) / 0.3);
+  box-shadow: 0 0 0 2px rgb(var(--ap-venous-rgb) / 0.55);
 }
 
 .modern .team-name {
@@ -3590,7 +3590,7 @@ html.terminal::view-transition-new(root) {
 
 @media (max-width: 600px) {
   .modern .hero {
-    padding: 84px 20px 40px;
+    padding: var(--ap-space-9) var(--ap-space-4) var(--ap-space-6);
   }
 
   .modern .team-grid {
@@ -3613,7 +3613,7 @@ html.terminal::view-transition-new(root) {
 .modern .course-card:visited {
   gap: var(--ap-space-2);
   margin: var(--ap-space-2) 0 var(--ap-space-6);
-  padding: 26px 28px;
+  padding: var(--ap-space-5) var(--ap-space-5);
   border: 0;
   border-radius: var(--radius);
   background:
@@ -3649,7 +3649,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .course-card-link {
-  margin-top: 6px;
+  margin-top: var(--ap-space-1);
   color: var(--spark-soft);
   font-size: var(--ap-text-xs);
 }
@@ -3694,7 +3694,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .lesson {
-  margin-bottom: 14px;
+  margin-bottom: var(--ap-space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card);
@@ -3702,7 +3702,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .lesson-summary {
-  padding: 18px 22px;
+  padding: var(--ap-space-4) var(--ap-space-5);
 }
 
 .modern .lesson-num {
@@ -3729,7 +3729,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .lesson-body {
-  padding: 0 26px var(--ap-space-5) 70px;
+  padding: 0 var(--ap-space-5) var(--ap-space-5) var(--ap-space-8);
   color: var(--body);
 }
 
@@ -3759,7 +3759,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .exercise {
-  padding: 20px 22px;
+  padding: var(--ap-space-4) var(--ap-space-5);
   border: 0;
   border-radius: var(--radius-sm);
   background:
@@ -3796,7 +3796,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .course-checklist {
-  padding: 28px var(--ap-space-6);
+  padding: var(--ap-space-5) var(--ap-space-6);
   border: 0;
   border-radius: var(--radius);
   background: var(--card);
@@ -3810,15 +3810,15 @@ html.terminal::view-transition-new(root) {
 
 @media (max-width: 600px) {
   .modern .lesson-body {
-    padding: 0 var(--ap-space-4) 20px;
+    padding: 0 var(--ap-space-4) var(--ap-space-4);
   }
 
   .modern .course-card {
-    padding: 22px;
+    padding: var(--ap-space-5);
   }
 
   .modern .course-checklist {
-    padding: 22px;
+    padding: var(--ap-space-5);
   }
 }
 
@@ -3873,7 +3873,7 @@ html.terminal::view-transition-new(root) {
    stock, with a faint shadow and rounded corners. */
 
 .modern .studio-panel {
-  padding: 22px;
+  padding: var(--ap-space-5);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card);
@@ -3898,7 +3898,7 @@ html.terminal::view-transition-new(root) {
 .modern .studio-field input,
 .modern .studio-field select,
 .modern .studio .studio-more textarea {
-  padding: 10px var(--ap-space-3);
+  padding: var(--ap-space-2) var(--ap-space-3);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-xs);
   background: var(--card);
@@ -3918,7 +3918,7 @@ html.terminal::view-transition-new(root) {
 .modern .studio-shared-cards svg {
   border: 0;
   border-radius: var(--radius-xs);
-  box-shadow: 0 1px 2px rgb(var(--ap-ink-rgb) / 0.08), 0 8px 24px rgb(var(--ap-ink-rgb) / 0.12);
+  box-shadow: none;
 }
 
 .modern .studio-warning {
@@ -3983,7 +3983,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .faq-answer {
-  padding: var(--ap-space-1) 18px 14px;
+  padding: var(--ap-space-1) var(--ap-space-4) var(--ap-space-3);
 }
 
 .modern .faq-text {
@@ -4045,8 +4045,8 @@ html.terminal::view-transition-new(root) {
 .modern .creations-hero {
   position: relative;
   overflow: hidden;
-  margin: var(--ap-space-2) 0 22px;
-  padding: 30px var(--ap-space-6);
+  margin: var(--ap-space-2) 0 var(--ap-space-5);
+  padding: var(--ap-space-6) var(--ap-space-6);
   border: 0;
   border-radius: var(--radius);
   background: var(--icon-bg);
@@ -4098,7 +4098,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .creation-interest,
 .modern .creation-interest:visited {
-  padding: 14px;
+  padding: var(--ap-space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--card);
@@ -4155,7 +4155,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .creations-section {
-  margin-top: 36px;
+  margin-top: var(--ap-space-6);
 }
 
 .modern .creations-section-title {
@@ -4168,7 +4168,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .creations-grid {
-  gap: 18px;
+  gap: var(--ap-space-4);
 }
 
 .modern .creation-card {
@@ -4194,8 +4194,8 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .creation-body {
-  gap: 10px;
-  padding: var(--ap-space-4) 18px 18px;
+  gap: var(--ap-space-2);
+  padding: var(--ap-space-4) var(--ap-space-4) var(--ap-space-4);
 }
 
 .modern .creation-sort {
@@ -4240,7 +4240,7 @@ html.terminal::view-transition-new(root) {
 
 @media (max-width: 600px) {
   .modern .creations-hero {
-    padding: 22px 18px;
+    padding: var(--ap-space-5) var(--ap-space-4);
   }
 
   .modern .creation-interest,
@@ -4267,11 +4267,11 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .home-section {
-  margin-top: 56px;
+  margin-top: var(--ap-space-7);
 }
 
 .modern .home-section-head {
-  margin-bottom: 20px;
+  margin-bottom: var(--ap-space-4);
 }
 
 .modern .home-section-kicker {
@@ -4300,7 +4300,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .home-card {
   gap: var(--ap-space-3);
-  padding: 26px 28px;
+  padding: var(--ap-space-5) var(--ap-space-5);
 }
 
 .modern .home-card-label {
@@ -4351,7 +4351,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .home-band {
-  padding: 28px;
+  padding: var(--ap-space-5);
   border: 0;
   border-radius: var(--radius);
   background: var(--card);
@@ -4359,7 +4359,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .home-finding {
-  padding: var(--ap-space-4) 20px;
+  padding: var(--ap-space-4) var(--ap-space-4);
   border: 1px solid var(--ap-rule-strong);
   border-radius: var(--radius-sm);
   background: var(--brand-soft);
@@ -4377,7 +4377,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .home-alerts {
-  padding: 20px 22px;
+  padding: var(--ap-space-4) var(--ap-space-5);
   border-radius: var(--radius);
 }
 
@@ -4403,7 +4403,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .showcase-art .jc-card {
   width: min(250px, 90%);
-  padding: var(--ap-space-4) var(--ap-space-4) 14px;
+  padding: var(--ap-space-4) var(--ap-space-4) var(--ap-space-3);
   border-radius: var(--radius-sm);
 }
 
@@ -4412,8 +4412,8 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .showcase-body {
-  gap: 10px;
-  padding: 20px 22px 22px;
+  gap: var(--ap-space-2);
+  padding: var(--ap-space-4) var(--ap-space-5) var(--ap-space-5);
 }
 
 .modern .showcase-title {
@@ -4438,13 +4438,13 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .home-join {
-  padding: 56px 40px;
+  padding: var(--ap-space-7) var(--ap-space-6);
   border: 0;
   border-radius: var(--radius);
   background:
     radial-gradient(640px 320px at 50% 120%, rgb(var(--ap-venous-rgb) / 0.32), transparent 70%),
     linear-gradient(165deg, var(--ap-ink) 0%, var(--night) 60%, var(--ap-ink) 100%);
-  box-shadow: 0 24px 48px -20px rgb(var(--ap-ink-rgb) / 0.55);
+  box-shadow: none;
   color: var(--ap-venous-text);
 }
 
@@ -4474,7 +4474,7 @@ html.terminal::view-transition-new(root) {
 /* phones: a tighter hero so the headline, line and both actions fit the first screen */
 @media (max-width: 600px) {
   .modern .hero {
-    padding: 56px 22px 40px;
+    padding: var(--ap-space-7) var(--ap-space-5) var(--ap-space-6);
   }
 
   .modern .hero-title {
@@ -4486,15 +4486,15 @@ html.terminal::view-transition-new(root) {
   }
 
   .modern .home-section {
-    margin-top: 40px;
+    margin-top: var(--ap-space-6);
   }
 
   .modern .home-card {
-    padding: 22px 20px;
+    padding: var(--ap-space-5) var(--ap-space-4);
   }
 
   .modern .home-join {
-    padding: 36px 20px;
+    padding: var(--ap-space-6) var(--ap-space-4);
   }
 }
 

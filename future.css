@@ -104,7 +104,7 @@
   height: 2px;
   border-radius: 0;
   background: var(--grad-bright);
-  box-shadow: 0 0 12px rgb(var(--ap-venous-rgb) / 0.6);
+  box-shadow: none;
 }
 
 /* small labels: monospace, in light */
@@ -121,8 +121,8 @@
   border-image: var(--grad-bright) 1 / 2px 0 0 / 0 100vmax;
   background: rgb(var(--ap-ink-rgb) / 0.72);
   box-shadow: 0 1px 0 var(--line);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .modern .headline a,
@@ -151,7 +151,7 @@
 .modern .nav-drop {
   border-color: var(--line-strong);
   background: rgb(var(--ap-ink-rgb) / 0.96);
-  box-shadow: 0 18px 44px rgb(var(--c-black-rgb) / 0.6);
+  box-shadow: none;
 }
 
 .modern .theme-toggle {
@@ -176,7 +176,7 @@
    screen readers) */
 @media (max-width: 600px) {
   .modern .terminal-frame > header {
-    column-gap: 6px;
+    column-gap: var(--ap-space-1);
   }
 
   .modern .headline a,
@@ -234,7 +234,7 @@
    this look, so a drawn arrow and the link colour say what they are */
 .modern .back-link,
 .modern .back-link:visited {
-  padding-left: 22px;
+  padding-left: var(--ap-space-5);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2334d399' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 8H3M7 4L3 8l4 4'/%3E%3C/svg%3E") left center / 16px 16px no-repeat;
   color: var(--brand);
 }
@@ -586,7 +586,7 @@
 }
 
 .modern .hero-kicker {
-  margin-bottom: 18px;
+  margin-bottom: var(--ap-space-4);
   letter-spacing: 0.08em;
 }
 
@@ -609,11 +609,11 @@
   font-style: italic;
   letter-spacing: -0.02em;
   text-transform: none;
-  text-shadow: 0 0 40px rgb(var(--ap-venous-rgb) / 0.35);
+  text-shadow: none;
 }
 
 .modern .hero-text {
-  margin: 22px auto 0 0;
+  margin: var(--ap-space-5) auto 0 0;
   color: var(--body);
   font-family: var(--font-read);
   font-size: var(--ap-text-md);
@@ -639,7 +639,7 @@
   bottom: 28px;
   left: 50%;
   z-index: 1;
-  padding-bottom: 26px;
+  padding-bottom: var(--ap-space-5);
   background: linear-gradient(var(--spark), var(--spark)) center bottom / 1px 20px no-repeat;
   color: var(--muted);
   font-family: var(--font-label);
@@ -684,7 +684,7 @@
 
   /* one line, not two */
   .modern .hero-kicker {
-    margin-bottom: 14px;
+    margin-bottom: var(--ap-space-3);
     font-size: var(--ap-text-2xs);
     letter-spacing: 0.08em;
   }
@@ -745,7 +745,7 @@
 }
 
 .modern .home-section {
-  margin-top: 40px;
+  margin-top: var(--ap-space-6);
 }
 
 /* the creation cards: "The story behind it" sits beside the title, the
@@ -757,7 +757,7 @@
   align-items: baseline;
   column-gap: var(--ap-space-3);
   row-gap: var(--ap-space-2);
-  padding: 18px 20px 20px;
+  padding: var(--ap-space-4) var(--ap-space-4) var(--ap-space-4);
 }
 
 /* the sentence takes up any spare height, so every card's button sits on
@@ -792,7 +792,7 @@
 .modern .showcase-text {
   flex: 1 0 100%;
   order: 2;
-  margin-bottom: 6px;
+  margin-bottom: var(--ap-space-1);
 }
 
 .modern .showcase-action {
@@ -806,7 +806,7 @@
 }
 
 .modern .home-join {
-  padding: 40px 40px;
+  padding: var(--ap-space-6) var(--ap-space-6);
 }
 
 .modern .footer {
@@ -832,7 +832,7 @@
 
   .modern .home-card {
     gap: var(--ap-space-2);
-    padding: 18px;
+    padding: var(--ap-space-4);
   }
 
   .modern .home-card-title,
@@ -842,11 +842,11 @@
   }
 
   .modern .home-readout {
-    margin: 10px 0 var(--ap-space-3);
+    margin: var(--ap-space-2) 0 var(--ap-space-3);
   }
 
   .modern .home-finding {
-    padding: var(--ap-space-3) 14px;
+    padding: var(--ap-space-3) var(--ap-space-3);
   }
 
   .modern .home-finding p {
@@ -855,7 +855,7 @@
   }
 
   .modern .home-alerts {
-    padding: var(--ap-space-4) 18px;
+    padding: var(--ap-space-4) var(--ap-space-4);
   }
 
   /* pictures are wide and short on a phone (the drawn flashcard shrinks
@@ -869,15 +869,15 @@
   }
 
   .modern .hero-actions {
-    margin-top: 22px;
+    margin-top: var(--ap-space-5);
   }
 
   .modern .showcase-body {
-    padding: 14px 18px 18px;
+    padding: var(--ap-space-3) var(--ap-space-4) var(--ap-space-4);
   }
 
   .modern .home-join {
-    padding: 26px 18px;
+    padding: var(--ap-space-5) var(--ap-space-4);
   }
 
   .modern .home-join-text {
@@ -885,7 +885,7 @@
   }
 
   .modern .footer {
-    margin-top: 40px;
+    margin-top: var(--ap-space-6);
   }
 }
 
@@ -927,7 +927,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
-  margin: 18px 0 var(--ap-space-4);
+  margin: var(--ap-space-4) 0 var(--ap-space-4);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -938,7 +938,7 @@
   display: flex;
   flex-direction: column-reverse;
   gap: 2px;
-  padding: var(--ap-space-3) 14px;
+  padding: var(--ap-space-3) var(--ap-space-3);
   background: var(--card);
 }
 
@@ -1006,12 +1006,12 @@
 
 /* the slim Build with us band: glass like the cards, a little more room */
 .modern .home-band {
-  padding: 28px var(--ap-space-6);
+  padding: var(--ap-space-5) var(--ap-space-6);
 }
 
 @media (max-width: 720px) {
   .modern .home-band {
-    padding: 20px 18px;
+    padding: var(--ap-space-4) var(--ap-space-4);
   }
 }
 
@@ -1039,7 +1039,7 @@
   }
   /* Our vision: centred under the two buttons */
   .modern .hero-actions .hero-vision {
-    margin: 6px 0 0;
+    margin: var(--ap-space-1) 0 0;
     text-align: center;
   }
 }
@@ -1154,4 +1154,32 @@
   background: rgb(var(--ap-venous-rgb) / 0.12) !important;
   box-shadow: none;
   color: var(--ap-parchment) !important;
+}
+
+/* === ANATOMY PLATE: SURFACES (pass 3, 2026-12-20) === */
+/* the header: an opaque ink bar with one hairline under it; no frosted
+   glass, no coloured strip along the top of the window */
+.modern .terminal-frame > header {
+  border-top: 0;
+  border-image: none;
+  background: var(--ap-ink);
+  box-shadow: 0 0 0 100vmax var(--ap-ink), 0 1px 0 100vmax var(--ap-rule);
+  clip-path: inset(0 -100vmax -1px);
+}
+/* buttons are cut square like a plate label; only tags stay rounded */
+.modern .btn,
+.modern .btn:visited,
+.modern .nav a.nav-cta,
+.modern .nav a.nav-account,
+.modern .signin-btn,
+.modern .hub-tab,
+.modern .filter-btn,
+.modern .project-launch-btn,
+.modern .project-doc-link,
+.modern .video-play,
+.modern .hub-new-folder,
+.modern .members-bar a,
+.modern .theme-toggle,
+.modern .ms-cta {
+  border-radius: var(--ap-radius-2);
 }

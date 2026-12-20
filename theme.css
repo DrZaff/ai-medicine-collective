@@ -510,3 +510,14 @@
   --c-xff6ad5-rgb: var(--ap-arterial-rgb);
   --c-xff80c7: var(--ap-arterial-text);
 }
+
+/* Anatomy Plate surfaces (pass 3, 2026-12-20): square-cut corners, no
+   drop shadows (a faint inner top edge instead), hairline rules. */
+.modern {
+  --radius-xs: var(--ap-radius-1);
+  --radius-sm: var(--ap-radius-2);
+  --radius: var(--ap-radius-2);
+  --shadow: var(--ap-shadow-1);
+  --shadow-lift: var(--ap-shadow-1);
+  --glow: var(--ap-shadow-1);
+}
