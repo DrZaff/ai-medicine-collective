@@ -170,4 +170,4 @@ Only the heart moves on its own (its beat, its turn, its change into the [+]). L
 
 ## Where the tokens live
 
-`theme.css`, loaded after `future.css` on every page. It holds every `--ap-*` token above and maps the existing token names that `modern.css` and `future.css` are written against (`--page`, `--card`, `--brand`, `--body`, `--muted`, `--line`, `--radius`, `--shadow`, `--font-display`, and so on) onto them, so a component never names a hex value, a font or a pixel size. Every rule in it starts with `.modern`, so the terminal theme is unchanged.
+`theme.css`, loaded first on every page (before `style.css`). It holds every `--ap-*` token above, the fonts, the terminal theme's tokens, the `--c-*` palette that replaced every literal colour the stylesheets used to write out, and the default look's token blocks (`--page`, `--card`, `--brand`, `--body`, `--muted`, `--line`, `--radius`, `--shadow`, `--font-display`, and so on). Components name tokens, never a hex value, a font or an off-scale pixel size. The restyle passes point those existing token names at the `--ap-*` tokens inside `.modern`, so the terminal theme is unchanged.

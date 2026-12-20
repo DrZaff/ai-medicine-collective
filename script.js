@@ -1196,6 +1196,18 @@ function initHeart() {
   const LIT_STEPS = 3;
   const HUES = 5;
   const mix = (a, b, t) => a.map((value, index) => Math.round(value + (b[index] - value) * t));
+  // the heart's colours are tokens in theme.css ("r g b"), with these as
+  // the fallback
+  const heartStyle = getComputedStyle(canvas);
+  const tone = (name, fallback) => {
+    const found = /(\d+)[\s,]+(\d+)[\s,]+(\d+)/.exec(heartStyle.getPropertyValue(name));
+    return found ? found.slice(1, 4).map(Number) : fallback;
+  };
+  const HEART_DEEP = tone("--heart-deep", [196, 30, 52]);
+  const HEART = tone("--heart", [255, 66, 82]);
+  const HEART_LIGHT = tone("--heart-light", [255, 214, 216]);
+  const LOGO_DEEP = tone("--heart-logo-deep", [45, 190, 200]);
+  const LOGO_LIGHT = tone("--heart-logo-light", [225, 255, 245]);
   const STYLES = [];
   for (let s = 0; s < SHADES; s++) {
     for (let l = 0; l < LIT_STEPS; l++) {
@@ -1204,8 +1216,8 @@ function initHeart() {
         const lit = l / (LIT_STEPS - 1);
         const white = Math.min(1, shade * shade * 0.75 + lit * 0.45);
         const alpha = Math.min(1, 0.1 + 0.95 * shade + 0.4 * lit);
-        const red = white < 0.4 ? mix([196, 30, 52], [255, 66, 82], white / 0.4) : mix([255, 66, 82], [255, 214, 216], (white - 0.4) / 0.6);
-        const mint = mix([45, 190, 200], [225, 255, 245], white);
+        const red = white < 0.4 ? mix(HEART_DEEP, HEART, white / 0.4) : mix(HEART, HEART_LIGHT, (white - 0.4) / 0.6);
+        const mint = mix(LOGO_DEEP, LOGO_LIGHT, white);
         STYLES.push(`rgb(${mix(red, mint, h / (HUES - 1)).join(" ")} / ${alpha.toFixed(2)})`);
       }
     }

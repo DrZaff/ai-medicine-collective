@@ -1,0 +1,389 @@
+/* theme.css: every token of the site in one place (2026-12-20).
+
+   Loaded first, before style.css, on every page. Holds:
+   - the fonts (@font-face);
+   - :root: the terminal theme's tokens (once the top of style.css), the
+     palette of literal colours the stylesheets used to write out (each now a
+     --c-* token, named after the Tailwind shade it matches where it matches
+     one, else after its hex value), the font stacks, and the Anatomy Plate
+     tokens from DESIGN.md;
+   - .modern: the default look's tokens (once the tops of modern.css and
+     future.css), in the order they used to apply;
+   - the heart's colours, which initHeart reads from here.
+   Components name tokens, never values. */
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/fraunces.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/fraunces-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/inter.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/barlow-semi-condensed-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/barlow-semi-condensed-700.woff2") format("woff2");
+}
+
+:root {
+  --bg: #020802;
+  --bg-inner: #000000;
+  --text: #00ff66;
+  --accent: #00cc55;
+  --error: #ff5555;
+
+  /* Text hierarchy: bright for what matters (headings, links, numbers,
+     names), body for reading, muted for secondary detail. */
+  --body: #e9f1eb;
+  --muted: #9db8a6;
+
+  /* Courier for display text (the terminal look); a sturdier monospace
+     already on the reader's device for everything they have to read. */
+  --font-display: "Courier New", Courier, monospace;
+  --font-body: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo,
+    "Roboto Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
+  /* Anything longer than a line or two is set in the device's plain text
+     font: far easier to read than monospace, especially on a phone. */
+  --font-read: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* One job each (see CLAUDE.md) */
+  --cyan: #00e5ff;    /* link hover, "Instructions" */
+  --yellow: #ffe600;  /* primary actions */
+  --pink: #ff4da6;    /* "< Back" */
+
+  /* Shared surfaces */
+  --line: rgb(var(--green-rgb) / 0.25);
+  --line-strong: rgb(var(--green-rgb) / 0.45);
+  --panel: rgb(var(--surface-rgb) / 0.72);
+  --glow: 0 0 14px rgb(var(--glow-rgb) / 0.28);
+
+  /* Raw colour channels, so translucent fills and glows can follow the theme
+     (modern.css redefines every token in this block). */
+  --rule-style: dashed;      /* dividers and quiet borders */
+  --base: #000;              /* the deepest surface: panel fills, text on bright */
+  --surface-rgb: 0 0 0;
+  --green-rgb: 0 255 102;
+  --glow-rgb: 0 255 102;     /* the same green, where it is a glow or shadow */
+  --yellow-rgb: 255 230 0;
+  --cyan-rgb: 0 229 255;
+  --pink-rgb: 255 77 166;
+  --error-rgb: 255 85 85;
+  --amber: #ffb347;          /* pending / waiting, and the EM tag */
+  --amber-rgb: 255 179 71;
+  --teal: #00ffd5;           /* the Med/Peds tag */
+  --teal-rgb: 0 255 213;
+
+  /* Game icons (Games page): two-colour line art on a dark tile */
+  --icon-bg: #000;
+  --icon-a: #00ff66;
+  --icon-b: #00cc55;
+  --icon-a-rgb: 0 255 102;
+
+  /* The AI vs Physician chart: which way each study went */
+  --v-up: var(--text);       /* in AI's favour */
+  --v-even: var(--cyan);     /* no difference */
+  --v-down: var(--yellow);   /* against AI */
+  --v-mixed: var(--muted);   /* mixed (drawn as a ring) */
+
+  /* AI vs Physician: evidence strength and confidence */
+  --ev-strong: var(--text);
+  --ev-moderate: var(--cyan);
+  --ev-limited: var(--muted);
+
+  /* The palette the stylesheets used to write out */
+  --c-amber-100: #fef3c7;
+  --c-amber-200: #fde68a;
+  --c-amber-300: #fcd34d;
+  --c-amber-300-rgb: 252 211 77;
+  --c-amber-50: #fffbeb;
+  --c-amber-800: #92400e;
+  --c-black: #000000;
+  --c-black-rgb: 0 0 0;
+  --c-cyan-200: #a5f3fc;
+  --c-cyan-300-rgb: 103 232 249;
+  --c-cyan-500-rgb: 6 182 212;
+  --c-emerald-100: #d1fae5;
+  --c-emerald-100-rgb: 209 250 229;
+  --c-emerald-300: #6ee7b7;
+  --c-emerald-300-rgb: 110 231 183;
+  --c-emerald-50: #ecfdf5;
+  --c-emerald-500-rgb: 16 185 129;
+  --c-green-200: #bbf7d0;
+  --c-green-500-rgb: 34 197 94;
+  --c-green-500-a40: #22c55e40;
+  --c-green-500-a60: #22c55e60;
+  --c-red-100: #fee2e2;
+  --c-red-200: #fecaca;
+  --c-red-50: #fef2f2;
+  --c-red-600-rgb: 220 38 38;
+  --c-red-700: #b91c1c;
+  --c-rose-200: #fecdd3;
+  --c-rose-300: #fda4af;
+  --c-rose-400-rgb: 251 113 133;
+  --c-rose-500-rgb: 244 63 94;
+  --c-sky-100: #e0f2fe;
+  --c-sky-800: #075985;
+  --c-slate-100: #f1f5f9;
+  --c-slate-200: #e2e8f0;
+  --c-slate-400: #94a3b8;
+  --c-slate-50: #f8fafc;
+  --c-slate-600: #475569;
+  --c-slate-700: #334155;
+  --c-slate-75: #eef2f6;
+  --c-slate-900-rgb: 15 23 42;
+  --c-teal-100: #ccfbf1;
+  --c-teal-200-rgb: 153 246 228;
+  --c-teal-400-rgb: 45 212 191;
+  --c-white: #ffffff;
+  --c-white-rgb: 255 255 255;
+  --c-x00ff9c: #00ff9c;
+  --c-x00ff9c-rgb: 0 255 156;
+  --c-x00ff9d: #00ff9d;
+  --c-x03201a: #03201a;
+  --c-x03211b: #03211b;
+  --c-x04090b-rgb: 4 9 11;
+  --c-x04201a: #04201a;
+  --c-x04201a-rgb: 4 32 26;
+  --c-x051505: #051505;
+  --c-x05261f-rgb: 5 38 31;
+  --c-x052e26: #052e26;
+  --c-x061a06: #061a06;
+  --c-x06323a: #06323a;
+  --c-x06342a: #06342a;
+  --c-x071707: #071707;
+  --c-x073a44: #073a44;
+  --c-x073b2f: #073b2f;
+  --c-x081013-rgb: 8 16 19;
+  --c-x0a1518-rgb: 10 21 24;
+  --c-x0b2d0b: #0b2d0b;
+  --c-x0b6b4f-rgb: 11 107 79;
+  --c-x6b827d: #6b827d;
+  --c-x7dffb0: #7dffb0;
+  --c-xb6ffd0: #b6ffd0;
+  --c-xcfe7dc: #cfe7dc;
+  --c-xe2f0eb-rgb: 226 240 235;
+  --c-xf6faf8: #f6faf8;
+  --c-xff6ad5-rgb: 255 106 213;
+  --c-xff80c7: #ff80c7;
+
+  --font-fraunces: "Fraunces", Georgia, serif;
+  --font-mono-plain: ui-monospace, Consolas, monospace;
+
+  /* Anatomy Plate (DESIGN.md). Defined now, used from the restyle passes on;
+     only the space scale is in use yet. */
+  --ap-ink: #0F0D0C;
+  --ap-plate: #1B1816;
+  --ap-plate-2: #252120;
+  --ap-parchment: #EDE6D6;
+  --ap-arterial: #E0413A;
+  --ap-arterial-text: #EE5A4F;
+  --ap-venous: #4A78D0;
+  --ap-venous-text: #7A9DE6;
+  --ap-muted: #A39C8F;
+  --ap-faint: #8F887B;
+  --ap-rule: rgb(237 230 214 / 0.12);
+  --ap-rule-strong: rgb(237 230 214 / 0.24);
+  --ap-success: #6FBF8E;
+  --ap-warning: #E3A94B;
+  --ap-error: #EE5A4F;
+
+  --ap-font-display: "Newsreader", Georgia, serif;
+  --ap-font-text: "Instrument Sans", system-ui, sans-serif;
+  --ap-font-mono: "Spline Sans Mono", ui-monospace, monospace;
+
+  --ap-text-2xs: 0.75rem;
+  --ap-text-xs: 0.875rem;
+  --ap-text-sm: 1rem;
+  --ap-text-md: 1.125rem;
+  --ap-text-lg: 1.375rem;
+  --ap-text-xl: 1.875rem;
+  --ap-text-2xl: clamp(2.25rem, 4vw, 3rem);
+  --ap-text-hero: clamp(2.75rem, 7vw, 5rem);
+
+  --ap-space-1: 4px;
+  --ap-space-2: 8px;
+  --ap-space-3: 12px;
+  --ap-space-4: 16px;
+  --ap-space-5: 24px;
+  --ap-space-6: 32px;
+  --ap-space-7: 48px;
+  --ap-space-8: 64px;
+  --ap-space-9: 96px;
+
+  --ap-radius-0: 0;
+  --ap-radius-1: 2px;
+  --ap-radius-2: 4px;
+  --ap-radius-pill: 999px;
+  --ap-radius-round: 50%;
+
+  --ap-shadow-0: none;
+  --ap-shadow-1: 0 1px 0 rgb(237 230 214 / 0.04) inset;
+  --ap-shadow-2: 0 24px 48px rgb(0 0 0 / 0.5);
+
+  --ap-ease: cubic-bezier(0.2, 0, 0, 1);
+  --ap-dur-1: 120ms;
+  --ap-dur-2: 240ms;
+  --ap-dur-3: 480ms;
+}
+
+/* The default look (modern.css's tokens) */
+.modern {
+  --brand: #0b6b4f;          /* deep green: a nod to the terminal */
+  --brand-strong: #084c39;
+  --brand-soft: #e8f4ef;
+  --ink: #0f172a;            /* headings */
+  --page: #f5f7fa;
+  --card: #ffffff;
+  /* Three corner sizes (2026-12-19), plus 999px for pills and 50% for circles */
+  --radius-xs: 6px;
+  --radius-sm: 12px;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 4px 16px rgb(15 23 42 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.06), 0 12px 28px rgb(15 23 42 / 0.10);
+
+  /* Character: a bright mint and a green-to-teal sweep for the few things
+     the eye should land on, a deep "night" green for the dark bands, and a
+     monospace for small labels (the terminal showing through). */
+  --spark: #10b981;
+  --spark-soft: #6ee7b7;
+  --night: #05261f;
+  /* Both were sweeps of colour until 2026-12-19; they are flat now (a
+     one-colour gradient, so border-image and background keep working). */
+  --grad: linear-gradient(var(--brand), var(--brand));
+  --grad-bright: linear-gradient(var(--spark), var(--spark));
+  --font-label: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, "Roboto Mono", monospace;
+
+  /* Game icons: the mint and cyan of the sweep, drawn on a night-green tile */
+  --icon-bg: radial-gradient(120% 120% at 25% 15%, #0f5a48 0%, #05261f 62%);
+  --icon-a: #6ee7b7;
+  --icon-b: #06b6d4;
+  --icon-a-rgb: 110 231 183;
+
+  /* The tokens style.css is written against */
+  --bg: var(--card);
+  --bg-inner: var(--page);
+  --base: var(--card);
+  --text: var(--brand);       /* "bright": links, names, key numbers */
+  --body: #1f2937;
+  --muted: #64748b;
+  --accent: #94a3b8;          /* rules and quiet labels */
+  --error: #dc2626;
+  --cyan: #0369a1;
+  --yellow: #b45309;          /* "something is waiting" */
+  --pink: #475569;
+  --amber: #b45309;
+  --teal: #0f766e;
+  --line: #e5e9f0;
+  --line-strong: #cbd5e1;
+  --panel: var(--card);
+  --glow: var(--shadow-lift);
+
+  --rule-style: solid;
+  --surface-rgb: 255 255 255;
+  --green-rgb: 15 23 42;      /* translucent fills become soft slate tints */
+  --glow-rgb: 148 163 184;    /* glows become faint grey halos */
+  --yellow-rgb: 180 83 9;
+  --cyan-rgb: 3 105 161;
+  --pink-rgb: 71 85 105;
+  --error-rgb: 220 38 38;
+  --amber-rgb: 180 83 9;
+  --teal-rgb: 15 118 110;
+
+  --font-display: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-display);
+  --font-read: var(--font-display);
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;   /* headlines */
+
+  color-scheme: light;
+  scrollbar-color: var(--line-strong) var(--page);
+}
+
+/* The AI vs Physician chart and evidence (modern.css, 2026-10-26) */
+.modern {
+  --v-up: #10b981;
+  --v-even: #0ea5e9;
+  --v-down: #d97706;
+  --v-mixed: #94a3b8;
+  --ev-strong: var(--brand);
+  --ev-moderate: #0369a1;
+  --ev-limited: var(--muted);
+}
+
+/* The clinical sci-fi look (future.css's tokens) */
+.modern {
+  --page: #04090b;
+  --card: #0a1518;
+  --card-2: #0e1c20;           /* a raised surface: inputs, nested boxes */
+  --ink: #ecfdf8;
+  --body: #c3d4d0;
+  --muted: #8aa29d;
+  --brand: #34d399;            /* links and key numbers */
+  --brand-strong: #6ee7b7;
+  --brand-soft: rgb(52 211 153 / 0.1);
+  --spark: #2dd4bf;
+  --spark-soft: #99f6e4;
+  --night: #020607;
+  --grad: linear-gradient(var(--spark-soft), var(--spark-soft));
+  --grad-bright: linear-gradient(90deg, var(--spark), #22d3ee);
+
+  --text: var(--brand);
+  --accent: #4b6560;
+  --error: #fb7185;
+  --cyan: #67e8f9;
+  --yellow: #fcd34d;
+  --pink: #9fb3ae;
+  --amber: #fcd34d;
+  --teal: #5eead4;
+  --line: rgb(153 246 228 / 0.1);
+  --line-strong: rgb(153 246 228 / 0.22);
+
+  --surface-rgb: 10 21 24;
+  --green-rgb: 153 246 228;
+  --glow-rgb: 45 212 191;
+  --yellow-rgb: 252 211 77;
+  --cyan-rgb: 103 232 249;
+  --pink-rgb: 159 179 174;
+  --error-rgb: 251 113 133;
+  --amber-rgb: 252 211 77;
+  --teal-rgb: 94 234 212;
+
+  --shadow: inset 0 1px 0 rgb(255 255 255 / 0.03), 0 12px 32px rgb(0 0 0 / 0.45);
+  --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 18px 44px rgb(0 0 0 / 0.55);
+
+  --font-hud: "Barlow Semi Condensed", "Inter", system-ui, sans-serif;
+  --font-serif: var(--font-hud);
+
+  color-scheme: dark;
+  scrollbar-color: #1d3236 var(--page);
+
+  /* the heart: crimson in shadow, red, pink-white in the light, then the
+     logo's teal to near-white as it becomes the [+] (read by initHeart) */
+  --heart-deep: 196 30 52;
+  --heart: 255 66 82;
+  --heart-light: 255 214 216;
+  --heart-logo-deep: 45 190 200;
+  --heart-logo-light: 225 255 245;
+}
