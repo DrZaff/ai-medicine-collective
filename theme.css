@@ -374,7 +374,7 @@
   --ev-limited: var(--muted);
 }
 
-/* The clinical sci-fi look (future.css's tokens) */
+/* The clinical sci-fi look (once future.css's tokens; folded into modern.css) */
 .modern {
   --page: #04090b;
   --card: #0a1518;

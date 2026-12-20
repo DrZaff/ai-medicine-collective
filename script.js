@@ -11,7 +11,7 @@ function niceDate(iso) {
 /* ========= ALL PAGES: two looks, one site ========= */
 
 // The site has two themes. "modern" (clean, light) is what everyone sees
-// first (dark glass when future.css is loaded); "terminal" is the original
+// first (the dark Anatomy Plate look); "terminal" is the original
 // green-on-black design, switched on with the Terminal button. The choice is remembered on this device. A one-line
 // script in each page's <head> applies it before the page is drawn; this
 // code adds the button and the transition. style.css is the terminal look
@@ -871,7 +871,7 @@ function initHeroNet() {
 
 document.addEventListener("DOMContentLoaded", initHeroNet);
 
-// The new look's hero (future.css): a cloud of points in the shape of a heart,
+// The new look's hero (modern.css): a cloud of points in the shape of a heart,
 // with its great vessels, that beats, turns towards the pointer and, as the
 // page is scrolled past the hero, re-forms as the Collective's [+]. Drawn only
 // in that look and only while the hero is on screen; one still frame for
@@ -1217,7 +1217,7 @@ function initHeart() {
     canvas.height = Math.round(tall * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     if (model && (!points.length || wasNarrow !== narrow)) build();
-    // the scan field behind the heart (future.css) centres on it
+    // the scan field behind the heart (modern.css) centres on it
     hero.style.setProperty("--scan-x", `${Math.round(narrow ? width * 0.5 : width * 0.68)}px`);
     hero.style.setProperty("--scan-y", `${Math.round(narrow ? room * 0.58 : height * 0.53)}px`);
   }
@@ -1683,7 +1683,7 @@ function initHeart() {
     requestAnimationFrame(draw);
   }
 
-  // The hero fills the screen below the header; future.css reads --head
+  // The hero fills the screen below the header; modern.css reads --head
   function fitHeader() {
     const header = document.querySelector(".terminal-frame > header");
     pin.style.setProperty("--head", `${header ? header.offsetHeight : 0}px`);
@@ -1794,7 +1794,7 @@ function initGameClips() {
 document.addEventListener("DOMContentLoaded", initGameClips);
 
 // The new look's cards: a soft pool of light follows the mouse across a card
-// (future.css reads --mx and --my). Mouse only, and not for reduced motion.
+// (modern.css reads --mx and --my). Mouse only, and not for reduced motion.
 function initSpotlight() {
   if (window.matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches) return;
   const CARDS = ".home-card, .showcase-card, .home-band, .tile, .tool-card, .dash-card, .creation-card, .evidence-card, " +
