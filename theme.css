@@ -48,6 +48,42 @@
   src: url("fonts/barlow-semi-condensed-700.woff2") format("woff2");
 }
 
+@font-face {
+  font-family: "Newsreader";
+  src: url("fonts/newsreader.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("fonts/newsreader-italic.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Spline Sans Mono";
+  src: url("fonts/spline-sans-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Spline Sans Mono";
+  src: url("fonts/spline-sans-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #020802;
   --bg-inner: #000000;
@@ -381,6 +417,16 @@
 
   /* the heart: crimson in shadow, red, pink-white in the light, then the
      logo's teal to near-white as it becomes the [+] (read by initHeart) */
+  /* Anatomy Plate type (pass 1, 2026-12-20): Newsreader for titles,
+     Instrument Sans for reading, Spline Sans Mono for labels */
+  --font-hud: var(--ap-font-display);
+  --font-serif: var(--ap-font-display);
+  --font-fraunces: var(--ap-font-display);
+  --font-display: var(--ap-font-text);
+  --font-body: var(--ap-font-text);
+  --font-read: var(--ap-font-text);
+  --font-label: var(--ap-font-mono);
+
   --heart-deep: 196 30 52;
   --heart: 255 66 82;
   --heart-light: 255 214 216;

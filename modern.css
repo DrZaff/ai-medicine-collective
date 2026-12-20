@@ -49,7 +49,7 @@
     var(--page);
   background-repeat: no-repeat;
   color: var(--body);
-  font-size: 16px;
+  font-size: var(--ap-text-sm);
   line-height: 1.6;
   animation: none;
 }
@@ -150,7 +150,7 @@
   grid-column: 1;
   grid-row: 1;
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--ap-text-sm);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-align: left;
@@ -194,7 +194,7 @@
   border: 0;
   border-radius: var(--radius-xs);
   color: var(--body);
-  font-size: 0.92rem;
+  font-size: var(--ap-text-sm);
   font-weight: 500;
   letter-spacing: 0;
   text-transform: lowercase;
@@ -256,7 +256,7 @@
   border-radius: 999px;
   background: var(--ink);
   color: var(--c-white);
-  font-size: 0.8rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -277,7 +277,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--brand-soft);
-  font-size: 0.82rem;
+  font-size: var(--ap-text-xs);
   letter-spacing: 0;
 }
 
@@ -342,14 +342,14 @@
   }
 
   .modern .headline {
-    font-size: 0.88rem;
+    font-size: var(--ap-text-xs);
     letter-spacing: 0.02em;
     white-space: normal;
   }
 
   .modern .theme-toggle {
     padding: 6px 10px;
-    font-size: 0.72rem;
+    font-size: var(--ap-text-2xs);
   }
 
   /* the phone menu button, added by script.js */
@@ -363,7 +363,7 @@
     border-radius: 999px;
     background: var(--card);
     color: var(--ink);
-    font-size: 0.72rem;
+    font-size: var(--ap-text-2xs);
     letter-spacing: 0;
     gap: 6px;
   }
@@ -398,7 +398,7 @@
 .modern .section-title {
   display: block;
   margin: 0 0 var(--ap-space-3);
-  font-size: clamp(1.7rem, 4vw, 2.2rem);
+  font-size: var(--ap-text-xl);
   font-weight: 700;
   letter-spacing: -0.02em;
   text-transform: lowercase;
@@ -426,7 +426,7 @@
 .modern .subsection-title {
   margin: 28px 0 var(--ap-space-3);
   color: var(--ink);
-  font-size: 1.15rem;
+  font-size: var(--ap-text-md);
   font-weight: 700;
   letter-spacing: -0.01em;
   text-transform: none;
@@ -435,7 +435,7 @@
 .modern .note,
 .modern .join-hint {
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--ap-text-sm);
 }
 
 .modern .section p,
@@ -462,7 +462,7 @@
 .modern .back-link:visited {
   margin-top: 28px;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--ap-text-sm);
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -497,7 +497,7 @@
 
 .modern .footer::after {
   content: "AI Medicine Collective \00b7  Let\2019s create together";
-  font-size: 0.8rem;
+  font-size: var(--ap-text-2xs);
   letter-spacing: 0.04em;
   text-align: center;
 }
@@ -519,7 +519,7 @@
   border-radius: var(--radius-xs);
   background: var(--card);
   color: var(--ink);
-  font-size: 0.85rem;
+  font-size: var(--ap-text-xs);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -547,7 +547,7 @@
   border-radius: 999px;
   background: var(--card);
   color: var(--ink);
-  font-size: 0.82rem;
+  font-size: var(--ap-text-xs);
   font-weight: 600;
   letter-spacing: 0.02em;
   box-shadow: none;
@@ -591,7 +591,7 @@
   border-radius: 999px;
   background: var(--grad) border-box;
   color: var(--c-white);
-  font-size: 0.85rem;
+  font-size: var(--ap-text-xs);
   font-weight: 700;
   letter-spacing: 0.02em;
   box-shadow: none;
@@ -621,7 +621,7 @@
   border-radius: 999px;
   background: var(--c-slate-75);
   color: var(--c-slate-600);
-  font-size: 0.72rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -745,14 +745,14 @@
   margin-bottom: 20px;
   color: var(--spark-soft);
   font-family: var(--font-label);
-  font-size: 0.76rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
 }
 
 .modern .hero-title {
   color: var(--c-white);
-  font-size: clamp(2.3rem, 7vw, 4.2rem);
+  font-size: var(--ap-text-hero);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -766,7 +766,7 @@
 
 .modern .hero-text {
   color: rgb(var(--c-xe2f0eb-rgb) / 0.9);
-  font-size: 1.15rem;
+  font-size: var(--ap-text-md);
 }
 
 .modern .hero-actions {
@@ -779,7 +779,7 @@
   border-color: rgb(var(--c-white-rgb) / 0.25);
   background: rgb(var(--c-white-rgb) / 0.07);
   color: var(--c-white);
-  font-size: 0.9rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .hero-actions .btn:hover {
@@ -832,7 +832,7 @@
 .modern .hero-stat dd {
   color: var(--spark-soft);
   font-family: var(--font-label);
-  font-size: 0.72rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
   letter-spacing: 0.08em;
 }
@@ -853,7 +853,7 @@
 
 .modern .dash-title {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -884,7 +884,7 @@
 
 .modern .tile-title {
   color: var(--ink);
-  font-size: 1rem;
+  font-size: var(--ap-text-sm);
   letter-spacing: 0;
   text-transform: lowercase;
 }
@@ -909,7 +909,7 @@
 
 .modern .account-status {
   color: var(--ink);
-  font-size: 0.85rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .account-status.is-error,
@@ -1006,7 +1006,7 @@
 
 .modern .join-label {
   color: var(--ink);
-  font-size: 0.85rem;
+  font-size: var(--ap-text-xs);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -1018,7 +1018,7 @@
   border-radius: var(--radius-xs);
   background: var(--card);
   color: var(--ink);
-  font-size: 1rem;
+  font-size: var(--ap-text-sm);
 }
 
 .modern .join-input:focus {
@@ -1078,7 +1078,7 @@
 }
 
 .modern .project-title {
-  font-size: 1.05rem;
+  font-size: var(--ap-text-sm);
   letter-spacing: 0;
 }
 
@@ -1095,7 +1095,7 @@
 }
 
 .modern .hub-title {
-  font-size: 1.5rem;
+  font-size: var(--ap-text-lg);
   letter-spacing: -0.01em;
 }
 
@@ -1407,7 +1407,7 @@
 }
 
 .modern .profile-name {
-  font-size: 1.8rem;
+  font-size: var(--ap-text-xl);
   font-weight: 700;
   letter-spacing: -0.02em;
   text-transform: none;
@@ -1419,7 +1419,7 @@
 
 .modern .profile-fields dt {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 700;
   letter-spacing: 0.06em;
 }
@@ -1437,21 +1437,21 @@
 
 .modern .about-me-title {
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--brand);
 }
 
 .modern .about-me-text {
-  font-size: 1.0625rem;
+  font-size: var(--ap-text-sm);
   line-height: 1.7;
   color: var(--body);
 }
 
 .modern .about-me-text:first-of-type {
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: var(--ap-text-lg);
   line-height: 1.5;
   color: var(--ink);
 }
@@ -1484,7 +1484,7 @@
 
 .modern .guide-status {
   margin-bottom: 10px;
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -1552,7 +1552,7 @@
 
 .modern .onboard-box::before {
   content: "\25CB";
-  font-size: 1.05rem;
+  font-size: var(--ap-text-sm);
 }
 
 .modern .onboard-list li.is-done .onboard-box::before {
@@ -1634,14 +1634,14 @@
 
 @media (min-width: 601px) {
   .modern .headline {
-    font-size: 1rem;
+    font-size: var(--ap-text-sm);
     letter-spacing: 0.02em;
   }
 
   .modern .nav a,
   .modern .nav a:visited {
     padding: var(--ap-space-2) var(--ap-space-2);
-    font-size: 0.88rem;
+    font-size: var(--ap-text-xs);
   }
 }
 
@@ -1662,7 +1662,7 @@
 .modern .section-title {
   margin: 20px 0 18px;
   font-family: var(--font-serif);
-  font-size: clamp(2.3rem, 6.5vw, 3.5rem);
+  font-size: var(--ap-text-2xl);
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -1675,7 +1675,7 @@
 .modern .subsection-title {
   margin: 44px 0 var(--ap-space-4);
   font-family: var(--font-serif);
-  font-size: 1.6rem;
+  font-size: var(--ap-text-xl);
   font-weight: 500;
   letter-spacing: -0.02em;
 }
@@ -1684,7 +1684,7 @@
 .modern .section-title + .note,
 .modern .section-title + p {
   max-width: 68ch;
-  font-size: 1.1rem;
+  font-size: var(--ap-text-md);
   line-height: 1.6;
 }
 
@@ -1701,14 +1701,14 @@
 
 .modern .blog-date {
   font-family: var(--font-label);
-  font-size: 0.78rem;
+  font-size: var(--ap-text-2xs);
   letter-spacing: 0.08em;
 }
 
 .modern .blog-headline {
   margin: 10px 0 var(--ap-space-4);
   font-family: var(--font-serif);
-  font-size: clamp(1.9rem, 5vw, 3rem);
+  font-size: var(--ap-text-2xl);
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.025em;
@@ -1716,7 +1716,7 @@
 
 .modern .blog-intro {
   color: var(--c-slate-600);
-  font-size: 1.15rem;
+  font-size: var(--ap-text-md);
   line-height: 1.65;
 }
 
@@ -1730,7 +1730,7 @@
 }
 
 .modern .blog-alerts-note {
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
   color: var(--muted);
 }
 
@@ -1754,7 +1754,7 @@
 .modern .blog-item-title,
 .modern a.blog-item-title {
   font-family: var(--font-serif);
-  font-size: 1.45rem;
+  font-size: var(--ap-text-lg);
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.015em;
@@ -1803,7 +1803,7 @@
 
 .modern a.roster-card .roster-name {
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: var(--ap-text-lg);
   font-weight: 500;
   letter-spacing: -0.015em;
 }
@@ -1846,7 +1846,7 @@ html.terminal::view-transition-new(root) {
   color: var(--c-white);
   background: none;
   font-family: var(--font-serif);
-  font-size: clamp(2.9rem, 8.6vw, 5.8rem);
+  font-size: var(--ap-text-hero);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.035em;
@@ -1861,7 +1861,7 @@ html.terminal::view-transition-new(root) {
 .modern .hero-text {
   max-width: 54ch;
   margin-top: 28px;
-  font-size: 1.2rem;
+  font-size: var(--ap-text-md);
   line-height: 1.6;
 }
 
@@ -1888,7 +1888,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .hero-stat dt {
   font-family: var(--font-serif);
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: var(--ap-text-2xl);
   font-weight: 500;
   line-height: 1;
 }
@@ -1903,7 +1903,7 @@ html.terminal::view-transition-new(root) {
   margin: 0 0 var(--ap-space-4);
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: clamp(2.2rem, 4vw, 3rem);
+  font-size: var(--ap-text-2xl);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -1914,7 +1914,7 @@ html.terminal::view-transition-new(root) {
   margin-top: var(--ap-space-3);
   color: var(--brand);
   font-family: var(--font-label);
-  font-size: 0.78rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1980,7 +1980,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .tile-title {
-  font-size: 1.05rem;
+  font-size: var(--ap-text-sm);
   font-weight: 600;
 }
 
@@ -2001,7 +2001,7 @@ html.terminal::view-transition-new(root) {
   }
 
   .modern .hero-text {
-    font-size: 1.08rem;
+    font-size: var(--ap-text-md);
   }
 
   .modern .hero .hero-stats {
@@ -2059,14 +2059,14 @@ html.terminal::view-transition-new(root) {
 .modern .evidence-kicker {
   color: var(--spark-soft);
   font-family: var(--font-label);
-  font-size: 0.72rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 700;
 }
 
 .modern .evidence-title {
   color: var(--c-white);
   font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+  font-size: var(--ap-text-xl);
   font-weight: 500;
   letter-spacing: -0.02em;
 }
@@ -2074,7 +2074,7 @@ html.terminal::view-transition-new(root) {
 .modern .evidence-go {
   margin-top: 6px;
   color: var(--spark-soft);
-  font-size: 0.9rem;
+  font-size: var(--ap-text-xs);
   letter-spacing: 0;
   text-transform: lowercase;
 }
@@ -2090,7 +2090,7 @@ html.terminal::view-transition-new(root) {
 .modern .review-meta {
   color: var(--muted);
   font-family: var(--font-label);
-  font-size: 0.76rem;
+  font-size: var(--ap-text-2xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2098,7 +2098,7 @@ html.terminal::view-transition-new(root) {
 .modern .review-title {
   margin: var(--ap-space-3) 0 18px;
   font-family: var(--font-serif);
-  font-size: clamp(1.9rem, 5vw, 2.8rem);
+  font-size: var(--ap-text-2xl);
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.025em;
@@ -2106,14 +2106,14 @@ html.terminal::view-transition-new(root) {
 
 .modern .review-summary {
   color: var(--c-slate-700);
-  font-size: 1.2rem;
+  font-size: var(--ap-text-md);
   line-height: 1.65;
 }
 
 .modern .review-text,
 .modern .review-list li {
   color: var(--c-slate-700);
-  font-size: 1.08rem;
+  font-size: var(--ap-text-md);
   line-height: 1.75;
 }
 
@@ -2140,7 +2140,7 @@ html.terminal::view-transition-new(root) {
   margin-bottom: 14px;
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.6rem;
+  font-size: var(--ap-text-xl);
   font-weight: 500;
   letter-spacing: -0.02em;
   text-transform: none;
@@ -2162,7 +2162,7 @@ html.terminal::view-transition-new(root) {
   border-radius: 50%;
   background: var(--brand-soft);
   color: var(--brand);
-  font-size: 0.8rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 700;
   line-height: 28px;
   text-align: center;
@@ -2177,7 +2177,7 @@ html.terminal::view-transition-new(root) {
 .modern a.review-study-title:visited {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.2rem;
+  font-size: var(--ap-text-md);
   font-weight: 500;
   letter-spacing: -0.01em;
 }
@@ -2202,7 +2202,7 @@ html.terminal::view-transition-new(root) {
    evidence badges, the evidence map, landmark cards and the appendix */
 .modern .review-tool {
   padding: var(--ap-space-2) var(--ap-space-4);
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .glance-grid {
@@ -2230,21 +2230,21 @@ html.terminal::view-transition-new(root) {
 .modern .glance-q {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.15rem;
+  font-size: var(--ap-text-md);
   font-weight: 500;
   letter-spacing: -0.01em;
 }
 
 .modern .glance-line {
   color: var(--c-slate-700);
-  font-size: 1rem;
+  font-size: var(--ap-text-sm);
 }
 
 .modern .confidence {
   border: 0;
   background: color-mix(in srgb, var(--ev-limited) 14%, transparent);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -2275,7 +2275,7 @@ html.terminal::view-transition-new(root) {
 .modern .review-eyebrow {
   color: var(--brand);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
 }
 
 .modern .review-answer {
@@ -2288,7 +2288,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .review-bottom-line {
   color: var(--ink);
-  font-size: 1.15rem;
+  font-size: var(--ap-text-md);
   font-weight: 600;
   line-height: 1.55;
 }
@@ -2307,7 +2307,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .evidence-map-col,
 .modern .evidence-map-label {
-  font-size: 0.8125rem;
+  font-size: var(--ap-text-2xs);
 }
 
 .modern .evidence-map-label {
@@ -2335,7 +2335,7 @@ html.terminal::view-transition-new(root) {
 .modern .review-study-more > summary {
   color: var(--brand);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 700;
 }
 
@@ -2369,13 +2369,13 @@ html.terminal::view-transition-new(root) {
 .modern .review-faq-kicker {
   color: var(--spark-soft);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
 }
 
 .modern .review-faq-title {
   color: var(--c-white);
   font-family: var(--font-serif);
-  font-size: 1.5rem;
+  font-size: var(--ap-text-lg);
   font-weight: 500;
 }
 
@@ -2399,7 +2399,7 @@ html.terminal::view-transition-new(root) {
 
 /* folders inside their fold */
 .modern .hub-folders .resource-summary {
-  font-size: 0.95rem;
+  font-size: var(--ap-text-sm);
 }
 
 .modern .hub-shelf > .resource-body,
@@ -2415,12 +2415,12 @@ html.terminal::view-transition-new(root) {
 
 .modern .draft-headline {
   font-family: var(--font-fraunces);
-  font-size: 1.3rem;
+  font-size: var(--ap-text-lg);
 }
 
 .modern .draft-label {
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -2432,7 +2432,7 @@ html.terminal::view-transition-new(root) {
 .modern .draft-summary > summary {
   color: var(--brand);
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 /* the card is a link, but its text reads as text */
@@ -2442,7 +2442,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .site-note {
   margin-top: 56px;
-  font-size: 0.85rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .site-note + .footer,
@@ -2472,7 +2472,7 @@ html.terminal::view-transition-new(root) {
 /* the Instagram link above the footer */
 .modern .site-social {
   margin-top: var(--ap-space-8);
-  font-size: 0.92rem;
+  font-size: var(--ap-text-sm);
   letter-spacing: 0;
 }
 
@@ -2520,7 +2520,7 @@ html.terminal::view-transition-new(root) {
 .modern .toolbox-title:visited {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: var(--ap-text-lg);
   font-weight: 500;
   letter-spacing: -0.015em;
 }
@@ -2532,7 +2532,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .toolbox-card .project-desc {
   color: var(--c-slate-600);
-  font-size: 0.98rem;
+  font-size: var(--ap-text-sm);
   line-height: 1.55;
 }
 
@@ -2549,7 +2549,7 @@ html.terminal::view-transition-new(root) {
   margin-bottom: 10px;
   color: var(--c-white);
   font-family: var(--font-serif);
-  font-size: 1.5rem;
+  font-size: var(--ap-text-lg);
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.015em;
@@ -2564,7 +2564,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .section-tabs .hub-tab {
   padding: 6px 14px;
-  font-size: 0.78rem;
+  font-size: var(--ap-text-2xs);
 }
 
 /* === POLISH PASS (2026-10-12) ================================
@@ -2603,7 +2603,7 @@ html.terminal::view-transition-new(root) {
 .modern .toolbox-wide,
 .modern .review-study-who,
 .modern .review-study-limit {
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .blog-date,
@@ -2618,21 +2618,21 @@ html.terminal::view-transition-new(root) {
 .modern .ms-cta,
 .modern .project-doc-link,
 .modern button {
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .section-tabs .hub-tab {
   padding: 7px 15px;
-  font-size: 0.8125rem;
+  font-size: var(--ap-text-2xs);
 }
 
 .modern .theme-toggle {
-  font-size: 0.8125rem;
+  font-size: var(--ap-text-2xs);
 }
 
 .modern .blog-more summary,
 .modern .account-details-summary {
-  font-size: 0.95rem;
+  font-size: var(--ap-text-sm);
 }
 
 /* prose pages (privacy, about): a comfortable line length */
@@ -2665,13 +2665,13 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .hub-title {
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-size: var(--ap-text-xl);
   line-height: 1.15;
 }
 
 .modern .hub-detail .hub-description {
   max-width: 72ch;
-  font-size: 1.08rem;
+  font-size: var(--ap-text-md);
   line-height: 1.7;
 }
 
@@ -2696,17 +2696,17 @@ html.terminal::view-transition-new(root) {
 
   .modern .theme-toggle,
   .modern .nav-toggle {
-    font-size: 0.78rem;
+    font-size: var(--ap-text-2xs);
   }
 
   /* headings a touch smaller on phones, so two-word titles stay on one line */
   .modern .section-title {
-    font-size: clamp(2rem, 9vw, 2.6rem);
+    font-size: var(--ap-text-2xl);
   }
 
   .modern .section-title + .note,
   .modern .section-title + p {
-    font-size: 1.02rem;
+    font-size: var(--ap-text-sm);
   }
 }
 
@@ -2792,7 +2792,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .blog-compare {
-  font-size: 0.8125rem;
+  font-size: var(--ap-text-2xs);
   font-style: italic;
   letter-spacing: 0;
 }
@@ -2815,7 +2815,7 @@ html.terminal::view-transition-new(root) {
 .modern .verdict-row-label {
   color: var(--ink);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
 }
 
@@ -2841,7 +2841,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .verdict-legend {
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .verdict-key b {
@@ -2853,7 +2853,7 @@ html.terminal::view-transition-new(root) {
   margin: 28px 0 var(--ap-space-3);
   color: var(--brand);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
 }
 
@@ -2892,14 +2892,14 @@ html.terminal::view-transition-new(root) {
   border-radius: 999px;
   color: var(--spark-soft);
   font-family: var(--font-label);
-  font-size: 0.6875rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
 }
 
 .modern .archive-headline {
   color: var(--c-white);
   font-family: var(--font-serif);
-  font-size: 1.2rem;
+  font-size: var(--ap-text-md);
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -2921,7 +2921,7 @@ html.terminal::view-transition-new(root) {
   border-radius: var(--radius-xs);
   background: var(--c-amber-100);
   color: var(--c-amber-800);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -2947,7 +2947,7 @@ html.terminal::view-transition-new(root) {
   background: var(--brand-soft);
   color: var(--brand);
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: var(--ap-text-sm);
   font-weight: 700;
 }
 
@@ -2976,7 +2976,7 @@ html.terminal::view-transition-new(root) {
   background: var(--brand-soft);
   color: var(--brand);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
 }
 
@@ -3002,7 +3002,7 @@ html.terminal::view-transition-new(root) {
   gap: 10px;
   color: var(--c-white);
   font-family: var(--font-serif);
-  font-size: 1.3rem;
+  font-size: var(--ap-text-lg);
   font-weight: 500;
   letter-spacing: -0.01em;
 }
@@ -3029,7 +3029,7 @@ html.terminal::view-transition-new(root) {
   display: inline-block;
   color: rgb(var(--c-white-rgb) / 0.75);
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: var(--ap-text-xs);
   letter-spacing: 0;
   text-transform: lowercase;
 }
@@ -3051,7 +3051,7 @@ html.terminal::view-transition-new(root) {
 .modern .footer-legal a,
 .modern .footer-legal a:visited {
   font-family: var(--font-body, inherit);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   color: rgb(var(--c-white-rgb) / 0.6);
 }
 
@@ -3084,7 +3084,7 @@ html.terminal::view-transition-new(root) {
   }
 
   .modern .archive-headline {
-    font-size: 1rem;
+    font-size: var(--ap-text-sm);
   }
 }
 
@@ -3100,7 +3100,7 @@ html.terminal::view-transition-new(root) {
 
 @media (min-width: 601px) {
   .modern .archive-headline {
-    font-size: 1.3rem;
+    font-size: var(--ap-text-lg);
   }
 }
 
@@ -3134,7 +3134,7 @@ html.terminal::view-transition-new(root) {
 .modern .game-title {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.15rem;
+  font-size: var(--ap-text-md);
   font-weight: 700;
   letter-spacing: -0.01em;
   text-transform: none;
@@ -3142,7 +3142,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .game-play {
   color: var(--brand);
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
   letter-spacing: 0.02em;
   text-transform: none;
 }
@@ -3233,7 +3233,7 @@ html.terminal::view-transition-new(root) {
   border-radius: 50%;
   background: var(--c-slate-100);
   color: var(--ink);
-  font-size: 1.4rem;
+  font-size: var(--ap-text-lg);
 }
 
 .modern .vision-close:hover {
@@ -3244,14 +3244,14 @@ html.terminal::view-transition-new(root) {
 .modern .vision-kicker {
   color: var(--brand);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
 }
 
 .modern .vision-title {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: clamp(2rem, 5vw, 2.6rem);
+  font-size: var(--ap-text-2xl);
   font-weight: 500;
   letter-spacing: -0.02em;
   text-transform: none;
@@ -3259,18 +3259,18 @@ html.terminal::view-transition-new(root) {
 
 .modern .vision-text {
   color: var(--body);
-  font-size: 1.0625rem;
+  font-size: var(--ap-text-sm);
 }
 
 .modern .vision-title + .vision-text {
   color: var(--ink);
-  font-size: 1.2rem;
+  font-size: var(--ap-text-md);
 }
 
 .modern .vision-signoff {
   color: var(--brand);
   font-family: var(--font-serif);
-  font-size: 1.2rem;
+  font-size: var(--ap-text-md);
   font-style: italic;
 }
 
@@ -3281,7 +3281,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .vision-actions .btn {
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .tool-icon--made {
@@ -3328,7 +3328,7 @@ html.terminal::view-transition-new(root) {
   background: var(--brand-soft);
   color: var(--brand);
   font-family: var(--font-label);
-  font-size: 0.6875rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
 }
 
@@ -3336,7 +3336,7 @@ html.terminal::view-transition-new(root) {
   margin: 14px 0 var(--ap-space-3);
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.3rem;
+  font-size: var(--ap-text-lg);
   line-height: 1.35;
 }
 
@@ -3346,7 +3346,7 @@ html.terminal::view-transition-new(root) {
   background: rgb(var(--c-emerald-300-rgb) / 0.35);
   color: var(--brand);
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: var(--ap-text-sm);
   font-weight: 700;
 }
 
@@ -3354,7 +3354,7 @@ html.terminal::view-transition-new(root) {
   border-top: 1px dashed var(--line-strong);
   color: var(--brand);
   font-family: var(--font-serif);
-  font-size: 1.1rem;
+  font-size: var(--ap-text-md);
   font-style: italic;
   font-weight: 600;
 }
@@ -3364,7 +3364,7 @@ html.terminal::view-transition-new(root) {
   border: 1px solid var(--line);
   border-radius: var(--radius-xs);
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
   text-transform: none;
 }
@@ -3386,7 +3386,7 @@ html.terminal::view-transition-new(root) {
 .modern .nav-members-tag {
   margin-left: 2px;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -3404,7 +3404,7 @@ html.terminal::view-transition-new(root) {
   border-top: 1px solid rgb(var(--c-white-rgb) / 0.1);
   color: rgb(var(--c-white-rgb) / 0.55);
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: var(--ap-text-2xs);
   line-height: 1.6;
   text-align: center;
 }
@@ -3427,7 +3427,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .hero-title {
-  font-size: clamp(3.1rem, 9vw, 6.4rem);
+  font-size: var(--ap-text-hero);
 }
 
 /* "together": the same mint as the rest of the brand, held still */
@@ -3453,7 +3453,7 @@ html.terminal::view-transition-new(root) {
   background: var(--brand-soft);
   color: var(--brand);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
   letter-spacing: 0.04em;
 }
@@ -3466,12 +3466,12 @@ html.terminal::view-transition-new(root) {
 .modern .interview-dek {
   max-width: 60ch;
   color: var(--ink);
-  font-size: 1.2rem;
+  font-size: var(--ap-text-md);
   font-weight: 600;
 }
 
 .modern .interview-byline {
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .interview-figure img {
@@ -3481,7 +3481,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .interview-figure figcaption {
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .qa {
@@ -3490,7 +3490,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .qa-who {
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
   letter-spacing: 0.06em;
 }
@@ -3501,14 +3501,14 @@ html.terminal::view-transition-new(root) {
 
 .modern .qa-q {
   color: var(--brand);
-  font-size: 1.125rem;
+  font-size: var(--ap-text-md);
   font-weight: 600;
 }
 
 .modern .qa-a p,
 .modern .qa-a ul {
   color: var(--body);
-  font-size: 1.0625rem;
+  font-size: var(--ap-text-sm);
 }
 
 .modern .pull-quote {
@@ -3517,7 +3517,7 @@ html.terminal::view-transition-new(root) {
   border-left: 4px solid var(--spark);
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: clamp(1.35rem, 2.6vw, 1.7rem);
+  font-size: var(--ap-text-xl);
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.35;
@@ -3527,7 +3527,7 @@ html.terminal::view-transition-new(root) {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--page);
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 /* --- the cards: paper and briefing, then tools and games, then the team --- */
@@ -3536,7 +3536,7 @@ html.terminal::view-transition-new(root) {
   margin: var(--ap-space-2) 0 var(--ap-space-3);
   color: var(--c-white);
   font-family: var(--font-serif);
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-size: var(--ap-text-xl);
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -3544,7 +3544,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .team-text {
   color: rgb(var(--c-xe2f0eb-rgb) / 0.8);
-  font-size: 1rem;
+  font-size: var(--ap-text-sm);
 }
 
 .modern .team-grid {
@@ -3575,13 +3575,13 @@ html.terminal::view-transition-new(root) {
 
 .modern .team-name {
   color: var(--c-white);
-  font-size: 0.85rem;
+  font-size: var(--ap-text-xs);
   font-weight: 600;
 }
 
 .modern .team-role {
   color: var(--spark-soft);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
 }
 
 /* --- Tools: a headline figure and one row of icons on a dotted mint wash --- */
@@ -3632,14 +3632,14 @@ html.terminal::view-transition-new(root) {
 .modern .course-card-kicker {
   color: var(--spark-soft);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
 }
 
 .modern .course-card-title {
   color: var(--c-white);
   font-family: var(--font-serif);
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-size: var(--ap-text-xl);
   font-weight: 500;
   letter-spacing: -0.02em;
 }
@@ -3651,7 +3651,7 @@ html.terminal::view-transition-new(root) {
 .modern .course-card-link {
   margin-top: 6px;
   color: var(--spark-soft);
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .course-kicker,
@@ -3659,25 +3659,25 @@ html.terminal::view-transition-new(root) {
 .modern .spot-clean-label {
   color: var(--brand);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
 }
 
 .modern .course-title {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: clamp(2rem, 4.4vw, 2.8rem);
+  font-size: var(--ap-text-2xl);
   font-weight: 500;
   letter-spacing: -0.025em;
 }
 
 .modern .course-title--small {
-  font-size: 1.6rem;
+  font-size: var(--ap-text-xl);
 }
 
 .modern .course-lede {
   color: var(--body);
-  font-size: 1.15rem;
+  font-size: var(--ap-text-md);
 }
 
 .modern .course-progress-bar {
@@ -3713,7 +3713,7 @@ html.terminal::view-transition-new(root) {
   background: var(--brand-soft);
   color: var(--brand);
   font-family: var(--font-display);
-  font-size: 0.95rem;
+  font-size: var(--ap-text-sm);
 }
 
 .modern .lesson.is-done .lesson-num {
@@ -3724,7 +3724,7 @@ html.terminal::view-transition-new(root) {
 .modern .lesson-name {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: var(--ap-text-lg);
   font-weight: 500;
 }
 
@@ -3743,7 +3743,7 @@ html.terminal::view-transition-new(root) {
   background: var(--c-slate-50);
   color: var(--muted);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 600;
 }
 
@@ -3755,7 +3755,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .course-sources {
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .exercise {
@@ -3842,7 +3842,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .report-link {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .report-link:hover,
@@ -3883,7 +3883,7 @@ html.terminal::view-transition-new(root) {
 .modern .studio-heading {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.35rem;
+  font-size: var(--ap-text-lg);
   font-weight: 500;
   letter-spacing: -0.01em;
   text-transform: none;
@@ -3891,7 +3891,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .studio-field {
   color: var(--body);
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
   font-weight: 600;
 }
 
@@ -3910,7 +3910,7 @@ html.terminal::view-transition-new(root) {
 .modern .studio-example-caption {
   color: var(--muted);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
 }
 
 .modern .studio-face svg,
@@ -3937,7 +3937,7 @@ html.terminal::view-transition-new(root) {
 .modern .studio-shared-title {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 2rem;
+  font-size: var(--ap-text-xl);
   font-weight: 500;
 }
 
@@ -3947,7 +3947,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .faq-search-label {
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   letter-spacing: 0.08em;
   color: var(--muted);
 }
@@ -3957,7 +3957,7 @@ html.terminal::view-transition-new(root) {
   background: var(--card);
   box-shadow: var(--shadow);
   color: var(--brand);
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
   font-weight: 600;
 }
 
@@ -3974,7 +3974,7 @@ html.terminal::view-transition-new(root) {
 .modern .faq-question {
   color: var(--ink);
   font-family: inherit;
-  font-size: 1.05rem;
+  font-size: var(--ap-text-sm);
   font-weight: 600;
 }
 
@@ -3992,13 +3992,13 @@ html.terminal::view-transition-new(root) {
 
 .modern .faq-sources-label {
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .modern .faq-meta {
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .faq-correction {
@@ -4011,7 +4011,7 @@ html.terminal::view-transition-new(root) {
 .modern .faq-share {
   border-color: var(--line);
   color: var(--brand);
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -4065,7 +4065,7 @@ html.terminal::view-transition-new(root) {
 .modern .creations-hero-title {
   color: var(--card);
   font-family: var(--font-serif);
-  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  font-size: var(--ap-text-xl);
   font-weight: 500;
   letter-spacing: -0.02em;
   text-transform: none;
@@ -4073,12 +4073,12 @@ html.terminal::view-transition-new(root) {
 
 .modern .creations-hero-text {
   color: rgb(var(--surface-rgb) / 0.82);
-  font-size: 1.05rem;
+  font-size: var(--ap-text-sm);
 }
 
 .modern .creations-cta .note {
   color: rgb(var(--surface-rgb) / 0.7);
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .creations-cta .btn:not(.btn--primary) {
@@ -4090,7 +4090,7 @@ html.terminal::view-transition-new(root) {
 .modern .creations-ask {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.35rem;
+  font-size: var(--ap-text-lg);
   font-weight: 500;
   letter-spacing: -0.01em;
   text-transform: none;
@@ -4139,14 +4139,14 @@ html.terminal::view-transition-new(root) {
 
 .modern .creation-interest-for {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .creation-interest-count,
 .modern .creations-count {
   color: var(--brand);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   letter-spacing: 0.04em;
 }
 
@@ -4161,7 +4161,7 @@ html.terminal::view-transition-new(root) {
 .modern .creations-section-title {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.45rem;
+  font-size: var(--ap-text-lg);
   font-weight: 500;
   letter-spacing: -0.015em;
   text-transform: none;
@@ -4203,12 +4203,12 @@ html.terminal::view-transition-new(root) {
   background: var(--brand-soft);
   color: var(--brand);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
 }
 
 .modern .creation-title {
   font-family: var(--font-serif);
-  font-size: 1.2rem;
+  font-size: var(--ap-text-md);
   font-weight: 500;
   letter-spacing: -0.015em;
 }
@@ -4225,11 +4225,11 @@ html.terminal::view-transition-new(root) {
 
 .modern .creation-desc {
   color: var(--muted);
-  font-size: 0.98rem;
+  font-size: var(--ap-text-sm);
 }
 
 .modern .creation-body .creation-by {
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .creation-detail-preview {
@@ -4277,14 +4277,14 @@ html.terminal::view-transition-new(root) {
 .modern .home-section-kicker {
   color: var(--brand);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 700;
 }
 
 .modern .home-section-title {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  font-size: var(--ap-text-xl);
   font-weight: 500;
   letter-spacing: -0.02em;
   text-transform: none;
@@ -4306,12 +4306,12 @@ html.terminal::view-transition-new(root) {
 .modern .home-card-label {
   color: var(--brand);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   font-weight: 700;
 }
 
 .modern .home-card-meta {
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
   letter-spacing: 0;
 }
 
@@ -4319,13 +4319,13 @@ html.terminal::view-transition-new(root) {
 .modern .home-card-title:visited {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.5rem;
+  font-size: var(--ap-text-lg);
   font-weight: 500;
   letter-spacing: -0.01em;
 }
 
 .modern .home-card--review .home-card-title {
-  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-size: var(--ap-text-xl);
 }
 
 .modern .home-card-title:hover {
@@ -4339,7 +4339,7 @@ html.terminal::view-transition-new(root) {
 .modern .home-card-link,
 .modern .home-card-link:visited {
   color: var(--brand);
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -4373,7 +4373,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .home-finding p {
   color: var(--ink);
-  font-size: 1.05rem;
+  font-size: var(--ap-text-sm);
 }
 
 .modern .home-alerts {
@@ -4408,7 +4408,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .showcase-art .jc-cloze {
-  font-size: 1rem;
+  font-size: var(--ap-text-sm);
 }
 
 .modern .showcase-body {
@@ -4419,7 +4419,7 @@ html.terminal::view-transition-new(root) {
 .modern .showcase-title {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.35rem;
+  font-size: var(--ap-text-lg);
   font-weight: 500;
 }
 
@@ -4430,7 +4430,7 @@ html.terminal::view-transition-new(root) {
 .modern .showcase-story,
 .modern .showcase-story:visited {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--ap-text-xs);
 }
 
 .modern .showcase-story:hover {
@@ -4458,7 +4458,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .home-join-text {
   color: var(--c-emerald-100);
-  font-size: 1.08rem;
+  font-size: var(--ap-text-md);
 }
 
 .modern .home-join-note,
@@ -4478,11 +4478,11 @@ html.terminal::view-transition-new(root) {
   }
 
   .modern .hero-title {
-    font-size: clamp(2.8rem, 14vw, 3.6rem);
+    font-size: var(--ap-text-2xl);
   }
 
   .modern .hero-text {
-    font-size: 1.05rem;
+    font-size: var(--ap-text-sm);
   }
 
   .modern .home-section {
@@ -4503,7 +4503,7 @@ html.terminal::view-transition-new(root) {
 .modern .account-heading {
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 1.75rem;
+  font-size: var(--ap-text-xl);
   font-weight: 500;
   letter-spacing: -0.01em;
 }

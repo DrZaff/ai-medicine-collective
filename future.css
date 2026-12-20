@@ -63,19 +63,18 @@
 .modern .review-title,
 .modern .vision-title {
   font-family: var(--font-hud);
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
 .modern .section-title {
-  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  font-size: var(--ap-text-2xl);
   line-height: 0.95;
 }
 
 .modern .home-section-title {
-  font-size: clamp(1.9rem, 4.4vw, 2.9rem);
+  font-size: var(--ap-text-2xl);
   line-height: 1;
 }
 
@@ -90,12 +89,12 @@
 .modern .game-title {
   font-family: var(--font-hud);
   font-weight: 500;
-  letter-spacing: 0.005em;
+  letter-spacing: -0.005em;
 }
 
 .modern .home-card-title,
 .modern .showcase-title {
-  font-size: 1.6rem;
+  font-size: var(--ap-text-xl);
   line-height: 1.1;
 }
 
@@ -130,8 +129,8 @@
 .modern .headline a:visited {
   color: var(--ink);
   font-family: var(--font-hud);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: -0.005em;
 }
 
 .modern .nav a,
@@ -182,7 +181,7 @@
 
   .modern .headline a,
   .modern .headline a:visited {
-    font-size: 0.82rem;
+    font-size: var(--ap-text-xs);
     letter-spacing: 0.03em;
     white-space: nowrap;
   }
@@ -562,7 +561,7 @@
 .modern .hero-vision,
 .modern .hero-vision:visited {
   margin-left: var(--ap-space-2);
-  font-size: 1.05rem;
+  font-size: var(--ap-text-sm);
   font-weight: 600;
   color: var(--muted);
   text-decoration: underline;
@@ -591,16 +590,15 @@
 
 .modern .hero-kicker {
   margin-bottom: 18px;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
 }
 
 .modern .hero-title {
   font-family: var(--font-hud);
-  font-size: clamp(3.6rem, 8.4vw, 7.4rem);
-  font-weight: 700;
+  font-size: var(--ap-text-hero);
+  font-weight: 500;
   line-height: 0.88;
-  letter-spacing: -0.005em;
-  text-transform: uppercase;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
@@ -621,14 +619,14 @@
   margin: 22px auto 0 0;
   color: var(--body);
   font-family: var(--font-read);
-  font-size: 1.15rem;
+  font-size: var(--ap-text-md);
   text-align: left;
 }
 
 .modern .hero-text strong {
   color: var(--ink);
   font-family: var(--font-read);
-  font-size: 1.3rem;
+  font-size: var(--ap-text-lg);
   font-weight: 400;
   line-height: 1.45;
 }
@@ -648,8 +646,8 @@
   background: linear-gradient(var(--spark), var(--spark)) center bottom / 1px 20px no-repeat;
   color: var(--muted);
   font-family: var(--font-label);
-  font-size: 0.72rem;
-  letter-spacing: 0.24em;
+  font-size: var(--ap-text-2xs);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: calc(1 - var(--p, 0) * 4);
   translate: -50% 0;
@@ -690,16 +688,16 @@
   /* one line, not two */
   .modern .hero-kicker {
     margin-bottom: 14px;
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
+    font-size: var(--ap-text-2xs);
+    letter-spacing: 0.08em;
   }
 
   .modern .hero-title {
-    font-size: clamp(3.2rem, 15vw, 4.4rem);
+    font-size: var(--ap-text-hero);
   }
 
   .modern .hero-text strong {
-    font-size: 1.1rem;
+    font-size: var(--ap-text-md);
   }
 
   .modern .hero::after {
@@ -832,7 +830,7 @@
   }
 
   .modern .home-section-title {
-    font-size: 1.65rem;
+    font-size: var(--ap-text-xl);
   }
 
   .modern .home-card {
@@ -843,7 +841,7 @@
   .modern .home-card-title,
   .modern .home-card--review .home-card-title,
   .modern .showcase-title {
-    font-size: 1.3rem;
+    font-size: var(--ap-text-lg);
   }
 
   .modern .home-readout {
@@ -855,7 +853,7 @@
   }
 
   .modern .home-finding p {
-    font-size: 0.95rem;
+    font-size: var(--ap-text-sm);
     line-height: 1.45;
   }
 
@@ -886,7 +884,7 @@
   }
 
   .modern .home-join-text {
-    font-size: 1rem;
+    font-size: var(--ap-text-sm);
   }
 
   .modern .footer {
@@ -950,9 +948,9 @@
 .modern .home-readout-value {
   margin: 0;
   color: var(--spark-soft);
-  font-family: var(--font-hud);
-  font-size: 2.2rem;
-  font-weight: 700;
+  font-family: var(--font-label);
+  font-size: var(--ap-text-xl);
+  font-weight: 500;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -960,7 +958,7 @@
 .modern .home-readout-label {
   color: var(--muted);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--ap-text-2xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1073,4 +1071,46 @@
   .modern .hero-actions .hero-vision {
     flex: 1 0 100%;
   }
+}
+
+/* === ANATOMY PLATE: TYPOGRAPHY (pass 1, 2026-12-20) ===================
+   Newsreader for titles in sentence case, Instrument Sans for reading and
+   buttons, Spline Sans Mono for small labels (DESIGN.md). */
+
+/* the wordmark keeps its capitals, set like a journal masthead */
+.modern .headline {
+  font-size: var(--ap-text-sm);
+  letter-spacing: 0.06em;
+}
+
+.modern .headline a,
+.modern .headline a:visited {
+  font-weight: 500;
+}
+
+/* buttons read as written ("Share a creation"), not in capitals */
+.modern .btn,
+.modern .btn:visited,
+.modern button,
+.modern .home-card-link,
+.modern .project-launch-btn,
+.modern .project-doc-link {
+  font-family: var(--font-read);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* the tabs at the top of a group's pages ("Briefings", "AI vs Physician")
+   and the hub's tabs, as written */
+.modern .section-tabs a,
+.modern .hub-tab {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* reading text and its measure */
+.modern body {
+  font-feature-settings: "kern", "liga";
+  text-rendering: optimizeLegibility;
 }
