@@ -11,8 +11,8 @@ function niceDate(iso) {
 /* ========= ALL PAGES: two looks, one site ========= */
 
 // The site has two themes. "modern" (clean, light) is what everyone sees
-// first; "terminal" is the original green-on-black design, switched on with
-// the Dark mode button. The choice is remembered on this device. A one-line
+// first (dark glass when future.css is loaded); "terminal" is the original
+// green-on-black design, switched on with the Terminal button. The choice is remembered on this device. A one-line
 // script in each page's <head> applies it before the page is drawn; this
 // code adds the button and the transition. style.css is the terminal look
 // and the shared layout; modern.css restyles it when <html> has class "modern".
@@ -30,7 +30,15 @@ function setSiteTheme(theme) {
     // not remembered; the page still switches
   }
   document.querySelectorAll(".theme-toggle").forEach((btn) => {
-    btn.textContent = theme === "terminal" ? "[ LIGHT MODE ]" : "Dark mode";
+    // a terminal prompt for the round phone button; the words stay for
+    // screen readers (modern.css hides them visually on phones only). Both
+    // looks are dark now, so the button names the look it switches to.
+    const label = document.createElement("span");
+    label.className = "theme-toggle-label";
+    label.textContent = theme === "terminal" ? "[ EXIT TERMINAL ]" : "Terminal";
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+      'stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2-3 2M12 15h5"/></svg>';
+    btn.append(label);
     btn.setAttribute("aria-pressed", String(theme === "terminal"));
   });
 }
@@ -107,7 +115,7 @@ function initThemeToggle() {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "theme-toggle";
-  btn.title = "Switch between the light design and the original terminal design";
+  btn.title = "Switch between the new design and the original terminal design";
   let busy = false;
   btn.addEventListener("click", () => {
     if (busy) return;
@@ -670,26 +678,6 @@ function initHome() {
 
 document.addEventListener("DOMContentLoaded", initHome);
 
-// Elements marked data-reveal rise into view as the page is scrolled
-// (light design only: the styling lives in modern.css). Without this
-// script, or for people who ask for reduced motion, they are simply visible.
-function initReveal() {
-  const marked = document.querySelectorAll("[data-reveal]");
-  if (!marked.length || !("IntersectionObserver" in window)) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  document.body.classList.add("reveal-ready");
-  const watcher = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add("is-in");
-      watcher.unobserve(entry.target);
-    }
-  }, { rootMargin: "0px 0px -8% 0px" });
-  marked.forEach((item) => watcher.observe(item));
-}
-
-document.addEventListener("DOMContentLoaded", initReveal);
-
 // The home hero's backdrop: points drifting slowly, joined by faint lines
 // when they come close, and drawn towards the pointer. The colour comes from
 // the canvas's CSS colour, so each theme sets its own. It only runs while
@@ -731,7 +719,13 @@ function initHeroNet() {
     }));
   }
 
+  let onScreen = true;
+
   function draw() {
+    if (!canvas.offsetWidth) {
+      running = false;
+      return;
+    }
     if (frame++ % 60 === 0) readColour();
     context.clearRect(0, 0, width, height);
     const reach = 130;
@@ -807,12 +801,13 @@ function initHeroNet() {
   new MutationObserver(() => {
     readColour();
     if (still) draw();
+    else if (onScreen) start();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   if (still) return;
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
-      const visible = entries.some((entry) => entry.isIntersecting);
-      if (visible) start();
+      onScreen = entries.some((entry) => entry.isIntersecting);
+      if (onScreen) start();
       else running = false;
     }).observe(hero);
   } else {
@@ -821,6 +816,879 @@ function initHeroNet() {
 }
 
 document.addEventListener("DOMContentLoaded", initHeroNet);
+
+// The new look's hero (future.css): a cloud of points in the shape of a heart,
+// with its great vessels, that beats, turns towards the pointer and, as the
+// page is scrolled past the hero, re-forms as the Collective's [+]. Drawn only
+// in that look and only while the hero is on screen; one still frame for
+// people who ask for less motion.
+function initHeart() {
+  const canvas = document.querySelector(".hero-heart");
+  if (!canvas || !canvas.getContext) return;
+  const hero = canvas.closest(".hero");
+  const pin = canvas.closest(".hero-scroll") || hero;
+  const context = canvas.getContext("2d");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rand = (low, high) => low + Math.random() * (high - low);
+  let width = 0;
+  let height = 0;
+  let narrow = false;
+  let points = [];
+  let running = false;
+  let onScreen = true;
+  let progress = 0;
+  let room = 0; // on a phone, the height above the hero's words
+  let drift = 0; // how far the heart rides down as the page scrolls
+  const turn = { x: 0, y: 0, tx: 0, ty: 0 };
+  // index.html?heartmap: a view for checking which part of the heart each
+  // point belongs to (scripts/heart/label_parts.py): the heart holds still,
+  // each part has its own colour, a drag turns it, the legend shows one part
+  // on its own, and a button starts and stops the beat
+  const mapView = /[?&]heartmap\b/.test(window.location.search);
+  const mapTurn = { yaw: 0, pitch: 0 };
+  let mapBeat = false;
+  let mapOnly = -1;
+  const MAP_COLOURS = [
+    [255, 70, 70], [255, 160, 40], [60, 140, 255], [180, 100, 255], [80, 235, 255],
+    [255, 110, 210], [255, 235, 80], [70, 225, 120], [255, 255, 255], [140, 140, 150], [200, 255, 120],
+  ];
+  const MAP_SHADES = 8;
+
+  const norm = ([x, y, z]) => {
+    const length = Math.hypot(x, y, z) || 1;
+    return [x / length, y / length, z / length];
+  };
+
+  // The heart is an original sculpted model of the adult heart's outside
+  // (no scan or patient data), cut into 36 horizontal rings like a scan, with
+  // eight coronary arteries traced on it (scripts/heart/). data/heart.json
+  // holds each point's position and outward normal; x is the patient's left,
+  // y is up and z comes towards the viewer.
+  let model = null;
+  let proxy = null; // the simplified mesh, for hiding what is behind
+  let proxyScreen = null;
+  let proxyMotion = [];
+  const centre = [0, 0, 0]; // the middle of the heart, which it turns about
+  const reach = { heart: 1, logo: 1 };
+  // The heart's own frame, found from its coronary arteries, which run in
+  // its grooves: the right coronary and circumflex arteries trace the AV
+  // groove between atria and ventricles (a plane through it splits the
+  // chambers: “base” is its normal, pointing to the atria), the apex is the
+  // point furthest from it on the other side, the long axis runs from the
+  // apex to the middle of the groove, and the anterior and posterior
+  // descending arteries trace the septum, which splits the right ventricle
+  // from the left (“left” points from the right ventricle to the left)
+  const frame = { groove: [0, 0, 0], base: [0, 1, 0], apex: [0, -1, 0], axis: [0, 1, 0], length: 1, left: [1, 0, 0], atria: [0, 0.5, 0] };
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = (a) => {
+    const size = Math.hypot(a[0], a[1], a[2]) || 1;
+    return [a[0] / size, a[1] / size, a[2] / size];
+  };
+  function findAxes() {
+    const along = (pattern) => {
+      const found = [];
+      for (const path of model.coronaries || []) {
+        if (!pattern.test(path.name)) continue;
+        for (let i = 0; i + 5 < path.points.length; i += 6) found.push([path.points[i] / 1000, path.points[i + 1] / 1000, path.points[i + 2] / 1000]);
+      }
+      return found;
+    };
+    const groove = along(/right coronary|circumflex/);
+    if (groove.length < 10) return;
+    const mid = [0, 0, 0];
+    for (const g of groove) for (let k = 0; k < 3; k++) mid[k] += g[k] / groove.length;
+    // the groove's plane: the two directions it spreads most in (power
+    // iteration on its spread), and the base is square to both
+    const spread = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (const g of groove) {
+      const d = sub(g, mid);
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) spread[i * 3 + j] += d[i] * d[j];
+    }
+    const times = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
+    let first = [1, 0.3, 0.2];
+    for (let i = 0; i < 60; i++) first = unit(times(spread, first));
+    let second = unit(cross(first, [0.2, 1, 0.3]));
+    for (let i = 0; i < 60; i++) {
+      const v = times(spread, second);
+      const along1 = dot(v, first);
+      second = unit([v[0] - along1 * first[0], v[1] - along1 * first[1], v[2] - along1 * first[2]]);
+    }
+    let base = unit(cross(first, second));
+    if (base[1] < 0) base = base.map((v) => -v);
+    let apex = points[0].home;
+    let low = Infinity;
+    for (const point of points) {
+      const h = dot(sub(point.home, mid), base);
+      if (h < low) {
+        low = h;
+        apex = point.home;
+      }
+    }
+    const axis = unit(sub(mid, apex));
+    const septum = along(/anterior descending|posterior descending/);
+    // across the septum: square to the long axis and to the line from the
+    // front of the septum to its back
+    let front = [0, 0, 0];
+    for (const q of septum) {
+      const d = sub(q, mid);
+      const sign = d[2] >= 0 ? 1 : -1;
+      const off = dot(d, axis);
+      for (let k = 0; k < 3; k++) front[k] += sign * (d[k] - off * axis[k]);
+    }
+    let left = unit(cross(axis, unit(front)));
+    if (left[0] < 0) left = left.map((v) => -v);
+    // the atria's middle, for their own squeeze
+    const atria = [0, 0, 0];
+    let count = 0;
+    for (const point of points) {
+      const h = dot(sub(point.home, mid), base);
+      if (h > 0.1 && h < 0.5) {
+        for (let k = 0; k < 3; k++) atria[k] += point.home[k];
+        count++;
+      }
+    }
+    if (count) for (let k = 0; k < 3; k++) atria[k] /= count;
+    Object.assign(frame, { groove: mid, base, apex, axis, length: dot(sub(mid, apex), axis), left, atria: count ? atria : mid });
+  }
+
+  // How each point moves in the beat, worked out from its part when the
+  // data file is built (label_parts.py, four characters a point):
+  //   v: how much it is ventricle (0 to 1), and lv: how much of that is
+  //      the left ventricle, which squeezes harder than the right;
+  //   a: how much it is atrium: its wall moves straight inward, along the
+  //      surface's own normal;
+  //   follow: how far it is carried down when the base descends: fully at
+  //      the AV groove, less up the atria (their roof is held by the veins),
+  //      and along a vessel only from its root, tapering to nothing over a
+  //      few centimetres (ROOTS), as a real artery stretches about a fifth
+  //      of its length rather than kinking.
+  // The weights are averaged over about 7 mm where two parts meet, so
+  // neighbouring points never tear apart.
+  // per vessel: how far its root is carried (null: as far as the atrial
+  // wall it enters), over what length (model units) that fades out, and
+  // how much of it the rest of the vessel keeps (the aortic arch moves a
+  // little with the whole heart); the arteries leave the ventricles' base,
+  // the veins enter the atria
+  const ROOTS = {
+    aorta: [1, 0.6, 0.3],
+    "pulmonary artery": [1, 0.5],
+    "inferior vena cava": [null, 0.8], // a short stub: it rides with the atrium
+    "superior vena cava": [null, 0.4],
+    "pulmonary veins": [null, 0.4],
+  };
+  const B36 = "0123456789abcdefghijklmnopqrstuvwxyz";
+  // the systolic pulse: how far an artery's wall swells out (model units,
+  // about 1.8 mm, more than a real aorta's few per cent so it can be seen),
+  // and in how many steps of delay it travels along the vessel
+  const PULSE = 0.03;
+  const PULSES = 8;
+  // (each point's motion also holds its fixed place in the heart's frame,
+  // worked out once here, so each frame is a few multiplications a point)
+  const motionOf = (index, home, part, normal) => {
+    const names = model.parts || [];
+    const code = typeof model.motion === "string" && index >= 0 ? model.motion.slice(index * 4, index * 4 + 4) : "";
+    const height = dot(sub(home, frame.groove), frame.base); // above (+) or below the AV groove
+    // where it lies along the long axis, apex 0 to the AV groove 1, its
+    // offset from the axis and the direction it turns in
+    const fromApex = sub(home, frame.apex);
+    const along = dot(fromApex, frame.axis);
+    const off = [fromApex[0] - along * frame.axis[0], fromApex[1] - along * frame.axis[1], fromApex[2] - along * frame.axis[2]];
+    const turned = cross(frame.axis, off);
+    const m = {
+      v: 0, lv: 0.5, a: 0, follow: 0, pulse: 0, pb: 0,
+      along, t: clamp(along / frame.length), wring: clamp(1 - height / 0.3),
+      ox: off[0], oy: off[1], oz: off[2], tx: turned[0], ty: turned[1], tz: turned[2],
+      nx: normal[0], ny: normal[1], nz: normal[2],
+    };
+    if (code.length < 4) {
+      // no motion data: guess the part from its height
+      m.v = height < 0 ? 1 : 0;
+      m.a = height >= 0 && height < 0.4 ? 1 : 0;
+      m.follow = height < 0.4 ? 1 : 0.15;
+      return m;
+    }
+    const digit = (i) => B36.indexOf(code[i]);
+    const root = ROOTS[names[part] || ""];
+    let follow = 1 - 0.6 * clamp(height / 0.45);
+    if (root) {
+      const fade = clamp((digit(3) * 0.02) / root[1]);
+      const keep = root[2] || 0;
+      follow = (root[0] === null ? follow : root[0]) * (keep + (1 - keep) * 0.5 * (1 + Math.cos(Math.PI * fade)));
+    }
+    // (the auricles count for about half: they are thin lobes, and moved
+    // in as far as the atrial walls they would pinch shut)
+    m.v = digit(0) / 9;
+    m.lv = digit(1) / 9;
+    m.a = digit(2) / 9;
+    m.follow = follow;
+    // the arteries swell as the ventricles empty into them, the swelling
+    // running out from the heart (PULSES: how late it reaches this point)
+    if (/aorta|pulmonary artery/.test(names[part] || "")) {
+      // (fading in over the first centimetre, so the root stays joined to
+      // the ventricle it leaves)
+      m.pulse = PULSE * clamp((digit(3) * 0.02) / 0.16);
+      m.pb = Math.min(PULSES - 1, Math.round(((digit(3) * 0.02) / 1.4) * (PULSES - 1)));
+    }
+    return m;
+  };
+
+  // The [+] logo, as strokes of light
+  const STROKES = [
+    [-0.98, -0.72, -0.98, 0.72], [-0.98, -0.72, -0.68, -0.72], [-0.98, 0.72, -0.68, 0.72],
+    [0.98, -0.72, 0.98, 0.72], [0.98, -0.72, 0.68, -0.72], [0.98, 0.72, 0.68, 0.72],
+    [-0.42, 0, 0.42, 0], [0, -0.42, 0, 0.42],
+  ];
+  const strokeLengths = STROKES.map(([x1, y1, x2, y2]) => Math.hypot(x2 - x1, y2 - y1));
+  const totalLength = strokeLengths.reduce((sum, length) => sum + length, 0);
+  function logoPoint() {
+    let pick = Math.random() * totalLength;
+    let index = 0;
+    while (pick > strokeLengths[index]) pick -= strokeLengths[index++];
+    const [x1, y1, x2, y2] = STROKES[index];
+    const t = Math.random();
+    return [x1 + (x2 - x1) * t + rand(-0.028, 0.028), y1 + (y2 - y1) * t + rand(-0.028, 0.028), rand(-0.03, 0.03)];
+  }
+
+  function build() {
+    points = [];
+    if (!model) return;
+    // phones draw every other point
+    const every = narrow ? 2 : 1;
+    // each point's part (label_parts.py): one character per point, the
+    // rings first and then each coronary in turn
+    const labels = typeof model.labels === "string" ? model.labels : "";
+    let offset = 0;
+    const add = (list, vessel) => {
+      for (let i = 0; i + 5 < list.length; i += 6 * every) {
+        const code = labels.charCodeAt(offset + i / 6);
+        points.push({
+          home: [list[i] / 1000, list[i + 1] / 1000, list[i + 2] / 1000],
+          normal: [list[i + 3] / 100, list[i + 4] / 100, list[i + 5] / 100],
+          vessel,
+          part: code >= 97 ? code - 87 : code >= 48 ? code - 48 : -1,
+          index: offset + i / 6,
+          motion: null,
+          v: 0, // how much it is ventricle and atrium, for its glow (motionOf)
+          a: 0,
+        });
+      }
+      offset += list.length / 6;
+    };
+    add(model.rings, 0);
+    findAxes();
+    // the middle of the heart's box: it turns about this point
+    const lowest = [9, 9, 9];
+    const highest = [-9, -9, -9];
+    for (const point of points) {
+      for (let k = 0; k < 3; k++) {
+        lowest[k] = Math.min(lowest[k], point.home[k]);
+        highest[k] = Math.max(highest[k], point.home[k]);
+      }
+    }
+    for (let k = 0; k < 3; k++) centre[k] = (lowest[k] + highest[k]) / 2;
+    // the great vessels are cut off at the top: their last rings fade out
+    // rather than ending in flat dashed lines
+    for (const point of points) point.cap = clamp((highest[1] - point.home[1]) / 0.24);
+    if (model.proxy && !proxy) {
+      proxy = {
+        vertices: Float32Array.from(model.proxy.vertices, (value) => value / 1000),
+        faces: Uint16Array.from(model.proxy.faces),
+      };
+      proxyScreen = new Float32Array(proxy.vertices.length);
+    }
+    model.coronaries.forEach((path) => add(path.points, 1));
+    for (const point of points) if (point.cap === undefined) point.cap = 1;
+    // each point flies to the part of the logo in the same direction from
+    // the centre, so the heart unfolds into the [+] rather than scattering
+    const turnOf = ([x, y]) => Math.atan2(y - 0.05, x);
+    const logo = points.map(logoPoint).sort((a, b) => turnOf(a) - turnOf(b));
+    points.sort((a, b) => turnOf(a.home) - turnOf(b.home));
+    points.forEach((point, index) => {
+      point.logo = logo[index];
+      point.delay = ((1.15 - point.home[1]) / 2.3) * 0.35 + Math.random() * 0.08;
+    });
+    // how far the heart, and the [+], reach below their centre
+    reach.heart = centre[1] - lowest[1];
+    reach.logo = Math.max(...logo.map((l) => -l[1]));
+    // how each point, and each corner of the hidden mesh, moves in the beat
+    for (const point of points) {
+      point.motion = motionOf(point.index, point.home, point.part, point.normal);
+      point.v = point.motion.v;
+      point.a = point.motion.a;
+    }
+    // the hidden mesh moves with its nearest point (label_parts.py)
+    const nearest = model.proxy && model.proxy.nearest;
+    proxyMotion = [];
+    if (proxy) {
+      const labels = typeof model.labels === "string" ? model.labels : "";
+      const lists = [model.rings, ...model.coronaries.map((path) => path.points)];
+      const normalAt = (index) => {
+        for (const list of lists) {
+          if (index < list.length / 6) return [list[index * 6 + 3] / 100, list[index * 6 + 4] / 100, list[index * 6 + 5] / 100];
+          index -= list.length / 6;
+        }
+        return [0, 0, 0];
+      };
+      for (let i = 0; i < proxy.vertices.length; i += 3) {
+        const home = [proxy.vertices[i], proxy.vertices[i + 1], proxy.vertices[i + 2]];
+        const index = nearest ? nearest[i / 3] : -1;
+        const code = index >= 0 ? labels.charCodeAt(index) : NaN;
+        proxyMotion.push(motionOf(index, home, code >= 97 ? code - 87 : code >= 48 ? code - 48 : -1, index >= 0 ? normalAt(index) : [0, 0, 0]));
+      }
+    }
+  }
+
+  function size() {
+    const wasNarrow = narrow;
+    width = hero.clientWidth;
+    height = hero.clientHeight;
+    narrow = width <= 720;
+    // phones draw a little finer than one dot per screen pixel and only as
+    // tall as the heart needs, which keeps every frame on time
+    const ratio = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2);
+    // on a phone, the room above the words
+    const kicker = hero.querySelector(".hero-kicker");
+    room = kicker ? Math.max(120, kicker.offsetTop - 14) : height * 0.45;
+    const tall = narrow ? Math.min(height, Math.round(room + 30)) : height;
+    canvas.style.height = narrow ? `${tall}px` : "";
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(tall * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (model && (!points.length || wasNarrow !== narrow)) build();
+    // the scan field behind the heart (future.css) centres on it
+    hero.style.setProperty("--scan-x", `${Math.round(narrow ? width * 0.5 : width * 0.68)}px`);
+    hero.style.setProperty("--scan-y", `${Math.round(narrow ? room * 0.58 : height * 0.53)}px`);
+  }
+
+  // One cardiac cycle, about 55 beats a minute (1.1 s), in the real order
+  // and always the same rhythm: the atria contract first, slowly and evenly
+  // (about 260 ms, half in and half out), the impulse waits at the AV node,
+  // then the ventricles contract and relax (about 440 ms, starting some
+  // 310 ms after the atria began, a long-normal PR interval, so the two are
+  // seen apart), then the whole heart rests until the next beat. The
+  // ventricles squeeze in a little faster than they let go (40% in, 60%
+  // out), as muscle does; every curve is a smooth cosine, never a twitch.
+  const CYCLE = 1.1;
+  function beat(seconds) {
+    const phase = (seconds % CYCLE) / CYCLE;
+    const wave = (start, length, rise) => {
+      const t = (phase - start) / length;
+      if (t <= 0 || t >= 1) return 0;
+      return t < rise ? 0.5 - 0.5 * Math.cos((Math.PI * t) / rise) : 0.5 + 0.5 * Math.cos((Math.PI * (t - rise)) / (1 - rise));
+    };
+    // the arteries swell while the ventricles eject, a little later the
+    // further out (the pulse wave)
+    for (let i = 0; i < PULSES; i++) pulses[i] = wave(0.3 + (0.08 * i) / (PULSES - 1), 0.5, 0.3);
+    return { atria: wave(0, 0.24, 0.5), ventricles: wave(0.28, 0.4, 0.4) };
+  }
+  const pulses = new Float32Array(PULSES);
+  const NO_PULSE = new Float32Array(PULSES);
+
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const clamp = (value) => Math.max(0, Math.min(1, value));
+
+  // Colours, made once: the heart is red (deep crimson in shadow, warm
+  // pink-white where the light falls), the scanning slice brightens it, and
+  // as it becomes the [+] it turns to the logo's mint
+  const SHADES = 32; // fine steps, so a dot never jumps in brightness
+  const LIT_STEPS = 3;
+  const HUES = 5;
+  const mix = (a, b, t) => a.map((value, index) => Math.round(value + (b[index] - value) * t));
+  const STYLES = [];
+  for (let s = 0; s < SHADES; s++) {
+    for (let l = 0; l < LIT_STEPS; l++) {
+      for (let h = 0; h < HUES; h++) {
+        const shade = s / (SHADES - 1);
+        const lit = l / (LIT_STEPS - 1);
+        const white = Math.min(1, shade * shade * 0.75 + lit * 0.45);
+        const alpha = Math.min(1, 0.1 + 0.95 * shade + 0.4 * lit);
+        const red = white < 0.4 ? mix([196, 30, 52], [255, 66, 82], white / 0.4) : mix([255, 66, 82], [255, 214, 216], (white - 0.4) / 0.6);
+        const mint = mix([45, 190, 200], [225, 255, 245], white);
+        STYLES.push(`rgb(${mix(red, mint, h / (HUES - 1)).join(" ")} / ${alpha.toFixed(2)})`);
+      }
+    }
+  }
+  const buckets = STYLES.map(() => []);
+  const mapBuckets = mapView ? Array.from({ length: MAP_COLOURS.length * MAP_SHADES }, () => []) : [];
+  const LIGHT = norm([-0.45, 0.6, 0.66]);
+  const SPIN = (Math.PI * 2) / 24;
+  const SPIN_LINGER = 0.62; // the front turns at 0.38 of the average speed, the back at 1.62
+  const DEPTH_CELL = 4; // pixels per cell of the depth map
+  const DEPTH_SLACK = 0.06; // model units: the simplified mesh is not exact
+  const DEPTH_FADE = 0.12; // and over this depth a point fades out behind it
+  let depthMap = null;
+  let depthCols = 0;
+  let depthRows = 0;
+  let depthLeft = 0;
+  let depthTop = 0;
+
+  function draw(now) {
+    if (!document.documentElement.classList.contains("modern") || !canvas.offsetWidth) {
+      running = false;
+      return;
+    }
+    const seconds = still ? 0 : now / 1000;
+    // the scroll is read here, once a frame, so the heart moves in step
+    // with the page rather than a frame behind it
+    if (!still) readProgress();
+    // the change into the [+] follows the scroll but never faster than
+    // about a second, so a quick flick still shows the heart becoming it
+    const step = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0;
+    lastFrame = now;
+    shownProgress = still ? progress : shownProgress + (progress - shownProgress) * (1 - Math.exp(-step / (narrow ? 0.6 : 0.45)));
+    if (Math.abs(progress - shownProgress) < 0.002) shownProgress = progress;
+    const shown = shownProgress.toFixed(3);
+    if (shown !== lastShown) hero.style.setProperty("--p", (lastShown = shown));
+    const morph = shownProgress;
+    // on a phone the heart holds its place on the screen while it becomes
+    // the [+], as far as the words coming up beneath it allow (the [+] is
+    // smaller than the heart, so it can follow them down)
+    if (narrow && !still && !mapView) {
+      const below = (reach.heart + (reach.logo * logoScale - reach.heart) * ease(morph)) * 1.1;
+      drift = Math.max(0, Math.min(window.scrollY, room + 2 - room * 0.58 - below * Math.min(width * 0.5, room / 2)));
+    }
+    turn.x += (turn.tx - turn.x) * 0.06;
+    turn.y += (turn.ty - turn.y) * 0.06;
+    const face = 1 - ease(morph);
+    // the heart turns all the way round, once every 24 seconds, about its
+    // own centre: slowly while its front faces the viewer, quickly past the
+    // back (which reads as a shapeless mass); as it becomes the [+] it
+    // unwinds the shortest way back to facing the viewer
+    const round = (seconds * SPIN) % (Math.PI * 2);
+    const spin = still ? 0 : round - SPIN_LINGER * Math.sin(round);
+    const yaw = mapView ? -0.6 + mapTurn.yaw : (-0.6 + Math.atan2(Math.sin(spin), Math.cos(spin)) + turn.x * 0.5) * face;
+    const pitch = mapView ? 0.3 + mapTurn.pitch : (0.3 + (still ? 0 : turn.y * 0.25)) * face;
+    const resting = still || (mapView && !mapBeat);
+    const cycle = resting ? { atria: 0, ventricles: 0 } : beat(seconds);
+    const swell = resting ? NO_PULSE : pulses;
+    const atria = cycle.atria * face;
+    const ventricles = cycle.ventricles * face;
+    const cosY = Math.cos(yaw);
+    const sinY = Math.sin(yaw);
+    const cosX = Math.cos(pitch);
+    const sinX = Math.sin(pitch);
+    // on a phone the heart (and the [+] after it) fills the space above the
+    // words (it may reach a little into them; they sit above it)
+    // (a little below the middle, with clear dark space above it)
+    const scale = narrow ? Math.min(width * 0.5, room / 2) : Math.min(width * 0.22, height * 0.32);
+    const centreX = narrow ? width * 0.5 : width * 0.68;
+    const centreY = (narrow ? room * 0.58 : height * 0.53) + drift;
+    const dotSize = narrow ? 1.7 : 2.2;
+    const logoSize = narrow ? logoScale : 0.64;
+
+    // the heart's shape at this moment of the beat, centred, each part
+    // moving as it does in a real heart (motionOf gives every point its
+    // share), in the heart's own frame (findAxes):
+    // - the atria contract first, their walls moving straight in; the
+    //   veins that enter them hold still;
+    // - then the ventricles contract: the AV groove is pulled down the long
+    //   axis towards an apex that barely moves (the base descends about
+    //   1.2 cm), carrying the atria part of the way; the walls draw in
+    //   towards the axis, the left ventricle more than the right; and the
+    //   ventricles wring, the apex turning about 16 degrees anticlockwise
+    //   and the base about 6 degrees clockwise as seen from the apex;
+    // - meanwhile the atria refill and swell a little, and the great
+    //   vessels move only at their roots
+    const shape = (out, m) => {
+      const inward = 1 - ventricles * m.v * (0.09 + 0.07 * m.lv);
+      const angle = ventricles * m.v * m.wring * (0.1 * m.t - 0.28 * (1 - m.t));
+      const c = angle ? Math.cos(angle) * inward : inward;
+      const sn = angle ? Math.sin(angle) * inward : 0;
+      const slide = m.along - 0.2 * ventricles * m.t * m.follow;
+      // the atrial walls move straight in (about 4.5 mm), then fill and
+      // swell a little
+      // (and an artery's wall swells out with the pulse)
+      const atrial = m.a * (0.075 * atria - 0.015 * ventricles) - m.pulse * swell[m.pb] * face;
+      const axis = frame.axis;
+      const apex = frame.apex;
+      out[0] = apex[0] + axis[0] * slide + m.ox * c + m.tx * sn - m.nx * atrial - centre[0];
+      out[1] = apex[1] + axis[1] * slide + m.oy * c + m.ty * sn - m.ny * atrial - centre[1];
+      out[2] = apex[2] + axis[2] * slide + m.oz * c + m.tz * sn - m.nz * atrial - centre[2];
+    };
+    const at = [0, 0, 0];
+
+    // Hiding what is behind: the simplified mesh is drawn into a small
+    // depth map (one cell per DEPTH_CELL pixels), and a point further back
+    // than the surface in front of it is left out, so the far side's rings
+    // and arteries never cross the near side
+    const hide = face > 0.02 && proxy;
+    const cellSize = narrow ? 6 : DEPTH_CELL;
+    if (hide) {
+      const v = proxy.vertices;
+      let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+      for (let i = 0; i < v.length; i += 3) {
+        shape(at, proxyMotion[i / 3]);
+        const rx = at[0] * cosY + at[2] * sinY;
+        const rz = -at[0] * sinY + at[2] * cosY;
+        const ry = at[1] * cosX - rz * sinX;
+        const depth = at[1] * sinX + rz * cosX;
+        const perspective = 3.4 / (3.4 - depth);
+        const px = (centreX + rx * scale * perspective) / cellSize;
+        const py = (centreY - ry * scale * perspective) / cellSize;
+        proxyScreen[i] = px;
+        proxyScreen[i + 1] = py;
+        proxyScreen[i + 2] = depth;
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+      }
+      // the map covers only the heart's own box on screen
+      depthLeft = Math.floor(minX) - 1;
+      depthTop = Math.floor(minY) - 1;
+      const cols = Math.ceil(maxX) - depthLeft + 2;
+      const rows = Math.ceil(maxY) - depthTop + 2;
+      if (!depthMap || depthMap.length < cols * rows) depthMap = new Float32Array(cols * rows);
+      depthMap.fill(-9, 0, cols * rows);
+      depthCols = cols;
+      depthRows = rows;
+      const f = proxy.faces;
+      for (let i = 0; i < f.length; i += 3) {
+        const a = f[i] * 3;
+        const b = f[i + 1] * 3;
+        const c = f[i + 2] * 3;
+        const ax = proxyScreen[a] - depthLeft, ay = proxyScreen[a + 1] - depthTop, az = proxyScreen[a + 2];
+        const bx = proxyScreen[b] - depthLeft, by = proxyScreen[b + 1] - depthTop, bz = proxyScreen[b + 2];
+        const cx = proxyScreen[c] - depthLeft, cy = proxyScreen[c + 1] - depthTop, cz = proxyScreen[c + 2];
+        const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+        if (Math.abs(area) < 1e-6) continue;
+        const left = Math.max(0, Math.floor(Math.min(ax, bx, cx)));
+        const right = Math.min(cols - 1, Math.ceil(Math.max(ax, bx, cx)));
+        const top = Math.max(0, Math.floor(Math.min(ay, by, cy)));
+        const bottom = Math.min(rows - 1, Math.ceil(Math.max(ay, by, cy)));
+        for (let y = top; y <= bottom; y++) {
+          for (let x = left; x <= right; x++) {
+            const w0 = ((bx - x) * (cy - y) - (by - y) * (cx - x)) / area;
+            const w1 = ((cx - x) * (ay - y) - (cy - y) * (ax - x)) / area;
+            const w2 = 1 - w0 - w1;
+            if (w0 < -0.02 || w1 < -0.02 || w2 < -0.02) continue;
+            const z = w0 * az + w1 * bz + w2 * cz;
+            const cell = y * cols + x;
+            if (z > depthMap[cell]) depthMap[cell] = z;
+          }
+        }
+      }
+    }
+
+    context.clearRect(0, 0, width, height);
+    context.globalCompositeOperation = "source-over";
+    for (const bucket of buckets) bucket.length = 0;
+    for (const point of points) {
+      const t = ease(clamp((morph - point.delay) / 0.6));
+      const l = point.logo;
+      shape(at, point.motion);
+      const x = at[0] + (l[0] * logoSize - at[0]) * t;
+      const y = at[1] + (l[1] * logoSize - at[1]) * t;
+      const z = at[2] + (l[2] - at[2]) * t;
+      // turn about the vertical axis, then tip towards the pointer
+      const rx = x * cosY + z * sinY;
+      const rz = -x * sinY + z * cosY;
+      const ry = y * cosX - rz * sinX;
+      const depth = y * sinX + rz * cosX;
+      const perspective = 3.4 / (3.4 - depth);
+      const sx = centreX + rx * scale * perspective;
+      const sy = centreY - ry * scale * perspective;
+      // behind the near surface? (only while it is still a heart)
+      // (a point fades out as it goes behind, never pops: how hidden it is
+      // grows with how far behind the near surface it lies)
+      let hidden = 0;
+      if (hide && t < 1) {
+        const col = Math.round(sx / cellSize) - depthLeft;
+        const row = Math.round(sy / cellSize) - depthTop;
+        if (col >= 0 && row >= 0 && col < depthCols && row < depthRows) {
+          const behind = depthMap[row * depthCols + col] - DEPTH_SLACK - depth;
+          if (behind > 0) hidden = face * (1 - t) * Math.min(1, behind / DEPTH_FADE);
+        }
+      }
+      if (point.vessel && hidden > 0.5) continue;
+      const n = point.normal;
+      const nx = n[0] * cosY + n[2] * sinY;
+      const nz0 = -n[0] * sinY + n[2] * cosY;
+      const ny = n[1] * cosX - nz0 * sinX;
+      const nz = n[1] * sinX + nz0 * cosX;
+      // light: what faces the viewer is lit by a lamp above and to the
+      // left and the outline glows; what is hidden is a faint ghost
+      let shade;
+      if (nz >= 0) {
+        const diffuse = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+        shade = 0.42 + 0.55 * diffuse + 0.55 * (1 - nz) ** 3;
+      } else {
+        shade = 0.09 * (1 + nz);
+      }
+      if (point.vessel) {
+        if (nz < 0.05 && hidden === 0 && !hide) continue;
+        shade = Math.max(shade, 0.95 * Math.min(1, Math.max(0, nz) * 4));
+      }
+      shade += 0.2 * ventricles * point.v + 0.45 * atria * point.a;
+      shade *= 1 - (1 - point.cap) * 0.9 * (1 - t);
+      shade += (0.05 - shade) * hidden;
+      shade += (0.75 - shade) * t;
+      const dot = dotSize * perspective;
+      if (mapView) {
+        if (point.part < 0 || (mapOnly >= 0 && point.part !== mapOnly)) continue;
+        mapBuckets[point.part * MAP_SHADES + Math.round(clamp(shade) * (MAP_SHADES - 1))].push(sx - dot / 2, sy - dot / 2, dot);
+        continue;
+      }
+      const lit = 0;
+      // points are drawn in batches of one colour each (building a colour
+      // for every point on every frame was most of the cost)
+      buckets[(Math.round(clamp(shade) * (SHADES - 1)) * LIT_STEPS + Math.round(lit * (LIT_STEPS - 1))) * HUES + Math.round(t * (HUES - 1))].push(sx - dot / 2, sy - dot / 2, dot);
+    }
+    mapBuckets.forEach((bucket, index) => {
+      if (!bucket.length) return;
+      const shade = (index % MAP_SHADES) / (MAP_SHADES - 1);
+      context.fillStyle = `rgb(${MAP_COLOURS[Math.floor(index / MAP_SHADES) % MAP_COLOURS.length].join(" ")} / ${(0.15 + 0.85 * shade).toFixed(2)})`;
+      context.beginPath();
+      for (let i = 0; i < bucket.length; i += 3) context.rect(bucket[i], bucket[i + 1], bucket[i + 2], bucket[i + 2]);
+      context.fill();
+      bucket.length = 0;
+    });
+    buckets.forEach((bucket, index) => {
+      if (!bucket.length) return;
+      context.fillStyle = STYLES[index];
+      context.beginPath();
+      for (let i = 0; i < bucket.length; i += 3) context.rect(bucket[i], bucket[i + 1], bucket[i + 2], bucket[i + 2]);
+      context.fill();
+    });
+    context.globalCompositeOperation = "source-over";
+    if (running) requestAnimationFrame(draw);
+  }
+
+  // the map view's legend and controls (see mapView)
+  function showMap() {
+    const names = Array.isArray(model.parts) ? model.parts : [];
+    const panel = document.createElement("div");
+    panel.className = "heart-map";
+    panel.style.cssText = "position:absolute;left:12px;top:12px;z-index:5;padding:10px 12px;border-radius:12px;background:rgb(0 0 0 / 0.78);color:#fff;font:13px/1.5 system-ui,sans-serif;max-width:220px";
+    const title = document.createElement("strong");
+    title.textContent = names.length ? "Heart map: drag to turn" : "No part labels in data/heart.json";
+    panel.append(title);
+    const rows = names.map((name, index) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.style.cssText = "display:flex;align-items:center;gap:8px;width:100%;padding:2px 4px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer";
+      const swatch = document.createElement("span");
+      swatch.style.cssText = `width:12px;height:12px;border-radius:50%;flex:none;background:rgb(${MAP_COLOURS[index % MAP_COLOURS.length].join(" ")})`;
+      const count = points.filter((point) => point.part === index).length;
+      row.append(swatch, `${name} (${count})`);
+      row.addEventListener("click", () => {
+        mapOnly = mapOnly === index ? -1 : index;
+        rows.forEach((other, i) => (other.style.background = i === mapOnly ? "rgb(255 255 255 / 0.18)" : "none"));
+      });
+      panel.append(row);
+      return row;
+    });
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.textContent = "Start the beat";
+    toggle.style.cssText = "margin-top:8px;padding:4px 10px;border:1px solid #fff;border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer";
+    toggle.addEventListener("click", () => {
+      mapBeat = !mapBeat;
+      toggle.textContent = mapBeat ? "Stop the beat" : "Start the beat";
+    });
+    panel.append(toggle);
+    hero.style.position = "relative";
+    // the hero's words step back so the colours can be read
+    for (const child of hero.children) if (child !== canvas) child.style.opacity = "0.12";
+    panel.style.textTransform = "none";
+    for (const button of panel.querySelectorAll("button")) button.style.textTransform = "none";
+    // on a phone the legend runs across the bottom, the names side by side
+    if (narrow) {
+      panel.style.cssText += ";position:fixed;z-index:50;top:auto;bottom:12px;right:12px;max-width:none;font-size:12px";
+      title.style.display = "block";
+      for (const row of rows) row.style.cssText += ";display:inline-flex;width:auto;margin-right:6px";
+    }
+    (narrow ? document.body : hero).append(panel);
+    // drag anywhere on the hero to turn the heart
+    let from = null;
+    hero.style.touchAction = "none";
+    hero.style.userSelect = "none";
+    hero.addEventListener("pointerdown", (event) => {
+      if (event.target.closest(".heart-map")) return;
+      from = { x: event.clientX, y: event.clientY, yaw: mapTurn.yaw, pitch: mapTurn.pitch };
+    });
+    window.addEventListener("pointermove", (event) => {
+      if (!from) return;
+      mapTurn.yaw = from.yaw + (event.clientX - from.x) * 0.01;
+      mapTurn.pitch = Math.max(-1.4, Math.min(1.4, from.pitch + (event.clientY - from.y) * 0.01));
+    });
+    window.addEventListener("pointerup", () => (from = null));
+  }
+
+  function start() {
+    if (running || still || !onScreen || !points.length) return;
+    running = true;
+    requestAnimationFrame(draw);
+  }
+
+  // The hero fills the screen below the header; future.css reads --head
+  function fitHeader() {
+    const header = document.querySelector(".terminal-frame > header");
+    pin.style.setProperty("--head", `${header ? header.offsetHeight : 0}px`);
+  }
+
+  // The heart turns into the [+] while the hero scrolls away: it starts
+  // once the page has moved a little and is done when the hero is about 40%
+  // gone (20% on a phone), so no scrolling is spent without the page moving
+  function readProgress() {
+    const scrolled = mapView ? 0 : Math.max(0, window.scrollY);
+    // (a phone has less room above the words, so the [+] forms sooner and
+    // moves with the page rather than riding down into the text)
+    progress = narrow ? clamp((scrolled - height * 0.03) / (height * 0.2)) : clamp((scrolled - height * 0.04) / (height * 0.4));
+    // (on a phone the heart holds its place while it changes: see draw)
+    drift = still || narrow ? 0 : Math.min(scrolled, height) * 0.6;
+    if (still || !running) shownProgress = progress;
+  }
+  let lastShown = "";
+  let shownProgress = 0;
+  const logoScale = 0.58; // the [+] on a phone, against the heart's size
+  let lastFrame = 0;
+
+  fitHeader();
+  size();
+  readProgress();
+  // the words' web fonts can move where the room above them ends
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { size(); if (still) draw(0); });
+  fetch("data/heart.json")
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data) => {
+      if (!data || !Array.isArray(data.rings)) return;
+      model = data;
+      build();
+      if (mapView) showMap();
+      if (still) draw(0);
+      else start();
+    })
+    .catch(() => {});
+  window.addEventListener("resize", () => {
+    fitHeader();
+    size();
+    if (still) draw(0);
+  });
+  if (!still) {
+    // (while it draws, each frame reads the scroll itself)
+    window.addEventListener("scroll", () => {
+      if (!running) readProgress();
+    }, { passive: true });
+    hero.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse") return;
+      turn.tx = (event.clientX / window.innerWidth) * 2 - 1;
+      turn.ty = (event.clientY / window.innerHeight) * 2 - 1;
+    });
+    hero.addEventListener("pointerleave", () => {
+      turn.tx = 0;
+      turn.ty = 0;
+    });
+  }
+  // the theme button: start when the new look comes back
+  new MutationObserver(() => {
+    if (still) draw(0);
+    else start();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  if (still) return;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      onScreen = entries.some((entry) => entry.isIntersecting);
+      if (onScreen) start();
+      else running = false;
+    }).observe(hero);
+  } else {
+    start();
+  }
+}
+
+// (built just after the page first paints, so the words never wait for it)
+document.addEventListener("DOMContentLoaded", () => {
+  if ("requestIdleCallback" in window) requestIdleCallback(initHeart, { timeout: 300 });
+  else setTimeout(initHeart, 0);
+});
+
+// Home page Member Creations: a short gameplay clip plays over a game's
+// screenshot while its card is on screen, and pauses when it leaves. Nothing
+// is downloaded until the card comes near; people who ask for less motion
+// keep the still picture.
+function initGameClips() {
+  const clips = document.querySelectorAll("video[data-clip]");
+  if (!clips.length || !("IntersectionObserver" in window)) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const seen = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const video = entry.target;
+      if (entry.isIntersecting) {
+        video.play().then(() => video.classList.add("is-playing")).catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  }, { threshold: 0.4 });
+  clips.forEach((video) => seen.observe(video));
+}
+
+document.addEventListener("DOMContentLoaded", initGameClips);
+
+// The new look's cards: a soft pool of light follows the mouse across a card
+// (future.css reads --mx and --my). Mouse only, and not for reduced motion.
+function initSpotlight() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches) return;
+  const CARDS = ".home-card, .showcase-card, .home-band, .tile, .tool-card, .dash-card, .creation-card, .evidence-card, " +
+    ".glance-card, .course-card, .game-card, .blog-item, .hub-detail, a.roster-card, a.project-item, .faq-item";
+  let lit = null;
+  document.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || !document.documentElement.classList.contains("modern")) return;
+    const card = event.target.closest ? event.target.closest(CARDS) : null;
+    if (lit && lit !== card) {
+      lit.style.removeProperty("--mx");
+      lit.style.removeProperty("--my");
+    }
+    lit = card;
+    if (!card) return;
+    const box = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${Math.round(event.clientX - box.left)}px`);
+    card.style.setProperty("--my", `${Math.round(event.clientY - box.top)}px`);
+  }, { passive: true });
+}
+
+document.addEventListener("DOMContentLoaded", initSpotlight);
+
+// Numbers marked data-count (filled from real data, never typed in) count up
+// once when they come into view. Without the script, or for reduced motion,
+// they simply show their value.
+function initCountUp(root) {
+  const marked = [...(root || document).querySelectorAll("[data-count]")];
+  if (!marked.length) return;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still || !("IntersectionObserver" in window)) return;
+  // numbers that sit together (the review card's readout) roll up one
+  // after another; each starts once it is a quarter of the way up the
+  // screen, so it is seen rather than finished before anyone looks
+  const watcher = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      watcher.unobserve(entry.target);
+      const node = entry.target;
+      const target = Number(node.dataset.count);
+      if (!Number.isFinite(target)) continue;
+      const siblings = node.parentElement && node.parentElement.parentElement
+        ? [...node.parentElement.parentElement.querySelectorAll("[data-count]")]
+        : [node];
+      const wait = Math.max(0, siblings.indexOf(node)) * 140;
+      node.textContent = "0";
+      setTimeout(() => {
+        node.classList.add("is-counting");
+        const begin = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - begin) / 1200);
+          node.textContent = String(Math.round(target * (1 - (1 - t) ** 3)));
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }, wait);
+    }
+  }, { threshold: 1, rootMargin: "0px 0px -25% 0px" });
+  marked.forEach((node) => watcher.observe(node));
+}
 
 /* ========= TOOLS PAGE: launcher ========= */
 
@@ -1188,6 +2056,19 @@ function initLivingReview() {
         const title = el("a", "home-card-title", "How AI is changing what physicians can do");
         title.href = "ai-vs-physician.html";
         const nodes = [meta, title];
+        // The new look's readout: the edition's own numbers, counting up
+        const readout = el("dl", "home-readout m-only");
+        const landmarkCount = review.studies.filter((study) => study.tier === "landmark").length;
+        [[review.studies.length, "studies weighed"], [landmarkCount, "landmark studies"], [review.edition, "edition"]]
+          .forEach(([value, label]) => {
+            if (!Number.isFinite(Number(value))) return;
+            const item = el("div", "home-readout-item");
+            const number = el("dd", "home-readout-value", String(value));
+            number.dataset.count = String(value);
+            item.append(el("dt", "home-readout-label", label), number);
+            readout.append(item);
+          });
+        if (readout.children.length) nodes.push(readout);
         // One finding from the current edition, word for word (its own qualifications intact)
         const finding = (review.key_findings || [])[0];
         if (finding) {
@@ -1196,6 +2077,7 @@ function initLivingReview() {
           nodes.push(box);
         }
         feature.replaceChildren(...nodes);
+        initCountUp(feature);
       }
       if (!app) return;
       if (!ready) {

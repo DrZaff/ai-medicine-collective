@@ -54,6 +54,9 @@
   --ink: #0f172a;            /* headings */
   --page: #f5f7fa;
   --card: #ffffff;
+  /* Three corner sizes (2026-12-19), plus 999px for pills and 50% for circles */
+  --radius-xs: 6px;
+  --radius-sm: 12px;
   --radius: 16px;
   --shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 4px 16px rgb(15 23 42 / 0.06);
   --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.06), 0 12px 28px rgb(15 23 42 / 0.10);
@@ -64,8 +67,10 @@
   --spark: #10b981;
   --spark-soft: #6ee7b7;
   --night: #05261f;
-  --grad: linear-gradient(135deg, #0b6b4f 0%, #0d8a7a 100%);
-  --grad-bright: linear-gradient(90deg, #10b981 0%, #06b6d4 100%);
+  /* Both were sweeps of colour until 2026-12-19; they are flat now (a
+     one-colour gradient, so border-image and background keep working). */
+  --grad: linear-gradient(var(--brand), var(--brand));
+  --grad-bright: linear-gradient(var(--spark), var(--spark));
   --font-label: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, "Roboto Mono", monospace;
 
   /* Game icons: the mint and cyan of the sweep, drawn on a night-green tile */
@@ -237,7 +242,7 @@
   grid-row: 1;
   margin: 0;
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-align: left;
   white-space: nowrap;
@@ -278,7 +283,7 @@
   display: inline-block;
   padding: 8px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   color: var(--body);
   font-size: 0.92rem;
   font-weight: 500;
@@ -309,7 +314,6 @@
   border: 0;
   border-radius: 999px;
   background: var(--grad);
-  box-shadow: 0 4px 14px rgb(11 107 79 / 0.22);
   color: #fff;
   font-weight: 600;
 }
@@ -362,7 +366,7 @@
   margin: 8px 0 0;
   padding: 8px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
   font-size: 0.82rem;
   letter-spacing: 0;
@@ -472,7 +476,7 @@
   .modern .nav--collapsible.is-open a {
     margin: 0;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
   }
 }
 
@@ -486,7 +490,7 @@
   display: block;
   margin: 0 0 12px;
   font-size: clamp(1.7rem, 4vw, 2.2rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   text-transform: lowercase;
 }
@@ -603,7 +607,7 @@
 .modern button {
   padding: 8px 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   background: var(--card);
   color: var(--ink);
   font-size: 0.85rem;
@@ -677,7 +681,6 @@
   border: 1px solid transparent;
   border-radius: 999px;
   background: var(--grad) border-box;
-  box-shadow: 0 4px 14px rgb(11 107 79 / 0.22);
   color: #fff;
   font-size: 0.85rem;
   font-weight: 700;
@@ -782,7 +785,6 @@
 .modern .tool-card:hover {
   border-color: rgb(16 185 129 / 0.55);
   box-shadow: var(--shadow-lift);
-  transform: translateY(-2px);
   text-decoration: none;
 }
 
@@ -794,7 +796,7 @@
 
 .modern .loading-bar {
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: linear-gradient(90deg, #eef2f6 0, #e2e8f0 50%, #eef2f6 100%);
   background-size: 200% 100%;
 }
@@ -818,7 +820,7 @@
   margin-top: 4px;
   padding: 64px 40px 40px;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: var(--radius);
   background:
     radial-gradient(520px 300px at 18% 0%, rgb(16 185 129 / 0.35), transparent 70%),
     radial-gradient(480px 320px at 90% 100%, rgb(6 182 212 / 0.28), transparent 70%),
@@ -830,12 +832,8 @@
 }
 
 .modern .hero-kicker {
-  display: inline-block;
+  display: block;
   margin-bottom: 20px;
-  padding: 6px 14px;
-  border: 1px solid rgb(255 255 255 / 0.16);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.06);
   color: var(--spark-soft);
   font-family: var(--font-label);
   font-size: 0.76rem;
@@ -844,12 +842,9 @@
 }
 
 .modern .hero-title {
-  color: transparent;
-  background: linear-gradient(100deg, #fff 35%, var(--spark-soft) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
+  color: #fff;
   font-size: clamp(2.3rem, 7vw, 4.2rem);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.03em;
   text-transform: none;
@@ -857,9 +852,7 @@
 
 /* the terminal's blinking cursor survives here, in mint */
 .modern .hero-title .cursor {
-  display: inline;
-  color: var(--spark);
-  -webkit-text-fill-color: var(--spark);
+  display: none;
 }
 
 .modern .hero-text {
@@ -890,7 +883,6 @@
 .modern .hero-actions .btn--primary:visited {
   border-color: transparent;
   background: var(--spark-soft);
-  box-shadow: 0 6px 22px rgb(16 185 129 / 0.4);
   color: #04201a;
 }
 
@@ -918,13 +910,13 @@
 
 .modern .hero-stat dt {
   color: #fff;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .modern .dash-value {
   color: var(--brand);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -973,7 +965,7 @@
   color: var(--spark);
   opacity: 0;
   translate: -6px 0;
-  transition: 0.18s ease-out;
+  transition: opacity 0.18s ease-out, translate 0.18s ease-out;
 }
 
 .modern .tile:hover .tile-title::after {
@@ -1045,10 +1037,10 @@
   width: 38px;
   height: 38px;
   padding: 9px;
-  border-radius: 11px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
-  transition: 0.18s ease-out;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out;
 }
 
 .modern .dash-icon svg {
@@ -1114,7 +1106,7 @@
 .modern .join-input {
   padding: 10px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   background: var(--card);
   color: var(--ink);
   font-size: 1rem;
@@ -1199,8 +1191,8 @@
 }
 
 .modern .hub-cite-text {
-  border-left: 3px solid var(--brand);
-  border-radius: 0 8px 8px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   background: #f8fafc;
 }
 
@@ -1219,7 +1211,7 @@
 }
 
 .modern .request-vote {
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   color: var(--ink);
 }
 
@@ -1275,7 +1267,7 @@
 
 .modern .video-frame {
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
@@ -1287,13 +1279,13 @@
 }
 
 .modern .blog-headline {
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .modern .blog-item {
   padding: 22px 24px;
-  border-left: 4px solid var(--brand);
+  border-left: 1px solid var(--line);
 }
 
 .modern .blog-item--versus {
@@ -1324,8 +1316,8 @@
 }
 
 .modern .section .blog-why {
-  border-left: 3px solid #f59e0b;
-  border-radius: 0 8px 8px 0;
+  border: 1px solid #fde68a;
+  border-radius: var(--radius-sm);
   background: #fffbeb;
   color: var(--body);
 }
@@ -1376,13 +1368,13 @@
 
 .modern .ms-row {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--card);
 }
 
 .modern .ms-date {
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   background: #eef2f6;
   color: var(--ink);
   font-weight: 600;
@@ -1425,7 +1417,7 @@
   align-self: stretch;
   padding: 28px 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--radius);
   background:
     radial-gradient(circle at 50% 45%, rgb(16 185 129 / 0.3), transparent 60%),
     var(--icon-bg);
@@ -1433,7 +1425,7 @@
 }
 
 .modern .join-title {
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   text-transform: none;
 }
@@ -1458,7 +1450,7 @@
 }
 
 .modern .guide-screen {
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
@@ -1468,7 +1460,7 @@
 
 .modern .resource-thumb img {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow);
 }
 
@@ -1493,7 +1485,7 @@
 .modern .profile-photo-frame {
   padding: 0;
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: none;
   box-shadow: var(--shadow-lift);
   overflow: hidden;
@@ -1501,13 +1493,13 @@
 
 .modern .profile-photo-frame img {
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--radius);
   filter: none;
 }
 
 .modern .profile-name {
   font-size: 1.8rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   text-transform: none;
 }
@@ -1561,7 +1553,7 @@
 
 .modern .blog-alerts-wish {
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
 }
 
@@ -1662,7 +1654,7 @@
 @media (max-width: 600px) {
   .modern .hero {
     padding: 40px 18px 22px;
-    border-radius: 18px;
+    border-radius: var(--radius);
   }
 
   .modern .hero .hero-stats {
@@ -1824,7 +1816,7 @@
   gap: 10px 18px;
   padding: 14px 18px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
 }
 
@@ -1935,7 +1927,7 @@ html.terminal::view-transition-new(root) {
 .modern .hero {
   margin-top: 0;
   padding: 96px 40px 40px;
-  border-radius: 28px;
+  border-radius: var(--radius);
   background:
     radial-gradient(720px 380px at 50% -60px, rgb(16 185 129 / 0.4), transparent 70%),
     linear-gradient(165deg, #03211b 0%, #052e26 60%, #06323a 100%);
@@ -2028,7 +2020,7 @@ html.terminal::view-transition-new(root) {
   width: 56px;
   height: 56px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   box-shadow: 0 6px 16px rgb(15 23 42 / 0.16);
 }
 
@@ -2058,7 +2050,7 @@ html.terminal::view-transition-new(root) {
   gap: 6px;
   padding: 24px;
   border: 0;
-  border-radius: 18px;
+  border-radius: var(--radius);
 }
 
 .modern .tile-icon {
@@ -2067,10 +2059,10 @@ html.terminal::view-transition-new(root) {
   height: 44px;
   margin-bottom: 12px;
   padding: 11px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
-  transition: 0.18s ease-out;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out;
 }
 
 .modern .tile:hover .tile-icon {
@@ -2087,23 +2079,6 @@ html.terminal::view-transition-new(root) {
   margin-top: 96px;
 }
 
-/* --- sections rise into view (script.js: initReveal) --- */
-
-.modern .reveal-ready [data-reveal] {
-  opacity: 0;
-  translate: 0 24px;
-  transition:
-    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-    translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.15s ease-out,
-    box-shadow 0.15s ease-out;
-}
-
-.modern .reveal-ready [data-reveal].is-in {
-  opacity: 1;
-  translate: 0 0;
-}
-
 @media (max-width: 600px) {
   .modern .terminal-frame > header {
     margin-bottom: 20px;
@@ -2113,7 +2088,7 @@ html.terminal::view-transition-new(root) {
 
   .modern .hero {
     padding: 56px 20px 24px;
-    border-radius: 22px;
+    border-radius: var(--radius);
   }
 
   .modern .hero-text {
@@ -2139,7 +2114,7 @@ html.terminal::view-transition-new(root) {
   .modern .bento-apps img {
     width: 48px;
     height: 48px;
-    border-radius: 12px;
+    border-radius: var(--radius-sm);
   }
 
   .modern .bento-faces img {
@@ -2160,7 +2135,7 @@ html.terminal::view-transition-new(root) {
   gap: 10px;
   padding: 28px;
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--radius);
   background: var(--night);
   box-shadow: var(--shadow);
   color: rgb(226 240 235 / 0.9);
@@ -2170,7 +2145,6 @@ html.terminal::view-transition-new(root) {
   box-shadow: var(--shadow-lift);
   color: rgb(226 240 235 / 0.9);
   text-decoration: none;
-  transform: translateY(-2px);
 }
 
 .modern .evidence-kicker {
@@ -2244,9 +2218,8 @@ html.terminal::view-transition-new(root) {
 .modern .review-findings {
   margin-top: 32px;
   padding: 26px 28px 14px;
-  border: 0;
-  border-left: 4px solid var(--spark);
-  border-radius: 0 var(--radius) var(--radius) 0;
+  border: 1px solid #cfe7dc;
+  border-radius: var(--radius);
   background: var(--brand-soft);
 }
 
@@ -2343,7 +2316,6 @@ html.terminal::view-transition-new(root) {
 
 .modern .glance-card:hover {
   box-shadow: var(--shadow-lift);
-  transform: translateY(-2px);
 }
 
 .modern .glance-q {
@@ -2400,8 +2372,8 @@ html.terminal::view-transition-new(root) {
 .modern .review-answer {
   margin-bottom: 22px;
   padding: 18px 22px;
-  border-left: 4px solid var(--spark);
-  border-radius: 0 var(--radius) var(--radius) 0;
+  border: 1px solid #cfe7dc;
+  border-radius: var(--radius);
   background: var(--brand-soft);
 }
 
@@ -2436,7 +2408,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .evidence-map-cell {
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
 }
@@ -2465,7 +2437,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .review-citation {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--card);
   color: #334155;
 }
@@ -2545,7 +2517,7 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .draft-slide img {
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 .modern .draft-summary > summary {
@@ -2631,7 +2603,7 @@ html.terminal::view-transition-new(root) {
 .modern .toolbox-card .tool-icon {
   width: 56px;
   height: 56px;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   box-shadow: 0 4px 12px rgb(15 23 42 / 0.14);
 }
 
@@ -2869,8 +2841,40 @@ html.terminal::view-transition-new(root) {
     display: none;
   }
 
+  /* Dark mode becomes a round moon button beside Home (2026-12-19): the
+     black pill was the loudest thing in the phone header */
   .modern .theme-toggle {
+    display: grid;
+    place-items: center;
     grid-column: 3;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--ink);
+  }
+
+  .modern .theme-toggle:hover {
+    border-color: var(--ink);
+    background: var(--card);
+    color: var(--ink);
+  }
+
+  .modern .theme-toggle svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+
+  .modern .theme-toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .modern .nav-toggle {
@@ -2904,7 +2908,7 @@ html.terminal::view-transition-new(root) {
   margin: 22px 0 16px;
   padding: 18px 20px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   background: rgb(255 255 255 / 0.7);
 }
 
@@ -2962,7 +2966,7 @@ html.terminal::view-transition-new(root) {
   gap: 14px;
   padding: 20px 20px 52px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   background:
     radial-gradient(120% 70% at 50% -10%, rgb(16 185 129 / 0.38), transparent 60%),
     linear-gradient(180deg, #073b2f 0%, var(--night) 100%);
@@ -3014,7 +3018,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .archive-labels .blog-verdict {
   padding: 3px 9px;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   background: #fef3c7;
   color: #92400e;
   font-size: 0.75rem;
@@ -3039,7 +3043,7 @@ html.terminal::view-transition-new(root) {
   width: 56px;
   height: 56px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
   font-family: var(--font-display);
@@ -3058,7 +3062,6 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .bento-apps img:hover {
-  transform: translateY(-3px) rotate(-4deg);
 }
 
 .modern .meet-week {
@@ -3069,7 +3072,7 @@ html.terminal::view-transition-new(root) {
 .modern .meet-week li {
   padding: 8px 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   background: var(--brand-soft);
   color: var(--brand);
   font-family: var(--font-label);
@@ -3219,20 +3222,20 @@ html.terminal::view-transition-new(root) {
 
 .modern .game-icon {
   border: 0;
-  border-radius: 22px;
+  border-radius: var(--radius);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 6px 16px rgb(5 38 31 / 0.25);
 }
 
 .modern .game-shot {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
 }
 
 .modern .game-title {
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
   text-transform: none;
 }
@@ -3258,7 +3261,7 @@ html.terminal::view-transition-new(root) {
   top: calc(100% + 4px);
   padding: 6px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--card);
   box-shadow: var(--shadow-lift);
 }
@@ -3302,7 +3305,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .vision-dialog {
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--radius);
   background: var(--card);
   box-shadow: 0 24px 64px rgb(15 23 42 / 0.3);
   color: var(--body);
@@ -3395,173 +3398,18 @@ html.terminal::view-transition-new(root) {
   }
 }
 
-/* === "OUR VISION" STANDS OUT (2026-10-27) ====================
-   In the hero: a glass pill with a mint-to-teal outline whose light slowly
-   travels round it, and a sparkle. In the menu: a soft green pill. */
-
-.modern .hero-actions .btn--vision,
-.modern .hero-actions .btn--vision:visited {
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(rgb(5 38 31 / 0.82), rgb(5 38 31 / 0.82)) padding-box,
-    linear-gradient(110deg, #6ee7b7 0%, #06b6d4 35%, #6ee7b7 50%, #06b6d4 85%, #6ee7b7 100%) border-box;
-  background-size: 100% 100%, 220% 100%;
-  box-shadow: 0 0 0 4px rgb(110 231 183 / 0.08), 0 8px 24px rgb(6 182 212 / 0.18);
-  color: #ecfdf5;
-  animation: visionSweep 5s linear infinite;
-}
-
-.modern .hero-actions .btn--vision .btn-icon {
-  color: var(--spark-soft);
-  transition: transform 0.3s ease-out;
-}
-
-.modern .hero-actions .btn--vision:hover {
-  border-color: transparent;
-  background:
-    linear-gradient(rgb(5 38 31 / 0.6), rgb(5 38 31 / 0.6)) padding-box,
-    linear-gradient(110deg, #6ee7b7 0%, #06b6d4 35%, #6ee7b7 50%, #06b6d4 85%, #6ee7b7 100%) border-box;
-  background-size: 100% 100%, 220% 100%;
-  box-shadow: 0 0 0 4px rgb(110 231 183 / 0.14), 0 10px 28px rgb(6 182 212 / 0.3);
-  color: #fff;
-}
-
-.modern .hero-actions .btn--vision:hover .btn-icon {
-  transform: rotate(72deg) scale(1.1);
-}
-
-@keyframes visionSweep {
-  to {
-    background-position: 0 0, -220% 0;
-  }
-}
-
-/* the menu item: a soft green pill with the same sparkle */
-.modern .nav a[data-vision],
-.modern .nav a[data-vision]:visited {
-  padding-left: 30px;
-  background: var(--brand-soft)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b6b4f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z'/%3E%3Cpath d='M19 3v4M17 5h4'/%3E%3C/svg%3E")
-    no-repeat 11px center / 14px;
-  color: var(--brand);
-  font-weight: 600;
-}
-
-.modern .nav a[data-vision]:hover {
-  background-color: #d5ede3;
-  color: var(--brand-strong);
-}
-
 .modern .footer-links a[data-vision] {
   color: var(--spark-soft);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .modern .hero-actions .btn--vision {
-    animation: none;
-  }
-}
-
-/* === HOME: FEATURED CREATION, NO MEETING CARD (2026-10-29) ===
-   Featured creation sits between the hero and the cards: the story on the
-   left, a drawing of a JungleCards card on a jungle-green panel on the
-   right. The meeting card is gone, so the tools and the games share the
-   bottom row. The disclaimer now closes the footer band. */
-
-.modern .featured-copy {
-  padding: 44px 44px 40px;
-}
-
-.modern .featured-kicker {
-  display: inline-block;
-  margin-bottom: 14px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--brand-soft);
-  color: var(--brand);
-  font-family: var(--font-label);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.modern .featured-title {
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: clamp(1.8rem, 3vw, 2.3rem);
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  text-transform: none;
-}
-
-.modern .featured-lede {
-  color: var(--ink);
-  font-size: 1.15rem;
-  font-weight: 600;
-}
-
-.modern .featured-text {
-  max-width: 60ch;
-  color: var(--body);
-  font-size: 1.0625rem;
-}
-
-.modern .featured-points {
-  max-width: 62ch;
-  padding: 0;
-  list-style: none;
-}
-
-.modern .featured-points li {
-  position: relative;
-  margin: 0;
-  padding: 10px 0 10px 24px;
-  border-top: 1px solid var(--line);
-  color: var(--body);
-  font-size: 1rem;
-  line-height: 1.55;
-}
-
-.modern .featured-points li::before {
-  content: "";
-  position: absolute;
-  top: 18px;
-  left: 2px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--spark);
-  box-shadow: 0 0 0 3px rgb(16 185 129 / 0.15);
-}
-
-.modern .featured-points strong {
-  color: var(--ink);
-}
-
-.modern .featured-actions {
-  margin-top: auto;
-  padding-top: 24px;
-}
-
-/* the picture: a card floating on a jungle-green panel */
-.modern .featured-visual {
-  min-height: 320px;
-  padding: 32px 28px 40px;
-  background:
-    radial-gradient(circle at 18% 16%, rgb(110 231 183 / 0.28), transparent 42%),
-    radial-gradient(circle at 86% 88%, rgb(6 182 212 / 0.22), transparent 46%),
-    radial-gradient(circle at 70% 20%, rgb(16 185 129 / 0.16), transparent 30%),
-    linear-gradient(160deg, #0b4d3c 0%, var(--night) 100%);
 }
 
 .modern .jc-card {
   width: min(340px, 100%);
   padding: 22px 22px 18px;
   border: 0;
-  border-radius: 18px;
+  border-radius: var(--radius);
   background: var(--card);
   box-shadow: 0 24px 50px rgb(0 0 0 / 0.35);
   transform: rotate(-3deg);
-  animation: jcFloat 6s ease-in-out infinite;
 }
 
 .modern .jc-card--behind {
@@ -3571,13 +3419,6 @@ html.terminal::view-transition-new(root) {
   background: rgb(255 255 255 / 0.12);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
   transform: rotate(5deg) translate(14px, 6px);
-  animation: none;
-}
-
-@keyframes jcFloat {
-  50% {
-    transform: rotate(-3deg) translateY(-8px);
-  }
 }
 
 .modern .jc-topic {
@@ -3601,7 +3442,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .jc-blank {
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   background: rgb(110 231 183 / 0.35);
   color: var(--brand);
   font-family: var(--font-display);
@@ -3621,7 +3462,7 @@ html.terminal::view-transition-new(root) {
 .modern .jc-grades span {
   padding: 6px 0;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
@@ -3668,144 +3509,35 @@ html.terminal::view-transition-new(root) {
   text-align: center;
 }
 
-@media (max-width: 900px) {
-
-  .modern .featured-visual {
-    min-height: 300px;
-  }
-}
-
-@media (max-width: 600px) {
-
-  .modern .featured-copy {
-    padding: 28px 22px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .modern .jc-card {
-    animation: none;
-  }
-}
-
 /* === HOME, SECOND PASS (2026-10-29) ===========================
-   A grander hero (a drifting network of points, a slow aurora, a shimmer on
-   "in medicine"); JungleCards on its own jungle photo; a livelier Tools card
+   A grander hero (a drifting network of points; the aurora and the shimmer
+   were removed on 2026-12-19); JungleCards on its own jungle photo; a livelier Tools card
    and an arcade-style Games card; the team closes the page. */
 
 .modern .hero {
   padding: 124px 40px 64px;
 }
 
-/* a slow aurora turning behind everything */
-.modern .hero::before {
-  content: "";
-  position: absolute;
-  inset: -45%;
-  background: conic-gradient(from 0deg, transparent 0deg, rgb(16 185 129 / 0.2) 60deg, transparent 130deg,
-    rgb(6 182 212 / 0.18) 210deg, transparent 280deg);
-  filter: blur(48px);
-  pointer-events: none;
-  animation: heroAurora 48s linear infinite;
-}
-
-/* a line of light along the bottom edge */
-.modern .hero::after {
-  content: "";
-  position: absolute;
-  right: 12%;
-  bottom: 0;
-  left: 12%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(110 231 183 / 0.7), transparent);
-  pointer-events: none;
-}
-
-@keyframes heroAurora {
-  to {
-    transform: rotate(360deg);
-  }
-}
+/* The drifting network below is the page's one moving moment (2026-12-19:
+   the aurora, the pulsing dot and the shimmer were removed). */
 
 .modern .hero-net {
   color: #6ee7b7;
   opacity: 0.55;
 }
 
-.modern .hero-kicker::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin: -2px 10px 0 0;
-  border-radius: 50%;
-  background: var(--spark);
-  vertical-align: middle;
-  animation: heroPulse 2.4s ease-out infinite;
-}
-
-@keyframes heroPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgb(16 185 129 / 0.7);
-  }
-
-  70%,
-  100% {
-    box-shadow: 0 0 0 9px rgb(16 185 129 / 0);
-  }
-}
-
 .modern .hero-title {
   font-size: clamp(3.1rem, 9vw, 6.4rem);
-  text-shadow: 0 10px 40px rgb(0 0 0 / 0.25);
 }
 
-/* "in medicine": a slow shimmer from mint to cyan */
+/* "together": the same mint as the rest of the brand, held still */
 .modern .hero-em {
   padding-right: 0.08em;
-  background: linear-gradient(90deg, #6ee7b7 0%, #22d3ee 35%, #a7f3d0 65%, #6ee7b7 100%);
-  background-size: 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  animation: heroShimmer 9s ease-in-out infinite;
-}
-
-@keyframes heroShimmer {
-  50% {
-    background-position: 100% 0;
-  }
-}
-
-/* --- JungleCards on its own background --- */
-.modern .featured-visual--jungle {
-  background:
-    radial-gradient(circle at 50% 42%, rgb(16 185 129 / 0.28), transparent 58%),
-    linear-gradient(140deg, rgb(0 0 0 / 0.42), rgb(2 19 10 / 0.72)),
-    url("images/featured/junglecards-bg.jpg") center / cover;
+  color: var(--spark-soft);
 }
 
 .modern .jc-stage {
   min-height: 260px;
-}
-
-.modern .featured-credit {
-  right: 14px;
-  bottom: 10px;
-  color: rgb(255 255 255 / 0.6);
-  font-size: 0.6875rem;
-}
-
-/* --- a second featured creation, shown with a gameplay screenshot --- */
-.modern .featured-visual--shot {
-  padding: 32px;
-}
-
-.modern .featured-shot {
-  border: 0;
-  border-radius: 16px;
-  box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
 }
 
 /* --- featured creations with their interview scrolling beside them --- */
@@ -3844,7 +3576,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .interview-figure img {
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
 
@@ -3893,7 +3625,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .interview-aside {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--page);
   font-size: 0.875rem;
 }
@@ -3924,15 +3656,14 @@ html.terminal::view-transition-new(root) {
 .modern .team-person:visited {
   padding: 16px 6px 14px;
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: rgb(255 255 255 / 0.05);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
 }
 
 .modern .team-person:hover {
   background: rgb(255 255 255 / 0.1);
-  box-shadow: inset 0 0 0 1px rgb(110 231 183 / 0.35), 0 0 22px rgb(110 231 183 / 0.15);
-  transform: translateY(-3px);
+  box-shadow: inset 0 0 0 1px rgb(110 231 183 / 0.35);
 }
 
 .modern .team-person img {
@@ -3967,18 +3698,6 @@ html.terminal::view-transition-new(root) {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .modern .hero::before,
-  .modern .hero-kicker::before,
-  .modern .hero-em {
-    animation: none;
-  }
-}
-
-.modern .featured-credit a {
-  color: rgb(255 255 255 / 0.8);
-}
-
 @media (min-width: 601px) and (max-width: 1100px) {
   .modern .team-grid {
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -3996,7 +3715,7 @@ html.terminal::view-transition-new(root) {
   margin: 8px 0 32px;
   padding: 26px 28px;
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--radius);
   background:
     radial-gradient(420px 220px at 100% 0, rgb(6 182 212 / 0.25), transparent 70%),
     radial-gradient(380px 220px at 0 100%, rgb(16 185 129 / 0.3), transparent 70%),
@@ -4008,7 +3727,6 @@ html.terminal::view-transition-new(root) {
 .modern .course-card:hover {
   box-shadow: var(--shadow-lift);
   text-decoration: none;
-  transform: translateY(-2px);
 }
 
 .modern .course-card-kicker {
@@ -4078,7 +3796,7 @@ html.terminal::view-transition-new(root) {
 .modern .lesson {
   margin-bottom: 14px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--shadow);
 }
@@ -4118,7 +3836,7 @@ html.terminal::view-transition-new(root) {
 .modern .swap-table {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
 }
 
 .modern .swap-row--head {
@@ -4131,7 +3849,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .prompt-box {
   border-left-color: var(--spark);
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: var(--brand-soft);
   color: var(--ink);
 }
@@ -4143,7 +3861,7 @@ html.terminal::view-transition-new(root) {
 .modern .exercise {
   padding: 20px 22px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   background:
     radial-gradient(360px 160px at 100% 0, rgb(16 185 129 / 0.12), transparent 70%),
     #f6faf8;
@@ -4173,14 +3891,14 @@ html.terminal::view-transition-new(root) {
 
 .modern .spot-clean {
   border-left-color: var(--spark);
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: var(--card);
 }
 
 .modern .course-checklist {
   padding: 28px 32px;
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--shadow);
 }
@@ -4208,7 +3926,7 @@ html.terminal::view-transition-new(root) {
 .modern .spot-word {
   padding: 1px 2px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: none;
   color: inherit;
   font: inherit;
@@ -4235,7 +3953,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .report-form {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--card);
   box-shadow: var(--shadow);
 }
@@ -4246,7 +3964,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .report-snapshot {
   border-left: 3px solid var(--line-strong);
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   background: var(--page);
 }
 
@@ -4282,7 +4000,7 @@ html.terminal::view-transition-new(root) {
 .modern .studio .studio-more textarea {
   padding: 10px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   background: var(--card);
   color: var(--ink);
   font-weight: 400;
@@ -4299,12 +4017,12 @@ html.terminal::view-transition-new(root) {
 .modern .studio-example svg,
 .modern .studio-shared-cards svg {
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.08), 0 8px 24px rgb(15 23 42 / 0.12);
 }
 
 .modern .studio-warning {
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: rgb(220 38 38 / 0.06);
 }
 
@@ -4385,7 +4103,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .faq-correction {
   border-left: 3px solid var(--brand);
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
   background: var(--brand-soft);
   color: var(--body);
 }
@@ -4420,80 +4138,6 @@ html.terminal::view-transition-new(root) {
     width: 44px;
     height: 44px;
   }
-}
-
-/* the closing band: a dark stage like the hero, bookending the page */
-
-.modern .closing-kicker {
-  display: inline-block;
-  margin-bottom: 18px;
-  padding: 6px 14px;
-  border: 1px solid rgb(255 255 255 / 0.16);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.06);
-  color: var(--spark-soft);
-  font-family: var(--font-label);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-}
-
-.modern .closing-title {
-  color: #fff;
-  font-family: var(--font-serif);
-  font-size: clamp(2.3rem, 6vw, 3.6rem);
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  text-shadow: none;
-  text-transform: none;
-}
-
-.modern .closing-points {
-  max-width: 56ch;
-  margin: 28px auto 32px;
-  padding: 0;
-  list-style: none;
-}
-
-.modern .closing-points li {
-  position: relative;
-  margin: 0;
-  padding: 10px 0 10px 26px;
-  border-top: 1px solid rgb(255 255 255 / 0.12);
-  color: rgb(226 240 235 / 0.88);
-  font-size: 1.0625rem;
-}
-
-.modern .closing-points li::before {
-  content: "";
-  position: absolute;
-  top: 19px;
-  left: 2px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--spark);
-  box-shadow: 0 0 0 3px rgb(16 185 129 / 0.25);
-}
-
-.modern .closing-points strong {
-  color: #fff;
-}
-
-.modern .closing-actions .btn--primary,
-.modern .closing-actions .btn--primary:visited {
-  padding: 12px 28px;
-  border-color: transparent;
-  background: var(--spark-soft);
-  box-shadow: 0 6px 22px rgb(16 185 129 / 0.4);
-  color: #04201a;
-  font-size: 0.95rem;
-}
-
-.modern .closing-actions .btn--primary:hover {
-  background: #fff;
-  color: #04201a;
 }
 
 /* === MEMBER CREATIONS (hub.html) ============================= */
@@ -4556,14 +4200,13 @@ html.terminal::view-transition-new(root) {
 .modern .creation-interest:visited {
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   background: var(--card);
   box-shadow: var(--shadow);
   transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, border-color 0.15s ease-out;
 }
 
 .modern .creation-interest:hover {
-  transform: translateY(-2px);
   border-color: var(--line-strong);
   box-shadow: var(--shadow-lift);
 }
@@ -4586,7 +4229,7 @@ html.terminal::view-transition-new(root) {
 .modern .creation-interest .creation-interest-icon,
 .modern .creations-section-head .creations-section-icon {
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 .modern .creation-interest-name {
@@ -4637,7 +4280,6 @@ html.terminal::view-transition-new(root) {
 }
 
 .modern .creation-card:hover {
-  transform: translateY(-3px);
   box-shadow: var(--shadow-lift);
 }
 
@@ -4647,7 +4289,7 @@ html.terminal::view-transition-new(root) {
 
 .modern .creation-badge {
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-lift);
 }
 
@@ -4808,10 +4450,18 @@ html.terminal::view-transition-new(root) {
   color: var(--muted);
 }
 
+.modern .home-band {
+  padding: 28px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
 .modern .home-finding {
   padding: 16px 20px;
-  border-left: 4px solid var(--spark);
-  border-radius: 0 12px 12px 0;
+  border: 1px solid #cfe7dc;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
 }
 
@@ -4838,7 +4488,6 @@ html.terminal::view-transition-new(root) {
 
 .modern .showcase-card:hover {
   box-shadow: var(--shadow-lift);
-  transform: translateY(-3px);
 }
 
 .modern .showcase-art {
@@ -4855,8 +4504,7 @@ html.terminal::view-transition-new(root) {
 .modern .showcase-art .jc-card {
   width: min(250px, 90%);
   padding: 16px 16px 14px;
-  border-radius: 14px;
-  animation: none;
+  border-radius: var(--radius-sm);
 }
 
 .modern .showcase-art .jc-cloze {
@@ -4892,7 +4540,7 @@ html.terminal::view-transition-new(root) {
 .modern .home-join {
   padding: 56px 40px;
   border: 0;
-  border-radius: 28px;
+  border-radius: var(--radius);
   background:
     radial-gradient(640px 320px at 50% 120%, rgb(16 185 129 / 0.32), transparent 70%),
     linear-gradient(165deg, #03211b 0%, var(--night) 60%, #06323a 100%);
@@ -5004,4 +4652,27 @@ html.terminal::view-transition-new(root) {
   .modern .section-intro {
     max-width: 72ch;
   }
+}
+
+/* === CALMER LIGHT DESIGN (2026-12-19) ========================
+   Cards and pictures no longer lift or grow when pointed at: their colour,
+   border or shadow change says it. This cancels the lifts style.css gives
+   both themes (the terminal look keeps them). See CLAUDE.md, "Calmer light
+   design", for the other rules of this pass. */
+.modern .tile:hover,
+.modern .tool-card:hover,
+.modern .dash-card:hover,
+.modern .team-person:hover,
+.modern .game-card:hover,
+.modern .evidence-card:hover,
+.modern .glance-card:hover,
+.modern .course-card:hover,
+.modern .creation-card:hover,
+.modern .creation-interest:hover,
+.modern .showcase-card:hover,
+.modern a.roster-card:hover,
+.modern a.project-item:hover,
+.modern .bento-apps img:hover,
+.modern .resource-thumb img:hover {
+  transform: none;
 }

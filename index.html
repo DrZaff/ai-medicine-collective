@@ -16,6 +16,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="modern.css" />
+  <link rel="stylesheet" href="future.css" />
   <script>try{if(localStorage.getItem("amc-theme")==="terminal")document.documentElement.className="terminal"}catch(e){}</script>
 </head>
 <body class="home">
@@ -40,71 +41,41 @@
 
     <main>
 
+      <!-- The wrapper is taller than the screen in the new look, so the hero
+           holds still while the heart turns into the [+] (future.css). -->
+      <div class="hero-scroll">
       <section class="hero">
         <!-- A slowly drifting network of points, drawn by script.js (initHeroNet);
              still on phones and for people who ask for less motion -->
         <canvas class="hero-net" aria-hidden="true"></canvas>
+        <!-- The new look's heart, drawn by script.js (initHeart) -->
+        <canvas class="hero-heart m-only" aria-hidden="true"></canvas>
         <p class="hero-kicker">// Clinicians building with AI &middot; Est. 2025</p>
         <h2 class="hero-title">
           Let&rsquo;s create<br />
           <em class="hero-em">together</em><span class="cursor" aria-hidden="true">_</span>
         </h2>
         <p class="hero-text">
-          <strong>Free AI tools and research briefings from a volunteer community of clinicians and trainees.</strong>
+          <strong>Clinicians build AI tools for medicine. Share yours, use theirs.</strong>
         </p>
         <div class="hero-actions">
-          <a class="btn btn--primary" href="#vision" data-vision>&gt; Our vision</a>
+          <a class="btn btn--primary" href="hub.html?view=submit">&gt; Share a creation</a>
+          <a class="btn btn--quiet" href="#creations">&gt; Browse creations</a>
+          <a class="hero-vision" href="#vision" data-vision>&gt; Our vision</a>
         </div>
       </section>
+      </div>
 
-      <!-- 1. The evidence: the living review beside the latest briefing.
-           script.js fills #home-review (initLivingReview) and #home-briefing
-           (initHome); the text here shows if that fails. -->
-      <section class="home-section home-evidence" id="evidence" aria-labelledby="evidence-heading">
-        <div class="home-section-head">
-          <p class="home-section-kicker">// The evidence</p>
-          <h3 id="evidence-heading" class="home-section-title">What the research says about AI in medicine</h3>
-        </div>
-        <div class="evidence-grid">
-          <article class="home-card home-card--review" data-reveal>
-            <p class="home-card-label">// AI vs Physician &middot; a living review</p>
-            <div id="home-review">
-              <a class="home-card-title" href="ai-vs-physician.html">How AI is changing what physicians can do</a>
-              <p class="home-card-text">Every study we can find that measures AI against clinicians, or clinicians with and without AI, weighed in one paper and rewritten every month.</p>
-            </div>
-            <a class="home-card-link" href="ai-vs-physician.html">&gt; Read the living review</a>
-          </article>
-
-          <div class="evidence-side">
-            <article class="home-card home-card--briefing" data-reveal>
-              <p class="home-card-label">// Latest briefing</p>
-              <div id="home-briefing">
-                <a class="home-card-title" href="blog.html">AI in medicine and medical education, three times a week</a>
-                <p class="home-card-text">Two reviewed studies in each post, one on AI in medical education and one that pits AI against clinicians.</p>
-              </div>
-              <a class="home-card-link home-card-link--quiet" href="blog.html">&gt; All briefings</a>
-            </article>
-
-            <!-- The same box as on the blog page (initBlogAlerts in script.js) -->
-            <div class="blog-alerts home-alerts" id="blog-alerts" data-reveal>
-              <a href="account.html?alerts=blog" class="btn btn--primary blog-alerts-btn">&#9993; Get new briefings by email</a>
-              <p class="blog-alerts-note">Free for members: one short email when a new post goes up.</p>
-              <p class="blog-alerts-on" hidden>You'll get new briefings by email &#10003; <a href="account.html#blog-alerts">(change)</a></p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. Member Creations: the collection, then three examples. To feature
+      <!-- 1. Member Creations, first: three examples, then the collection. To feature
            something else, rewrite one card; keep claims to what it really
            does. The interviews live on their own pages (features/). -->
-      <section class="home-section home-creations" aria-labelledby="creations-heading">
+      <section class="home-section home-creations" id="creations" aria-labelledby="creations-heading">
         <div class="home-section-head">
           <p class="home-section-kicker">// Member Creations</p>
-          <h3 id="creations-heading" class="home-section-title">Explore free tools and games built by members</h3>
+          <h3 id="creations-heading" class="home-section-title">Built by members</h3>
         </div>
         <div class="showcase-grid">
-          <article class="showcase-card" data-reveal>
+          <article class="showcase-card">
             <!-- JungleCards' own background photo; its licence asks for the credit below -->
             <div class="showcase-art showcase-art--jungle">
               <div class="jc-stage" aria-hidden="true">
@@ -117,33 +88,35 @@
             </div>
             <div class="showcase-body">
               <h4 class="showcase-title">JungleCards</h4>
-              <p class="showcase-text">AI-guided flashcards for medical learners, with a coach that plans your study.</p>
+              <p class="showcase-text">AI-guided flashcards for medical learners.</p>
               <a class="btn btn--primary showcase-action" href="https://junglecards.aimedicinecollective.com" target="_blank" rel="noopener noreferrer">&gt; Open JungleCards</a>
               <a class="showcase-story" href="features/junglecards.html">The story behind it</a>
             </div>
           </article>
 
-          <article class="showcase-card" data-reveal>
+          <article class="showcase-card">
             <div class="showcase-art">
               <img src="images/games/antibiose.webp" width="720" height="540" loading="lazy"
                 alt="Antibiose in play: Strep A and MSSA microbes drifting across a microscope field" />
+              <video data-clip src="images/games/antibiose.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
             </div>
             <div class="showcase-body">
               <h4 class="showcase-title">Antibiose</h4>
-              <p class="showcase-text">A game for practising which antibiotics kill which germs.</p>
+              <p class="showcase-text">Which antibiotic kills which germ?</p>
               <a class="btn btn--primary showcase-action" href="games/antibiose.html">&gt; Play Antibiose</a>
               <a class="showcase-story" href="features/antibiose.html">The story behind it</a>
             </div>
           </article>
 
-          <article class="showcase-card" data-reveal>
+          <article class="showcase-card">
             <div class="showcase-art">
               <img src="images/games/hospital-kombat.webp" width="720" height="540" loading="lazy"
                 alt="Hospital Kombat in play: a cardiologist and a hospitalist trading punches in an operating room" />
+              <video data-clip src="images/games/hospital-kombat.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
             </div>
             <div class="showcase-body">
               <h4 class="showcase-title">Hospital Kombat</h4>
-              <p class="showcase-text">Pick a medical specialty and settle it in an arcade fighting game.</p>
+              <p class="showcase-text">An arcade fighter for medical specialties.</p>
               <a class="btn btn--primary showcase-action" href="games/hospital-kombat.html">&gt; Play Hospital Kombat</a>
               <a class="showcase-story" href="features/hospital-kombat.html">The story behind it</a>
             </div>
@@ -156,22 +129,53 @@
         </p>
       </section>
 
-      <!-- 3. Membership: what members get, and how to join. The join part is
-           for visitors who haven't signed in; members see a nudge to share. -->
-      <section class="home-section home-join" aria-labelledby="join-heading" data-reveal>
-        <p class="home-section-kicker">// Membership</p>
+      <!-- 2. Build with us: one line and two doors. The problem board is the
+           members-only Requests page; build nights are set at the meetings. -->
+      <section class="home-section home-band" aria-labelledby="build-heading">
+        <div class="home-band-text">
+          <p class="home-section-kicker">// Build with us</p>
+          <h3 id="build-heading" class="home-section-title">Have a problem worth solving?</h3>
+          <p class="home-band-line">Post it, or come build it with us. No coding needed.</p>
+        </div>
+        <div class="home-band-actions">
+          <a class="btn btn--primary" href="requests.html">&gt; Problem board</a>
+          <a class="btn" href="schedule.html">&gt; Build nights</a>
+        </div>
+      </section>
+
+      <!-- 3. The research, kept short: script.js fills #home-review
+           (initLivingReview) and #home-briefing (initHome); on this page the
+           key finding and the briefing's summary are left out (style.css). -->
+      <section class="home-section home-evidence home-evidence--compact" id="evidence" aria-labelledby="evidence-heading">
+        <div class="home-section-head">
+          <p class="home-section-kicker">// The research</p>
+          <h3 id="evidence-heading" class="home-section-title">What the evidence says</h3>
+        </div>
+        <div class="evidence-pair">
+          <article class="home-card home-card--review">
+            <p class="home-card-label">// AI vs Physician</p>
+            <div id="home-review">
+              <a class="home-card-title" href="ai-vs-physician.html">How AI is changing what physicians can do</a>
+            </div>
+            <a class="home-card-link" href="ai-vs-physician.html">&gt; Read the living review</a>
+          </article>
+          <article class="home-card home-card--briefing">
+            <p class="home-card-label">// Latest briefing</p>
+            <div id="home-briefing">
+              <a class="home-card-title" href="blog.html">AI in medicine, three times a week</a>
+            </div>
+            <a class="home-card-link" href="blog.html">&gt; All briefings</a>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. Membership, for visitors who haven't signed in -->
+      <section class="home-section home-join" aria-labelledby="join-heading" data-signed-out-only>
         <h3 id="join-heading" class="home-section-title">Share what you build and get credit for it</h3>
-        <p class="home-join-text">Published creations come with a ready-made citation for your CV. Members also get
-          monthly meetings, member chat, tool requests, and the learning library and courses.</p>
-        <div class="home-join-actions" data-signed-out-only>
+        <p class="home-join-text">Free to join. Every published creation gets a citation for your CV.</p>
+        <div class="home-join-actions">
           <a class="btn btn--primary" href="join.html" data-signed-out-only>&gt; Join free</a>
-          <p class="home-join-note">Sign in, tell us about yourself in a minute, and a moderator reviews it.
-            Applications are usually reviewed within about two days.</p>
         </div>
-        <div class="home-join-actions" data-signed-in-only hidden>
-          <a class="btn btn--primary" href="hub.html">&gt; Share a creation</a>
-        </div>
-        <p class="home-join-team"><a href="members.html">Meet the team</a> who run the Collective.</p>
       </section>
 
       <p class="site-social"><a href="https://www.instagram.com/aimedicinecollective/" target="_blank" rel="noopener noreferrer"><svg class="site-social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg><span>&gt; INSTAGRAM: @aimedicinecollective</span></a></p>

@@ -344,6 +344,11 @@ textarea:focus-visible {
 
 /* === THEME SWITCH (both looks) =============================== */
 
+/* the moon is for the light design's phone header only (modern.css) */
+.theme-toggle svg {
+  display: none;
+}
+
 /* Marks of the terminal voice ("// ", "> ", ":: "); modern.css hides them */
 .t-only {
   display: inline;
@@ -6544,10 +6549,12 @@ button.meeting-undo {
 
 .course-progress-bar span {
   display: block;
-  width: 0;
+  width: 100%;
   height: 100%;
   background: var(--text);
-  transition: width 0.3s ease-out;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease-out;
 }
 
 .course-progress-text {
@@ -7138,6 +7145,19 @@ button.meeting-undo {
   color: var(--body);
 }
 
+/* "Our vision": a quiet link on the hero's button row */
+.hero-vision,
+.hero-vision:visited {
+  align-self: center;
+  padding: 0 6px;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.hero-vision:hover {
+  color: var(--text);
+}
+
 .home-section {
   margin-top: 36px;
   scroll-margin-top: 80px;
@@ -7283,13 +7303,25 @@ button.meeting-undo {
 }
 
 /* the screenshot fills the 4:3 box instead of setting its height */
-.showcase-art img {
+.showcase-art img,
+.showcase-art video {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* a short gameplay clip plays over the screenshot while the card is on
+   screen (initGameClips in script.js); until it plays, the picture shows */
+.showcase-art video {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.showcase-art video.is-playing {
+  opacity: 1;
 }
 
 .showcase-art--jungle {
@@ -7331,6 +7363,11 @@ button.meeting-undo {
   line-height: 1.5;
 }
 
+.showcase-action {
+  align-self: center;
+  margin-top: auto;
+}
+
 .showcase-story,
 .showcase-story:visited {
   font-size: 0.85rem;
@@ -7353,6 +7390,50 @@ button.meeting-undo {
 
 .showcase-credit a {
   color: inherit;
+}
+
+/* Build with us: one slim band, words on the left, two doors on the right */
+.home-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 24px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+}
+
+.home-band-text {
+  min-width: 0;
+}
+
+.home-band-line {
+  margin: 8px 0 0;
+  font-family: var(--font-read);
+  color: var(--muted);
+}
+
+.home-band-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* the research, kept short: two equal cards, no finding, no summary */
+.evidence-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.home-evidence--compact .home-finding,
+.home-evidence--compact #home-briefing .home-card-text {
+  display: none;
+}
+
+.home-evidence--compact .home-card-link {
+  margin-top: auto;
 }
 
 /* membership: one focused section */
@@ -7397,6 +7478,33 @@ button.meeting-undo {
   .showcase-grid {
     grid-template-columns: 1fr;
     max-width: 520px;
+  }
+}
+
+@media (max-width: 720px) {
+  .evidence-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* phones: the hero's two buttons, one above the other, the same width */
+@media (max-width: 600px) {
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-actions .btn {
+    text-align: center;
+  }
+
+  .home-band {
+    padding: 18px 16px;
+  }
+
+  .home-band-actions .btn {
+    flex: 1 1 0;
+    text-align: center;
   }
 }
 
