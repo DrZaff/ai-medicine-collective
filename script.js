@@ -967,10 +967,12 @@ function initHeart() {
   // The weights are averaged over about 7 mm where two parts meet, so
   // neighbouring points never tear apart.
   // per vessel: how far its root is carried (null: as far as the atrial
-  // wall it enters), and over what length (model units) that fades out;
-  // the arteries leave the ventricles' base, the veins enter the atria
+  // wall it enters), over what length (model units) that fades out, and
+  // how much of it the rest of the vessel keeps (the aortic arch moves a
+  // little with the whole heart); the arteries leave the ventricles' base,
+  // the veins enter the atria
   const ROOTS = {
-    aorta: [1, 0.5],
+    aorta: [1, 0.6, 0.3],
     "pulmonary artery": [1, 0.5],
     "inferior vena cava": [null, 0.8], // a short stub: it rides with the atrium
     "superior vena cava": [null, 0.4],
@@ -1007,7 +1009,8 @@ function initHeart() {
     let follow = 1 - 0.6 * clamp(height / 0.45);
     if (root) {
       const fade = clamp((digit(3) * 0.02) / root[1]);
-      follow = (root[0] === null ? follow : root[0]) * 0.5 * (1 + Math.cos(Math.PI * fade));
+      const keep = root[2] || 0;
+      follow = (root[0] === null ? follow : root[0]) * (keep + (1 - keep) * 0.5 * (1 + Math.cos(Math.PI * fade)));
     }
     // (the auricles count for about half: they are thin lobes, and moved
     // in as far as the atrial walls they would pinch shut)
@@ -1262,18 +1265,18 @@ function initHeart() {
     //   veins that enter them hold still;
     // - then the ventricles contract: the AV groove is pulled down the long
     //   axis towards an apex that barely moves (the base descends about
-    //   1.1 cm), carrying the atria part of the way; the walls draw in
+    //   1.2 cm), carrying the atria part of the way; the walls draw in
     //   towards the axis, the left ventricle more than the right; and the
-    //   ventricles wring, the apex turning about 10 degrees anticlockwise
-    //   and the base about 4 degrees clockwise as seen from the apex;
+    //   ventricles wring, the apex turning about 16 degrees anticlockwise
+    //   and the base about 6 degrees clockwise as seen from the apex;
     // - meanwhile the atria refill and swell a little, and the great
     //   vessels move only at their roots
     const shape = (out, m) => {
-      const inward = 1 - ventricles * m.v * (0.07 + 0.05 * m.lv);
-      const angle = ventricles * m.v * m.wring * (0.07 * m.t - 0.17 * (1 - m.t));
+      const inward = 1 - ventricles * m.v * (0.09 + 0.07 * m.lv);
+      const angle = ventricles * m.v * m.wring * (0.1 * m.t - 0.28 * (1 - m.t));
       const c = angle ? Math.cos(angle) * inward : inward;
       const sn = angle ? Math.sin(angle) * inward : 0;
-      const slide = m.along - 0.18 * ventricles * m.t * m.follow;
+      const slide = m.along - 0.2 * ventricles * m.t * m.follow;
       // the atrial walls move straight in (about 4.5 mm), then fill and
       // swell a little
       const atrial = m.a * (0.075 * atria - 0.015 * ventricles);
@@ -1397,7 +1400,7 @@ function initHeart() {
         if (nz < 0.05 && hidden === 0 && !hide) continue;
         shade = Math.max(shade, 0.95 * Math.min(1, Math.max(0, nz) * 4));
       }
-      shade += 0.16 * ventricles * point.v + 0.45 * atria * point.a;
+      shade += 0.2 * ventricles * point.v + 0.45 * atria * point.a;
       shade *= 1 - (1 - point.cap) * 0.9 * (1 - t);
       shade += (0.05 - shade) * hidden;
       shade += (0.75 - shade) * t;
