@@ -1321,3 +1321,84 @@
   background: transparent;
   box-shadow: none;
 }
+
+/* === ANATOMY PLATE: MOTION (pass 6, 2026-12-20) === */
+/* Only the heart moves on its own. Nothing fades or rises in, the pages
+   don't cross-fade, the join emblem is drawn already, and the cards have
+   no pool of light under the pointer (initSpotlight's --mx/--my are no
+   longer read). The game clips still play: the owner asked for them. */
+.modern body,
+.modern .fade-in,
+.modern .hero,
+.modern .blog-archive-list li,
+.modern .verdict-dots .verdict-dot,
+.modern .btn--vision,
+.modern .em-ring--dash,
+.modern .em-rod--front,
+.modern .em-snake,
+.modern .em-head,
+.modern .em-tongue,
+.modern .vision-dialog[open] {
+  animation: none;
+}
+html.modern::view-transition-group(root),
+html.modern::view-transition-old(root),
+html.modern::view-transition-new(root) {
+  animation: none;
+}
+.modern .home-card,
+.modern .showcase-card,
+.modern .home-band,
+.modern .tile,
+.modern .tool-card,
+.modern .dash-card,
+.modern .creation-card,
+.modern .evidence-card,
+.modern .course-card,
+.modern .game-card,
+.modern .blog-item,
+.modern .hub-detail,
+.modern a.roster-card,
+.modern a.project-item {
+  background-image: none;
+}
+
+/* === ANATOMY PLATE: EMPTY STATES (pass 6, 2026-12-20) === */
+/* An empty list reads like a blank plate in an atlas: a venous rule above,
+   a serif title, one muted line and the next step; no dashed box. */
+.modern .empty-state {
+  padding: var(--ap-space-5) 0 var(--ap-space-4);
+  border: 0;
+  border-top: 2px solid var(--ap-venous);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+.modern .empty-state-title {
+  margin: 0 0 var(--ap-space-2);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: var(--ap-text-lg);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.modern .empty-state-text {
+  margin: 0 0 var(--ap-space-4);
+  color: var(--muted);
+}
+/* loading: three still hairlines and a mono label, no sweeping shimmer */
+.modern .loading-bar {
+  height: 1px;
+  border-radius: 0;
+  background: var(--line-strong);
+  animation: none;
+}
+.modern .loading-label {
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: var(--ap-text-2xs);
+  letter-spacing: 0.08em;
+}
