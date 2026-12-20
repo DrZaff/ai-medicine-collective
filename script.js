@@ -856,6 +856,88 @@ function initHeart() {
   let proxyScreen = null;
   const centre = [0, 0, 0]; // the middle of the heart, which it turns about
   const reach = { heart: 1, logo: 1 };
+  // The heart's own frame, found from its coronary arteries, which run in
+  // its grooves: the right coronary and circumflex arteries trace the AV
+  // groove between atria and ventricles (a plane through it splits the
+  // chambers: “base” is its normal, pointing to the atria), the apex is the
+  // point furthest from it on the other side, the long axis runs from the
+  // apex to the middle of the groove, and the anterior and posterior
+  // descending arteries trace the septum, which splits the right ventricle
+  // from the left (“left” points from the right ventricle to the left)
+  const frame = { groove: [0, 0, 0], base: [0, 1, 0], apex: [0, -1, 0], axis: [0, 1, 0], length: 1, left: [1, 0, 0], atria: [0, 0.5, 0] };
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = (a) => {
+    const size = Math.hypot(a[0], a[1], a[2]) || 1;
+    return [a[0] / size, a[1] / size, a[2] / size];
+  };
+  function findAxes() {
+    const along = (pattern) => {
+      const found = [];
+      for (const path of model.coronaries || []) {
+        if (!pattern.test(path.name)) continue;
+        for (let i = 0; i + 5 < path.points.length; i += 6) found.push([path.points[i] / 1000, path.points[i + 1] / 1000, path.points[i + 2] / 1000]);
+      }
+      return found;
+    };
+    const groove = along(/right coronary|circumflex/);
+    if (groove.length < 10) return;
+    const mid = [0, 0, 0];
+    for (const g of groove) for (let k = 0; k < 3; k++) mid[k] += g[k] / groove.length;
+    // the groove's plane: the two directions it spreads most in (power
+    // iteration on its spread), and the base is square to both
+    const spread = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (const g of groove) {
+      const d = sub(g, mid);
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) spread[i * 3 + j] += d[i] * d[j];
+    }
+    const times = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
+    let first = [1, 0.3, 0.2];
+    for (let i = 0; i < 60; i++) first = unit(times(spread, first));
+    let second = unit(cross(first, [0.2, 1, 0.3]));
+    for (let i = 0; i < 60; i++) {
+      const v = times(spread, second);
+      const along1 = dot(v, first);
+      second = unit([v[0] - along1 * first[0], v[1] - along1 * first[1], v[2] - along1 * first[2]]);
+    }
+    let base = unit(cross(first, second));
+    if (base[1] < 0) base = base.map((v) => -v);
+    let apex = points[0].home;
+    let low = Infinity;
+    for (const point of points) {
+      const h = dot(sub(point.home, mid), base);
+      if (h < low) {
+        low = h;
+        apex = point.home;
+      }
+    }
+    const axis = unit(sub(mid, apex));
+    const septum = along(/anterior descending|posterior descending/);
+    // across the septum: square to the long axis and to the line from the
+    // front of the septum to its back
+    let front = [0, 0, 0];
+    for (const q of septum) {
+      const d = sub(q, mid);
+      const sign = d[2] >= 0 ? 1 : -1;
+      const off = dot(d, axis);
+      for (let k = 0; k < 3; k++) front[k] += sign * (d[k] - off * axis[k]);
+    }
+    let left = unit(cross(axis, unit(front)));
+    if (left[0] < 0) left = left.map((v) => -v);
+    // the atria's middle, for their own squeeze
+    const atria = [0, 0, 0];
+    let count = 0;
+    for (const point of points) {
+      const h = dot(sub(point.home, mid), base);
+      if (h > 0.1 && h < 0.5) {
+        for (let k = 0; k < 3; k++) atria[k] += point.home[k];
+        count++;
+      }
+    }
+    if (count) for (let k = 0; k < 3; k++) atria[k] /= count;
+    Object.assign(frame, { groove: mid, base, apex, axis, length: dot(sub(mid, apex), axis), left, atria: count ? atria : mid });
+  }
 
   // The [+] logo, as strokes of light
   const STROKES = [
@@ -889,6 +971,7 @@ function initHeart() {
       }
     };
     add(model.rings, 0);
+    findAxes();
     // the middle of the heart's box: it turns about this point
     const lowest = [9, 9, 9];
     const highest = [-9, -9, -9];
@@ -1052,33 +1135,44 @@ function initHeart() {
     const dotSize = narrow ? 1.7 : 2.2;
     const logoSize = narrow ? logoScale : 0.64;
 
-    // the heart's shape at this moment of the beat, centred. The groove
-    // between atria and ventricles (where the right coronary and circumflex
-    // arteries run) lies at about y 0 to 0.3 in the model; the apex is at
-    // about y -0.89. As in a real heart:
-    // - the atria (above the groove) contract first, drawing in;
-    // - then the ventricles squeeze: they narrow, wring (the base turns one
-    //   way, the apex the other), and the base, with the groove and the
-    //   atria, is pulled down towards an apex that barely moves; the
-    //   atria fill and swell a little while this happens, and the great
-    //   vessels, held from above, follow the base only part of the way
+    // the heart's shape at this moment of the beat, centred, moved in its
+    // own frame (findAxes):
+    // - the atria (above the AV groove) contract first, drawing in towards
+    //   their middle;
+    // - then the ventricles contract: the AV groove, and the atria with
+    //   it, is pulled down the long axis towards an apex that barely moves
+    //   (the base descends about 1.2 cm); the walls draw in towards the
+    //   axis, the left ventricle more than the right; and the ventricles
+    //   wring, the apex turning about 10 degrees anticlockwise and the base
+    //   about 4 degrees clockwise as seen from the apex;
+    // - meanwhile the atria fill and swell a little, and the great vessels,
+    //   held from above, follow the base only part of the way
     let upper = 0;
     const shape = (h, out) => {
-      const y = h[1];
-      const lower = clamp((0.12 - y) / 0.42);
-      upper = clamp(1 - Math.abs(y - 0.4) / 0.32);
-      // how far up from the apex (0) to the base (1)
-      const along = clamp((y + 0.89) / 1.0);
-      const held = clamp((y - 0.75) / 0.45); // the vessels' upper ends
-      const squeeze = 1 - 0.075 * ventricles * lower - 0.14 * atria * upper + 0.04 * ventricles * upper;
-      const twist = ventricles * (0.09 * along - 0.05 * (1 - along)) * clamp((0.5 - y) / 0.4);
-      const c = Math.cos(twist);
-      const sn = Math.sin(twist);
-      const x = h[0] * squeeze;
-      const z = h[2] * squeeze;
-      out[0] = x * c - z * sn - centre[0];
-      out[1] = y - 0.11 * ventricles * along * (1 - 0.7 * held) - 0.03 * atria * upper - centre[1];
-      out[2] = x * sn + z * c - centre[2];
+      const rel = sub(h, frame.groove);
+      const height = dot(rel, frame.base); // above (+) or below the AV groove
+      const lower = clamp((-height - 0.02) / 0.2); // ventricle
+      const vessel = clamp((height - 0.5) / 0.35); // great vessels, above the atria
+      upper = clamp((height + 0.02) / 0.15) * (1 - vessel); // atrium
+      // where it lies along the long axis, apex 0 to the AV groove 1, and
+      // its offset from the axis
+      const fromApex = sub(h, frame.apex);
+      const along = dot(fromApex, frame.axis);
+      const t = clamp(along / frame.length);
+      const off = [fromApex[0] - along * frame.axis[0], fromApex[1] - along * frame.axis[1], fromApex[2] - along * frame.axis[2]];
+      const leftSide = clamp(0.5 + dot(rel, frame.left) / 0.4);
+      const inward = 1 - ventricles * lower * (0.05 + 0.04 * leftSide);
+      const angle = ventricles * clamp(1 - height / 0.3) * (0.07 * t - 0.17 * (1 - t));
+      const c = Math.cos(angle);
+      const sn = Math.sin(angle);
+      const turned = cross(frame.axis, off);
+      const descent = 0.2 * ventricles * t * (1 - 0.6 * vessel);
+      // the atria draw in towards their middle, then fill
+      const atrial = upper * (0.13 * atria - 0.04 * ventricles);
+      for (let k = 0; k < 3; k++) {
+        const moved = frame.apex[k] + frame.axis[k] * (along - descent) + (off[k] * c + turned[k] * sn) * inward;
+        out[k] = moved + (frame.atria[k] - h[k]) * atrial - centre[k];
+      }
       return lower;
     };
     const at = [0, 0, 0];

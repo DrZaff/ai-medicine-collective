@@ -7145,18 +7145,16 @@ button.meeting-undo {
   color: var(--body);
 }
 
-/* "Our vision": a quiet link under the hero's buttons */
-.hero-vision {
-  margin: 14px 0 0;
+/* "Our vision": a quiet link on the hero's button row */
+.hero-vision,
+.hero-vision:visited {
+  align-self: center;
+  padding: 0 6px;
   font-size: 1.05rem;
-}
-
-.hero-vision a,
-.hero-vision a:visited {
   color: var(--muted);
 }
 
-.hero-vision a:hover {
+.hero-vision:hover {
   color: var(--text);
 }
 
