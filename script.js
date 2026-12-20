@@ -869,6 +869,10 @@ function initHeart() {
   let proxyScreen = null;
   let proxyMotion = [];
   let coronaryPaths = []; // each coronary's points, in order along it (drawn as a line)
+  let ringPaths = [];
+  let lowRes = false; // drawing at one canvas pixel per screen pixel (see draw)
+  let lastBeat = 0; // when the last frame was drawn
+  const frameGaps = []; // each ring's points in order round it (drawn as a line; a closed ring ends on its first point)
   const centre = [0, 0, 0]; // the middle of the heart, which it turns about
   const reach = { heart: 1, logo: 1 };
   // The heart's own frame, found from its coronary arteries, which run in
@@ -1079,13 +1083,50 @@ function initHeart() {
           sy: 0,
           dot: 0,
           shade: 0,
+          nz: 0,
         });
         added.push(points[points.length - 1]);
       }
       offset += list.length / 6;
       return added;
     };
-    add(model.rings, 0);
+    // the rings, one at a time (loops: each ring's length, and whether it
+    // closes), every other point of each on a phone
+    ringPaths = [];
+    const loops = Array.isArray(model.loops) ? model.loops : [model.rings.length / 6, 0];
+    {
+      const list = model.rings;
+      let start = 0;
+      for (let k = 0; k < loops.length; k += 2) {
+        const count = loops[k];
+        const path = [];
+        for (let j = 0; j < count; j += narrow ? 2 : 1) {
+          const i = (start + j) * 6;
+          const code = labels.charCodeAt(start + j);
+          path.push({
+            home: [list[i] / 1000, list[i + 1] / 1000, list[i + 2] / 1000],
+            normal: [list[i + 3] / 100, list[i + 4] / 100, list[i + 5] / 100],
+            vessel: 0,
+            part: code >= 97 ? code - 87 : code >= 48 ? code - 48 : -1,
+            index: start + j,
+            motion: null,
+            v: 0,
+            a: 0,
+            on: false,
+            sx: 0,
+            sy: 0,
+            dot: 0,
+            shade: 0,
+            nz: 0,
+          });
+        }
+        points.push(...path);
+        if (loops[k + 1] && path.length > 2) path.push(path[0]);
+        if (path.length > 1) ringPaths.push(path);
+        start += count;
+      }
+      offset = start;
+    }
     findAxes();
     // the middle of the heart's box: it turns about this point
     const lowest = [9, 9, 9];
@@ -1159,8 +1200,10 @@ function initHeart() {
     height = hero.clientHeight;
     narrow = width <= 720;
     // phones draw a little finer than one dot per screen pixel and only as
-    // tall as the heart needs, which keeps every frame on time
-    const ratio = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2);
+    // tall as the heart needs, which keeps every frame on time; a device
+    // that still cannot keep up drops to one canvas pixel per screen pixel
+    // (lowRes, see draw: the ring lines cost most at high resolution)
+    const ratio = Math.min(window.devicePixelRatio || 1, lowRes ? 1 : narrow ? 1.5 : 2);
     // on a phone, the room above the words
     const kicker = hero.querySelector(".hero-kicker");
     room = kicker ? Math.max(120, kicker.offsetTop - 14) : height * 0.45;
@@ -1227,6 +1270,8 @@ function initHeart() {
     }
   }
   const buckets = STYLES.map(() => []);
+  const LINE_LEVELS = 12; // brightness steps for the ring lines (one stroke each)
+  const ringBuckets = Array.from({ length: LINE_LEVELS }, () => []);
   const mapBuckets = mapView ? Array.from({ length: MAP_COLOURS.length * MAP_SHADES }, () => []) : [];
   const LIGHT = norm([-0.45, 0.6, 0.66]);
   const SPIN = (Math.PI * 2) / 24;
@@ -1243,7 +1288,22 @@ function initHeart() {
   function draw(now) {
     if (!document.documentElement.classList.contains("modern") || !canvas.offsetWidth) {
       running = false;
+      lastBeat = 0;
       return;
+    }
+    // too slow? if the middle of 40 frames takes longer than 22 ms, draw at
+    // a lower resolution from then on
+    if (!lowRes && !still) {
+      if (lastBeat) frameGaps.push(now - lastBeat);
+      lastBeat = now;
+      if (frameGaps.length === 40) {
+        frameGaps.sort((a, b) => a - b);
+        if (frameGaps[20] > 22 && (window.devicePixelRatio || 1) > 1) {
+          lowRes = true;
+          size();
+        }
+        frameGaps.length = 0;
+      }
     }
     const seconds = still ? 0 : now / 1000;
     // the scroll is read here, once a frame, so the heart moves in step
@@ -1437,16 +1497,21 @@ function initHeart() {
       }
       if (point.vessel) {
         if (nz < 0.05 && hidden === 0 && !hide) continue;
-        shade = Math.max(shade, 0.95 * Math.min(1, Math.max(0, nz) * 4));
+        // (lit like the surface it lies on, a little brighter, so it fades
+        // as it curves away rather than looking drawn on)
+        shade = Math.min(1, shade * 1.2);
       }
+      // (the great vessels a little dimmer, so the chambers lead)
+      if (!point.vessel && point.part >= 6) shade *= 0.75;
       shade += 0.2 * ventricles * point.v + 0.45 * atria * point.a;
       shade *= 1 - (1 - point.cap) * 0.9 * (1 - t);
       shade += (0.05 - shade) * hidden;
       shade += (0.75 - shade) * t;
       const dot = dotSize * perspective;
-      // a coronary artery is drawn as a line through its points (below)
-      // until it starts to fly into the [+]
-      if (point.vessel && t < 0.02 && !mapView) {
+      // the rings and coronary arteries are drawn as lines through their
+      // points (below) until they start to fly into the [+]
+      if (t < 0.02 && !mapView) {
+        point.nz = nz > 0 ? nz : 0;
         point.on = true;
         point.sx = sx;
         point.sy = sy;
@@ -1483,9 +1548,50 @@ function initHeart() {
     // the coronary arteries: a thicker line along each, broken where it
     // goes out of sight and split into runs of one brightness; it swells a
     // little in diastole, when the coronaries fill
-    const lineWidth = (narrow ? 2.2 : 3.2) * (1 + 0.4 * fill);
     context.lineCap = "round";
     context.lineJoin = "round";
+    // the rings: thin lines, gathered into one path per brightness (one
+    // stroke each, however many rings), broken where a ring goes out of
+    // sight; what lies fully behind the near surface is left out
+    for (const bucket of ringBuckets) bucket.length = 0;
+    for (const path of ringPaths) {
+      let i = 0;
+      while (i < path.length) {
+        if (!path[i].on) {
+          i++;
+          continue;
+        }
+        const level = Math.round(path[i].shade * (LINE_LEVELS - 1));
+        let j = i;
+        while (j + 1 < path.length && path[j + 1].on && Math.round(path[j + 1].shade * (LINE_LEVELS - 1)) === level) j++;
+        const end = j + 1 < path.length && path[j + 1].on ? j + 1 : j;
+        if (level > 0 && end > i) {
+          const bucket = ringBuckets[level];
+          bucket.push(end - i + 1);
+          for (let k = i; k <= end; k++) bucket.push(path[k].sx, path[k].sy);
+        }
+        i = j + 1;
+      }
+    }
+    context.lineWidth = narrow ? 0.9 : 1.1;
+    context.lineCap = "butt";
+    context.lineJoin = "miter";
+    ringBuckets.forEach((bucket, level) => {
+      if (!bucket.length) return;
+      context.strokeStyle = STYLES[Math.round((level / (LINE_LEVELS - 1)) * (SHADES - 1)) * LIT_STEPS * HUES];
+      context.beginPath();
+      for (let i = 0; i < bucket.length; ) {
+        const count = bucket[i++];
+        context.moveTo(bucket[i], bucket[i + 1]);
+        for (let k = 1; k < count; k++) context.lineTo(bucket[i + 2 * k], bucket[i + 2 * k + 1]);
+        i += 2 * count;
+      }
+      context.stroke();
+    });
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    // the coronary arteries: thicker, thinning as they curve away
+    const lineWidth = (narrow ? 1.7 : 2.3) * (1 + 0.4 * fill);
     for (const path of coronaryPaths) {
       let i = 0;
       while (i < path.length) {
@@ -1499,7 +1605,7 @@ function initHeart() {
         // (each run reaches on to the next point, so the runs join up)
         const end = j + 1 < path.length && path[j + 1].on ? j + 1 : j;
         context.strokeStyle = STYLES[Math.round((level / 7) * (SHADES - 1)) * LIT_STEPS * HUES];
-        context.lineWidth = (lineWidth * path[i].dot) / dotSize;
+        context.lineWidth = (lineWidth * path[i].dot * (0.45 + 0.55 * path[i].nz)) / dotSize;
         context.beginPath();
         context.moveTo(path[i].sx, path[i].sy);
         for (let k = i + 1; k <= end; k++) context.lineTo(path[k].sx, path[k].sy);

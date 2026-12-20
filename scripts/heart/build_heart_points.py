@@ -9,10 +9,12 @@ from it. The rings are cut from the mesh here (`LEVELS` horizontal slices). The 
 sources checked are described in README.md here.
 
 The site draws the heart as glowing points, so this script spaces points
-evenly along every ring and coronary. The chambers are horizontal slices,
-like a scan; the great vessels are rings round their own centre lines
+evenly along every ring and coronary. The chambers are slices across the
+heart's long axis, as a cardiac MRI cuts them in short axis; the great vessels are rings round their own centre lines
 (vessel_rings), so the aortic arch and the sideways vessels read as tubes,
-and "ends" says how near each point is to a vessel's cut end. It takes each point's outward surface
+"ends" says how near each point is to a vessel's cut end, and "loops"
+gives each ring's length (and whether it closes), so the page can draw the
+rings as lines. It takes each point's outward surface
 normal from the mesh (for lighting and to hide the far side), rounds the
 numbers and writes one small file. It also writes a simplified copy of the
 mesh (`proxy`, about 1,500 triangles), which the page draws into a small
@@ -31,11 +33,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 OUT = HERE.parent.parent / "data" / "heart.json"
 RING_SPACING = 0.036    # model units between ring points (about 2 mm)
-LEVELS = 48             # horizontal slices: about 6,800 ring points
+LEVELS = 48             # slices across the long axis, spaced as 48 across the heart's height
 PROXY_FACES = 1500
 CORONARY_SPACING = 0.016
 VESSEL_STEP = 0.045     # model units between a vessel's rings (about the slices' spacing)
-END_FADE = 0.2          # a vessel's rings fade out over this length before its cut end
+END_FADE = 0.45         # a vessel's rings fade out over this length before its cut end
 VESSELS = ("aorta", "pulmonary artery", "superior vena cava", "inferior vena cava", "pulmonary veins")
 
 
@@ -70,14 +72,37 @@ def flat(points, normals):
     return out
 
 
+def runs(points, keep):
+    """The kept stretches of a closed ring, in order round it: the whole
+    ring (closed) if every point is kept, else each unbroken stretch
+    (open). Returns (points, closed) pairs."""
+    n = len(points)
+    if keep.all():
+        return [(points, True)]
+    if not keep.any():
+        return []
+    start = int(np.argmin(keep))   # begin just after a dropped point
+    order = [(start + 1 + k) % n for k in range(n)]
+    out, current = [], []
+    for i in order:
+        if keep[i]:
+            current.append(i)
+        elif current:
+            out.append(current)
+            current = []
+    if current:
+        out.append(current)
+    return [(points[idx], False) for idx in out if len(idx) >= 2]
+
+
 def vessel_rings(mesh, atlas):
     """The great vessels as rings around their own centre lines, at right
     angles to the vessel: horizontal slices cut the aortic arch and every
     sideways vessel along its length, so they read as loose dashes. Each
     ring is a circle round the vessel's tube (heart-atlas-parts.json),
     pressed onto the mesh, and keeps only the points that land on that
-    vessel. Returns the points, and how far each is from its vessel's cut
-    end (for the fade)."""
+    vessel. Returns the rings as (points, closed) pairs, and for each ring
+    how far it is from its vessel's cut end (for the fade)."""
     import label_parts as lp
     depth = atlas["depth_scale"]
     names = [part["name"] for part in atlas["parts"]]
@@ -116,17 +141,14 @@ def vessel_rings(mesh, atlas):
                 circle = centre + radius * (np.cos(angles)[:, None] * u + np.sin(angles)[:, None] * w)
                 circle[:, 2] *= depth   # into the mesh's axes
                 closest, distance, _ = trimesh.proximity.closest_point(mesh, circle)
-                keep = distance < 0.05
-                if not keep.any():
+                keep = (distance < 0.05) & (lp.label(closest, atlas) == wanted)
+                if keep.sum() < 3:
                     continue
-                closest = closest[keep]
-                on = lp.label(closest, atlas) == wanted
-                if on.sum() < 3:
-                    continue
-                points.append(closest[on])
                 left = np.inf if carried else along[-1] - at
-                ends.append(np.full(on.sum(), left))
-    return np.vstack(points), np.concatenate(ends)
+                for ring in runs(closest, keep):
+                    points.append(ring)
+                    ends.append(left)
+    return points, ends
 
 
 def main():
@@ -134,34 +156,47 @@ def main():
     assert mesh.is_watertight and mesh.volume > 0
     rings = json.loads((HERE / "heart-atlas-rings.json").read_text())
 
-    low, high = mesh.bounds[0][1], mesh.bounds[1][1]
-    heights = np.linspace(low + 0.02, high - 0.02, LEVELS)
-    ring_points = []
+    # the chambers are cut across the heart's long axis, as a cardiac MRI
+    # cuts them in short axis: from the apex (where the anterior descending
+    # artery ends) to the middle of the AV groove (the right coronary and
+    # circumflex arteries)
+    groove = np.vstack([np.asarray(c["points"], float) for c in rings["coronaries"]
+                        if "right coronary" in c["name"] or "circumflex" in c["name"]])
+    lad = next(np.asarray(c["points"], float) for c in rings["coronaries"] if "anterior descending" in c["name"])
+    axis = groove.mean(axis=0) - lad[-1]
+    axis /= np.linalg.norm(axis)
+    along = mesh.vertices @ axis
+    low, high = along.min(), along.max()
+    spacing = (mesh.bounds[1][1] - mesh.bounds[0][1]) / LEVELS
+    heights = np.linspace(low + 0.02, high - 0.02, int(round((high - low) / spacing)))
+    # the great vessels are not sliced: their slices are dropped and they
+    # are drawn as rings round their own centre lines instead (vessel_rings)
+    import label_parts as lp
+    atlas = json.loads((HERE / "heart-atlas-parts.json").read_text())
+    names = [part["name"] for part in atlas["parts"]]
+    vessel_parts = [names.index(name) for name in VESSELS]
+    loops = []   # (points, closed, distance from a cut vessel end)
     for height in heights:
-        section = mesh.section(plane_origin=[0, height, 0], plane_normal=[0, 1, 0])
+        section = mesh.section(plane_origin=axis * height, plane_normal=axis)
         if section is None:
             continue
         for loop in section.discrete:
             loop = np.asarray(loop)
             if np.allclose(loop[0], loop[-1]):
                 loop = loop[:-1]
-            if len(loop) >= 3:
-                ring_points.append(resample(loop, RING_SPACING, closed=True))
-    ring_points = np.vstack(ring_points)
-    # the great vessels: drop their horizontal slices and draw them as rings
-    # round their own centre lines instead (vessel_rings)
-    import label_parts as lp
-    atlas = json.loads((HERE / "heart-atlas-parts.json").read_text())
-    names = [part["name"] for part in atlas["parts"]]
-    sliced = lp.label(ring_points, atlas)
-    vessel_parts = [names.index(name) for name in VESSELS]
-    ring_points = ring_points[~np.isin(sliced, vessel_parts)]
-    chamber_count = len(ring_points)
-    tube_points, tube_ends = vessel_rings(mesh, atlas)
-    ring_points = np.vstack([ring_points, tube_points])
+            if len(loop) < 3:
+                continue
+            ring = resample(loop, RING_SPACING, closed=True)
+            keep = ~np.isin(lp.label(ring, atlas), vessel_parts)
+            loops += [(points, closed, np.inf) for points, closed in runs(ring, keep)]
+    chamber_count = sum(len(points) for points, _, _ in loops)
+    tube_rings, tube_ends = vessel_rings(mesh, atlas)
+    loops += [(points, closed, end) for (points, closed), end in zip(tube_rings, tube_ends)]
+    ring_points = np.vstack([points for points, _, _ in loops])
+    tube_count = len(ring_points) - chamber_count
     # how far each point is from a cut vessel end: 9 is far, 0 is at the end
-    fade = np.concatenate([np.full(chamber_count, 9),
-                           np.clip(np.round(9 * tube_ends / END_FADE), 0, 9).astype(int)])
+    fade = np.concatenate([np.full(len(points), int(np.clip(round(9 * end / END_FADE), 0, 9)) if np.isfinite(end) else 9)
+                           for points, _, end in loops])
     proxy = mesh.simplify_quadric_decimation(face_count=PROXY_FACES)
     coronaries = []
     for path in rings["coronaries"]:
@@ -171,11 +206,13 @@ def main():
     data = {
         "format": "amc-heart-points-1",
         "about": "Points on the outside of an original sculpted adult heart (no scan or patient data), "
-                 "in horizontal rings; x = patient's left, y = up, z = forwards, 1 unit = about 6 cm. "
+                 "in rings (the chambers sliced across the heart's long axis, the great vessels round their own centre lines); x = patient's left, y = up, z = forwards, 1 unit = about 6 cm. "
                  "Each point is x, y, z in thousandths of a unit, then its outward normal nx, ny, nz in hundredths. Built by scripts/heart/build_heart_points.py.",
         "camera": rings["camera"],
         "rings": flat(ring_points, surface_normals(mesh, ring_points)),
         "ends": "".join(str(int(v)) for v in fade),
+        # each ring in turn: how many points, and 1 if it closes on itself
+        "loops": [int(v) for points, closed, _ in loops for v in (len(points), 1 if closed else 0)],
         "coronaries": coronaries,
         "proxy": {
             "vertices": [int(round(float(v) * 1000)) for v in proxy.vertices.ravel()],
@@ -184,7 +221,7 @@ def main():
     }
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, separators=(",", ":")) + "\n")
-    print(f"{chamber_count} chamber ring points, {len(tube_points)} vessel ring points, {sum(len(c['points']) // 6 for c in coronaries)} coronary points, "
+    print(f"{len(loops)} rings: {chamber_count} chamber points, {tube_count} vessel points, {sum(len(c['points']) // 6 for c in coronaries)} coronary points, "
           f"{OUT.stat().st_size // 1024} KB -> {OUT}")
     # which part of the heart each point lies on (label_parts.py)
     import label_parts
