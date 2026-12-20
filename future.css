@@ -1326,7 +1326,8 @@
 /* Only the heart moves on its own. Nothing fades or rises in, the pages
    don't cross-fade, the join emblem is drawn already, and the cards have
    no pool of light under the pointer (initSpotlight's --mx/--my are no
-   longer read). The game clips still play: the owner asked for them. */
+   longer read). The game clips still play, and the AI vs Physician
+   numbers still flip up and count (initCountUp): the owner asked for both. */
 .modern body,
 .modern .fade-in,
 .modern .hero,

@@ -1797,9 +1797,7 @@ function initCountUp(root) {
   const marked = [...(root || document).querySelectorAll("[data-count]")];
   if (!marked.length) return;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // the default look (Anatomy Plate) shows numbers as they are: only the
-  // heart moves on its own there
-  if (still || document.documentElement.classList.contains("modern") || !("IntersectionObserver" in window)) return;
+  if (still || !("IntersectionObserver" in window)) return;
   // numbers that sit together (the review card's readout) roll up one
   // after another; each starts once it is a quarter of the way up the
   // screen, so it is seen rather than finished before anyone looks
