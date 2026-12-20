@@ -1147,22 +1147,22 @@ function initHeart() {
   }
 
   // One cardiac cycle, about 55 beats a minute (1.1 s), in the real order
-  // and always the same rhythm: the atria contract first (about 190 ms, the
-  // P wave), the impulse waits at the AV node, then the ventricles contract
-  // and relax (about 440 ms, starting some 275 ms after the atria began, a
-  // long-normal PR interval, so the two are seen apart), then the whole
-  // heart rests until the next beat. Each squeezes in a little faster than
-  // it lets go (40% in, 60% out, a smooth cosine each way), as muscle does,
-  // never a twitch.
+  // and always the same rhythm: the atria contract first, slowly and evenly
+  // (about 260 ms, half in and half out), the impulse waits at the AV node,
+  // then the ventricles contract and relax (about 440 ms, starting some
+  // 310 ms after the atria began, a long-normal PR interval, so the two are
+  // seen apart), then the whole heart rests until the next beat. The
+  // ventricles squeeze in a little faster than they let go (40% in, 60%
+  // out), as muscle does; every curve is a smooth cosine, never a twitch.
   const CYCLE = 1.1;
   function beat(seconds) {
     const phase = (seconds % CYCLE) / CYCLE;
-    const wave = (start, length) => {
+    const wave = (start, length, rise) => {
       const t = (phase - start) / length;
       if (t <= 0 || t >= 1) return 0;
-      return t < 0.4 ? 0.5 - 0.5 * Math.cos((Math.PI * t) / 0.4) : 0.5 + 0.5 * Math.cos((Math.PI * (t - 0.4)) / 0.6);
+      return t < rise ? 0.5 - 0.5 * Math.cos((Math.PI * t) / rise) : 0.5 + 0.5 * Math.cos((Math.PI * (t - rise)) / (1 - rise));
     };
-    return { atria: wave(0, 0.17), ventricles: wave(0.25, 0.4) };
+    return { atria: wave(0, 0.24, 0.5), ventricles: wave(0.28, 0.4, 0.4) };
   }
 
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -1262,18 +1262,18 @@ function initHeart() {
     //   veins that enter them hold still;
     // - then the ventricles contract: the AV groove is pulled down the long
     //   axis towards an apex that barely moves (the base descends about
-    //   1 cm), carrying the atria part of the way; the walls draw in
+    //   1.1 cm), carrying the atria part of the way; the walls draw in
     //   towards the axis, the left ventricle more than the right; and the
     //   ventricles wring, the apex turning about 10 degrees anticlockwise
     //   and the base about 4 degrees clockwise as seen from the apex;
     // - meanwhile the atria refill and swell a little, and the great
     //   vessels move only at their roots
     const shape = (out, m) => {
-      const inward = 1 - ventricles * m.v * (0.05 + 0.04 * m.lv);
+      const inward = 1 - ventricles * m.v * (0.07 + 0.05 * m.lv);
       const angle = ventricles * m.v * m.wring * (0.07 * m.t - 0.17 * (1 - m.t));
       const c = angle ? Math.cos(angle) * inward : inward;
       const sn = angle ? Math.sin(angle) * inward : 0;
-      const slide = m.along - 0.17 * ventricles * m.t * m.follow;
+      const slide = m.along - 0.18 * ventricles * m.t * m.follow;
       // the atrial walls move straight in (about 4.5 mm), then fill and
       // swell a little
       const atrial = m.a * (0.075 * atria - 0.015 * ventricles);
@@ -1397,7 +1397,7 @@ function initHeart() {
         if (nz < 0.05 && hidden === 0 && !hide) continue;
         shade = Math.max(shade, 0.95 * Math.min(1, Math.max(0, nz) * 4));
       }
-      shade += 0.12 * ventricles * point.v + 0.45 * atria * point.a;
+      shade += 0.16 * ventricles * point.v + 0.45 * atria * point.a;
       shade *= 1 - (1 - point.cap) * 0.9 * (1 - t);
       shade += (0.05 - shade) * hidden;
       shade += (0.75 - shade) * t;
