@@ -104,6 +104,9 @@ def main():
     OUT.write_text(json.dumps(data, separators=(",", ":")) + "\n")
     print(f"{len(ring_points)} ring points, {sum(len(c['points']) // 6 for c in coronaries)} coronary points, "
           f"{OUT.stat().st_size // 1024} KB -> {OUT}")
+    # which part of the heart each point lies on (label_parts.py)
+    import label_parts
+    label_parts.main()
 
 
 if __name__ == "__main__":

@@ -840,6 +840,19 @@ function initHeart() {
   let room = 0; // on a phone, the height above the hero's words
   let drift = 0; // how far the heart rides down as the page scrolls
   const turn = { x: 0, y: 0, tx: 0, ty: 0 };
+  // index.html?heartmap: a view for checking which part of the heart each
+  // point belongs to (scripts/heart/label_parts.py): the heart holds still,
+  // each part has its own colour, a drag turns it, the legend shows one part
+  // on its own, and a button starts and stops the beat
+  const mapView = /[?&]heartmap\b/.test(window.location.search);
+  const mapTurn = { yaw: 0, pitch: 0 };
+  let mapBeat = false;
+  let mapOnly = -1;
+  const MAP_COLOURS = [
+    [255, 70, 70], [255, 160, 40], [60, 140, 255], [180, 100, 255], [80, 235, 255],
+    [255, 110, 210], [255, 235, 80], [70, 225, 120], [255, 255, 255], [140, 140, 150], [200, 255, 120],
+  ];
+  const MAP_SHADES = 8;
 
   const norm = ([x, y, z]) => {
     const length = Math.hypot(x, y, z) || 1;
@@ -961,14 +974,21 @@ function initHeart() {
     if (!model) return;
     // phones draw every other point
     const every = narrow ? 2 : 1;
+    // each point's part (label_parts.py): one character per point, the
+    // rings first and then each coronary in turn
+    const labels = typeof model.labels === "string" ? model.labels : "";
+    let offset = 0;
     const add = (list, vessel) => {
       for (let i = 0; i + 5 < list.length; i += 6 * every) {
+        const code = labels.charCodeAt(offset + i / 6);
         points.push({
           home: [list[i] / 1000, list[i + 1] / 1000, list[i + 2] / 1000],
           normal: [list[i + 3] / 100, list[i + 4] / 100, list[i + 5] / 100],
           vessel,
+          part: code >= 97 ? code - 87 : code >= 48 ? code - 48 : -1,
         });
       }
+      offset += list.length / 6;
     };
     add(model.rings, 0);
     findAxes();
@@ -1071,6 +1091,7 @@ function initHeart() {
     }
   }
   const buckets = STYLES.map(() => []);
+  const mapBuckets = mapView ? Array.from({ length: MAP_COLOURS.length * MAP_SHADES }, () => []) : [];
   const LIGHT = norm([-0.45, 0.6, 0.66]);
   const SPIN = (Math.PI * 2) / 24;
   const SPIN_LINGER = 0.62; // the front turns at 0.38 of the average speed, the back at 1.62
@@ -1104,7 +1125,7 @@ function initHeart() {
     // on a phone the heart holds its place on the screen while it becomes
     // the [+], as far as the words coming up beneath it allow (the [+] is
     // smaller than the heart, so it can follow them down)
-    if (narrow && !still) {
+    if (narrow && !still && !mapView) {
       const below = (reach.heart + (reach.logo * logoScale - reach.heart) * ease(morph)) * 1.1;
       drift = Math.max(0, Math.min(window.scrollY, room + 2 - room * 0.58 - below * Math.min(width * 0.5, room / 2)));
     }
@@ -1117,9 +1138,9 @@ function initHeart() {
     // unwinds the shortest way back to facing the viewer
     const round = (seconds * SPIN) % (Math.PI * 2);
     const spin = still ? 0 : round - SPIN_LINGER * Math.sin(round);
-    const yaw = (-0.6 + Math.atan2(Math.sin(spin), Math.cos(spin)) + turn.x * 0.5) * face;
-    const pitch = (0.3 + (still ? 0 : turn.y * 0.25)) * face;
-    const cycle = still ? { atria: 0, ventricles: 0 } : beat(seconds);
+    const yaw = mapView ? -0.6 + mapTurn.yaw : (-0.6 + Math.atan2(Math.sin(spin), Math.cos(spin)) + turn.x * 0.5) * face;
+    const pitch = mapView ? 0.3 + mapTurn.pitch : (0.3 + (still ? 0 : turn.y * 0.25)) * face;
+    const cycle = still || (mapView && !mapBeat) ? { atria: 0, ventricles: 0 } : beat(seconds);
     const atria = cycle.atria * face;
     const ventricles = cycle.ventricles * face;
     const cosY = Math.cos(yaw);
@@ -1299,12 +1320,26 @@ function initHeart() {
       shade *= 1 - (1 - point.cap) * 0.9 * (1 - t);
       shade += (0.05 - shade) * hidden;
       shade += (0.75 - shade) * t;
-      const lit = 0;
       const dot = dotSize * perspective;
+      if (mapView) {
+        if (point.part < 0 || (mapOnly >= 0 && point.part !== mapOnly)) continue;
+        mapBuckets[point.part * MAP_SHADES + Math.round(clamp(shade) * (MAP_SHADES - 1))].push(sx - dot / 2, sy - dot / 2, dot);
+        continue;
+      }
+      const lit = 0;
       // points are drawn in batches of one colour each (building a colour
       // for every point on every frame was most of the cost)
       buckets[(Math.round(clamp(shade) * (SHADES - 1)) * LIT_STEPS + Math.round(lit * (LIT_STEPS - 1))) * HUES + Math.round(t * (HUES - 1))].push(sx - dot / 2, sy - dot / 2, dot);
     }
+    mapBuckets.forEach((bucket, index) => {
+      if (!bucket.length) return;
+      const shade = (index % MAP_SHADES) / (MAP_SHADES - 1);
+      context.fillStyle = `rgb(${MAP_COLOURS[Math.floor(index / MAP_SHADES) % MAP_COLOURS.length].join(" ")} / ${(0.15 + 0.85 * shade).toFixed(2)})`;
+      context.beginPath();
+      for (let i = 0; i < bucket.length; i += 3) context.rect(bucket[i], bucket[i + 1], bucket[i + 2], bucket[i + 2]);
+      context.fill();
+      bucket.length = 0;
+    });
     buckets.forEach((bucket, index) => {
       if (!bucket.length) return;
       context.fillStyle = STYLES[index];
@@ -1314,6 +1349,67 @@ function initHeart() {
     });
     context.globalCompositeOperation = "source-over";
     if (running) requestAnimationFrame(draw);
+  }
+
+  // the map view's legend and controls (see mapView)
+  function showMap() {
+    const names = Array.isArray(model.parts) ? model.parts : [];
+    const panel = document.createElement("div");
+    panel.className = "heart-map";
+    panel.style.cssText = "position:absolute;left:12px;top:12px;z-index:5;padding:10px 12px;border-radius:12px;background:rgb(0 0 0 / 0.78);color:#fff;font:13px/1.5 system-ui,sans-serif;max-width:220px";
+    const title = document.createElement("strong");
+    title.textContent = names.length ? "Heart map: drag to turn" : "No part labels in data/heart.json";
+    panel.append(title);
+    const rows = names.map((name, index) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.style.cssText = "display:flex;align-items:center;gap:8px;width:100%;padding:2px 4px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer";
+      const swatch = document.createElement("span");
+      swatch.style.cssText = `width:12px;height:12px;border-radius:50%;flex:none;background:rgb(${MAP_COLOURS[index % MAP_COLOURS.length].join(" ")})`;
+      const count = points.filter((point) => point.part === index).length;
+      row.append(swatch, `${name} (${count})`);
+      row.addEventListener("click", () => {
+        mapOnly = mapOnly === index ? -1 : index;
+        rows.forEach((other, i) => (other.style.background = i === mapOnly ? "rgb(255 255 255 / 0.18)" : "none"));
+      });
+      panel.append(row);
+      return row;
+    });
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.textContent = "Start the beat";
+    toggle.style.cssText = "margin-top:8px;padding:4px 10px;border:1px solid #fff;border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer";
+    toggle.addEventListener("click", () => {
+      mapBeat = !mapBeat;
+      toggle.textContent = mapBeat ? "Stop the beat" : "Start the beat";
+    });
+    panel.append(toggle);
+    hero.style.position = "relative";
+    // the hero's words step back so the colours can be read
+    for (const child of hero.children) if (child !== canvas) child.style.opacity = "0.12";
+    panel.style.textTransform = "none";
+    for (const button of panel.querySelectorAll("button")) button.style.textTransform = "none";
+    // on a phone the legend runs across the bottom, the names side by side
+    if (narrow) {
+      panel.style.cssText += ";position:fixed;z-index:50;top:auto;bottom:12px;right:12px;max-width:none;font-size:12px";
+      title.style.display = "block";
+      for (const row of rows) row.style.cssText += ";display:inline-flex;width:auto;margin-right:6px";
+    }
+    (narrow ? document.body : hero).append(panel);
+    // drag anywhere on the hero to turn the heart
+    let from = null;
+    hero.style.touchAction = "none";
+    hero.style.userSelect = "none";
+    hero.addEventListener("pointerdown", (event) => {
+      if (event.target.closest(".heart-map")) return;
+      from = { x: event.clientX, y: event.clientY, yaw: mapTurn.yaw, pitch: mapTurn.pitch };
+    });
+    window.addEventListener("pointermove", (event) => {
+      if (!from) return;
+      mapTurn.yaw = from.yaw + (event.clientX - from.x) * 0.01;
+      mapTurn.pitch = Math.max(-1.4, Math.min(1.4, from.pitch + (event.clientY - from.y) * 0.01));
+    });
+    window.addEventListener("pointerup", () => (from = null));
   }
 
   function start() {
@@ -1332,7 +1428,7 @@ function initHeart() {
   // once the page has moved a little and is done when the hero is about 40%
   // gone (20% on a phone), so no scrolling is spent without the page moving
   function readProgress() {
-    const scrolled = Math.max(0, window.scrollY);
+    const scrolled = mapView ? 0 : Math.max(0, window.scrollY);
     // (a phone has less room above the words, so the [+] forms sooner and
     // moves with the page rather than riding down into the text)
     progress = narrow ? clamp((scrolled - height * 0.03) / (height * 0.2)) : clamp((scrolled - height * 0.04) / (height * 0.4));
@@ -1356,6 +1452,7 @@ function initHeart() {
       if (!data || !Array.isArray(data.rings)) return;
       model = data;
       build();
+      if (mapView) showMap();
       if (still) draw(0);
       else start();
     })

@@ -5,6 +5,7 @@ The heart in the home page's hero (the clinical sci-fi look, `initHeart` in `scr
 - `heart-atlas.obj`: the source of truth. An original sculpted model of the outside of a normal adult heart: 19,500 triangles, one closed surface. No scan, segmentation or other patient data was used (Rule 3), and no third-party model or geometry was copied. It was made with ChatGPT from the brief we sent it (2026-12-19) and checked against anatomy texts; `atlas-notes.md` is its handoff note, with the anatomy choices, the numerical checks, the sources and the limits. It is an illustration, not a validated anatomical atlas.
 - `heart-atlas-rings.json`: ChatGPT's 36 horizontal cross sections of the mesh (no longer used: the build script now cuts 48 itself) and the eight coronary routes (right-dominant: LAD with two diagonals, circumflex with an obtuse marginal, RCA with an acute marginal and the PDA).
 - `heart-atlas-coronaries.json`: the same coronary routes on their own.
+- `heart-atlas-parts.json`: the named shapes the mesh was built from (ellipsoids for the chambers and auricles, tubes for the great vessels), taken from ChatGPT's build script. `label_parts.py` measures each point of `data/heart.json` against them and stores its part (`parts` and `labels` in that file), so the beat can move each chamber and vessel on its own. A vessel counts only from where its centre line has left the chambers, half a radius out; closer in, it is chamber wall. To check the labels, open `index.html?heartmap`: the heart holds still in one colour per part, a drag turns it, a name in the legend shows that part alone, and a button starts the beat.
 
 Axes: x is the patient's left, y is up, z comes towards the viewer; 1 unit is about 6 cm.
 
@@ -13,4 +14,4 @@ To change the heart, change the mesh or the coronary routes (outside the browser
     pip install numpy trimesh rtree scipy fast-simplification
     python scripts/heart/build_heart_points.py
 
-and commit the new `data/heart.json`. The site needs nothing else: it reads each point's position and outward normal, draws the simplified mesh (`proxy`) into a small depth map each frame to hide whatever is behind the near surface, lights what is left, and morphs the points into the [+] logo.
+and commit the new `data/heart.json` (it runs `label_parts.py` at the end; after changing only the parts file, `python scripts/heart/label_parts.py` alone is enough). The site needs nothing else: it reads each point's position and outward normal, draws the simplified mesh (`proxy`) into a small depth map each frame to hide whatever is behind the near surface, lights what is left, and morphs the points into the [+] logo.
