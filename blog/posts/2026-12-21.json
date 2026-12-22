@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-21",
+  "headline": "An AI-enhanced curriculum linked to stronger graduates, and LLMs beat dermatology residents on a written board-style exam",
+  "intro": "This briefing's med-ed review looks at a Chinese cohort study that links an AI-enhanced curriculum to better clinical performance after graduation. The AI vs physician review covers 17 language models that outscored dermatology residents on a text-only board-style exam. Both studies show promising results, but neither shows that AI itself caused better care.",
+  "items": [
+    {
+      "title": "Association of an AI-enhanced, system-based integrated curriculum with undergraduate clinical performance and early workplace competency: a retrospective propensity score–matched cohort study",
+      "source": "BMC Medical Education",
+      "url": "https://link.springer.com/article/10.1186/s12909-026-11107-8",
+      "published": "2026-12-18",
+      "category": "research",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "This retrospective study was done at a single Chinese institution and compared 78 graduates from an AI-enhanced, system-based clinical curriculum with 78 matched graduates from a conventional curriculum. The AI-enhanced curriculum included AI-assisted modules, virtual diagnostic simulations, and feedback from both AI and faculty. Exposure was associated with higher in-training OSCE, Mini-CEX, and knowledge-integration scores, and with stronger workplace ratings 21 to 33 months after graduation, for example in decision-making and professionalism. Because the AI parts were bundled with a wider curriculum redesign and students were not randomised, the study shows an association, not proof that AI caused the gains.",
+      "why_it_matters": "This is one of the few studies to follow an AI-integrated curriculum past graduation and into real workplace competence. Educators should read it as a reason to test individual AI components properly, not as a blueprint to copy.",
+      "teaser": "Graduates of an AI-enhanced curriculum scored higher on OSCEs and workplace ratings, but cause isn't proven"
+    },
+    {
+      "title": "Benchmarking 17 Large Language Models Against Dermatology Residents: A Comparative Study on Board-Style Medical Knowledge",
+      "source": "Dermatology Practical & Conceptual",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13846207/",
+      "published": "2026-11-24",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_ahead",
+      "summary": "The task was a 50-item, single-best-answer, text-only dermatology exam written for this study by faculty, with a maximum score of 100. Seventeen large language models from OpenAI, Google, Anthropic, and open-source developers took the exam, as did 14 dermatology residents in postgraduate years 1 to 4. The models scored a median of 94.0 (IQR 90–96) against the residents' 76.0 (IQR 74.5–82), p < 0.001. 82.4% of the models scored 90 or more, while no resident did, and resident scores did not significantly rise with seniority. The main limitation is that this was an exploratory, single-centre study of text-only knowledge questions with a small group of residents, so it says nothing about image-based diagnosis or patient care.",
+      "why_it_matters": "Language models now clearly outscore trainees on text-based dermatology knowledge exams, which makes them plausible study aids. But passing written questions is not the same as clinical skill in a visual specialty.",
+      "teaser": "17 LLMs outscored 14 dermatology residents on a new written board-style exam (median 94 vs 76)"
+    }
+  ],
+  "tags": [
+    "board examinations",
+    "curriculum",
+    "dermatology",
+    "large language models",
+    "medical education",
+    "osce",
+    "residents",
+    "workplace competency"
+  ],
+  "generated_by": "claude-opus-5-5"
+}

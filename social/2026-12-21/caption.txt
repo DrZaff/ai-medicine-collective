@@ -1,0 +1,14 @@
+An AI-enhanced curriculum linked to stronger graduates, and LLMs beat dermatology residents on a written board-style exam
+
+This briefing's med-ed review looks at a Chinese cohort study that links an AI-enhanced curriculum to better clinical performance after graduation. The AI vs physician review covers 17 language models that outscored dermatology residents on a text-only board-style exam. Both studies show promising results, but neither shows that AI itself caused better care.
+
+Med-ed: Association of an AI-enhanced, system-based integrated curriculum with undergraduate clinical performance and early workplace competency: a retrospective propensity score–matched cohort study (BMC Medical Education)
+AI vs physician: Benchmarking 17 Large Language Models Against Dermatology Residents: A Comparative Study on Board-Style Medical Knowledge (Dermatology Practical & Conceptual)
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-21 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #BoardExaminations #Curriculum #Dermatology #LargeLanguageModels #Osce #Residents
