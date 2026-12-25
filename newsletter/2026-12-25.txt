@@ -1,0 +1,40 @@
+:: AI MEDICINE COLLECTIVE ::
+Weekly digest, Dec 19 - Dec 25, 2026
+
+[[AMC:NOTE]]
+// THE ONE THING
+Association of an AI-enhanced, system-based integrated curriculum with undergraduate clinical performance and early workplace competency: a retrospective propensity score–matched cohort study
+This is one of the few studies to follow an AI-integrated curriculum past graduation and into real workplace competence. Educators should read it as a reason to test individual AI components properly, not as a blueprint to copy.
+https://link.springer.com/article/10.1186/s12909-026-11107-8
+
+// AI VS PHYSICIAN
+This week: AI outperformed physicians
+Benchmarking 17 Large Language Models Against Dermatology Residents: A Comparative Study on Board-Style Medical Knowledge
+Language models now clearly outscore trainees on text-based dermatology knowledge exams, which makes them plausible study aids. But passing written questions is not the same as clinical skill in a visual specialty.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13846207/
+
+// TOOL OF THE WEEK
+Obesity Phenotype Calculator
+Non-validated questionnaire to stratify patients based on obesity phenotype, with personalized recommendations to assist with pharmacologic and lifestyle management.
+https://www.aimedicinecollective.com/hub.html?project=e9db8a37-b986-4e5f-955e-98ef3aa2e07f
+
+// THIS WEEK'S CROSSWORD
+Week 3 - Medium - 11x11
+4 Across: Heart's function (4)
+21 Across: Diagnosed ___ diabetes (4)
+18 Down: Something a home remedy addresses (7)
+Solve it online: https://www.aimedicinecollective.com/games/crossword/#week-3
+Last week's answers: https://www.aimedicinecollective.com/games/crossword/#week-2 (choose Reveal, then Puzzle)
+
+// FROM THE COLLECTIVE
+Steven Chen published Anki Deck Generator for Lecture PDFs.
+[[AMC:COLLECTIVE]]
+
+// ONE ASK
+[[AMC:ASK]]Vote on a time for this month's meeting. https://www.aimedicinecollective.com/schedule.html[[/AMC:ASK]]
+
+Every briefing: https://www.aimedicinecollective.com/blog.html
+Summaries are AI-drafted and reviewed by the Collective before publishing; always check the original source.
+
+On Instagram: @aimedicinecollective (https://www.instagram.com/aimedicinecollective/)
+You get this as a member. Reply to this email to reach us. To stop it, untick "Email me the weekly digest" under Your profile on your account page: https://www.aimedicinecollective.com/account.html#profile
