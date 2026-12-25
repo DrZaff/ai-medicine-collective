@@ -102,8 +102,10 @@
         "ChatGPT ESI triage",
         "AI vs triage nurses"
       ],
-      "status": "open",
-      "added": "2026-11-11"
+      "status": "answered",
+      "added": "2026-11-11",
+      "answered_id": "how-accurate-is-ai-at-emergency-department-triage",
+      "answered": "2026-12-25"
     },
     {
       "question": "What is the difference between a large language model and traditional clinical AI?",
