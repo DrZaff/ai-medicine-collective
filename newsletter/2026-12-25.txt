@@ -3,15 +3,25 @@ Weekly digest, Dec 19 - Dec 25, 2026
 
 [[AMC:NOTE]]
 // THE ONE THING
-Association of an AI-enhanced, system-based integrated curriculum with undergraduate clinical performance and early workplace competency: a retrospective propensity score–matched cohort study
-This is one of the few studies to follow an AI-integrated curriculum past graduation and into real workplace competence. Educators should read it as a reason to test individual AI components properly, not as a blueprint to copy.
-https://link.springer.com/article/10.1186/s12909-026-11107-8
+Artificial intelligence in undergraduate medical education: a focused systematic evidence update of academic performance, diagnostic reasoning and emerging risks
+The review asks programs to measure two things separately: how students perform while AI is available, and how well they reason on their own once it is taken away. That distinction matters for designing curricula and assessments around AI.
+https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2026.2045927/full
 
 // AI VS PHYSICIAN
 This week: AI outperformed physicians
 Benchmarking 17 Large Language Models Against Dermatology Residents: A Comparative Study on Board-Style Medical Knowledge
 Language models now clearly outscore trainees on text-based dermatology knowledge exams, which makes them plausible study aids. But passing written questions is not the same as clinical skill in a visual specialty.
 https://pmc.ncbi.nlm.nih.gov/articles/PMC13846207/
+
+// ALSO THIS WEEK
+> Investigating the dynamics of trust in a radiology AI assistant under a challenging AI drift scenario (medRxiv (preprint))
+  https://www.medrxiv.org/content/10.64898/2026.12.15.26370092v1
+> Artificial intelligence in undergraduate medical education: a focused systematic evidence update of academic performance, diagnostic reasoning and emerging risks (Frontiers in Education)
+  https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2026.2045927/full
+> Artificial intelligence assistant versus manual search of national and local clinical guidelines by doctors (Clinical Arena): randomised crossover study (arXiv (preprint))
+  https://arxiv.org/abs/2612.29127
+> Association of an AI-enhanced, system-based integrated curriculum with undergraduate clinical performance and early workplace competency: a retrospective propensity score–matched cohort study (BMC Medical Education)
+  https://link.springer.com/article/10.1186/s12909-026-11107-8
 
 // TOOL OF THE WEEK
 Obesity Phenotype Calculator
