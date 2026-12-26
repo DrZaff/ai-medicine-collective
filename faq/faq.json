@@ -1,6 +1,6 @@
 {
   "_about": "Frequently asked questions about AI in medicine, shown on faq.html (faq.js) and built into the page as static HTML and FAQPage data at deploy time (scripts/seo/build_seo.py). Answers are plain text; [1] marks cite the item's sources in order. The FAQ agent (scripts/blog_agent/faq_agent.py) proposes one new item every other day and the monthly audit (faq_audit.py) proposes refreshes, both by pull request: merging publishes. Every number in an answer must appear in a cited source.",
-  "updated": "2026-11-25",
+  "updated": "2026-12-25",
   "categories": [
     {
       "id": "general",
@@ -1173,6 +1173,29 @@
       ],
       "added": "2026-11-25",
       "updated": "2026-11-25"
+    },
+    {
+      "id": "how-accurate-is-ai-at-emergency-department-triage",
+      "category": "general",
+      "question": "How accurate is AI at emergency department triage?",
+      "answer": "Current evidence does not show that AI tools, mainly large language models (LLMs) such as ChatGPT, triage emergency department (ED) patients more accurately than nurses, and they miss many highest-acuity patients. A meta-analysis pooled 11 studies with 3,088 real or simulated ED cases [1]. Compared with nurse triage, the pooled odds ratio for LLM triage accuracy was 0.65 (95% CI: 0.32–1.34). This was not statistically significant, and heterogeneity between studies was very high (I² = 97%) [1]. In studies using real ED cases, LLMs had lower odds of correct triage than nurses (pooled OR 0.32, 95% CI: 0.13–0.82) [1]. For patients assigned to the highest-acuity category by the reference standard, LLMs had a pooled sensitivity of 61% and specificity of 97%. This means approximately 39% of these patients may not be identified as such by the LLM [1]. All included studies were retrospective or in-silico evaluations, none were prospective real-time deployments, and none established improved patient-centered outcomes [1]. The authors conclude that LLMs are not ready for standalone use in ED triage and may serve only as adjunct support tools for triage nurses [1].",
+      "sources": [
+        {
+          "title": "Diagnostic accuracy of large language models for emergency department triage: a systematic review and meta-analysis",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42298434/",
+          "source": "BMC Emergency Medicine",
+          "published": "2026"
+        }
+      ],
+      "keywords": [
+        "AI triage emergency department",
+        "ChatGPT ESI triage",
+        "AI vs triage nurses",
+        "large language model triage accuracy",
+        "under-triage AI"
+      ],
+      "added": "2026-12-25",
+      "updated": "2026-12-25"
     }
   ]
 }
