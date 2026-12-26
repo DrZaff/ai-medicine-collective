@@ -1,0 +1,14 @@
+Use AI on purpose: a review of AI in medical school, and a UK trial of an AI guideline assistant
+
+This issue has two reviews with one lesson: AI helps most when it is built for a specific job. A review of undergraduate studies finds AI helps learning only when it is designed as teaching, and a UK crossover study finds that doctors answered guideline questions more accurately and safely when they used an assistant that retrieved and cited the guidance.
+
+Med-ed: Artificial intelligence in undergraduate medical education: a focused systematic evidence update of academic performance, diagnostic reasoning and emerging risks (Frontiers in Education)
+AI vs physician: Artificial intelligence assistant versus manual search of national and local clinical guidelines by doctors (Clinical Arena): randomised crossover study (arXiv (preprint))
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-23 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #ClinicalGuidelines #LargeLanguageModels #Preprint #PrimaryCare #RandomisedCrossover #SystematicReview

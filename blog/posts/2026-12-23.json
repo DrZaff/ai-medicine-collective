@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-23",
+  "headline": "Use AI on purpose: a review of AI in medical school, and a UK trial of an AI guideline assistant",
+  "intro": "This issue has two reviews with one lesson: AI helps most when it is built for a specific job. A review of undergraduate studies finds AI helps learning only when it is designed as teaching, and a UK crossover study finds that doctors answered guideline questions more accurately and safely when they used an assistant that retrieved and cited the guidance.",
+  "items": [
+    {
+      "title": "Artificial intelligence in undergraduate medical education: a focused systematic evidence update of academic performance, diagnostic reasoning and emerging risks",
+      "source": "Frontiers in Education",
+      "url": "https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2026.2045927/full",
+      "published": "2026-12-18",
+      "category": "research",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "This review updates two earlier 2026 systematic reviews rather than starting a full search from scratch. It covers 41 peer-reviewed comparative studies of AI in undergraduate medical education, looking at academic performance, diagnostic reasoning, retention and risks such as misinformation and overreliance. The authors conclude that the evidence does not support a simple 'AI improves learning' claim. Benefits are more consistent when AI is used as a deliberate teaching method, with bounded cases, structured prompts, feedback and verification. In one cited study, misleading AI explanations lowered novice students' diagnostic accuracy, while correct explanations gave no comparably large benefit.",
+      "why_it_matters": "Educators should test what students can do once the AI is taken away, not only what they can do while using it. The review also argues for assessing AI-assisted competence separately from unaided competence.",
+      "teaser": "41 studies on AI in medical school: it helps when designed as teaching, less so as a generic tool"
+    },
+    {
+      "title": "Artificial intelligence assistant versus manual search of national and local clinical guidelines by doctors (Clinical Arena): randomised crossover study",
+      "source": "arXiv (preprint)",
+      "url": "https://arxiv.org/abs/2612.29127",
+      "published": "2026-12-17",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_help_improved",
+      "summary": "Task: answering written clinical vignettes by looking up national and local UK guidelines. AI system: a large language model assistant that retrieved and cited the same guidance, compared with manual searching. Humans: 156 practising UK doctors (60 GPs, 68 GP trainees and 28 from other specialties) in a randomised, counterbalanced crossover design. Each doctor answered three vignettes with the assistant and three matched vignettes by manual search, and markers did not know which arm an answer came from. Time to answer was the primary outcome: a median of 121 seconds with the assistant versus 158 seconds by manual search (time ratio 0.74, 95% CI 0.63 to 0.88). Answers were fully correct in 243/420 (58%) versus 196/422 (46%) (odds ratio 1.78), and unsafe answers fell from 7.6% to 3.3%. Main limitations: this is a non-peer-reviewed preprint using written vignettes rather than real patients, doctors knew which arm they were in, and a timer fault meant time was missing for 46% of answers, so the authors say the time result should be read with caution.",
+      "why_it_matters": "With the assistant, doctors still gave fully correct answers only 58% of the time, so a guideline assistant does not replace checking the source. The trial does show a measurable gain in accuracy and safety on this task, which is a useful reference point for trainees who already use AI to look up guidance.",
+      "teaser": "156 UK doctors were more accurate and less often unsafe using an AI guideline assistant than searching by hand"
+    }
+  ],
+  "tags": [
+    "clinical guidelines",
+    "large language models",
+    "medical education",
+    "preprint",
+    "primary care",
+    "randomised crossover",
+    "systematic review",
+    "undergraduate"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
