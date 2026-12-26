@@ -1,0 +1,14 @@
+AI in medical school: what the evidence supports, and how readers trust an AI assistant whose accuracy drops
+
+A new evidence update finds that AI helps medical students most when it is built into structured teaching, not handed over as a general tool. A radiology preprint shows how much readers' trust in an AI assistant depends on how well it performed before.
+
+Med-ed: Artificial intelligence in undergraduate medical education: a focused systematic evidence update of academic performance, diagnostic reasoning and emerging risks (Frontiers in Education)
+AI vs physician: Investigating the dynamics of trust in a radiology AI assistant under a challenging AI drift scenario (medRxiv (preprint))
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-25 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #AiDrift #ChestXRay #HumanAiCollaboration #LargeLanguageModels #Preprint #Radiology

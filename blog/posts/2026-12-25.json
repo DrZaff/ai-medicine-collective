@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-25",
+  "headline": "AI in medical school: what the evidence supports, and how readers trust an AI assistant whose accuracy drops",
+  "intro": "A new evidence update finds that AI helps medical students most when it is built into structured teaching, not handed over as a general tool. A radiology preprint shows how much readers' trust in an AI assistant depends on how well it performed before.",
+  "items": [
+    {
+      "title": "Artificial intelligence in undergraduate medical education: a focused systematic evidence update of academic performance, diagnostic reasoning and emerging risks",
+      "source": "Frontiers in Education",
+      "url": "https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2026.2045927/full",
+      "published": "2026-12-18",
+      "category": "research",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "This review updates the evidence on AI, mainly large language models, in undergraduate medical education. It builds on two 2026 systematic reviews and adds a newer literature search, looking at academic performance, diagnostic reasoning, retention and transfer, and risks such as misinformation, overreliance and threats to assessment integrity. The authors conclude that AI can improve learning when it is designed as a teaching intervention, with bounded cases, structured prompts, feedback, deliberate practice and checking of answers, but that results are inconsistent when students simply use it as a general resource. They also point to evidence that misleading AI explanations reduced novice students' diagnostic accuracy.",
+      "why_it_matters": "The review asks programs to measure two things separately: how students perform while AI is available, and how well they reason on their own once it is taken away. That distinction matters for designing curricula and assessments around AI.",
+      "teaser": "AI helps medical students most when it is built into teaching, not handed over as a general study tool."
+    },
+    {
+      "title": "Investigating the dynamics of trust in a radiology AI assistant under a challenging AI drift scenario",
+      "source": "medRxiv (preprint)",
+      "url": "https://www.medrxiv.org/content/10.64898/2026.12.15.26370092v1",
+      "published": "2026-12-17",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_help_improved",
+      "summary": "Task: reading 120 hard, suspicious chest x-ray findings and deciding whether a CT was needed, with chest CT as the reference standard. The AI was a sham assistant presented to readers as an AI tool: its outputs were set by the researchers, and its accuracy was deliberately lowered partway through to mimic silent 'AI drift'. Ten readers took part, 4 cardiothoracic radiologists and 6 R3/R4 residents, and each read every case first without and then with the assistant. Reader accuracy rose from 48.0% without the AI to 58.0% with it (p < 0.001), still well below the sham AI's own accuracy (>75%). When readers disagreed with the AI, they were more likely to change their answer after the drift than on control cases (OR = 2.67, p = 0.005), and agreement between readers did not improve. Key limitations: this is a non-peer-reviewed preprint from a single institution, with a small group of readers, a selected set of difficult cases, a fixed unaided-then-aided reading order, and simulated AI output rather than a real deployed product.",
+      "why_it_matters": "Readers, residents included, got more accurate with AI advice but still often overrode a better-performing assistant, and how they responded depended on how the AI had performed earlier. Trainees should learn to keep checking an AI tool's recent performance instead of trusting or distrusting it by habit.",
+      "teaser": "Radiologists got more accurate with AI advice, yet trusted it less than its accuracy warranted, even after a silent drop."
+    }
+  ],
+  "tags": [
+    "ai drift",
+    "chest x-ray",
+    "human-ai collaboration",
+    "large language models",
+    "preprint",
+    "radiology",
+    "systematic review",
+    "trust in ai",
+    "undergraduate medical education"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
