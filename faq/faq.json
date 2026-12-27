@@ -1,6 +1,6 @@
 {
   "_about": "Frequently asked questions about AI in medicine, shown on faq.html (faq.js) and built into the page as static HTML and FAQPage data at deploy time (scripts/seo/build_seo.py). Answers are plain text; [1] marks cite the item's sources in order. The FAQ agent (scripts/blog_agent/faq_agent.py) proposes one new item every other day and the monthly audit (faq_audit.py) proposes refreshes, both by pull request: merging publishes. Every number in an answer must appear in a cited source.",
-  "updated": "2026-11-25",
+  "updated": "2026-12-27",
   "categories": [
     {
       "id": "general",
@@ -1173,6 +1173,53 @@
       ],
       "added": "2026-11-25",
       "updated": "2026-11-25"
+    },
+    {
+      "id": "what-is-the-difference-between-a-large-language-model-llm-and-traditio",
+      "category": "general",
+      "question": "What is the difference between a large language model (LLM) and traditional clinical AI?",
+      "answer": "Traditional clinical AI is usually a narrow model trained on labelled examples for one task; a large language model (LLM) is a general-purpose foundation model that produces open-ended text for many tasks. A JAMA article separates task-specific deep learning, focused on classification and prediction, from foundation models and generative AI, which can do many tasks without retraining but bring new risks such as hallucinations [1]. A Nature review describes foundation models as flexible and reusable across many tasks, where earlier models were task-specific [2]. Narrow tools can be tested against a fixed outcome. In one randomized trial of 15,965 patients, an AI-ECG alert was associated with a significant reduction in 90-day all-cause mortality (3.6% versus 4.3%) [3]. LLMs are harder to validate because their output is free text. In a study built on 2,400 real patient cases, LLMs followed neither diagnostic nor treatment guidelines and, on a subset of 80 patients, diagnosed significantly worse than physicians [4]. Practical tip: judge a narrow tool by its validated accuracy for its task, and have a clinician check every LLM output [5].",
+      "sources": [
+        {
+          "title": "Three Epochs of Artificial Intelligence in Health Care",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38227029/",
+          "source": "JAMA",
+          "published": "2024-01-16"
+        },
+        {
+          "title": "Foundation models for generalist medical artificial intelligence",
+          "url": "https://www.nature.com/articles/s41586-023-05881-4",
+          "source": "Nature",
+          "published": "2023-04"
+        },
+        {
+          "title": "AI-enabled electrocardiography alert intervention and all-cause mortality: a pragmatic randomized clinical trial.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38684860/",
+          "source": "Nature Medicine",
+          "published": "2024-04-29"
+        },
+        {
+          "title": "Evaluation and mitigation of the limitations of large language models in clinical decision-making.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38965432/",
+          "source": "Nature Medicine",
+          "published": "2024-07-04"
+        },
+        {
+          "title": "Ethics and governance of artificial intelligence for health: Guidance on large multi-modal models",
+          "url": "https://www.who.int/publications/i/item/9789240084759",
+          "source": "World Health Organization",
+          "published": "2024"
+        }
+      ],
+      "keywords": [
+        "LLM vs machine learning medicine",
+        "generative AI vs predictive AI healthcare",
+        "large language model vs traditional AI",
+        "foundation models in medicine",
+        "narrow AI vs generative AI clinical"
+      ],
+      "added": "2026-12-27",
+      "updated": "2026-12-27"
     }
   ]
 }

@@ -113,8 +113,10 @@
         "LLM vs machine learning medicine",
         "generative AI vs predictive AI healthcare"
       ],
-      "status": "open",
-      "added": "2026-11-11"
+      "status": "answered",
+      "added": "2026-11-11",
+      "answered_id": "what-is-the-difference-between-a-large-language-model-llm-and-traditio",
+      "answered": "2026-12-27"
     },
     {
       "question": "Can AI help me study for board exams?",
