@@ -101,7 +101,7 @@ const TURNSTILE_SITE_KEY = "0x4AAAAAAFQNTJzs-R2ztzr7";
 const TURNSTILE_SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=amcTurnstileReady";
 window.amcTurnstileReady = () => window.dispatchEvent(new Event("amc-turnstile-ready"));
 
-const CONTACT_EMAIL = "zaffutbn@ucmail.uc.edu";
+const CONTACT_EMAIL = "contact@aimedicinecollective.com";
 const ROLE_LABELS = {
   pending: "PENDING",
   rejected: "DECLINED",
@@ -247,7 +247,7 @@ const REPORT_REASONS = [
 ];
 const REPORT_KIND_LABELS = {
   chat: "Chat message", comment: "Comment", project: "Tool or material",
-  request: "Tool request", message: "Private message", profile: "Profile",
+  request: "Problem board post", message: "Private message", profile: "Profile",
 };
 
 function reportButton(kind, targetId, label = "Report") {
@@ -1018,7 +1018,7 @@ function initAccountPage() {
     const mine = card("// My submissions", "hub.html?view=mine", "projects and materials", "mine");
     const chat = card("// Chat", "chat.html", "latest message", "chat");
     const people = card("// Directory", "directory.html", "members", "people");
-    const requests = card("// Requests", "requests.html", "open tool requests", "requests");
+    const requests = card("// Problem board", "requests.html", "open problems", "requests");
     const hub = card("// Tools", "hub.html", "published tools", "hub");
     const learn = card("// Learning", "learn.html", "published materials", "learn");
     const mod = isMod ? card("// Moderation", "moderate.html", "waiting for review", "mod") : null;
@@ -2055,10 +2055,10 @@ function initDigestSender() {
         const top = requests.data.slice().sort((x, y) => (counts.get(y.id) || 0) - (counts.get(x.id) || 0))[0];
         const n = counts.get(top.id) || 0;
         lines.push({
-          text: `Most-wanted tool: "${top.title}"${n ? ` (${n} vote${n === 1 ? "" : "s"})` : ""}. Nobody has claimed it yet.`,
+          text: `Most-wanted fix: "${top.title}"${n ? ` (${n} vote${n === 1 ? "" : "s"})` : ""}. Nobody has claimed it yet.`,
           linkText: "Vote or build it", href: site("requests.html"),
         });
-        if (!ask) ask = { text: "Upvote the tool request you'd use most, or claim one and build it.", linkText: "Open requests", href: site("requests.html") };
+        if (!ask) ask = { text: "Upvote the problem you'd most like fixed, or claim one and build it.", linkText: "Open the problem board", href: site("requests.html") };
       }
     } catch (err) {
       console.error(err);

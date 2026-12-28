@@ -29,9 +29,8 @@
 
       <nav class="nav" aria-label="Main">
         <a href="hub.html" class="nav-name">Member Creations</a>
-        <a href="blog.html">EVIDENCE</a>
-        <a href="learn.html">LEARN</a>
-        <a href="members.html">COMMUNITY</a>
+        <a href="requests.html" class="nav-name">Build with us</a>
+        <a href="about.html" class="nav-name">About</a>
         <a href="join.html" class="nav-cta" data-signed-out-only>JOIN</a>
         <a href="account.html" class="nav-account" data-account-link="ACCOUNT">SIGN IN</a>
       </nav>
@@ -56,7 +55,7 @@
           <em class="hero-em">together</em><span class="cursor" aria-hidden="true">_</span>
         </h2>
         <p class="hero-text">
-          <strong>Clinicians build AI tools for medicine. Share yours, use theirs.</strong>
+          <strong>Physicians, residents, students and engineers building AI tools for medicine. Share yours, use theirs. No coding experience needed.</strong>
         </p>
         <div class="hero-actions">
           <a class="btn btn--primary" href="hub.html?view=submit">&gt; Share a creation</a>
@@ -89,7 +88,7 @@
             <div class="showcase-body">
               <h4 class="showcase-title">JungleCards</h4>
               <p class="showcase-text">AI-guided flashcards for medical learners.</p>
-              <a class="btn btn--primary showcase-action" href="https://junglecards.aimedicinecollective.com" target="_blank" rel="noopener noreferrer">&gt; Open JungleCards</a>
+              <a class="btn btn--primary btn--outline showcase-action" href="https://junglecards.aimedicinecollective.com" target="_blank" rel="noopener noreferrer">&gt; Open JungleCards</a>
               <a class="showcase-story" href="features/junglecards.html">The story behind it</a>
             </div>
           </article>
@@ -103,7 +102,7 @@
             <div class="showcase-body">
               <h4 class="showcase-title">Antibiose</h4>
               <p class="showcase-text">Which antibiotic kills which germ?</p>
-              <a class="btn btn--primary showcase-action" href="games/antibiose.html">&gt; Play Antibiose</a>
+              <a class="btn btn--primary btn--outline showcase-action" href="games/antibiose.html">&gt; Play Antibiose</a>
               <a class="showcase-story" href="features/antibiose.html">The story behind it</a>
             </div>
           </article>
@@ -117,11 +116,12 @@
             <div class="showcase-body">
               <h4 class="showcase-title">Hospital Kombat</h4>
               <p class="showcase-text">An arcade fighter for medical specialties.</p>
-              <a class="btn btn--primary showcase-action" href="games/hospital-kombat.html">&gt; Play Hospital Kombat</a>
+              <a class="btn btn--primary btn--outline showcase-action" href="games/hospital-kombat.html">&gt; Play Hospital Kombat</a>
               <a class="showcase-story" href="features/hospital-kombat.html">The story behind it</a>
             </div>
           </article>
         </div>
+        <p class="home-remix-line"><strong>Make it yours.</strong> Members can remix creations that are open to it, with credit to the creator, and suggest a change to any of them.</p>
         <p class="home-section-more">
           <a class="home-card-link" href="hub.html">&gt; Browse all creations</a>
           <span class="showcase-credit">JungleCards background:
@@ -129,21 +129,52 @@
         </p>
       </section>
 
-      <!-- 2. Build with us: one line and two doors. The problem board is the
-           members-only Requests page; build nights are set at the meetings. -->
+      <!-- The newest creations members have shared: script.js (initHome) fills
+           the list from the database and shows the section once it has. -->
+      <section class="home-section home-newest" aria-labelledby="newest-heading" id="home-newest" hidden>
+        <h3 id="newest-heading" class="home-newest-title">Newest from members</h3>
+        <ol class="newest-list" id="home-newest-list"></ol>
+      </section>
+
+      <!-- A member's app on the App Store: proof that what members build gets
+           published. Keep claims to what is true (accepted 2026-11-24). -->
+      <section class="home-launch" aria-labelledby="launch-heading">
+        <img class="home-launch-icon" src="images/creations/logo-little-log.webp" width="96" height="96" alt="" />
+        <div class="home-launch-words">
+          <p class="home-launch-kicker">// Now on the App Store</p>
+          <h3 id="launch-heading" class="home-launch-title">Little Log: built by a member, published by Apple</h3>
+          <p class="home-launch-text">A free baby tracker for the whole family. What you build here can go all the way.</p>
+        </div>
+        <div class="home-launch-actions">
+          <a class="btn btn--primary btn--outline" href="https://apps.apple.com/us/app/little-log-baby/id6824323933" target="_blank" rel="noopener noreferrer">&gt; See it on the App Store</a>
+        </div>
+      </section>
+
+      <!-- 2. Build with us: one line and three doors. The problem board is
+           requests.html; build nights are set at the meetings. -->
       <section class="home-section home-band" aria-labelledby="build-heading">
         <div class="home-band-text">
           <p class="home-section-kicker">// Build with us</p>
           <h3 id="build-heading" class="home-section-title">Have a problem worth solving?</h3>
-          <p class="home-band-line">Post it, or come build it with us. No coding needed.</p>
+          <p class="home-band-line">Post the thing that wastes your time at work, vote on what to fix next, and build it with us.</p>
         </div>
         <div class="home-band-actions">
-          <a class="btn btn--primary" href="requests.html">&gt; Problem board</a>
+          <a class="btn btn--primary btn--outline" href="requests.html">&gt; Problem board</a>
+          <a class="btn" href="learn.html">&gt; Learn to build</a>
           <a class="btn" href="schedule.html">&gt; Build nights</a>
         </div>
       </section>
 
-      <!-- 3. The research, kept short: script.js fills #home-review
+      <!-- 3. Membership, for visitors who haven't signed in -->
+      <section class="home-section home-join" aria-labelledby="join-heading" data-signed-out-only>
+        <h3 id="join-heading" class="home-section-title">Share what you build and get credit for it</h3>
+        <p class="home-join-text">Free to join. Every published creation gets a citation for your CV.</p>
+        <div class="home-join-actions">
+          <a class="btn btn--primary" href="join.html" data-signed-out-only>&gt; Join free</a>
+        </div>
+      </section>
+
+      <!-- 4. The research, kept short: script.js fills #home-review
            (initLivingReview) and #home-briefing (initHome); on this page the
            key finding and the briefing's summary are left out (style.css). -->
       <section class="home-section home-evidence home-evidence--compact" id="evidence" aria-labelledby="evidence-heading">
@@ -166,15 +197,6 @@
             </div>
             <a class="home-card-link" href="blog.html">&gt; All briefings</a>
           </article>
-        </div>
-      </section>
-
-      <!-- 4. Membership, for visitors who haven't signed in -->
-      <section class="home-section home-join" aria-labelledby="join-heading" data-signed-out-only>
-        <h3 id="join-heading" class="home-section-title">Share what you build and get credit for it</h3>
-        <p class="home-join-text">Free to join. Every published creation gets a citation for your CV.</p>
-        <div class="home-join-actions">
-          <a class="btn btn--primary" href="join.html" data-signed-out-only>&gt; Join free</a>
         </div>
       </section>
 
