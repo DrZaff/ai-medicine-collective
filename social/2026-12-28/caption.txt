@@ -1,0 +1,14 @@
+AI as second reader, and AI virtual patients as a window into trainee test ordering
+
+Both reviews look at AI's role alongside clinicians rather than in place of them. One uses AI-driven virtual patients to see how emergency medicine trainees decide on pulmonary embolism testing. The other asks whether an AI reader misses the same abnormalities as a human reader or as another AI.
+
+Med-ed: Large Language Model-Based Virtual Patients to Probe Emergency Medicine Trainee Decision-Making About Pulmonary Embolism Testing: Multisite Pilot Study (JMIR Formative Research)
+AI vs physician: AI readers of medical images share more misses with each other than with human readers (arXiv (preprint))
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-28 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #DoubleReading #EmergencyMedicine #LargeLanguageModels #Pathology #Preprint #Radiology
