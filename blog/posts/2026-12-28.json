@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-28",
+  "headline": "AI as second reader, and AI virtual patients as a window into trainee test ordering",
+  "intro": "Both reviews look at AI's role alongside clinicians rather than in place of them. One uses AI-driven virtual patients to see how emergency medicine trainees decide on pulmonary embolism testing. The other asks whether an AI reader misses the same abnormalities as a human reader or as another AI.",
+  "items": [
+    {
+      "title": "Large Language Model-Based Virtual Patients to Probe Emergency Medicine Trainee Decision-Making About Pulmonary Embolism Testing: Multisite Pilot Study",
+      "source": "JMIR Formative Research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43222449",
+      "published": "2026-12-21",
+      "category": "research",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "In this multisite pilot study, the researchers built an online simulation where GPT-4.1 played the patient. Emergency medicine residents and fellows each worked through six text-based encounters at their own pace: two fixed control cases and four cases that varied the chief complaint, whether the chest pain was pleuritic, and the chest X-ray findings. As an early check on validity, no participant tested for PE in the negative control (0/24), while 23 of 24 (95.8%) ordered a CT pulmonary angiogram in the positive control. The study also looked at usability and how realistic the cases felt.",
+      "why_it_matters": "Here the AI virtual patient is used to watch how trainees make testing decisions, not just to teach them. That could help programmes find where trainees over-test or under-test. It is still a small pilot, though.",
+      "teaser": "GPT-4.1 virtual patients used to track how EM trainees decide whether to test for pulmonary embolism"
+    },
+    {
+      "title": "AI readers of medical images share more misses with each other than with human readers",
+      "source": "arXiv (preprint)",
+      "url": "https://arxiv.org/abs/2612.35396",
+      "published": "2026-12-21",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "mixed",
+      "summary": "Task: acting as the second reader on chest radiographs, head CT and prostate pathology, and catching abnormalities the first reader missed. AI: 45 AI readers, tested on more than 280,000 images. Humans: the existing expert annotations in 7 datasets, which served as the human readers; the abstract does not say how many annotators there were. Main measure: the share of one reader's misses that the partner caught, at matched false-positive rates. Radiologist-level AI readers caught nearly as many of an annotator's misses as a second annotator did (median difference at least -0.046 in every dataset). But when the first reader was an AI, a human annotator caught more of its misses than a second AI from a different developer or model family in 6 of 7 datasets (significantly in 3). Two AI readers from different developers also shared more misses beyond chance than an AI–annotator pair in all 7 datasets (significantly in 6). Main limitation: this is a retrospective analysis of existing dataset labels, not live clinical double reading, and the preprint has not been peer reviewed.",
+      "why_it_matters": "In double reading, AI may be able to stand in for one of the two humans more easily than a second AI could stand in for the other, because two AIs tend to miss the same things. That matters when judging proposals for fully AI-based screening.",
+      "teaser": "Two AI readers tend to miss the same findings; pairing one AI with a human catches more"
+    }
+  ],
+  "tags": [
+    "double reading",
+    "emergency medicine",
+    "large language models",
+    "medical education",
+    "pathology",
+    "preprint",
+    "radiology",
+    "simulation"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
