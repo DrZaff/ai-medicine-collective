@@ -1,6 +1,6 @@
 {
   "_about": "Frequently asked questions about AI in medicine, shown on faq.html (faq.js) and built into the page as static HTML and FAQPage data at deploy time (scripts/seo/build_seo.py). Answers are plain text; [1] marks cite the item's sources in order. The FAQ agent (scripts/blog_agent/faq_agent.py) proposes one new item every other day and the monthly audit (faq_audit.py) proposes refreshes, both by pull request: merging publishes. Every number in an answer must appear in a cited source.",
-  "updated": "2026-11-25",
+  "updated": "2026-12-29",
   "categories": [
     {
       "id": "general",
@@ -1173,6 +1173,59 @@
       ],
       "added": "2026-11-25",
       "updated": "2026-11-25"
+    },
+    {
+      "id": "do-ai-virtual-patients-help-medical-students-learn-clinical-skills",
+      "category": "education",
+      "question": "Do AI virtual patients help medical students learn clinical skills?",
+      "answer": "Early trials suggest AI virtual patients can help students practise clinical skills, but the evidence comes from small, short-term studies, and AI patients have not clearly outperformed human standardized patients. In a randomized trial of 67 third-year medical students, history-taking practice with AI-powered virtual standardized patients gave OSCE scores similar to practice with conventional standardized patients (6.5 ± 1.5 vs 6.3 ± 1.7, p = 0.543), scored by blinded examiners. That trial was single-centre with short follow-up [1]. An LLM digital patient system was reported to enhance ophthalmology history-taking skills [2]. Another randomized trial reported that LLM patient simulation with structured feedback improved students' clinical decision-making [3]. In a trial of 51 students and practising clinicians, generative AI virtual patient training improved serious-illness communication skills and confidence more than reading modules. Skills were tested only with standardized patients, and long-term effects are unknown [4]. An earlier meta-analysis examined virtual patient simulations before large language models [5], and a systematic review has examined generative-AI virtual patients [6]. For now, AI patients are best treated as extra practice alongside, not instead of, standardized patients.",
+      "sources": [
+        {
+          "title": "Artificial intelligence-powered virtual standardized patients in teaching history-taking skills to medical students: a randomized controlled trial",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42063049/",
+          "source": "BMC Medical Education",
+          "published": "2026"
+        },
+        {
+          "title": "A large language model digital patient system enhances ophthalmology history taking skills",
+          "url": "https://www.nature.com/articles/s41746-025-01841-6",
+          "source": "npj Digital Medicine",
+          "published": "2025"
+        },
+        {
+          "title": "Large language models improve clinical decision making of medical students through patient simulation and structured feedback: a randomized controlled trial",
+          "url": "https://link.springer.com/article/10.1186/s12909-024-06399-7",
+          "source": "BMC Medical Education",
+          "published": "2024"
+        },
+        {
+          "title": "Effects of a Generative AI Virtual Patient on Serious Illness Communication Skills: Randomized Controlled Trial",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42902927/",
+          "source": "JMIR (journal)",
+          "published": "2026"
+        },
+        {
+          "title": "Virtual Patient Simulations in Health Professions Education: Systematic Review and Meta-Analysis by the Digital Health Education Collaboration",
+          "url": "https://www.sciencedirect.com/org/science/article/pii/S1438887119003418",
+          "source": "Journal of Medical Internet Research",
+          "published": "2019"
+        },
+        {
+          "title": "GenAI-Supported Virtual Patients in Health Care Education: Systematic Review",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13152703/",
+          "source": "PubMed Central",
+          "published": "2026"
+        }
+      ],
+      "keywords": [
+        "AI virtual patient simulation",
+        "AI standardized patient",
+        "LLM simulated patient education",
+        "ChatGPT history taking practice",
+        "virtual patient OSCE"
+      ],
+      "added": "2026-12-29",
+      "updated": "2026-12-29"
     }
   ]
 }
