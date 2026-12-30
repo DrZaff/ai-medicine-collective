@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-30",
+  "headline": "AAMC leaders on rethinking physician training for AI, and an AI model against 25 emergency physicians on occlusion MI ECGs",
+  "intro": "The AAMC's education leaders argue that medical training has to be redesigned and properly evaluated as AI spreads, not just added to. A small ECG study shows what that kind of evaluation looks like: an AI model scored better on accuracy than a group of emergency physicians, but the edge was narrow and the case set was tiny.",
+  "items": [
+    {
+      "title": "Medicine must reimagine the role of the physician in an age of AI",
+      "source": "STAT",
+      "url": "https://www.statnews.com/2026/12/30/ai-medical-education-aamc-framework-competencies/",
+      "published": "2026-12-30",
+      "category": "policy",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "In this opinion piece, Lisa D. Howley and Alison J. Whelan, leaders at the Association of American Medical Colleges (AAMC), call on medicine to rethink what physicians do now that AI is part of health care and medical education. It is published alongside the AAMC's work on AI competencies for medical training. The authors say educators in medicine and the other health professions must adopt new ways to find out \"what works, for whom, and in what setting.\" This is a viewpoint, not a study.",
+      "why_it_matters": "The AAMC shapes US medical school curricula, so its position tells schools and programs where AI teaching and assessment are likely to go. It also reminds educators to measure whether AI teaching works rather than assume it does.",
+      "teaser": "AAMC leaders: training doctors for the AI era means redefining the role, and testing what actually works"
+    },
+    {
+      "title": "Comparison of Artificial Intelligence vs Physician Interpretation of Electrocardiograms for Occlusion Myocardial Infarction",
+      "source": "eScholarship (University of California)",
+      "url": "https://escholarship.org/uc/item/4zx6r79h",
+      "published": "2026-12-25",
+      "category": "research",
+      "section": "ai_vs_human",
+      "verdict": "ai_ahead",
+      "summary": "The task was spotting occlusion myocardial infarction (a blocked coronary artery) on 12-lead ECGs, with cardiac catheterisation as the reference standard and no clinical information given to anyone. An AI ECG model (the abstract does not name the product) was compared with 25 emergency physicians, each of whom read all 31 tracings, and with standard ECG machine interpretation. The AI was right on 25 of 31 tracings (accuracy 80.6%; 95% CI, 63.7-90.8), against a mean of 65.8% (95% CI, 62.1-69.5) for the physicians: a difference of 14.8% (P = .04). Sensitivity (81.8% vs 66.4%; P = .07) and specificity (77.8% vs 64.4%; P = .35) were not significantly different, and 2 of the 25 physicians equalled or beat the model. Both did better than machine interpretation, at 32.3%. The main limitation is that this was a retrospective, single-centre study of only 31 highly selected ECGs, so the accuracy advantage is borderline and says nothing about patient outcomes.",
+      "why_it_matters": "Many coronary occlusions do not meet classic STEMI criteria, and this study shows how widely physicians vary at recognising them on ECG. The small sample means the AI's edge is a reason to study it further, not yet to rely on it.",
+      "teaser": "An AI model read occlusion MI ECGs more accurately than 25 emergency physicians, but only 31 tracings were tested"
+    }
+  ],
+  "tags": [
+    "aamc",
+    "ai competencies",
+    "ai vs physician",
+    "ecg",
+    "emergency medicine",
+    "medical education",
+    "occlusion myocardial infarction"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
