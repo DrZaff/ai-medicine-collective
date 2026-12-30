@@ -1,0 +1,14 @@
+AAMC leaders on rethinking physician training for AI, and an AI model against 25 emergency physicians on occlusion MI ECGs
+
+The AAMC's education leaders argue that medical training has to be redesigned and properly evaluated as AI spreads, not just added to. A small ECG study shows what that kind of evaluation looks like: an AI model scored better on accuracy than a group of emergency physicians, but the edge was narrow and the case set was tiny.
+
+Med-ed: Medicine must reimagine the role of the physician in an age of AI (STAT)
+AI vs physician: Comparison of Artificial Intelligence vs Physician Interpretation of Electrocardiograms for Occlusion Myocardial Infarction (eScholarship (University of California))
+
+Full summaries and links to every source: aimedicinecollective.com/blog?date=2026-12-30 (link in bio).
+
+Follow @aimedicinecollective for three briefings a week on AI in medicine.
+
+AI-drafted and reviewed by clinicians before publishing. Always check the original source. Not medical advice.
+
+#AIinMedicine #MedEd #MedicalEducation #DigitalHealth #Aamc #AiCompetencies #AiVsPhysician #Ecg #EmergencyMedicine #OcclusionMyocardialInfarction
