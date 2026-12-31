@@ -149,8 +149,10 @@
         "AI standardized patient",
         "LLM simulated patient education"
       ],
-      "status": "open",
-      "added": "2026-11-11"
+      "status": "answered",
+      "added": "2026-11-11",
+      "answered_id": "do-ai-virtual-patients-improve-how-medical-students-learn-clinical-ski",
+      "answered": "2026-12-31"
     },
     {
       "question": "Can program directors tell when a residency personal statement was written by AI?",
