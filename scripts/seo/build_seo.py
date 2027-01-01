@@ -45,7 +45,7 @@ LOGO = f"{SITE}/images/icon-512.png"
 # and members-only pages are left out.
 PAGES = [
     "index.html", "ai-vs-physician.html", "faq.html", "blog.html", "hub.html", "games.html",
-    "members.html", "join.html", "corrections.html", "privacy.html", "terms.html",
+    "about.html", "members.html", "join.html", "corrections.html", "privacy.html", "terms.html",
     "features/junglecards.html", "features/antibiose.html", "features/hospital-kombat.html",
     "features/bearcat-pinball.html",
 ]

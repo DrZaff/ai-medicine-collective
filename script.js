@@ -158,7 +158,7 @@ document.addEventListener("DOMContentLoaded", initThemeToggle);
 // The footer lists every page (built from the header's own links, so the paths
 // are right on every page), with the Collective's name and Instagram in the light design
 // Footer names for the header's plain links (the header writes them in capitals)
-const FOOTER_NAMES = { hub: "Member Creations", learn: "Learn" };
+const FOOTER_NAMES = { hub: "Member Creations" };
 const LEGAL_PAGES = [["terms.html", "Terms of use"], ["privacy.html", "Privacy"], ["corrections.html", "Corrections"]];
 
 function initFooterNav() {
@@ -177,9 +177,9 @@ function initFooterNav() {
     name.textContent = "AI Medicine Collective";
     nav.append(name);
   }
-  // The header menu is kept lean (Member Creations, Evidence, Learn,
-  // Community), so the footer lists every page: Home, Member Creations,
-  // Games, the Evidence pages, Learn, the Community pages and Our vision
+  // The header menu is kept lean (Member Creations, Build with us, About),
+  // so the footer lists every page: Home, Member Creations, Games, the
+  // pages of the two groups and Our vision
   const prefix = brand ? brand.getAttribute("href").replace(/[^/]*$/, "") : "";
   const row = document.createElement("div");
   row.className = "footer-links";
@@ -332,13 +332,17 @@ function markTerminalText(textNode) {
   const parent = textNode.parentElement;
   if (!parent || parent.closest(RAW_TEXT)) return;
   const match = TERMINAL_MARK.exec(textNode.data);
-  if (!match) return;
+  const isButton = parent.matches(BUTTON_TEXT);
+  if (!match) {
+    if (isButton) sentenceCaseStatus(textNode);
+    return;
+  }
   const mark = document.createElement("span");
   mark.className = "t-only";
   mark.textContent = match[2];
   textNode.data = textNode.data.slice(match[0].length);
   parent.insertBefore(mark, textNode);
-  if (match[2] === "> " && parent.closest(STATUS_TEXT)) sentenceCaseStatus(textNode);
+  if (match[2] === "> " && (isButton || parent.closest(STATUS_TEXT))) sentenceCaseStatus(textNode);
 }
 
 // Status and error lines start with a phrase in capitals ("> COULD NOT
@@ -347,6 +351,9 @@ function markTerminalText(textNode) {
 // again."). Both versions stay in the page, one hidden in each look.
 const STATUS_TEXT = ".account-status, .account-form-status, .join-status, .blog-status, " +
   ".loading-label, .empty-state-title, .is-error, [role=status]";
+// Buttons and button-like links written in capitals ("SIGN IN WITH GOOGLE")
+// get the same treatment. Tabs and filters are labels and keep their capitals.
+const BUTTON_TEXT = "button:not(.filter-btn, .hub-tab:not(.copy-btn), .nav-toggle, .theme-toggle), .btn, .account-mod-link, .chat-project-link";
 const CAPS_RUN = /^(?:[A-Z0-9(][A-Z0-9'’(),/&+-]*(?:\.\.\.|[.:!?])?(?:\s+|$))+/;
 const KEEP_CAPS = /\b(ai|faq|png|jpeg|webp|mb|pdf|url|id|phi|ok)\b/g;
 
@@ -354,6 +361,8 @@ function sentenceCaseStatus(textNode) {
   const run = (CAPS_RUN.exec(textNode.data) || [""])[0];
   if ((run.match(/[A-Z]/g) || []).length < 4) return;
   const plain = run.toLowerCase()
+    .replace(/\bgoogle\b/g, "Google")
+    .replace(/\bapp store\b/g, "App Store")
     .replace(KEEP_CAPS, (word) => word.toUpperCase())
     .replace(/(^|[.!?]\s+|welcome,\s+)([a-z])/g, (all, lead, letter) => lead + letter.toUpperCase());
   const terminal = document.createElement("span");
@@ -515,23 +524,24 @@ window.addEventListener("amc-role-changed", initAccountLinks);
 
 /* ========= ALL PAGES: mark the current page in the menu ========= */
 
-// The menu has five destinations. Two of them are groups of pages:
-// "Evidence" and "Community". A page inside a group shows a row of tabs for
-// the group's pages (drawn here, so the pages themselves need no markup),
-// and the group's menu item is marked as the current one.
+// The menu has three destinations (2026-12-28, from the group's vote: sharing
+// creations comes first): Member Creations, and two groups of pages, "Build
+// with us" and "About". A page inside a group shows a row of tabs for the
+// group's pages (drawn here, so the pages themselves need no markup), and the
+// group's menu item is marked as the current one.
 const MENU_GROUPS = [
   {
-    menu: "blog",
-    label: "Evidence",
-    tabs: [["blog", "BRIEFINGS", "Briefings"], ["ai-vs-physician", "AI VS PHYSICIAN", "AI vs Physician"],
-      ["faq", "FAQS", "FAQs"]],
+    menu: "requests",
+    label: "Build with us",
+    tabs: [["requests", "PROBLEM BOARD", "Problem board"], ["learn", "LEARN", "Learn"],
+      ["schedule", "MEETINGS", "Meetings"], ["chat", "CHAT", "Chat"]],
     also: [],
   },
   {
-    menu: "members",
-    label: "Community",
-    tabs: [["members", "MEMBERS", "Members"], ["schedule", "MEETINGS", "Meetings"], ["chat", "CHAT", "Chat"],
-      ["requests", "REQUESTS", "Requests"]],
+    menu: "about",
+    label: "About",
+    tabs: [["about", "ABOUT", "About"], ["members", "MEMBERS", "Members"], ["blog", "BRIEFINGS", "Briefings"],
+      ["ai-vs-physician", "AI VS PHYSICIAN", "AI vs Physician"], ["faq", "FAQS", "FAQs"]],
     also: ["directory", "profile", "inbox"],   // pages that belong here without a tab of their own
   },
 ];
@@ -571,7 +581,7 @@ function initCurrentNav() {
   const group = MENU_GROUPS.find((g) => g.tabs.some(([page]) => page === here) || g.also.includes(here));
   const menuPage = group ? group.menu : here;
 
-  // Evidence and Community open a drop-down of their pages (on phones the
+  // Build with us and About open a drop-down of their pages (on phones the
   // folded menu lists those pages instead of the group's name)
   document.querySelectorAll(".terminal-frame header .nav > a").forEach((link) => {
     const owner = MENU_GROUPS.find((g) => g.menu === pageOf(link.getAttribute("href")));
@@ -620,9 +630,9 @@ document.addEventListener("DOMContentLoaded", initCurrentNav);
 // title. Numbers follow the footer's page order, so they never repeat; the
 // name is the menu group's, or the page's own. The label is m-only, so the
 // terminal theme never shows it. Home's plate line is drawn by CSS.
-const PLATE_ORDER = [["index", "Home"], ["hub", "Member Creations"], ["games", "Games"], ["blog", "Briefings"],
-  ["ai-vs-physician", "AI vs Physician"], ["faq", "FAQs"], ["learn", "Learn"], ["members", "Members"],
-  ["schedule", "Meetings"], ["chat", "Chat"], ["requests", "Requests"]];
+const PLATE_ORDER = [["index", "Home"], ["hub", "Member Creations"], ["games", "Games"], ["requests", "Problem board"],
+  ["learn", "Learn"], ["schedule", "Meetings"], ["chat", "Chat"], ["about", "About"], ["members", "Members"],
+  ["blog", "Briefings"], ["ai-vs-physician", "AI vs Physician"], ["faq", "FAQs"]];
 
 function initPlates() {
   let here = window.location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
@@ -690,8 +700,9 @@ document.addEventListener("DOMContentLoaded", initMobileNav);
 const PUBLIC_API_URL = "https://ahwnarhmuzxgjindreuz.supabase.co/rest/v1";
 const PUBLIC_API_KEY = "sb_publishable_3C4xXn0j3GiunX-t6cd0HQ_ze_yTErT";
 
-// Fills "Latest briefing" and "Newest tools". If either request fails the
-// panel keeps the plain text already in index.html. Text only, never HTML.
+// Fills "Latest briefing" and "Newest from members". If a request fails the
+// briefing keeps the plain text already in index.html and the newest list
+// stays hidden. Text only, never HTML.
 function initHome() {
   const briefing = document.getElementById("home-briefing");
   if (!briefing) return; // not on the home page
@@ -726,6 +737,31 @@ function initHome() {
       briefing.replaceChildren(...nodes);
     } catch {
       // keep the plain text
+    }
+  })();
+
+  (async () => {
+    const section = document.getElementById("home-newest");
+    const list = document.getElementById("home-newest-list");
+    if (!section || !list) return;
+    try {
+      const response = await fetch(`${PUBLIC_API_URL}/projects?select=id,title,category,description,` +
+        "author:profiles!projects_author_id_fkey(full_name)&kind=eq.project&status=eq.published" +
+        "&order=created_at.desc&limit=4", { headers: { apikey: PUBLIC_API_KEY } });
+      const rows = response.ok ? await response.json() : [];
+      if (!Array.isArray(rows) || !rows.length) return;
+      list.replaceChildren(...rows.map((row) => {
+        const item = node("li", "newest-item");
+        const link = node("a", "newest-name", row.title);
+        link.href = `hub.html?project=${encodeURIComponent(row.id)}`;
+        const by = (row.author && row.author.full_name) || "a member";
+        item.append(link, node("p", "newest-text", String(row.description || "").replace(/\s+/g, " ").trim()),
+          node("p", "newest-by", `${row.category} \u00b7 by ${by}`));
+        return item;
+      }));
+      section.hidden = false;
+    } catch {
+      // the list stays hidden
     }
   })();
 }
@@ -1219,7 +1255,7 @@ function initHeart() {
     if (model && (!points.length || wasNarrow !== narrow)) build();
     // the scan field behind the heart (modern.css) centres on it
     hero.style.setProperty("--scan-x", `${Math.round(narrow ? width * 0.5 : width * 0.68)}px`);
-    hero.style.setProperty("--scan-y", `${Math.round(narrow ? room * 0.58 : height * 0.53)}px`);
+    hero.style.setProperty("--scan-y", `${Math.round(narrow ? room * 0.5 : height * 0.53)}px`);
   }
 
   // One cardiac cycle, about 55 beats a minute (1.1 s), in the real order
@@ -1399,7 +1435,7 @@ function initHeart() {
     // smaller than the heart, so it can follow them down)
     if (narrow && !still && !mapView) {
       const below = (reach.heart + (reach.logo * logoScale - reach.heart) * ease(morph)) * 1.1;
-      drift = Math.max(0, Math.min(window.scrollY, room + 2 - room * 0.58 - below * Math.min(width * 0.5, room / 2)));
+      drift = Math.max(0, Math.min(window.scrollY, room + 2 - room * 0.5 - below * Math.min(width * 0.5, room / 2.35)));
     }
     turn.x += (turn.tx - turn.x) * 0.06;
     turn.y += (turn.ty - turn.y) * 0.06;
@@ -1424,9 +1460,9 @@ function initHeart() {
     // on a phone the heart (and the [+] after it) fills the space above the
     // words (it may reach a little into them; they sit above it)
     // (a little below the middle, with clear dark space above it)
-    const scale = narrow ? Math.min(width * 0.5, room / 2) : Math.min(width * 0.22, height * 0.32);
+    const scale = narrow ? Math.min(width * 0.5, room / 2.35) : Math.min(width * 0.22, height * 0.32);
     const centreX = narrow ? width * 0.5 : width * 0.68;
-    const centreY = (narrow ? room * 0.58 : height * 0.53) + drift;
+    const centreY = (narrow ? room * 0.5 : height * 0.53) + drift;
     const dotSize = narrow ? 1.7 : 2.2;
     const logoSize = narrow ? logoScale : 0.64;
 
@@ -1928,7 +1964,7 @@ document.addEventListener("DOMContentLoaded", initRosterFilter);
 // AI draft, so everything is inserted as text, never as HTML.
 // "Report an error" under each briefing and the AI vs Physician paper: an
 // email to the editors naming what is wrong, and the corrections policy
-const CORRECTIONS_EMAIL = "zaffutbn@ucmail.uc.edu";
+const CORRECTIONS_EMAIL = "contact@aimedicinecollective.com";
 
 function errorReportNote(what) {
   const note = document.createElement("p");

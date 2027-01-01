@@ -1,21 +1,98 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="modern">
 <head>
   <meta charset="UTF-8" />
-  <title>AI Medicine Collective</title>
+  <title>About – AI Medicine Collective</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- The About page is off the site while its guide avatar is redone.
-       Its last version is in the git history (commit before "Take the
-       About page off the site"); restore it from there. -->
-  <meta http-equiv="refresh" content="0; url=index.html" />
-  <link rel="canonical" href="index.html" />
+  <meta name="description" content="Who the AI Medicine Collective is, who we build for, and why we started: clinicians making and sharing AI tools for medicine." />
+  <link rel="icon" type="image/png" href="images/icon-192.png" />
+  <meta property="og:site_name" content="AI Medicine Collective" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="About – AI Medicine Collective" />
+  <meta property="og:description" content="Who the AI Medicine Collective is, who we build for, and why we started: clinicians making and sharing AI tools for medicine." />
+  <meta property="og:image" content="https://www.aimedicinecollective.com/images/share-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="theme.css" />
   <link rel="stylesheet" href="style.css" />
-  <script>location.replace("index.html");</script>
+  <link rel="stylesheet" href="modern.css" />
+  <script>try{if(localStorage.getItem("amc-theme")==="terminal")document.documentElement.className="terminal"}catch(e){}</script>
 </head>
 <body>
   <div class="terminal-frame">
-    <p>&gt; <a href="index.html">Go to the home page</a>.</p>
+
+    <div class="horizontal-rule"></div>
+
+    <header>
+      <h1 class="headline"><a href="index.html">:: AI MEDICINE COLLECTIVE ::</a></h1>
+
+      <nav class="nav" aria-label="Main">
+        <a href="hub.html" class="nav-name">Member Creations</a>
+        <a href="requests.html" class="nav-name">Build with us</a>
+        <a href="about.html" class="nav-name">About</a>
+        <a href="join.html" class="nav-cta" data-signed-out-only>JOIN</a>
+        <a href="account.html" class="nav-account" data-account-link="ACCOUNT">SIGN IN</a>
+      </nav>
+
+      <div class="horizontal-rule"></div>
+    </header>
+
+    <main class="section about">
+      <h2 class="section-title">ABOUT</h2>
+
+      <p>
+        The AI Medicine Collective is a community of people in medicine who build things
+        with AI and share them: calculators, study tools, games, whatever solves a real problem.
+      </p>
+
+      <h3 class="subsection-title">// Who it&rsquo;s for</h3>
+      <p>
+        Physicians, residents, students, nurses, pharmacists, engineers and anyone else who
+        cares about medicine and has an idea. You don&rsquo;t need to know how to code.
+      </p>
+
+      <h3 class="subsection-title">// What you can do here</h3>
+      <ul>
+        <li><a href="hub.html">Share a creation</a>, or use and remix what others made. Every published one gets a citation for your CV.</li>
+        <li><a href="requests.html">Post a problem</a> that wastes your time, and vote on what gets built next.</li>
+        <li><a href="learn.html">Learn to build</a> with short courses, and join the <a href="schedule.html">monthly meetings</a>.</li>
+        <li>Check the evidence: <a href="blog.html">briefings</a> three times a week and the <a href="ai-vs-physician.html">AI vs Physician</a> paper.</li>
+      </ul>
+
+      <h3 class="subsection-title">// Our vision</h3>
+      <!-- The same words as VISION in script.js; the owner approved them, so
+           change both together and only at their request -->
+      <p>Medical education has always been shaped from the ground up. Many of the tools a generation of physicians learned from, like Anki, Pathoma, Sketchy and Boards and Beyond, started with one learner or a small group, not a large company.</p>
+      <p>That&rsquo;s no accident. Physicians are curious by nature, and when we find a better way to learn or work, we want to share it.</p>
+      <p>What held most good ideas back was never the idea. It was time and money. AI has changed that: a resident with a clear idea can now build in a weekend what once took a team and a budget.</p>
+      <p>What&rsquo;s missing now is organization: a place to bring this work together, share what we build, learn from each other, and turn scattered side projects into tools people rely on.</p>
+      <p>That&rsquo;s why we built the AI Medicine Collective, a home for clinicians who create. Share a tool, borrow an idea, find a collaborator, and see what the evidence says about AI in medicine.</p>
+      <p>If this vision speaks to you, join us. Let&rsquo;s build something remarkable.</p>
+
+      <p class="about-actions">
+        <a class="btn btn--primary" href="join.html" data-signed-out-only>&gt; Join free</a>
+        <a class="btn" href="members.html">&gt; Meet the team</a>
+      </p>
+
+      <p><a href="index.html" class="back-link">&lt; HOME</a></p>
+    </main>
+
+    <p class="site-social"><a href="https://www.instagram.com/aimedicinecollective/" target="_blank" rel="noopener noreferrer"><svg class="site-social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg><span>&gt; INSTAGRAM: @aimedicinecollective</span></a></p>
+
+    <p class="site-note">// The AI Medicine Collective is an independent, volunteer-run group.
+      Everything on this site, including AI-assisted summaries and member-built tools, is for
+      educational purposes only and is not medical advice. We make no guarantee that it is
+      accurate, complete or current. Check all information against primary sources and use
+      your own clinical judgment.</p>
+
+    <div class="horizontal-rule bottom-rule"></div>
+
+    <footer class="footer">
+      &gt; echo "LET'S CREATE TOGETHER"
+      <span class="cursor">█</span>
+    </footer>
+
   </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
