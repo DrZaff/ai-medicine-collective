@@ -1,0 +1,45 @@
+:: AI MEDICINE COLLECTIVE ::
+Weekly digest, Dec 26 - Jan 01, 2027
+
+[[AMC:NOTE]]
+// THE ONE THING
+Medicine must reimagine the role of the physician in an age of AI
+The AAMC shapes US medical school curricula, so its position tells schools and programs where AI teaching and assessment are likely to go. It also reminds educators to measure whether AI teaching works rather than assume it does.
+https://www.statnews.com/2026/12/30/ai-medical-education-aamc-framework-competencies/
+
+// AI VS PHYSICIAN
+This week: AI outperformed physicians
+Comparison of Artificial Intelligence vs Physician Interpretation of Electrocardiograms for Occlusion Myocardial Infarction
+Many coronary occlusions do not meet classic STEMI criteria, and this study shows how widely physicians vary at recognising them on ECG. The small sample means the AI's edge is a reason to study it further, not yet to rely on it.
+https://escholarship.org/uc/item/4zx6r79h
+
+// ALSO THIS WEEK
+> Large Language Model-Based Virtual Patients to Probe Emergency Medicine Trainee Decision-Making About Pulmonary Embolism Testing: Multisite Pilot Study (JMIR Formative Research)
+  https://pubmed.ncbi.nlm.nih.gov/43222449
+> AI readers of medical images share more misses with each other than with human readers (arXiv (preprint))
+  https://arxiv.org/abs/2612.35396
+
+// TOOL OF THE WEEK
+QT Interval Corrector
+Clinical micro-app that corrects the QT interval, built with ClinicalToolsDEV. Opens in the browser on phone or computer.
+https://www.aimedicinecollective.com/hub.html?project=86dfa07e-7e5c-4997-9858-a9212713c8bd
+
+// THIS WEEK'S CROSSWORD
+Week 4 - Hard - 11x11
+4 Across: Sigh of regret at a poor prognosis (4)
+21 Across: Physical therapy counts, informally (4)
+19 Down: Like many with untreated diabetes (7)
+Solve it online: https://www.aimedicinecollective.com/games/crossword/#week-4
+Last week's answers: https://www.aimedicinecollective.com/games/crossword/#week-3 (choose Reveal, then Puzzle)
+
+// FROM THE COLLECTIVE
+[[AMC:COLLECTIVE]]
+
+// ONE ASK
+[[AMC:ASK]]Follow the Collective on Instagram and share one post with someone who would like it. https://www.instagram.com/aimedicinecollective/[[/AMC:ASK]]
+
+Every briefing: https://www.aimedicinecollective.com/blog.html
+Summaries are AI-drafted and reviewed by the Collective before publishing; always check the original source.
+
+On Instagram: @aimedicinecollective (https://www.instagram.com/aimedicinecollective/)
+You get this as a member. Reply to this email to reach us. To stop it, untick "Email me the weekly digest" under Your profile on your account page: https://www.aimedicinecollective.com/account.html#profile
