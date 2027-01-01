@@ -7567,3 +7567,35 @@ button.meeting-undo {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+html.terminal body {animation:none;background:var(--bg-inner)}
+html.terminal body::after,html.terminal .terminal-frame::before,html.terminal .terminal-frame::after,
+html.terminal .terminal-frame>.horizontal-rule:first-child {display:none}
+html.terminal .terminal-frame {max-width:1150px;background:var(--bg);border:0;box-shadow:none}
+html.terminal .terminal-frame * {text-shadow:none;animation:none}
+.terminal .terminal-frame header .headline {font-size:clamp(20px,3vw,34px);letter-spacing:.035em;margin:8px 0 18px}
+.terminal header .nav a {text-transform:none}
+.terminal .horizontal-rule {opacity:.45}
+
+/* About: fixed heading and actions, scroll just the reading area. */
+.terminal .vision-dialog {
+  --inset:clamp(20px,5vw,34px);
+  width:min(590px,calc(100vw - 28px));
+  max-height:90dvh;
+  background:var(--card);
+  border:1px solid var(--line); border-radius:20px;
+  box-shadow:0 24px 90px #092d2133;
+  font-family:var(--font-read);
+}
+.terminal .vision-dialog::backdrop {background:#102d2490;backdrop-filter:blur(5px)}
+.terminal .vision-heading {padding:26px var(--inset) 14px;flex:none}
+.terminal .vision-kicker {font-size:12px;font-weight:600;letter-spacing:.07em}
+.terminal .vision-title {font:550 30px/1.15 "Newsreader",serif;letter-spacing:-.03em;text-transform:none;margin:0}
+.terminal .vision-close {border:0;border-radius:50%;font:24px/1 sans-serif}
+.terminal .vision-close:hover {background:var(--line)}
+.terminal .vision-body {padding:0 var(--inset) 22px;overscroll-behavior:contain}
+.terminal .vision-text {font:400 14.5px/1.55 var(--font-read);margin:0 0 11px}
+.terminal .vision-signoff {font:600 15px/1.5 var(--font-read);margin:14px 0 0}
+.terminal .vision-actions {padding:16px var(--inset);border-color:var(--line);background:var(--card)}
+.terminal .vision-actions .btn {font:600 14px var(--font-read);letter-spacing:0;text-transform:none;border-radius:9px;flex:1 1 auto;min-height:44px;padding:10px;justify-content:center}
+.terminal .vision-actions .btn--primary {background:var(--yellow);color:var(--card)}

@@ -1,202 +1,79 @@
 <!DOCTYPE html>
-<html lang="en" class="modern">
+<html lang="en" class="terminal">
 <head>
   <meta charset="UTF-8" />
-  <title>AI Medicine Collective</title>
+  <title>Problem Board – AI Medicine Collective</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Let's create together: an independent hub where clinicians and trainees build AI tools for medicine, share what they make, and read the evidence." />
-  <meta name="theme-color" content="#000000" />
-  <link rel="apple-touch-icon" href="images/icon-192.png" />
+  <meta name="description" content="Share a problem in medicine, find collaborators and explore what members have built." />
   <link rel="icon" type="image/png" href="images/icon-192.png" />
   <meta property="og:site_name" content="AI Medicine Collective" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="AI Medicine Collective: let's create together" />
-  <meta property="og:description" content="Let's create together: an independent hub where clinicians and trainees build AI tools for medicine, share what they make, and read the evidence." />
+  <meta property="og:title" content="Problem Board – AI Medicine Collective" />
+  <meta property="og:description" content="Share a problem in medicine, find collaborators and explore what members have built." />
   <meta property="og:image" content="https://www.aimedicinecollective.com/images/share-card.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="theme.css" />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="modern.css" />
-  <script>try{if(localStorage.getItem("amc-theme")==="terminal")document.documentElement.className="terminal"}catch(e){}</script>
+  <link rel="stylesheet" href="theme.css?v=dm1" />
+  <link rel="stylesheet" href="style.css?v=dm1" />
+  <link rel="stylesheet" href="modern.css?v=dm1" />
+  <link rel="stylesheet" href="catalog.css?v=board" />
 </head>
-<body class="home">
+<body class="problem-page">
   <div class="terminal-frame">
 
     <div class="horizontal-rule"></div>
 
     <header>
-      <h1 class="headline"><a href="index.html">:: AI MEDICINE COLLECTIVE ::</a></h1>
+      <h1 class="headline"><a href="index.html"><img src="images/logo.svg" alt="" width="32" height="32" />AI Medicine Collective</a></h1>
 
-      <nav class="nav" aria-label="Main">
-        <a href="hub.html" class="nav-name">Member Creations</a>
-        <a href="blog.html">EVIDENCE</a>
-        <a href="learn.html">LEARN</a>
-        <a href="members.html">COMMUNITY</a>
-        <a href="join.html" class="nav-cta" data-signed-out-only>JOIN</a>
-        <a href="account.html" class="nav-account" data-account-link="ACCOUNT">SIGN IN</a>
-      </nav>
-
-      <div class="horizontal-rule"></div>
+      <a class="board-account" href="account.html" data-account-link="Account">Sign up / Sign in</a>
     </header>
 
-    <main>
+    <main class="section">
+      <div class="catalog-head">
+        <h2 class="section-title"><span class="catalog-label">Creations</span><span class="catalog-mission">Medicine has always had great ideas. <em>Now we can build them.</em></span></h2>
+        <div class="mission-actions">
+          <a class="btn" href="#vision" data-vision>About AIMC</a>
+          <button class="btn btn--primary" id="post-problem">Post a problem</button>
+        </div>      </div>
 
-      <!-- The wrapper is taller than the screen in the new look, so the hero
-           holds still while the heart turns into the [+] (modern.css). -->
-      <div class="hero-scroll">
-      <section class="hero">
-        <!-- A slowly drifting network of points, drawn by script.js (initHeroNet);
-             still on phones and for people who ask for less motion -->
-        <canvas class="hero-net" aria-hidden="true"></canvas>
-        <!-- The new look's heart, drawn by script.js (initHeart) -->
-        <canvas class="hero-heart m-only" aria-hidden="true"></canvas>
-        <p class="hero-kicker">// Clinicians building with AI &middot; Est. 2025</p>
-        <h2 class="hero-title">
-          Let&rsquo;s create<br />
-          <em class="hero-em">together</em><span class="cursor" aria-hidden="true">_</span>
-        </h2>
-        <p class="hero-text">
-          <strong>Clinicians build AI tools for medicine. Share yours, use theirs.</strong>
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn--primary" href="hub.html?view=submit">&gt; Share a creation</a>
-          <a class="btn btn--quiet" href="#creations">&gt; Browse creations</a>
-          <a class="hero-vision" href="#vision" data-vision>&gt; Our vision</a>
-        </div>
-      </section>
+      <nav class="board-tabs" aria-label="Main">
+        <a href="index.html" aria-current="page">Problem Board</a>
+        <a href="hub.html">Creations</a>
+      </nav>
+      <div class="board-controls">
+        <span>Sample board · Changes stay on this device</span>
+        <select aria-label="Sort or filter problems" id="board-filter">
+          <option>Most wanted</option><option>Newest</option><option>Open</option><option>In progress</option>
+        </select>
       </div>
-
-      <!-- 1. Member Creations, first: three examples, then the collection. To feature
-           something else, rewrite one card; keep claims to what it really
-           does. The interviews live on their own pages (features/). -->
-      <section class="home-section home-creations" id="creations" aria-labelledby="creations-heading">
-        <div class="home-section-head">
-          <p class="home-section-kicker">// Member Creations</p>
-          <h3 id="creations-heading" class="home-section-title">Built by members</h3>
+      <div id="problems"></div>
+      <div role="status" id="board-status"></div>
+      <dialog id="post-dialog" aria-labelledby="post-title">
+        <div id="account-gate" hidden>
+          <h2>Sign in to post a problem</h2>
+          <p>You can browse without an account. To post, sign in or create an account, then return to the board.</p>
+          <a href="account.html">Sign in</a> · <a href="account.html?join">Create account</a>
+          <form method="dialog"><button>Cancel</button></form>
         </div>
-        <div class="showcase-grid">
-          <article class="showcase-card">
-            <!-- JungleCards' own background photo; its licence asks for the credit below -->
-            <div class="showcase-art showcase-art--jungle">
-              <div class="jc-stage" aria-hidden="true">
-                <div class="jc-card">
-                  <span class="jc-topic">Emergency medicine</span>
-                  <p class="jc-cloze">First-line treatment for anaphylaxis is intramuscular <span class="jc-blank">[ &hellip; ]</span>.</p>
-                  <div class="jc-grades"><span>Difficult</span><span>Medium</span><span>Easy</span></div>
-                </div>
-              </div>
-            </div>
-            <div class="showcase-body">
-              <h4 class="showcase-title">JungleCards</h4>
-              <p class="showcase-text">AI-guided flashcards for medical learners.</p>
-              <a class="btn btn--primary showcase-action" href="https://junglecards.aimedicinecollective.com" target="_blank" rel="noopener noreferrer">&gt; Open JungleCards</a>
-              <a class="showcase-story" href="features/junglecards.html">The story behind it</a>
-            </div>
-          </article>
-
-          <article class="showcase-card">
-            <div class="showcase-art">
-              <img src="images/games/antibiose.webp" width="720" height="540" loading="lazy"
-                alt="Antibiose in play: Strep A and MSSA microbes drifting across a microscope field" />
-              <video data-clip src="images/games/antibiose.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-            </div>
-            <div class="showcase-body">
-              <h4 class="showcase-title">Antibiose</h4>
-              <p class="showcase-text">Which antibiotic kills which germ?</p>
-              <a class="btn btn--primary showcase-action" href="games/antibiose.html">&gt; Play Antibiose</a>
-              <a class="showcase-story" href="features/antibiose.html">The story behind it</a>
-            </div>
-          </article>
-
-          <article class="showcase-card">
-            <div class="showcase-art">
-              <img src="images/games/hospital-kombat.webp" width="720" height="540" loading="lazy"
-                alt="Hospital Kombat in play: a cardiologist and a hospitalist trading punches in an operating room" />
-              <video data-clip src="images/games/hospital-kombat.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-            </div>
-            <div class="showcase-body">
-              <h4 class="showcase-title">Hospital Kombat</h4>
-              <p class="showcase-text">An arcade fighter for medical specialties.</p>
-              <a class="btn btn--primary showcase-action" href="games/hospital-kombat.html">&gt; Play Hospital Kombat</a>
-              <a class="showcase-story" href="features/hospital-kombat.html">The story behind it</a>
-            </div>
-          </article>
-        </div>
-        <p class="home-section-more">
-          <a class="home-card-link" href="hub.html">&gt; Browse all creations</a>
-          <span class="showcase-credit">JungleCards background:
-            <a href="https://www.vecteezy.com/free-photos/tropical-jungle-pattern" target="_blank" rel="noopener noreferrer">Tropical Jungle Pattern Stock photos by Vecteezy</a></span>
-        </p>
-      </section>
-
-      <!-- 2. Build with us: one line and two doors. The problem board is the
-           members-only Requests page; build nights are set at the meetings. -->
-      <section class="home-section home-band" aria-labelledby="build-heading">
-        <div class="home-band-text">
-          <p class="home-section-kicker">// Build with us</p>
-          <h3 id="build-heading" class="home-section-title">Have a problem worth solving?</h3>
-          <p class="home-band-line">Post it, or come build it with us. No coding needed.</p>
-        </div>
-        <div class="home-band-actions">
-          <a class="btn btn--primary" href="requests.html">&gt; Problem board</a>
-          <a class="btn" href="schedule.html">&gt; Build nights</a>
-        </div>
-      </section>
-
-      <!-- 3. The research, kept short: script.js fills #home-review
-           (initLivingReview) and #home-briefing (initHome); on this page the
-           key finding and the briefing's summary are left out (style.css). -->
-      <section class="home-section home-evidence home-evidence--compact" id="evidence" aria-labelledby="evidence-heading">
-        <div class="home-section-head">
-          <p class="home-section-kicker">// The research</p>
-          <h3 id="evidence-heading" class="home-section-title">What the evidence says</h3>
-        </div>
-        <div class="evidence-pair">
-          <article class="home-card home-card--review">
-            <p class="home-card-label">// AI vs Physician</p>
-            <div id="home-review">
-              <a class="home-card-title" href="ai-vs-physician.html">How AI is changing what physicians can do</a>
-            </div>
-            <a class="home-card-link" href="ai-vs-physician.html">&gt; Read the living review</a>
-          </article>
-          <article class="home-card home-card--briefing">
-            <p class="home-card-label">// Latest briefing</p>
-            <div id="home-briefing">
-              <a class="home-card-title" href="blog.html">AI in medicine, three times a week</a>
-            </div>
-            <a class="home-card-link" href="blog.html">&gt; All briefings</a>
-          </article>
-        </div>
-      </section>
-
-      <!-- 4. Membership, for visitors who haven't signed in -->
-      <section class="home-section home-join" aria-labelledby="join-heading" data-signed-out-only>
-        <h3 id="join-heading" class="home-section-title">Share what you build and get credit for it</h3>
-        <p class="home-join-text">Free to join. Every published creation gets a citation for your CV.</p>
-        <div class="home-join-actions">
-          <a class="btn btn--primary" href="join.html" data-signed-out-only>&gt; Join free</a>
-        </div>
-      </section>
-
-      <p class="site-social"><a href="https://www.instagram.com/aimedicinecollective/" target="_blank" rel="noopener noreferrer"><svg class="site-social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg><span>&gt; INSTAGRAM: @aimedicinecollective</span></a></p>
-
-      <p class="site-note">// The AI Medicine Collective is an independent, volunteer-run group.
-        Everything on this site, including AI-assisted summaries and member-built tools, is for
-        educational purposes only and is not medical advice. We make no guarantee that it is
-        accurate, complete or current. Check all information against primary sources and use
-        your own clinical judgment.</p>
-
-      <div class="horizontal-rule bottom-rule"></div>
-
-      <footer class="footer">
-        &gt; echo "LET'S CREATE TOGETHER"
-        <span class="cursor">█</span>
-      </footer>
-
+        <form id="post-form">
+          <h2 id="post-title">Post a problem</h2>
+          <p>Local preview only. Use a fictional example and leave out all patient information.</p>
+          <label>Problem<input required minlength="5" maxlength="100" placeholder="What takes too much time?"></label>
+          <label>Details<textarea required maxlength="450" rows="3" placeholder="Who runs into this, and when?"></textarea></label>
+          <div><button type="button" id="cancel">Cancel</button><button type="submit">Add to preview</button></div>
+        </form>
+      </dialog>
     </main>
+
+    <footer class="catalog-footer"><a href="https://www.instagram.com/aimedicinecollective/" target="_blank" rel="noopener noreferrer"><svg class="site-social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@aimedicinecollective</a></footer>
 
   </div>
 
   <script src="script.js"></script>
+  <script src="board.js?v=2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"
+    integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok"
+    crossorigin="anonymous"></script>
+  <script src="auth.js"></script>
 </body>
 </html>

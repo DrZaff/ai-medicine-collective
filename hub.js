@@ -305,7 +305,6 @@ function initHubPage() {
   // `me` stays null for visitors who aren't approved members. On the
   // Projects hub they get a read-only view of published projects.
   let me = null;
-  let signedIn = false; // has a session, even if not approved yet
   const isModerator = () => !!me && (me.role === "moderator" || me.role === "admin");
   // true once migration 025 has run (checked at start, Member Creations only)
   let upgraded = false;
@@ -375,8 +374,7 @@ function initHubPage() {
       .order("created_at", { ascending: false });
     if (error) return fail(`> COULD NOT LOAD ${kind.plural.toUpperCase()}. Please refresh the page.`);
 
-    // Visitors to Member Creations get the invitation in the hero instead
-    const nodes = isMaterial || me ? [toolbar("all")] : [];
+    const nodes = isMaterial ? [toolbar("all")] : [];
     if (message) nodes.push(el("p", "account-status hub-status", message));
 
     if (isMaterial) {
@@ -392,7 +390,7 @@ function initHubPage() {
       }
     } else {
       // The site's own games are always there, so this list is never empty
-      nodes.unshift(creationsHero());
+      if (me) nodes.push(hubLink("My submissions", kind.page + "?view=mine", "catalog-mine"));
       nodes.push(...creationsNodes(projects));
     }
     show(...nodes);
@@ -518,30 +516,6 @@ function initHubPage() {
 
   /* ---- Member Creations: by interest, with a preview of each ---- */
 
-  // The invitation at the top: what this is, and how to add yours
-  function creationsHero() {
-    const hero = el("section", "creations-hero");
-    hero.append(
-      el("h3", "creations-hero-title", "Built by clinicians, for clinicians"),
-      el("p", "creations-hero-text",
-        "Calculators, study aids, custom GPTs and games that members made for their own work. Free to use in your browser.")
-    );
-    const actions = el("div", "creations-cta");
-    if (me) {
-      actions.append(hubLink("> Share your creation", `${kind.page}?view=submit`, "btn btn--primary"),
-        el("span", "note", "// A moderator checks each one before it appears here."));
-    } else if (signedIn) {
-      actions.append(hubLink("> Check your membership", "account.html", "btn btn--primary"),
-        el("span", "note", "// You can share your own once a moderator approves your membership."));
-    } else {
-      const join = hubLink("> Join to share yours", "join.html", "btn btn--primary");
-      join.setAttribute("data-signed-out-only", "");
-      actions.append(join, hubLink("> Sign in", "account.html", "btn"));
-    }
-    hero.append(actions);
-    return hero;
-  }
-
   // A published creation, in the shape the cards use
   function creationItem(project) {
     const url = toolUrl(project);
@@ -610,8 +584,6 @@ function initHubPage() {
     return art;
   }
 
-  // Preview picture (16:10), title, one line on what it does, who made it,
-  // and Open (or Play) + Details
   function creationCard(item) {
     const card = el("article", "creation-card");
     const pic = el("a", "creation-preview");
@@ -631,28 +603,28 @@ function initHubPage() {
       pic.setAttribute("aria-label", item.title);
       pic.append(creationArt(item));
     }
-    if (item.badge) {
-      const badge = el("img", "creation-badge");
-      badge.src = item.badge;
-      badge.alt = "";
-      badge.width = 40;
-      badge.height = 40;
-      badge.loading = "lazy";
-      pic.append(badge);
-    }
-
     const body = el("div", "creation-body");
-    body.append(el("span", "member-tag hub-cat creation-sort", item.sort));
-    const title = el("h4", "creation-title");
+    const title = el("h3", "creation-title");
     title.append(hubLink(item.title, item.play || item.details, "creation-title-link"));
-    body.append(title, el("p", "creation-desc", String(item.description || "").replace(/\s+/g, " ").trim()));
-    body.append(el("span", "hub-card-meta creation-by", `// by ${item.author}`));
+    body.append(title, el("p", "catalog-summary", item.description || ""));
+    body.append(el("span", "hub-card-meta creation-by", `By ${item.author}`));
 
     const actions = el("div", "creation-actions");
-    if (item.play) actions.append(hubLink(item.playLabel, item.play, "btn btn--primary"));
-    else if (item.url) actions.append(openLink(item.project, item.url, "> OPEN", "btn btn--primary"));
-    if (item.details) actions.append(hubLink(item.play ? "> ALL GAMES" : "> DETAILS", item.details, "btn"));
+    if (item.play) actions.append(hubLink("Open", item.play, "btn btn--primary"));
+    else if (item.url) actions.append(openLink(item.project, item.url, "Open", "btn btn--primary"));
+    if (item.details && !item.play) actions.append(hubLink("Details", item.details, "btn"));
     body.append(actions);
+    if (item.play) {
+      const description = el("p", "catalog-description", item.description);
+      description.hidden = true;
+      const details = button("Details", "btn", () => {
+        description.hidden = !description.hidden;
+        details.setAttribute("aria-expanded", String(!description.hidden));
+      });
+      details.setAttribute("aria-expanded", "false");
+      actions.append(details);
+      body.append(description);
+    }
 
     card.append(pic, body);
     card.dataset.group = item.group;
@@ -660,113 +632,73 @@ function initHubPage() {
     return card;
   }
 
-  const creationSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-  // Interest cards with counts, a search box, then one section per category
+  // A single grid keeps small categories from leaving empty rows.
   function creationsNodes(projects) {
-    const items = [...SITE_GAMES.map(gameItem), ...projects.map(creationItem), ...SITE_CREATIONS.map(siteItem)];
-    const groups = HUB_KINDS.project.categories;
-    const plural = (n) => `${n} creation${n === 1 ? "" : "s"}`;
+    const items = [...projects.map(creationItem), ...SITE_CREATIONS.map(siteItem), ...SITE_GAMES.map(gameItem)];
+    const groups = HUB_KINDS.project.categories.filter(group => items.some(item => item.group === group));
+    items.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group));
+    const grid = el("div", "creations-grid catalog-grid");
+    const cards = items.map(creationCard);
+    grid.append(...cards);
 
-    // one section per category that has something in it
-    const sectionsWrap = el("div", "creations-sections");
-    const sections = [];
-    const cards = [];
-    for (const group of groups) {
-      const inGroup = items.filter((item) => item.group === group);
-      if (!inGroup.length) continue;
-      const section = el("section", "creations-section");
-      section.id = `creations-${creationSlug(group)}`;
-      const head = el("div", "creations-section-head");
-      head.append(artIcon(CREATION_INTERESTS[group].art, "game-icon creations-section-icon"),
-        el("h3", "creations-section-title", group),
-        el("span", "creations-count", plural(inGroup.length)));
-      const grid = el("div", "creations-grid");
-      const groupCards = inGroup.map(creationCard);
-      grid.append(...groupCards);
-      cards.push(...groupCards);
-      section.append(head, el("p", "note creations-for", CREATION_INTERESTS[group].forYou), grid);
-      sections.push([section, groupCards]);
-      sectionsWrap.append(section);
-    }
-
-    const search = el("input", "join-input directory-search creations-search");
+    const filters = el("div", "catalog-filters");
+    filters.setAttribute("role", "group");
+    filters.setAttribute("aria-label", "Filter by category");
+    const search = el("input", "join-input catalog-search");
     search.type = "search";
     search.placeholder = "Search creations";
-    search.setAttribute("aria-label", "Search creations by name, description or author");
-    const shown = el("p", "roster-stats");
-    shown.setAttribute("role", "status");
-    const none = el("p", "note", "// Nothing matches that. Try a different word or interest.");
-
-    let chosen = "All";
-    const chips = [];
-    const apply = () => {
-      const term = search.value.trim().toLowerCase();
-      let visible = 0;
-      cards.forEach((card) => {
-        card.hidden = (chosen !== "All" && card.dataset.group !== chosen) || (!!term && !card.dataset.search.includes(term));
-        if (!card.hidden) visible++;
-      });
-      sections.forEach(([section, groupCards]) => { section.hidden = groupCards.every((card) => card.hidden); });
-      chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.group === chosen)));
-      shown.textContent = visible === cards.length ? `> ${plural(cards.length)}` : `> ${visible} of ${plural(cards.length)}`;
-      none.hidden = visible > 0;
-    };
-
-    // "What are you looking for?": one card per interest, with its count
-    const interests = el("div", "creations-interests");
-    interests.setAttribute("role", "group");
-    interests.setAttribute("aria-label", "Browse creations by interest");
-    const choose = (group) => {
-      chosen = chosen === group ? "All" : group;
+    search.setAttribute("aria-label", search.placeholder);
+    const status = el("span", "catalog-count");
+    status.setAttribute("role", "status");
+    const tools = el("div", "catalog-tools");
+    tools.append(search, status);
+    const empty = el("div", "catalog-empty");
+    empty.append(el("p", null, "No creations match your search."), button("Clear filters", "btn", () => {
+      search.value = "";
+      selected = "All";
       apply();
-      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      search.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    };
-    for (const group of ["All", ...groups]) {
-      const n = group === "All" ? items.length : items.filter((item) => item.group === group).length;
-      const info = CREATION_INTERESTS[group] || { art: "spark", forYou: "Everything members have shared." };
-      let chip;
-      if (n) {
-        chip = button("", "creation-interest", () => choose(group));
-        chip.dataset.group = group;
-        chips.push(chip);
-      } else {
-        // nothing here yet: an invitation to add the first one
-        chip = hubLink("", me ? `${kind.page}?view=submit` : signedIn ? "account.html" : "join.html", "creation-interest is-empty");
-      }
-      const words = el("span", "creation-interest-words");
-      words.append(
-        el("span", "creation-interest-name", group === "All" ? "Everything" : group),
-        el("span", "creation-interest-for", info.forYou),
-        el("span", "creation-interest-count", n ? plural(n) : "None yet: share the first")
-      );
-      chip.append(artIcon(info.art, "game-icon creation-interest-icon"), words);
-      interests.append(chip);
-    }
+      search.focus();
+    }));
 
+    let selected = "All";
+    const labels = {
+      "Clinical tools & calculators": "Clinical",
+      "Study tools & Anki add-ons": "Study",
+      "Research tools": "Research",
+      "AI assistants & GPTs": "AI assistants",
+      "Lifestyle & wellbeing": "Wellbeing",
+    };
+    const chips = ["All", ...groups].map(group => {
+      const chip = button(labels[group] || group, "catalog-filter", () => {
+        selected = group;
+        apply();
+      });
+      chip.dataset.group = group;
+      filters.append(chip);
+      return chip;
+    });
+
+    function apply() {
+      const term = search.value.trim().toLowerCase();
+      let count = 0;
+      const matches = new Set();
+      cards.forEach(card => {
+        const match = card.dataset.search.includes(term);
+        if (match) matches.add(card.dataset.group);
+        card.hidden = !match || (selected !== "All" && selected !== card.dataset.group);
+        if (!card.hidden) count++;
+      });
+      chips.forEach(chip => {
+        const group = chip.dataset.group;
+        chip.hidden = group !== "All" && group !== selected && !matches.has(group);
+        chip.setAttribute("aria-pressed", String(group === selected));
+      });
+      status.textContent = count + (count === 1 ? " creation" : " creations");
+      empty.hidden = count !== 0;
+    }
     search.addEventListener("input", apply);
     apply();
-    const recent = recentRow(projects);
-    return [
-      el("h3", "creations-ask", "What are you looking for?"),
-      interests,
-      ...(recent ? [recent] : []),
-      search,
-      shown,
-      sectionsWrap,
-      none,
-    ];
-  }
-
-  // The creations this device opened last, as a row of quick buttons
-  function recentRow(projects) {
-    const recent = recentTools().map((id) => projects.find((p) => p.id === id)).filter((p) => p && toolUrl(p));
-    if (!recent.length) return null;
-    const row = el("div", "toolbox-recent");
-    row.append(el("span", "note", "// Recently opened:"));
-    recent.forEach((project) => row.append(openLink(project, toolUrl(project), project.title, "hub-tab")));
-    return row;
+    return [tools, filters, grid, empty];
   }
 
   let foldersOpen = false; // whether the folders fold is open
@@ -1457,7 +1389,7 @@ function initHubPage() {
         return;
       }
       // Otherwise: a visitor browsing published projects, read-only (me stays null)
-      signedIn = !!session;
+
       if (!isMaterial) upgraded = await creationsUpgraded();
 
       if (params.get("view") === "edit" && params.get("project")) await renderEdit(params.get("project"));
