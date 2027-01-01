@@ -175,8 +175,10 @@
         "AI OSCE assessment",
         "automated feedback medical education"
       ],
-      "status": "open",
-      "added": "2026-11-11"
+      "status": "answered",
+      "added": "2026-11-11",
+      "answered_id": "can-ai-give-useful-feedback-on-trainees-clinical-notes-or-osce-perform",
+      "answered": "2027-01-01"
     },
     {
       "question": "What is a business associate agreement, and when does my AI tool need one?",
