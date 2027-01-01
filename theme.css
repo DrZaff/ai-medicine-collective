@@ -528,3 +528,20 @@
   --heart-logo-deep: var(--ap-arterial-rgb);
   --heart-logo-light: var(--ap-parchment-rgb);
 }
+
+/* Sage palette for shared pages */
+html.terminal {
+  --bg:#e4eee4;--bg-inner:var(--bg);--base:#fffef8;--surface-rgb:255 254 248;
+  --text:#194936;--body:#273f34;--muted:#4d6659;--accent:#32664d;
+  --green-rgb:49 99 74;--glow-rgb:233 241 232;--glow:none;
+  --yellow:#22583f;--yellow-rgb:34 88 63;--cyan:#17422d;--pink:#365e48;
+  --card:#fffef8;--ink:#193f30;--panel:var(--card);
+  --font-display:"Fraunces",Georgia,serif;--font-read:"DM Sans",sans-serif;--font-body:var(--font-read);
+}
+
+@font-face {
+  font-family:"DM Sans";
+  src:url("fonts/dm-sans.woff2") format("woff2");
+  font-weight:100 1000;
+  font-display:swap;
+}

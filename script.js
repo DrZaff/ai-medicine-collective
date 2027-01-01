@@ -8,139 +8,20 @@ function niceDate(iso) {
     { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
 }
 
-/* ========= ALL PAGES: two looks, one site ========= */
+// The shared layout now always uses the standard design.
+function siteTheme() { return "terminal"; }
+document.documentElement.classList.remove("modern");
+document.documentElement.classList.add("terminal");
+try { localStorage.removeItem("amc-theme"); } catch {}
 
-// The site has two themes. "modern" (clean, light) is what everyone sees
-// first (the dark Anatomy Plate look); "terminal" is the original
-// green-on-black design, switched on with the Terminal button. The choice is remembered on this device. A one-line
-// script in each page's <head> applies it before the page is drawn; this
-// code adds the button and the transition. style.css is the terminal look
-// and the shared layout; modern.css restyles it when <html> has class "modern".
-const THEME_STORAGE_KEY = "amc-theme";
-
-function siteTheme() {
-  return document.documentElement.classList.contains("terminal") ? "terminal" : "modern";
-}
-
-function setSiteTheme(theme) {
-  document.documentElement.className = theme === "terminal" ? "terminal" : "modern";
-  try {
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
-  } catch {
-    // not remembered; the page still switches
-  }
-  document.querySelectorAll(".theme-toggle").forEach((btn) => {
-    // a terminal prompt for the round phone button; the words stay for
-    // screen readers (modern.css hides them visually on phones only). Both
-    // looks are dark now, so the button names the look it switches to.
-    const label = document.createElement("span");
-    label.className = "theme-toggle-label";
-    label.textContent = theme === "terminal" ? "[ EXIT TERMINAL ]" : "Terminal";
-    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
-      'stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2-3 2M12 15h5"/></svg>';
-    btn.append(label);
-    btn.setAttribute("aria-pressed", String(theme === "terminal"));
-  });
-}
-
-// A curtain of falling digits covers the page, the theme changes behind it,
-// and the curtain fades away.
-function matrixCurtain(onCovered) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !document.createElement("canvas").getContext) {
-    onCovered();
-    return;
-  }
-  const canvas = document.createElement("canvas");
-  canvas.className = "matrix-curtain";
-  canvas.setAttribute("aria-hidden", "true");
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  const width = window.innerWidth;
-  const height = window.innerHeight;
-  canvas.width = width * ratio;
-  canvas.height = height * ratio;
-  document.body.append(canvas);
-  const ctx = canvas.getContext("2d");
-  ctx.scale(ratio, ratio);
-
-  const cell = width < 600 ? 14 : 18;
-  const tail = 16; // glowing digits behind each column's leading edge
-  ctx.font = `bold ${cell}px "Courier New", monospace`;
-  ctx.textBaseline = "top";
-  // Speeds scale with the window, so the curtain takes about the same time
-  // (a little over a second) on a phone and on a tall monitor
-  const columns = Array.from({ length: Math.ceil(width / cell) }, () => ({
-    y: -Math.random() * height * 0.35,            // staggered start: a ragged curtain edge
-    speed: (height * (1 + Math.random() * 0.8)) / 30,
-  }));
-  const digit = () => String(Math.floor(Math.random() * 10));
-
-  let covered = false;
-  let last = 0;
-  function frame(now) {
-    if (now - last < 28) return requestAnimationFrame(frame); // about 35 frames a second
-    last = now;
-    let lowest = Infinity;
-    columns.forEach((column, i) => {
-      const x = i * cell;
-      column.y += column.speed;
-      lowest = Math.min(lowest, column.y);
-      // solid black above the tail, then the digits fading up from the leading edge
-      ctx.fillStyle = "#000";
-      ctx.fillRect(x, 0, cell, Math.max(0, column.y + cell));
-      for (let k = 0; k < tail; k++) {
-        const y = column.y - k * cell;
-        if (y < -cell || y > height) continue;
-        ctx.fillStyle = k === 0 ? "#d7ffe6" : `rgba(0, 255, 102, ${(1 - k / tail).toFixed(2)})`;
-        ctx.fillText(digit(), x + 2, y);
-      }
-    });
-    if (lowest - tail * cell > height) {
-      // the whole screen is black: change the theme behind it, then lift
-      if (!covered) {
-        covered = true;
-        onCovered();
-        canvas.classList.add("is-lifting");
-        setTimeout(() => canvas.remove(), 650);
-      }
-      return;
-    }
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-}
-
-function initThemeToggle() {
+function initHomeButton() {
   const header = document.querySelector(".terminal-frame header");
   if (!header) return;
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "theme-toggle";
-  btn.title = "Switch between the new design and the original terminal design";
-  let busy = false;
-  btn.addEventListener("click", () => {
-    if (busy) return;
-    if (siteTheme() === "modern") {
-      busy = true;
-      matrixCurtain(() => {
-        setSiteTheme("terminal");
-        busy = false;
-      });
-    } else {
-      // back to light: a short fade is enough
-      document.documentElement.classList.add("theme-fading");
-      setTimeout(() => {
-        setSiteTheme("modern");
-        document.documentElement.classList.remove("theme-fading");
-      }, 180);
-    }
-  });
-  header.prepend(btn);
-
   // On phones the menu is folded away, so every page but the home page gets
   // a Home button beside it (hidden on wider screens, where the menu has one)
   const brand = header.querySelector(".headline a");
   const onHome = /(^|\/)(index(\.html)?)?$/.test(window.location.pathname);
-  if (brand && !onHome && !header.querySelector(".home-button")) {
+  if (brand && !document.querySelector(".board-tabs") && !onHome && !header.querySelector(".home-button")) {
     const home = document.createElement("a");
     home.className = "home-button";
     home.href = brand.getAttribute("href");
@@ -150,10 +31,10 @@ function initThemeToggle() {
       "<span>[ HOME ]</span>";
     header.prepend(home);
   }
-  setSiteTheme(siteTheme());
+
 }
 
-document.addEventListener("DOMContentLoaded", initThemeToggle);
+document.addEventListener("DOMContentLoaded", initHomeButton);
 
 // The footer lists every page (built from the header's own links, so the paths
 // are right on every page), with the Collective's name and Instagram in the light design
@@ -274,19 +155,20 @@ function initVision() {
     const body = make("div", "vision-body");
     const title = make("h2", "vision-title", VISION.title);
     title.id = "vision-title";
-    body.append(make("p", "vision-kicker", "// AI Medicine Collective"), title);
+    const heading = make("div", "vision-heading");
+    heading.append(make("p", "vision-kicker", "AI Medicine Collective"), title, close);
     VISION.paragraphs.forEach((text) => body.append(make("p", "vision-text", text)));
     body.append(make("p", "vision-signoff", VISION.signoff));
     body.tabIndex = 0;   // the text scrolls on its own; arrow keys work in it
     const actions = make("div", "vision-actions");
-    const join = make("a", "btn btn--primary", "> Join the Collective");
+    const join = make("a", "btn btn--primary", "Join the Collective");
     join.href = `${prefix}join.html`;
     join.hidden = readSignedInRole() !== null;   // members don't need asking
-    const tools = make("a", "btn", "> See member creations");
+    const tools = make("a", "btn", "View creations");
     tools.href = `${prefix}hub.html`;
     actions.append(join, tools);
     // Outside the scrolling text, so the x and the buttons are always in view
-    dialog.append(close, body, actions);
+    dialog.append(heading, body, actions);
     // a click on the backdrop (outside the box) closes it
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
@@ -560,6 +442,24 @@ function groupLinks(group, prefix, className) {
 const pageOf = (href) => (href || "").split("/").pop().replace(/\.html$/, "");
 
 function initCurrentNav() {
+  // Keep the full directory in the footer, then simplify the shared header.
+  const nav = document.querySelector(".terminal-frame header .nav");
+  const creations = nav?.querySelector('a[href$="hub.html"]');
+  const account = nav?.querySelector("[data-account-link]");
+  if (creations && account) {
+    const about = document.createElement("a");
+    about.href = "#vision";
+    about.dataset.vision = "";
+    about.className = "nav-name";
+    about.textContent = "About";
+    const board = document.createElement("a");
+    board.href = creations.getAttribute("href").replace("hub.html", "index.html");
+    board.textContent = "Problem Board";
+    creations.textContent = "Creations";
+    account.dataset.signedOutLabel = "Sign up / Sign in";
+    if (readSignedInRole() === null) account.textContent = account.dataset.signedOutLabel;
+    nav.replaceChildren(board, creations, about, account);
+  }
   const path = window.location.pathname;
   let here = path.split("/").pop().replace(/\.html$/, "") || "index";
   const inMemberFolder = /\/member\/[^/]*$/.test(path);
