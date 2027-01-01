@@ -1,6 +1,6 @@
 {
   "_about": "Frequently asked questions about AI in medicine, shown on faq.html (faq.js) and built into the page as static HTML and FAQPage data at deploy time (scripts/seo/build_seo.py). Answers are plain text; [1] marks cite the item's sources in order. The FAQ agent (scripts/blog_agent/faq_agent.py) proposes one new item every other day and the monthly audit (faq_audit.py) proposes refreshes, both by pull request: merging publishes. Every number in an answer must appear in a cited source.",
-  "updated": "2026-11-25",
+  "updated": "2027-01-01",
   "categories": [
     {
       "id": "general",
@@ -1173,6 +1173,59 @@
       ],
       "added": "2026-11-25",
       "updated": "2026-11-25"
+    },
+    {
+      "id": "can-ai-give-useful-feedback-on-trainees-clinical-notes-or-osce-perform",
+      "category": "education",
+      "question": "Can AI give useful feedback on trainees' clinical notes or OSCE performance?",
+      "answer": "Partly. For narrow tasks scored against a rubric, AI can grade and comment on trainees' written notes about as consistently as human raters. But there is still little evidence that its feedback makes trainees better clinicians. In an analysis of more than 10,000 OSCE post-encounter notes, GPT-4 agreed with human graders on 89.7% of rubric items (κ 0.79) [1]. A single-school study found GPT-4 could score medical students' free-text notes from standardized-patient encounters [2]. Across two institutions, a large language model rated the clinical reasoning in residents' real EHR admission notes, a way to give feedback at scale [3]. A small randomized trial in Germany found that AI-simulated patients plus structured AI feedback improved students' clinical decision-making [4]. Still, a scoping review of AI-generated feedback in medical school found that only 8 studies (19%) were randomized trials [5]. A preprint also found that agreement dropped for more interpretive communication skills, such as closing the encounter [6]. For now, use AI for low-stakes practice feedback with faculty oversight, not as the only grader for high-stakes exams.",
+      "sources": [
+        {
+          "title": "Rubrics to Prompts: Assessing Medical Student Post-Encounter Notes with AI",
+          "url": "https://www.researchgate.net/publication/386206836_Rubrics_to_Prompts_Assessing_Medical_Student_Post-Encounter_Notes_with_AI",
+          "source": "ResearchGate (study record)",
+          "published": "2024"
+        },
+        {
+          "title": "Assessing the Ability of a Large Language Model to Score Free-Text Medical Student Clinical Notes: Quantitative Study",
+          "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11327632/",
+          "source": "JMIR Medical Education",
+          "published": "2024"
+        },
+        {
+          "title": "Large Language Model–Based Assessment of Clinical Reasoning Documentation in the Electronic Health Record Across Two Institutions",
+          "url": "https://www.jmir.org/2025/1/e67967/PDF",
+          "source": "Journal of Medical Internet Research",
+          "published": "2025"
+        },
+        {
+          "title": "Large language models improve clinical decision making of medical students through patient simulation and structured feedback: a randomized controlled trial",
+          "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11605890/",
+          "source": "BMC Medical Education",
+          "published": "2024"
+        },
+        {
+          "title": "Applications and Outcomes of Large-Language-Model-Generated Feedback in Undergraduate Medical Education: A Scoping Review",
+          "url": "https://link.springer.com/article/10.1007/s40670-025-02621-3",
+          "source": "Medical Science Educator",
+          "published": "2025"
+        },
+        {
+          "title": "Benchmarking Generative AI for Scoring Medical Student Interviews in Objective Structured Clinical Examinations (OSCEs)",
+          "url": "https://arxiv.org/pdf/2501.13957",
+          "source": "arXiv (preprint)",
+          "published": "2025-01"
+        }
+      ],
+      "keywords": [
+        "AI feedback clinical notes",
+        "AI OSCE assessment",
+        "automated feedback medical education",
+        "GPT-4 grading post-encounter notes",
+        "LLM clinical reasoning documentation feedback"
+      ],
+      "added": "2027-01-01",
+      "updated": "2027-01-01"
     }
   ]
 }
