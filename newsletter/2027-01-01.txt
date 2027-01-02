@@ -14,6 +14,8 @@ Many coronary occlusions do not meet classic STEMI criteria, and this study show
 https://escholarship.org/uc/item/4zx6r79h
 
 // ALSO THIS WEEK
+> How Does AI Support Medical Education? A Theory-Informed Review and Design Framework (Preprints.org (preprint))
+  https://www.preprints.org/manuscript/202612.3221
 > Large Language Model-Based Virtual Patients to Probe Emergency Medicine Trainee Decision-Making About Pulmonary Embolism Testing: Multisite Pilot Study (JMIR Formative Research)
   https://pubmed.ncbi.nlm.nih.gov/43222449
 > AI readers of medical images share more misses with each other than with human readers (arXiv (preprint))
