@@ -1,0 +1,28 @@
+{
+  "date": "2027-01-01",
+  "headline": "AI in medical education: what should we be measuring?",
+  "intro": "A new preprint review sorts AI-supported medical learning by how it works, and argues that the real test is what learners can do on their own, long after the AI is turned off.",
+  "items": [
+    {
+      "title": "How Does AI Support Medical Education? A Theory-Informed Review and Design Framework",
+      "source": "Preprints.org (preprint)",
+      "url": "https://www.preprints.org/manuscript/202612.3221",
+      "published": "2026-12-29",
+      "category": "research",
+      "section": "med_ed",
+      "verdict": "not_applicable",
+      "summary": "This preprint has not yet been peer reviewed. It is a theory-informed review of AI in medical education, covering both conventional machine learning and generative AI across training levels and specialties. It finds that the included studies used AI in three main ways: tutoring and feedback, practice with clinical cases, and guidance during simulated procedures. The authors conclude that judging AI-supported learning means checking three things: what learners can do independently, what they remember over time, and what they apply in clinical practice.",
+      "why_it_matters": "Many AI teaching tools are judged by how well students perform while the AI is helping them. This review asks educators to also measure independent performance, how long learning lasts, and whether it carries over to real clinical work before they adopt a tool.",
+      "teaser": "A preprint review says the real test of AI tutors is what learners can still do once the AI is switched off."
+    }
+  ],
+  "tags": [
+    "ai tutoring",
+    "assessment",
+    "generative ai",
+    "medical education",
+    "preprint",
+    "simulation"
+  ],
+  "generated_by": "claude-opus-5-5"
+}
